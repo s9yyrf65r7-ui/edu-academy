@@ -130,6 +130,13 @@ input{background:#202a3d;color:white;border:1px solid #39445b;border-radius:10px
 </nav>
 
 <script>
+  const SUPABASE_URL = 'https://dnubpyozyntskbutnkvm.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_JIZ0uQJtAD8RZQr0noTm4w_0Ib23WBM';
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
   const tg = window.Telegram.WebApp;
 
 tg.ready();
@@ -231,13 +238,5 @@ document.getElementById('studentName').value=localStorage.getItem('eduName')||''
 renderSubjects('homeSubjects');renderSubjects('subjectList');updateProfile();
 document.getElementById('continueBox').innerHTML='<div class="course"><h3>Твой путь начинается здесь</h3><p>Выбери направление и пройди первый урок.</p><button class="primary" onclick="showPage(\'subjects\')">Выбрать курс</button></div>';
 </script>
-</body> <script>
-const SUPABASE_URL = 'https://dnubpyozyntskbutnkvm.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_JIZ0uQJtAD8RZQr0noTm4w_0Ib23WBM';
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-</script>
+</body> 
 </html>
