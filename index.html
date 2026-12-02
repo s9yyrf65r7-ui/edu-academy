@@ -230,7 +230,6 @@ let total=subjects.reduce((n,s)=>n+s.courses.reduce((a,c)=>a+c.lessons.length,0)
 document.getElementById('doneCount').textContent=completed.length;
 document.getElementById('percentCount').textContent=Math.round(completed.length/total*100)+'%';
 }
-function saveName(){
   async function loadSubjectsFromSupabase(){
   const {data: subjectRows, error: subjectsError} =
     await supabaseClient.from('subjects')
