@@ -230,67 +230,80 @@ let total=subjects.reduce((n,s)=>n+s.courses.reduce((a,c)=>a+c.lessons.length,0)
 document.getElementById('doneCount').textContent=completed.length;
 document.getElementById('percentCount').textContent=Math.round(completed.length/total*100)+'%';
 }
-  async function loadSubjectsFromSupabase(){
-  const {data: subjectRows, error: subjectsError} =
-    await supabaseClient.from('subjects')
-    .select('id,name,description').order('id');
+async function loadSubjectsFromSupabase(){
+  try {
+    const {data: subjectRows, error: subjectsError} =
+      await supabaseClient
+        .from('subjects')
+        .select('id,name,description')
+        .order('id');
 
-  if(subjectsError){
-    console.error(subjectsError);
-    return;
-  }
+    if(subjectsError) throw subjectsError;
 
-  const {data: courseRows, error: coursesError} =
-    await supabaseClient.from('courses')
-    .select('id,subject_id,title,description').order('id');
+    const {data: courseRows, error: coursesError} =
+      await supabaseClient
+        .from('courses')
+        .select('id,subject_id,title,description')
+        .order('id');
 
-  if(coursesError){
-    console.error(coursesError);
-    return;
-  }
+    if(coursesError) throw coursesError;
 
-  const {data: lessonRows, error: lessonsError} =
-    await supabaseClient.from('lessons')
-    .select('id,course_id,title,content,lesson_order')
-    .order('lesson_order');
+    const {data: lessonRows, error: lessonsError} =
+      await supabaseClient
+        .from('lessons')
+        .select('id,course_id,title,content,lesson_order')
+        .order('lesson_order');
 
-  if(lessonsError){
-    console.error(lessonsError);
-    return;
-  }
+    if(lessonsError) throw lessonsError;
 
-  const emojiByName = {
-    'Математика':'📐',
-    'Психология':'🧠',
-    'Финансы':'💰',
-    'История':'🏛️',
-    'Химия':'⚗️'
-  };
+    const emojiByName = {
+      'Математика':'📐',
+      'Психология':'🧠',
+      'Финансы':'💰',
+      'История':'🏛️',
+      'Химия':'⚗️'
+    };
 
-  subjects.splice(0, subjects.length, ...subjectRows.map(s=>({
-    id:String(s.id),
-    name:s.name,
-    emoji:emojiByName[s.name]||'📚',
-    desc:s.description||'',
-    courses:courseRows
-      .filter(c=>c.subject_id===s.id)
-      .map(c=>({
-        title:c.title,
-        level:'Начальный',
-        lessons:lessonRows
-          .filter(l=>l.course_id===c.id)
-          .map(l=>[l.title,l.content||'',''])
+    subjects.splice(
+      0,
+      subjects.length,
+      ...subjectRows.map(s => ({
+        id: String(s.id),
+        name: s.name,
+        emoji: emojiByName[s.name] || '📚',
+        desc: s.description || '',
+        courses: courseRows
+          .filter(c => String(c.subject_id) === String(s.id))
+          .map(c => ({
+            title: c.title,
+            level: 'Начальный',
+            lessons: lessonRows
+              .filter(l => String(l.course_id) === String(c.id))
+              .map(l => [
+                l.title,
+                l.content || '',
+                ''
+              ])
+          }))
       }))
-  })));
+    );
 
-  renderSubjects('homeSubjects');
-  renderSubjects('subjectList');
-  updateProfile();
+    renderSubjects('homeSubjects');
+    renderSubjects('subjectList');
+    updateProfile();
+
+  } catch(error) {
+    console.error('Ошибка Supabase:', error);
+    alert('Не удалось загрузить курсы. Проверь подключение к базе.');
+  }
 }
 
 function saveName(){
-localStorage.setItem('eduName',document.getElementById('studentName').value);
-alert('Имя сохранено!');
+  localStorage.setItem(
+    'eduName',
+    document.getElementById('studentName').value
+  );
+  alert('Имя сохранено!');
 }
 document.getElementById('studentName').value=localStorage.getItem('eduName')||'';
 renderSubjects('homeSubjects');
