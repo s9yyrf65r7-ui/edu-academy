@@ -2,6 +2,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -230,5 +231,13 @@ document.getElementById('studentName').value=localStorage.getItem('eduName')||''
 renderSubjects('homeSubjects');renderSubjects('subjectList');updateProfile();
 document.getElementById('continueBox').innerHTML='<div class="course"><h3>Твой путь начинается здесь</h3><p>Выбери направление и пройди первый урок.</p><button class="primary" onclick="showPage(\'subjects\')">Выбрать курс</button></div>';
 </script>
-</body>
+</body> <script>
+const SUPABASE_URL = 'https://dnubpyozyntskbutnkvm.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_JIZ0uQJtAD8RZQr0noTm4w_0Ib23WBM';
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+</script>
 </html>
