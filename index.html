@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101522">
+<title>EDU Academy</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101522;color:#f5f6fa;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer}
+.app{max-width:760px;margin:auto;padding:22px 17px 100px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.logo{font-size:21px;font-weight:800;letter-spacing:-.7px}
+.logo span{color:#8b9cff}
+.avatar{background:#252e42;border-radius:50%;width:40px;height:40px;display:grid;place-items:center}
+h1{font-size:29px;line-height:1.2;margin:12px 0}
+h2{font-size:21px;margin:27px 0 15px}
+p{color:#aab3c5;line-height:1.6}
+.hero{background:linear-gradient(135deg,#263a69,#51418b);padding:24px;border-radius:22px;margin-bottom:28px}
+.hero p{color:#d9def3}
+.primary{border:0;background:#9aa9ff;color:#101522;font-weight:750;padding:13px 18px;border-radius:12px}
+.secondary{border:1px solid #39445b;background:#202a3d;color:white;padding:11px 15px;border-radius:12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.subject{background:#1b2435;border:1px solid #2b364b;border-radius:17px;padding:17px;min-height:130px;text-align:left;color:white}
+.subject .emoji{font-size:27px}
+.subject strong{display:block;margin:12px 0 5px;font-size:16px}
+.subject small{color:#9ba8bf}
+.course{background:#1b2435;border:1px solid #2b364b;border-radius:16px;padding:17px;margin-bottom:11px}
+.course h3{margin:0 0 8px}
+.course p{font-size:14px;margin:0 0 13px}
+.tag{font-size:11px;color:#aab8ff;background:#293553;padding:5px 9px;border-radius:20px;display:inline-block;margin-bottom:10px}
+.bar{height:7px;background:#303b50;border-radius:20px;overflow:hidden;margin:12px 0}
+.bar div{height:100%;background:#9aa9ff;width:0}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#151e2e;border-top:1px solid #293449;display:flex;justify-content:center;z-index:5}
+.navinner{width:100%;max-width:760px;display:flex;justify-content:space-around;padding:12px 4px calc(12px + env(safe-area-inset-bottom))}
+.nav button{border:0;background:none;color:#9daac0;font-size:12px;display:grid;gap:5px;justify-items:center}
+.nav button.active{color:#aab8ff}
+.nav b{font-size:20px}
+.page{display:none}
+.page.active{display:block}
+.lesson{background:#1b2435;border-radius:18px;padding:20px;line-height:1.7}
+.lesson h3{margin-top:22px}
+.answer{display:block;width:100%;text-align:left;background:#202b40;border:1px solid #38445b;color:white;padding:14px;border-radius:12px;margin:9px 0}
+.answer.selected{border-color:#9aa9ff;background:#303c5c}
+.muted{color:#929fb5;font-size:13px}
+.stat{background:#1b2435;padding:17px;border-radius:15px}
+.stat strong{font-size:25px;display:block;margin-bottom:5px}
+.back{background:none;border:0;color:#aab8ff;padding:0;margin:0 0 20px}
+input{background:#202a3d;color:white;border:1px solid #39445b;border-radius:10px;padding:12px;width:100%}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div class="logo">EDU <span>ACADEMY</span></div>
+<div class="avatar">👤</div>
+</header>
+
+<section id="home" class="page active">
+<div class="hero">
+<div class="tag">ТВОЁ ОБРАЗОВАНИЕ</div>
+<h1>Знания, которые меняют мышление.</h1>
+<p>Изучай новое, проходи тесты и отслеживай свой прогресс.</p>
+<button class="primary" onclick="showPage('subjects')">Начать обучение →</button>
+</div>
+<h2>Направления обучения</h2>
+<div class="grid" id="homeSubjects"></div>
+<h2>Продолжить обучение</h2>
+<div id="continueBox"></div>
+</section>
+
+<section id="subjects" class="page">
+<button class="back" onclick="showPage('home')">← Главная</button>
+<h1>Направления</h1>
+<p>Выбери область знаний, которую хочешь изучить.</p>
+<div class="grid" id="subjectList"></div>
+</section>
+
+<section id="catalog" class="page">
+<button class="back" onclick="showPage('subjects')">← Направления</button>
+<h1 id="catalogTitle">Курсы</h1>
+<p id="catalogDescription"></p>
+<div id="courseList"></div>
+</section>
+
+<section id="lesson" class="page">
+<button class="back" onclick="showPage('catalog')">← К курсам</button>
+<div id="lessonContent"></div>
+</section>
+
+<section id="profile" class="page">
+<h1>Мой профиль</h1>
+<p>Твой личный кабинет ученика.</p>
+<div class="grid">
+<div class="stat"><strong id="doneCount">0</strong><span class="muted">Уроков пройдено</span></div>
+<div class="stat"><strong id="percentCount">0%</strong><span class="muted">Общий прогресс</span></div>
+</div>
+<h2>Мои достижения</h2>
+<div class="course">🎓 Первый шаг<br><span class="muted">Начни проходить уроки, чтобы получить достижение.</span></div>
+<h2>Имя ученика</h2>
+<input id="studentName" placeholder="Введи своё имя">
+<button class="primary" style="margin-top:12px" onclick="saveName()">Сохранить имя</button>
+</section>
+
+<section id="subscription" class="page">
+<h1>Подписка EDU Premium</h1>
+<p>Полный доступ к образовательной библиотеке.</p>
+<div class="hero">
+<div class="tag">PREMIUM</div>
+<h1>400 ⭐ / месяц</h1>
+<p>Планируемые возможности подписки:</p>
+<p>✓ Все курсы и уроки<br>✓ Все тесты и задания<br>✓ Отслеживание прогресса<br>✓ Новые материалы</p>
+<button class="primary" onclick="alert('Оплата пока не подключена. Подключим Telegram Stars на следующем этапе.')">Оформить подписку</button>
+</div>
+<p class="muted">Это демонстрационная страница. Реальная оплата через Telegram Stars пока не подключена.</p>
+</section>
+</div>
+
+<nav class="nav">
+<div class="navinner">
+<button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>Главная</button>
+<button data-page="subjects" onclick="showPage('subjects')"><b>▦</b>Обучение</button>
+<button data-page="profile" onclick="showPage('profile')"><b>◉</b>Профиль</button>
+<button data-page="subscription" onclick="showPage('subscription')"><b>★</b>Premium</button>
+</div>
+</nav>
+
+<script>
+const subjects=[
+{id:'math',name:'Математика',emoji:'📐',desc:'Логика, числа и решение задач.',courses:[{title:'Математика с нуля',level:'Начальный',lessons:[['Основы чисел','Числа помогают нам считать, сравнивать и измерять. Натуральные числа используются для счёта: 1, 2, 3 и так далее. Целые числа включают также ноль и отрицательные значения.','Например: 8 + 4 = 12. Вычитание — обратное действие сложению.'],['Проценты','Процент — это одна сотая часть целого. 1% = 1/100. Чтобы найти 20% от 200, нужно 200 умножить на 0,2.','200 × 0,2 = 40. Проценты часто используются при скидках и расчётах.']]}]},
+{id:'psych',name:'Психология',emoji:'🧠',desc:'Мышление, эмоции и поведение.',courses:[{title:'Введение в психологию',level:'Начальный',lessons:[['Что изучает психология','Психология — область науки, изучающая психические процессы, поведение и взаимодействие человека с окружающим миром.','Она исследует память, внимание, эмоции, мышление и мотивацию.'],['Эмоции и чувства','Эмоции — реакции человека на события и ситуации. Они помогают оценивать происходящее и влияют на поведение.','Например, страх может сигнализировать об опасности, а радость — о приятном событии.']]}]},
+{id:'finance',name:'Финансы',emoji:'💰',desc:'Деньги, бюджет и финансовая грамотность.',courses:[{title:'Личные финансы с нуля',level:'Начальный',lessons:[['Что такое бюджет','Бюджет — это план доходов и расходов за определённый период. Он помогает понимать, куда уходят деньги.','Если доход составляет 50 000 рублей, а расходы 40 000, остаток равен 10 000 рублей.'],['Сбережения','Сбережения — часть дохода, которую человек не тратит сразу, а сохраняет для будущих целей.','Можно начать с небольшого процента от каждого дохода. Важно учитывать инфляцию и риски.']]}]},
+{id:'history',name:'История',emoji:'🏛️',desc:'Цивилизации, события и развитие мира.',courses:[{title:'Всемирная история',level:'Начальный',lessons:[['Что такое история','История изучает прошлое человеческого общества на основе источников: документов, предметов, изображений и других свидетельств.','Историки сопоставляют источники, чтобы проверять версии событий.'],['Древние цивилизации','Древние цивилизации развивались в разных регионах мира. Среди известных центров — Месопотамия, Египет, долина Инда и Китай.','Развитие земледелия способствовало росту поселений и появлению городов.']]}]},
+{id:'chem',name:'Химия',emoji:'⚗️',desc:'Вещества, реакции и устройство материи.',courses:[{title:'Химия с нуля',level:'Начальный',lessons:[['Что изучает химия','Химия — наука о веществах, их составе, строении, свойствах и превращениях.','Вода — вещество, состоящее из молекул H₂O.'],['Атомы и молекулы','Атом — наименьшая частица химического элемента, сохраняющая его свойства. Молекулы состоят из связанных атомов.','Молекула кислорода O₂ содержит два атома кислорода.']]}]}
+];
+let currentSubject=null,currentCourse=null,currentLesson=0,selectedAnswer=-1;
+let completed=JSON.parse(localStorage.getItem('eduCompleted')||'[]');
+function showPage(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+if(id==='profile')updateProfile();
+window.scrollTo(0,0);
+}
+function renderSubjects(target){
+document.getElementById(target).innerHTML=subjects.map(s=>`<button class="subject" onclick="openSubject('${s.id}')"><span class="emoji">${s.emoji}</span><strong>${s.name}</strong><small>${s.desc}</small></button>`).join('');
+}
+function openSubject(id){
+currentSubject=subjects.find(s=>s.id===id);
+document.getElementById('catalogTitle').textContent=currentSubject.emoji+' '+currentSubject.name;
+document.getElementById('catalogDescription').textContent=currentSubject.desc;
+document.getElementById('courseList').innerHTML=currentSubject.courses.map((c,i)=>`<div class="course"><span class="tag">${c.level}</span><h3>${c.title}</h3><p>${c.lessons.length} урока · Практика и проверка знаний</p><button class="primary" onclick="openCourse(${i})">Открыть курс →</button></div>`).join('');
+showPage('catalog');
+}
+function openCourse(i){
+currentCourse=currentSubject.courses[i];
+currentLesson=0;
+openLesson();
+}
+function openLesson(){
+let l=currentCourse.lessons[currentLesson];
+let key=currentSubject.id+'-'+currentCourse.title+'-'+currentLesson;
+document.getElementById('lessonContent').innerHTML=`
+<span class="tag">УРОК ${currentLesson+1} ИЗ ${currentCourse.lessons.length}</span>
+<h1>${l[0]}</h1>
+<div class="bar"><div style="width:${(currentLesson+1)/currentCourse.lessons.length*100}%"></div></div>
+<div class="lesson"><p>${l[1]}</p><h3>Пример и пояснение</h3><p>${l[2]}</p></div>
+<h2>Проверка знаний</h2>
+<p>Выбери правильный ответ:</p>
+<div id="quiz">
+<button class="answer" onclick="checkAnswer(0)">Вариант А</button>
+<button class="answer" onclick="checkAnswer(1)">Вариант Б</button>
+<button class="answer" onclick="checkAnswer(2)">Вариант В</button>
+</div>
+<div id="quizResult" class="muted"></div>
+<button id="nextLesson" class="primary" style="margin-top:15px" onclick="finishLesson()" disabled>Завершить урок</button>`;
+let answers=quizData[key];
+if(!answers)answers={options:['Не знаю','Верного ответа нет','Все варианты одинаковы'],correct:0,explain:'Это демонстрационный вопрос. В следующих версиях добавим полноценные тесты.'};
+document.querySelectorAll('#quiz .answer').forEach((b,i)=>b.textContent=answers.options[i]);
+}
+const quizData={
+'math-Математика с нуля-0':{options:['Числа используются только для измерений','Натуральные числа применяются для счёта','Числа не имеют практического применения'],correct:1,explain:'Натуральные числа используются для счёта.'},
+'math-Математика с нуля-1':{options:['Одна сотая часть целого','Одна десятая часть целого','Тысяча частей целого'],correct:0,explain:'1% равен одной сотой.'},
+'psych-Введение в психологию-0':{options:['Только устройство мозга','Психические процессы и поведение','Только физическое здоровье'],correct:1,explain:'Психология изучает психику и поведение.'},
+'psych-Введение в психологию-1':{options:['Реакции на события','Вид математического действия','Название органа'],correct:0,explain:'Эмоции являются реакциями на события.'},
+'finance-Личные финансы с нуля-0':{options:['План доходов и расходов','Только список покупок','Размер зарплаты'],correct:0,explain:'Бюджет помогает планировать деньги.'},
+'finance-Личные финансы с нуля-1':{options:['Все деньги, которые потратили','Часть дохода, сохранённая на будущее','Долг перед банком'],correct:1,explain:'Сбережения сохраняют для будущих целей.'},
+'history-Всемирная история-0':{options:['Только изучение будущего','Изучение прошлого общества','Только география'],correct:1,explain:'История изучает прошлое человеческого общества.'},
+'history-Всемирная история-1':{options:['Развитие городов','Исчезновение земледелия','Отказ от поселений'],correct:0,explain:'Земледелие помогало развитию поселений и городов.'},
+'chem-Химия с нуля-0':{options:['Наука о веществах и их превращениях','Наука только о растениях','Изучение планет'],correct:0,explain:'Химия изучает вещества и их превращения.'},
+'chem-Химия с нуля-1':{options:['Группа молекул','Наименьшая частица химического элемента','Химическая реакция'],correct:1,explain:'Атом — частица химического элемента.'}
+};
+function checkAnswer(i){
+let key=currentSubject.id+'-'+currentCourse.title+'-'+currentLesson;
+let a=quizData[key];
+if(!a)return;
+document.querySelectorAll('#quiz .answer').forEach((b,n)=>{b.classList.toggle('selected',n===i);b.disabled=true});
+let ok=i===a.correct;
+document.getElementById('quizResult').textContent=(ok?'Верно! ':'Пока неверно. ')+a.explain;
+document.getElementById('nextLesson').disabled=false;
+}
+function finishLesson(){
+let key=currentSubject.id+'-'+currentCourse.title+'-'+currentLesson;
+if(!completed.includes(key)){completed.push(key);localStorage.setItem('eduCompleted',JSON.stringify(completed))}
+if(currentLesson<currentCourse.lessons.length-1){currentLesson++;openLesson()}
+else{alert('Курс завершён! Отличная работа.');showPage('catalog')}
+updateProfile();
+}
+function updateProfile(){
+let total=subjects.reduce((n,s)=>n+s.courses.reduce((a,c)=>a+c.lessons.length,0),0);
+document.getElementById('doneCount').textContent=completed.length;
+document.getElementById('percentCount').textContent=Math.round(completed.length/total*100)+'%';
+}
+function saveName(){
+localStorage.setItem('eduName',document.getElementById('studentName').value);
+alert('Имя сохранено!');
+}
+document.getElementById('studentName').value=localStorage.getItem('eduName')||'';
+renderSubjects('homeSubjects');renderSubjects('subjectList');updateProfile();
+document.getElementById('continueBox').innerHTML='<div class="course"><h3>Твой путь начинается здесь</h3><p>Выбери направление и пройди первый урок.</p><button class="primary" onclick="showPage(\'subjects\')">Выбрать курс</button></div>';
+</script>
+</body>
+</html>
