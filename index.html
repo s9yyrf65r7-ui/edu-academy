@@ -231,6 +231,63 @@ document.getElementById('doneCount').textContent=completed.length;
 document.getElementById('percentCount').textContent=Math.round(completed.length/total*100)+'%';
 }
 function saveName(){
+  async function loadSubjectsFromSupabase(){
+  const {data: subjectRows, error: subjectsError} =
+    await supabaseClient.from('subjects')
+    .select('id,name,description').order('id');
+
+  if(subjectsError){
+    console.error(subjectsError);
+    return;
+  }
+
+  const {data: courseRows, error: coursesError} =
+    await supabaseClient.from('courses')
+    .select('id,subject_id,title,description').order('id');
+
+  if(coursesError){
+    console.error(coursesError);
+    return;
+  }
+
+  const {data: lessonRows, error: lessonsError} =
+    await supabaseClient.from('lessons')
+    .select('id,course_id,title,content,lesson_order')
+    .order('lesson_order');
+
+  if(lessonsError){
+    console.error(lessonsError);
+    return;
+  }
+
+  const emojiByName = {
+    'Математика':'📐',
+    'Психология':'🧠',
+    'Финансы':'💰',
+    'История':'🏛️',
+    'Химия':'⚗️'
+  };
+
+  subjects.splice(0, subjects.length, ...subjectRows.map(s=>({
+    id:String(s.id),
+    name:s.name,
+    emoji:emojiByName[s.name]||'📚',
+    desc:s.description||'',
+    courses:courseRows
+      .filter(c=>c.subject_id===s.id)
+      .map(c=>({
+        title:c.title,
+        level:'Начальный',
+        lessons:lessonRows
+          .filter(l=>l.course_id===c.id)
+          .map(l=>[l.title,l.content||'',''])
+      }))
+  })));
+
+  renderSubjects('homeSubjects');
+  renderSubjects('subjectList');
+  updateProfile();
+}
 localStorage.setItem('eduName',document.getElementById('studentName').value);
 alert('Имя сохранено!');
 }
