@@ -287,6 +287,8 @@ document.getElementById('percentCount').textContent=Math.round(completed.length/
   renderSubjects('subjectList');
   updateProfile();
 }
+
+function saveName(){
 localStorage.setItem('eduName',document.getElementById('studentName').value);
 alert('Имя сохранено!');
 }
