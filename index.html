@@ -201,12 +201,12 @@ function openLessonFromList(index){
   showPage('lesson');
 }
 
-function openLesson(){
 function openLessonFromList(index){
   currentLesson=index;
   openLesson();
   showPage('lesson');
 }
+
 function openLesson(){
 let l=currentCourse.lessons[currentLesson];
 let key=currentSubject.id+'-'+currentCourse.title+'-'+currentLesson;
