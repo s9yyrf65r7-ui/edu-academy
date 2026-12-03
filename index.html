@@ -592,61 +592,13 @@ function updateProfile(){
 ========================================= */
 
 
-async function activatePremiumTrial(){
-  const message=document.getElementById('trialMessage');
 
-  if(!tg || !tg.initData){
-    message.textContent='Открой EDU Academy через Telegram.';
-    return;
-  }
-
-  if(!supabaseClient){
-    message.textContent='Supabase не подключён.';
-    return;
-  }
-
-  message.textContent='Активируем бесплатный Premium...';
-
-  try{
-    const {data,error}=await supabaseClient.functions.invoke(
-      'smart-handler',
-      {body:{initData:tg.initData}}
-    );
-
-    if(error)throw error;
-
-    if(!data?.success){
-      if(data?.error==='Trial already used'){
-        message.textContent='Ты уже использовал бесплатный период.';
-      }else if(data?.error==='Premium is already active'){
-        message.textContent='У тебя уже активен Premium.';
-      }else{
-        message.textContent=data?.error||'Не удалось активировать период.';
-      }
-      return;
-    }
-
-    message.textContent='Premium активирован на 7 дней!';
-    document.getElementById('premiumStatus').textContent='Статус: Premium активен';
-    document.getElementById('premiumMessage').textContent=
-      'Пробный период действует до '+new Date(data.expires_at).toLocaleString('ru-RU');
-
-  }catch(error){
-    console.error('Trial error:',error);
-    message.textContent='Ошибка подключения. Попробуй позже.';
-  }
-}
-
-const premiumPlans={
-  
 async function checkPremiumStatus(){
   const status=document.getElementById('premiumStatus');
   const message=document.getElementById('premiumMessage');
   const trialMessage=document.getElementById('trialMessage');
 
-  if(!tg || !tg.initData || !supabaseClient){
-    return;
-  }
+  if(!tg || !tg.initData || !supabaseClient) return;
 
   try{
     const {data,error}=await supabaseClient.functions.invoke(
@@ -665,8 +617,8 @@ async function checkPremiumStatus(){
 
     if(data.active){
       status.textContent='Статус: Premium активен';
-      message.textContent=
-        'Доступ действует до '+new Date(data.expires_at).toLocaleString('ru-RU');
+      message.textContent='Доступ действует до '+
+        new Date(data.expires_at).toLocaleString('ru-RU');
     }else{
       status.textContent='Статус: бесплатный аккаунт';
       message.textContent='Активной подписки нет.';
@@ -675,17 +627,18 @@ async function checkPremiumStatus(){
         trialMessage.textContent='Ты уже использовал бесплатный период.';
       }
     }
-
   }catch(error){
     console.error('Premium status error:',error);
     message.textContent='Не удалось проверить статус Premium.';
   }
 }
 
+const premiumPlans={
   week:{title:'EDU Premium — 7 дней',price:60},
   month:{title:'EDU Premium — 30 дней',price:300},
   year:{title:'EDU Premium — 365 дней',price:3000}
 };
+
 
 /* =========================================
    HELPERS
