@@ -586,8 +586,12 @@ function updateProfile(){
 /* =========================================
    PREMIUM — TELEGRAM STARS
 ========================================= */
-const premiumPlans={
-   async function activatePremiumTrial(){
+
+/* =========================================
+   PREMIUM — TELEGRAM STARS
+========================================= */
+
+async function activatePremiumTrial(){
   const message=document.getElementById('trialMessage');
 
   if(!tg || !tg.initData){
@@ -631,6 +635,8 @@ const premiumPlans={
     message.textContent='Ошибка подключения. Попробуй позже.';
   }
 }
+
+const premiumPlans={
   week:{title:'EDU Premium — 7 дней',price:60},
   month:{title:'EDU Premium — 30 дней',price:300},
   year:{title:'EDU Premium — 365 дней',price:3000}
@@ -680,8 +686,6 @@ async function buyPremium(plan){
 }
 
 async function checkPremiumStatus(){
-  // Статус будет загружаться из защищённой серверной функции.
-  // Нельзя активировать подписку только по ответу браузера.
   const message=document.getElementById('premiumMessage');
   message.textContent='Ожидаем серверное подтверждение подписки.';
 }
