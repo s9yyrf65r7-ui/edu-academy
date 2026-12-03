@@ -195,6 +195,11 @@ function openCourse(i){
   showPage('course');
 }
 function openLesson(){
+  function openLessonFromList(index){
+  currentLesson=index;
+  openLesson();
+  showPage('lesson');
+}
 let l=currentCourse.lessons[currentLesson];
 let key=currentSubject.id+'-'+currentCourse.title+'-'+currentLesson;
 document.getElementById('lessonContent').innerHTML=`
