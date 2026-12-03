@@ -2,12 +2,14 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101522">
 <title>EDU Academy</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101522;color:#f5f6fa;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -35,7 +37,7 @@ p{color:#aab3c5;line-height:1.6}
 .course p{font-size:14px;margin:0 0 13px}
 .tag{font-size:11px;color:#aab8ff;background:#293553;padding:5px 9px;border-radius:20px;display:inline-block;margin-bottom:10px}
 .bar{height:7px;background:#303b50;border-radius:20px;overflow:hidden;margin:12px 0}
-.bar div{height:100%;background:#9aa9ff;width:0}
+.bar div{height:100%;background:#9aa9ff}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#151e2e;border-top:1px solid #293449;display:flex;justify-content:center;z-index:5}
 .navinner{width:100%;max-width:760px;display:flex;justify-content:space-around;padding:12px 4px calc(12px + env(safe-area-inset-bottom))}
 .nav button{border:0;background:none;color:#9daac0;font-size:12px;display:grid;gap:5px;justify-items:center}
@@ -53,10 +55,13 @@ p{color:#aab3c5;line-height:1.6}
 .stat strong{font-size:25px;display:block;margin-bottom:5px}
 .back{background:none;border:0;color:#aab8ff;padding:0;margin:0 0 20px}
 input{background:#202a3d;color:white;border:1px solid #39445b;border-radius:10px;padding:12px;width:100%}
+.status{background:#202a3d;border:1px solid #39445b;padding:14px;border-radius:12px;margin:12px 0;color:#aab3c5;font-size:14px}
 </style>
 </head>
+
 <body>
 <div class="app">
+
 <header>
 <div class="logo">EDU <span>ACADEMY</span></div>
 <div class="avatar" id="headerAvatar">👤</div>
@@ -70,6 +75,7 @@ input{background:#202a3d;color:white;border:1px solid #39445b;border-radius:10px
 <button class="primary" onclick="showPage('subjects')">Начать обучение →</button>
 </div>
 <h2>Направления обучения</h2>
+<div id="loadStatus" class="status">Загружаем образовательную библиотеку...</div>
 <div class="grid" id="homeSubjects"></div>
 <h2>Продолжить обучение</h2>
 <div id="continueBox"></div>
@@ -103,18 +109,22 @@ input{background:#202a3d;color:white;border:1px solid #39445b;border-radius:10px
 
 <section id="profile" class="page">
 <h1>Мой профиль</h1>
-<p>Твой личный кабинет ученика.</p>
+<p id="profileGreeting">Твой личный кабинет ученика.</p>
+
 <div class="grid">
 <div class="stat"><strong id="doneCount">0</strong><span class="muted">Уроков пройдено</span></div>
 <div class="stat"><strong id="percentCount">0%</strong><span class="muted">Общий прогресс</span></div>
 <div class="stat"><strong id="xpCount">0</strong><span class="muted">Опыт XP</span></div>
 <div class="stat"><strong id="coinCount">0</strong><span class="muted">EDU Coins</span></div>
 </div>
+
 <h2>Мои достижения</h2>
 <div id="achievements"></div>
+
 <h2>Имя ученика</h2>
 <input id="studentName" placeholder="Введи своё имя" maxlength="30">
 <button class="primary" style="margin-top:12px" onclick="saveName()">Сохранить имя</button>
+
 <h2>Аватар</h2>
 <div class="grid" id="avatarChoices"></div>
 </section>
@@ -130,6 +140,7 @@ input{background:#202a3d;color:white;border:1px solid #39445b;border-radius:10px
 </div>
 <p class="muted">Реальная оплата через Telegram Stars будет подключена отдельно через безопасную серверную обработку платежей.</p>
 </section>
+
 </div>
 
 <nav class="nav">
@@ -142,23 +153,34 @@ input{background:#202a3d;color:white;border:1px solid #39445b;border-radius:10px
 </nav>
 
 <script>
+/* НАСТРОЙКИ SUPABASE */
 const SUPABASE_URL = 'https://dnubpyozyntskbutnkvm.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_JIZ0uQJtAD8RZQr0noTm4w_0Ib23WBM';
+const SUPABASE_KEY = 'ВСТАВЬ_СЮДА_СВОЙ_PUBLIC_KEY';
 
-const supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const tg = window.Telegram.WebApp;
-tg.ready();
-tg.expand();
+/* ЗАПУСК TELEGRAM */
+const tg = window.Telegram?.WebApp;
+if(tg){
+  tg.ready();
+  tg.expand();
+  if(tg.themeParams?.bg_color){
+    document.body.style.backgroundColor=tg.themeParams.bg_color;
+  }
+}
 
-if(tg.themeParams.bg_color)document.body.style.backgroundColor=tg.themeParams.bg_color;
+/* ПОДКЛЮЧЕНИЕ БАЗЫ */
+let supabaseClient=null;
+if(window.supabase && SUPABASE_KEY !== 'ВСТАВЬ_СЮДА_СВОЙ_PUBLIC_KEY'){
+  supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+}
 
+/* ДАННЫЕ ПРИЛОЖЕНИЯ */
 const emojiByName={
-'Математика':'📐',
-'Психология':'🧠',
-'Финансы':'💰',
-'История':'🏛️',
-'Химия':'⚗️',
-'Английский язык':'🇬🇧'
+  'Математика':'📐',
+  'Психология':'🧠',
+  'Финансы':'💰',
+  'История':'🏛️',
+  'Химия':'⚗️',
+  'Английский язык':'🇬🇧'
 };
 
 let subjects=[];
@@ -166,291 +188,421 @@ let currentSubject=null;
 let currentCourse=null;
 let currentLesson=0;
 let selectedAnswer=-1;
-let completed=JSON.parse(localStorage.getItem('eduCompleted')||'[]');
+
+function readStorage(key,fallback){
+  try{
+    const value=localStorage.getItem(key);
+    return value===null?fallback:JSON.parse(value);
+  }catch(e){
+    return fallback;
+  }
+}
+
+let completed=readStorage('eduCompleted',[]);
 let xp=Number(localStorage.getItem('eduXP')||0);
 let coins=Number(localStorage.getItem('eduCoins')||0);
 let studentAvatar=localStorage.getItem('eduAvatar')||'👤';
 
-function showPage(id){
-document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-document.getElementById(id).classList.add('active');
-document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
-if(id==='profile')updateProfile();
-window.scrollTo(0,0);
+function saveStorage(key,value){
+  try{
+    localStorage.setItem(key,JSON.stringify(value));
+  }catch(e){
+    console.error('Ошибка сохранения:',e);
+  }
 }
 
-function renderSubjects(target){
-document.getElementById(target).innerHTML=subjects.map(s=>`
-<button class="subject" onclick="openSubject('${s.id}')">
-<span class="emoji">${s.emoji}</span>
-<strong>${escapeHtml(s.name)}</strong>
-<small>${escapeHtml(s.desc)}</small>
-</button>`).join('');
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const page=document.getElementById(id);
+  if(page)page.classList.add('active');
+
+  document.querySelectorAll('.nav button').forEach(b=>{
+    b.classList.toggle('active',b.dataset.page===id);
+  });
+
+  if(id==='profile')updateProfile();
+  window.scrollTo(0,0);
 }
 
 function escapeHtml(value){
-return String(value??'').replace(/[&<>"']/g,char=>({
-'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-}[char]));
+  return String(value??'').replace(/[&<>"']/g,char=>({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[char]));
+}
+
+function renderSubjects(target){
+  const element=document.getElementById(target);
+  if(!element)return;
+
+  if(!subjects.length){
+    element.innerHTML='';
+    return;
+  }
+
+  element.innerHTML=subjects.map(s=>`
+    <button class="subject" onclick="openSubject('${escapeHtml(s.id)}')">
+      <span class="emoji">${s.emoji}</span>
+      <strong>${escapeHtml(s.name)}</strong>
+      <small>${escapeHtml(s.desc)}</small>
+    </button>
+  `).join('');
 }
 
 function openSubject(id){
-currentSubject=subjects.find(s=>s.id===String(id));
-if(!currentSubject)return;
-document.getElementById('catalogTitle').textContent=currentSubject.emoji+' '+currentSubject.name;
-document.getElementById('catalogDescription').textContent=currentSubject.desc;
-document.getElementById('courseList').innerHTML=currentSubject.courses.map((c,i)=>{
-let grade=c.grade?` · ${c.grade} класс`: '';
-let exam=c.examType?` · ${c.examType}`:'';
-let done=c.lessons.filter(l=>completed.includes(String(l.id))).length;
-return `<div class="course">
-<span class="tag">${escapeHtml(c.level||'Обучение')}</span>
-<h3>${escapeHtml(c.title)}</h3>
-<p>${c.lessons.length} уроков${grade}${exam} · Пройдено: ${done}</p>
-<button class="primary" onclick="openCourse(${i})">Открыть курс →</button>
-</div>`;
-}).join('')||'<p>Пока нет доступных курсов.</p>';
-showPage('catalog');
+  currentSubject=subjects.find(s=>s.id===String(id));
+  if(!currentSubject)return;
+
+  document.getElementById('catalogTitle').textContent=
+    currentSubject.emoji+' '+currentSubject.name;
+  document.getElementById('catalogDescription').textContent=
+    currentSubject.desc;
+
+  document.getElementById('courseList').innerHTML=
+    currentSubject.courses.map((c,i)=>{
+      const grade=c.grade?` · ${c.grade} класс`:'';
+      const exam=c.examType?` · ${c.examType}`:'';
+      const done=c.lessons.filter(l=>completed.includes(String(l.id))).length;
+
+      return `
+        <div class="course">
+          <span class="tag">${escapeHtml(c.level||'Обучение')}</span>
+          <h3>${escapeHtml(c.title)}</h3>
+          <p>${c.lessons.length} уроков${grade}${exam} · Пройдено: ${done}</p>
+          <button class="primary" onclick="openCourse(${i})">Открыть курс →</button>
+        </div>
+      `;
+    }).join('')||'<p>Пока нет доступных курсов.</p>';
+
+  showPage('catalog');
 }
 
 function openCourse(i){
-currentCourse=currentSubject.courses[i];
-document.getElementById('courseTitle').textContent=currentCourse.title;
-document.getElementById('courseDescription').textContent=
-`${currentCourse.lessons.length} уроков · ${currentCourse.examType||'Образовательная программа'}${currentCourse.grade?' · '+currentCourse.grade+' класс':''}`;
-let done=currentCourse.lessons.filter(l=>completed.includes(String(l.id))).length;
-let percent=currentCourse.lessons.length?Math.round(done/currentCourse.lessons.length*100):0;
-document.getElementById('courseLessons').innerHTML=`
-<div class="course">
-<div class="muted">Прогресс курса: ${done} из ${currentCourse.lessons.length}</div>
-<div class="bar"><div style="width:${percent}%"></div></div>
-</div>`+
-currentCourse.lessons.map((lesson,index)=>{
-let isDone=completed.includes(String(lesson.id));
-return `<div class="course">
-<span class="tag">${isDone?'ПРОЙДЕН':'УРОК '+(index+1)}</span>
-<h3>${escapeHtml(lesson.title)}</h3>
-<button class="primary" onclick="openLessonFromList(${index})">${isDone?'Повторить урок':'Начать урок →'}</button>
-</div>`;
-}).join('');
-showPage('course');
+  if(!currentSubject)return;
+  currentCourse=currentSubject.courses[i];
+  if(!currentCourse)return;
+
+  document.getElementById('courseTitle').textContent=currentCourse.title;
+  document.getElementById('courseDescription').textContent=
+    `${currentCourse.lessons.length} уроков · ${currentCourse.examType||'Образовательная программа'}${currentCourse.grade?' · '+currentCourse.grade+' класс':''}`;
+
+  const done=currentCourse.lessons.filter(l=>completed.includes(String(l.id))).length;
+  const percent=currentCourse.lessons.length?
+    Math.round(done/currentCourse.lessons.length*100):0;
+
+  document.getElementById('courseLessons').innerHTML=`
+    <div class="course">
+      <div class="muted">Прогресс курса: ${done} из ${currentCourse.lessons.length}</div>
+      <div class="bar"><div style="width:${percent}%"></div></div>
+    </div>
+  `+currentCourse.lessons.map((lesson,index)=>{
+    const isDone=completed.includes(String(lesson.id));
+    return `
+      <div class="course">
+        <span class="tag">${isDone?'ПРОЙДЕН':'УРОК '+(index+1)}</span>
+        <h3>${escapeHtml(lesson.title)}</h3>
+        <button class="primary" onclick="openLessonFromList(${index})">${isDone?'Повторить урок':'Начать урок →'}</button>
+      </div>
+    `;
+  }).join('');
+
+  showPage('course');
 }
 
 function openLessonFromList(index){
-currentLesson=index;
-openLesson();
-showPage('lesson');
-}
-
-function getLessonKey(lesson){
-return String(lesson.id);
+  currentLesson=index;
+  openLesson();
+  showPage('lesson');
 }
 
 function openLesson(){
-let l=currentCourse.lessons[currentLesson];
-if(!l)return;
-selectedAnswer=-1;
-let key=getLessonKey(l);
-let isDone=completed.includes(key);
-let options=Array.isArray(l.options)?l.options:[];
-let hasQuiz=l.question&&options.length>0&&l.correctIndex!==null&&l.correctIndex!==undefined;
-let order=l.lesson_order||currentLesson+1;
+  if(!currentCourse)return;
+  const l=currentCourse.lessons[currentLesson];
+  if(!l)return;
 
-document.getElementById('lessonContent').innerHTML=`
-<span class="tag">УРОК ${currentLesson+1} ИЗ ${currentCourse.lessons.length}</span>
-<h1>${escapeHtml(l.title)}</h1>
-<div class="bar"><div style="width:${(currentLesson+1)/currentCourse.lessons.length*100}%"></div></div>
-<div class="lesson">
-<p>${escapeHtml(l.content).replace(/\n/g,'<br>')}</p>
-</div>
-${hasQuiz?`
-<h2>Проверка знаний</h2>
-<p>${escapeHtml(l.question)}</p>
-<div id="quiz">
-${options.map((option,i)=>`<button class="answer" onclick="checkAnswer(${i})">${escapeHtml(option)}</button>`).join('')}
-</div>
-<div id="quizResult" class="muted"></div>
-`:`
-<h2>Проверка знаний</h2>
-<p class="muted">Для этого урока тест пока не добавлен. Можно изучить материал и продолжить.</p>
-`}
-<button id="nextLesson" class="primary" style="margin-top:15px" onclick="finishLesson()" ${hasQuiz&&!isDone?'disabled':''}>${isDone?'Продолжить':'Завершить урок'}</button>
-`;
-if(isDone&&hasQuiz){
-document.getElementById('quizResult').textContent='Этот урок уже пройден. Можешь повторить материал.';
-document.querySelectorAll('#quiz .answer').forEach(b=>b.disabled=true);
-}
+  selectedAnswer=-1;
+  const key=String(l.id);
+  const isDone=completed.includes(key);
+  const options=Array.isArray(l.options)?l.options:[];
+  const hasQuiz=Boolean(l.question)&&options.length>0&&
+    l.correctIndex!==null&&l.correctIndex!==undefined;
+
+  document.getElementById('lessonContent').innerHTML=`
+    <span class="tag">УРОК ${currentLesson+1} ИЗ ${currentCourse.lessons.length}</span>
+    <h1>${escapeHtml(l.title)}</h1>
+    <div class="bar"><div style="width:${(currentLesson+1)/currentCourse.lessons.length*100}%"></div></div>
+    <div class="lesson">
+      <p>${escapeHtml(l.content).replace(/\n/g,'<br>')}</p>
+    </div>
+
+    ${hasQuiz?`
+      <h2>Проверка знаний</h2>
+      <p>${escapeHtml(l.question)}</p>
+      <div id="quiz">
+        ${options.map((option,i)=>`
+          <button class="answer" onclick="checkAnswer(${i})">${escapeHtml(option)}</button>
+        `).join('')}
+      </div>
+      <div id="quizResult" class="muted"></div>
+    `:`
+      <h2>Проверка знаний</h2>
+      <p class="muted">Для этого урока тест пока не добавлен. Можно изучить материал и продолжить.</p>
+    `}
+
+    <button id="nextLesson" class="primary" style="margin-top:15px"
+      onclick="finishLesson()" ${hasQuiz&&!isDone?'disabled':''}>
+      ${isDone?'Продолжить':'Завершить урок'}
+    </button>
+  `;
+
+  if(isDone&&hasQuiz){
+    document.getElementById('quizResult').textContent=
+      'Этот урок уже пройден. Можешь повторить материал.';
+    document.querySelectorAll('#quiz .answer').forEach(b=>b.disabled=true);
+  }
 }
 
 function checkAnswer(i){
-let l=currentCourse.lessons[currentLesson];
-let options=Array.isArray(l.options)?l.options:[];
-let correct=Number(l.correctIndex);
-if(currentCourse.name==='Математика' && currentCourse.grade==='9' && Number(l.lesson_order)===9)correct=1;
-document.querySelectorAll('#quiz .answer').forEach((b,n)=>{
-b.classList.toggle('selected',n===i);
-b.disabled=true;
-});
-let ok=i===correct;
-document.getElementById('quizResult').textContent=ok?
-'Верно! '+(l.explanation||'Отличная работа!'):
-'Ответ неверный. '+(l.explanation||'Повтори материал и попробуй ещё раз.');
-if(ok){
-document.getElementById('nextLesson').disabled=false;
-document.getElementById('nextLesson').textContent='Завершить урок';
-}else{
-document.getElementById('nextLesson').disabled=true;
-let retry=document.createElement('button');
-retry.className='secondary';
-retry.style.marginTop='12px';
-retry.textContent='Попробовать ещё раз';
-retry.onclick=()=>openLesson();
-document.getElementById('quizResult').appendChild(retry);
-}
+  const l=currentCourse?.lessons[currentLesson];
+  if(!l)return;
+
+  const correct=Number(l.correctIndex);
+
+  document.querySelectorAll('#quiz .answer').forEach((b,n)=>{
+    b.classList.toggle('selected',n===i);
+    b.disabled=true;
+  });
+
+  const ok=i===correct;
+  const result=document.getElementById('quizResult');
+
+  result.textContent=ok?
+    'Верно! '+(l.explanation||'Отличная работа!'):
+    'Ответ неверный. '+(l.explanation||'Повтори материал и попробуй ещё раз.');
+
+  if(ok){
+    document.getElementById('nextLesson').disabled=false;
+    document.getElementById('nextLesson').textContent='Завершить урок';
+  }else{
+    document.getElementById('nextLesson').disabled=true;
+
+    const retry=document.createElement('button');
+    retry.className='secondary';
+    retry.style.marginTop='12px';
+    retry.textContent='Попробовать ещё раз';
+    retry.onclick=()=>openLesson();
+    result.appendChild(retry);
+  }
 }
 
 function finishLesson(){
-let l=currentCourse.lessons[currentLesson];
-let key=getLessonKey(l);
-if(!completed.includes(key)){
-completed.push(key);
-localStorage.setItem('eduCompleted',JSON.stringify(completed));
-xp+=10;
-coins+=5;
-localStorage.setItem('eduXP',String(xp));
-localStorage.setItem('eduCoins',String(coins));
-}
-updateProfile();
-if(currentLesson<currentCourse.lessons.length-1){
-currentLesson++;
-openLesson();
-window.scrollTo(0,0);
-}else{
-alert('Курс завершён! Отличная работа.');
-openCourse(currentSubject.courses.indexOf(currentCourse));
-}
+  const l=currentCourse?.lessons[currentLesson];
+  if(!l)return;
+
+  const key=String(l.id);
+
+  if(!completed.includes(key)){
+    completed.push(key);
+    saveStorage('eduCompleted',completed);
+    xp+=10;
+    coins+=5;
+    localStorage.setItem('eduXP',String(xp));
+    localStorage.setItem('eduCoins',String(coins));
+  }
+
+  updateProfile();
+
+  if(currentLesson<currentCourse.lessons.length-1){
+    currentLesson++;
+    openLesson();
+    window.scrollTo(0,0);
+  }else{
+    alert('Курс завершён! Отличная работа.');
+    openCourse(currentSubject.courses.indexOf(currentCourse));
+  }
 }
 
 function updateProfile(){
-let allLessons=subjects.reduce((n,s)=>n+s.courses.reduce((a,c)=>a+c.lessons.length,0),0);
-let done=completed.length;
-document.getElementById('doneCount').textContent=done;
-document.getElementById('percentCount').textContent=(allLessons?Math.min(100,Math.round(done/allLessons*100)):0)+'%';
-document.getElementById('xpCount').textContent=xp;
-document.getElementById('coinCount').textContent=coins;
-let achievements=[];
-if(done>=1)achievements.push('🎓 Первый шаг — пройден первый урок');
-if(done>=5)achievements.push('📚 Любознательный — пройдено 5 уроков');
-if(done>=10)achievements.push('🏆 Упорство — пройдено 10 уроков');
-if(done>=40)achievements.push('🌟 Мастер курса — пройдено 40 уроков');
-document.getElementById('achievements').innerHTML=achievements.length?
-achievements.map(a=>`<div class="course">${a}</div>`).join(''):
-'<div class="course">🎓 Первый шаг<br><span class="muted">Пройди первый урок, чтобы получить достижение.</span></div>';
-document.getElementById('headerAvatar').textContent=studentAvatar;
-}
+  const allLessons=subjects.reduce((n,s)=>
+    n+s.courses.reduce((a,c)=>a+c.lessons.length,0),0);
 
-async function loadSubjectsFromSupabase(){
-try{
-const {data:subjectRows,error:subjectsError}=await supabaseClient
-.from('subjects').select('id,name,description').order('id');
-if(subjectsError)throw subjectsError;
+  const done=completed.length;
 
-const {data:courseRows,error:coursesError}=await supabaseClient
-.from('courses').select('id,subject_id,title,description,grade,exam_type').order('id');
-if(coursesError)throw coursesError;
+  document.getElementById('doneCount').textContent=done;
+  document.getElementById('percentCount').textContent=
+    (allLessons?Math.min(100,Math.round(done/allLessons*100)):0)+'%';
+  document.getElementById('xpCount').textContent=xp;
+  document.getElementById('coinCount').textContent=coins;
+  document.getElementById('headerAvatar').textContent=studentAvatar;
 
-const {data:lessonRows,error:lessonsError}=await supabaseClient
-.from('lessons').select('id,course_id,title,content,lesson_order,question,options,correct_index,explanation').order('lesson_order');
-if(lessonsError)throw lessonsError;
+  const name=localStorage.getItem('eduName')||'';
+  document.getElementById('profileGreeting').textContent=
+    name?'Привет, '+name+'! Это твой личный кабинет.':'Твой личный кабинет ученика.';
 
-subjects=subjectRows.map(s=>({
-id:String(s.id),
-name:s.name,
-emoji:emojiByName[s.name]||'📚',
-desc:s.description||'',
-courses:courseRows
-.filter(c=>String(c.subject_id)===String(s.id))
-.map(c=>({
-id:c.id,
-title:c.title,
-description:c.description||'',
-grade:c.grade,
-examType:c.exam_type,
-level:c.grade?`${c.grade} класс · ${c.exam_type||'Программа'}`:'Начальный',
-lessons:lessonRows
-.filter(l=>String(l.course_id)===String(c.id))
-.map(l=>({
-id:l.id,
-title:l.title,
-content:l.content||'',
-lesson_order:l.lesson_order,
-question:l.question||'',
-options:Array.isArray(l.options)?l.options:[],
-correctIndex:l.correct_index,
-explanation:l.explanation||''
-}))
-.sort((a,b)=>a.lesson_order-b.lesson_order)
-}))
-}));
+  const achievements=[];
+  if(done>=1)achievements.push('🎓 Первый шаг — пройден первый урок');
+  if(done>=5)achievements.push('📚 Любознательный — пройдено 5 уроков');
+  if(done>=10)achievements.push('🏆 Упорство — пройдено 10 уроков');
+  if(done>=40)achievements.push('🌟 Мастер курса — пройдено 40 уроков');
 
-renderSubjects('homeSubjects');
-renderSubjects('subjectList');
-updateProfile();
-renderContinue();
-}catch(error){
-console.error('Ошибка Supabase:',error);
-alert('Ошибка Supabase: ' + error.message);
+  document.getElementById('achievements').innerHTML=achievements.length?
+    achievements.map(a=>`<div class="course">${a}</div>`).join(''):
+    '<div class="course">🎓 Первый шаг<br><span class="muted">Пройди первый урок, чтобы получить достижение.</span></div>';
 }
 
 function renderContinue(){
-let next=null;
-for(const s of subjects){
-for(const c of s.courses){
-const l=c.lessons.find(x=>!completed.includes(String(x.id)));
-if(l){next={s,c,l};break;}
-}
-if(next)break;
-}
-document.getElementById('continueBox').innerHTML=next?
-`<div class="course">
-<h3>${escapeHtml(next.c.title)}</h3>
-<p>${escapeHtml(next.l.title)}</p>
-<button class="primary" onclick="continueLearning('${next.s.id}',${next.c.id},${next.l.id})">Продолжить →</button>
-</div>`:
-'<div class="course"><h3>Твой путь начинается здесь</h3><p>Выбери направление и пройди первый урок.</p><button class="primary" onclick="showPage(\'subjects\')">Выбрать курс</button></div>';
+  let next=null;
+
+  for(const s of subjects){
+    for(const c of s.courses){
+      const l=c.lessons.find(x=>!completed.includes(String(x.id)));
+      if(l){
+        next={s,c,l};
+        break;
+      }
+    }
+    if(next)break;
+  }
+
+  document.getElementById('continueBox').innerHTML=next?
+    `<div class="course">
+      <h3>${escapeHtml(next.c.title)}</h3>
+      <p>${escapeHtml(next.l.title)}</p>
+      <button class="primary" onclick="continueLearning('${next.s.id}',${next.c.id},${next.l.id})">Продолжить →</button>
+    </div>`:
+    '<div class="course"><h3>Твой путь начинается здесь</h3><p>Выбери направление и пройди первый урок.</p><button class="primary" onclick="showPage(\'subjects\')">Выбрать курс</button></div>';
 }
 
 function continueLearning(subjectId,courseId,lessonId){
-currentSubject=subjects.find(s=>s.id===subjectId);
-currentCourse=currentSubject.courses.find(c=>c.id===courseId);
-currentLesson=currentCourse.lessons.findIndex(l=>l.id===lessonId);
-openLesson();
-showPage('lesson');
+  currentSubject=subjects.find(s=>s.id===String(subjectId));
+  if(!currentSubject)return;
+
+  currentCourse=currentSubject.courses.find(c=>String(c.id)===String(courseId));
+  if(!currentCourse)return;
+
+  currentLesson=currentCourse.lessons.findIndex(l=>String(l.id)===String(lessonId));
+  if(currentLesson<0)return;
+
+  openLesson();
+  showPage('lesson');
 }
 
 function saveName(){
-let name=document.getElementById('studentName').value.trim();
-localStorage.setItem('eduName',name);
-alert('Имя сохранено!');
+  const name=document.getElementById('studentName').value.trim();
+  localStorage.setItem('eduName',name);
+  updateProfile();
+  alert('Имя сохранено!');
 }
 
 function renderAvatars(){
-let avatars=['👤','🧑‍🎓','👨‍💻','👩‍🔬','🦊','🐼','🐺','🚀'];
-document.getElementById('avatarChoices').innerHTML=avatars.map(a=>
-`<button class="subject" onclick="chooseAvatar('${a}')"><span class="emoji">${a}</span></button>`
-).join('');
+  const avatars=['👤','🧑‍🎓','👨‍💻','👩‍🔬','🦊','🐼','🐺','🚀'];
+
+  document.getElementById('avatarChoices').innerHTML=avatars.map(a=>
+    `<button class="subject" onclick="chooseAvatar('${a}')"><span class="emoji">${a}</span></button>`
+  ).join('');
 }
 
 function chooseAvatar(a){
-studentAvatar=a;
-localStorage.setItem('eduAvatar',a);
-updateProfile();
+  studentAvatar=a;
+  localStorage.setItem('eduAvatar',a);
+  updateProfile();
 }
 
-document.getElementById('studentName').value=localStorage.getItem('eduName')||'';
+/* ЗАГРУЗКА ДАННЫХ ИЗ SUPABASE */
+async function loadSubjectsFromSupabase(){
+  const status=document.getElementById('loadStatus');
+
+  try{
+    if(!window.supabase){
+      throw new Error('Не загрузилась библиотека Supabase.');
+    }
+
+    if(!supabaseClient){
+      throw new Error('Не указан публичный ключ Supabase.');
+    }
+
+    const {data:subjectRows,error:subjectsError}=await supabaseClient
+      .from('subjects')
+      .select('id,name,description')
+      .order('id');
+
+    if(subjectsError)throw subjectsError;
+
+    const {data:courseRows,error:coursesError}=await supabaseClient
+      .from('courses')
+      .select('id,subject_id,title,description,grade,exam_type')
+      .order('id');
+
+    if(coursesError)throw coursesError;
+
+    const {data:lessonRows,error:lessonsError}=await supabaseClient
+      .from('lessons')
+      .select('id,course_id,title,content,lesson_order,question,options,correct_index,explanation')
+      .order('lesson_order');
+
+    if(lessonsError)throw lessonsError;
+
+    subjects=(subjectRows||[]).map(s=>({
+      id:String(s.id),
+      name:s.name,
+      emoji:emojiByName[s.name]||'📚',
+      desc:s.description||'',
+      courses:(courseRows||[])
+        .filter(c=>String(c.subject_id)===String(s.id))
+        .map(c=>({
+          id:c.id,
+          title:c.title,
+          description:c.description||'',
+          grade:c.grade,
+          examType:c.exam_type,
+          level:c.grade?`${c.grade} класс · ${c.exam_type||'Программа'}`:'Начальный',
+          lessons:(lessonRows||[])
+            .filter(l=>String(l.course_id)===String(c.id))
+            .map(l=>({
+              id:l.id,
+              title:l.title,
+              content:l.content||'',
+              lesson_order:l.lesson_order,
+              question:l.question||'',
+              options:Array.isArray(l.options)?l.options:[],
+              correctIndex:l.correct_index,
+              explanation:l.explanation||''
+            }))
+            .sort((a,b)=>a.lesson_order-b.lesson_order)
+        }))
+    }));
+
+    renderSubjects('homeSubjects');
+    renderSubjects('subjectList');
+    renderContinue();
+    updateProfile();
+
+    status.textContent=subjects.length?
+      'Образовательная библиотека загружена. Выбирай направление.':
+      'В базе пока нет направлений обучения.';
+
+  }catch(error){
+    console.error('Ошибка Supabase:',error);
+    status.textContent='Не удалось загрузить курсы: '+(error.message||'неизвестная ошибка');
+    document.getElementById('homeSubjects').innerHTML='';
+    document.getElementById('continueBox').innerHTML=
+      '<div class="course"><p>Библиотека временно недоступна. Попробуй обновить приложение позже.</p></div>';
+  }
+}
+
+/* ПЕРВИЧНЫЙ ЗАПУСК */
+document.getElementById('studentName').value=
+  localStorage.getItem('eduName')||'';
+
 renderAvatars();
 updateProfile();
+renderContinue();
 loadSubjectsFromSupabase();
+
 </script>
 </body>
 </html>
+
