@@ -201,6 +201,8 @@ function openLesson(){
   openLesson();
   showPage('lesson');
 }
+
+function openLesson(){
 let l=currentCourse.lessons[currentLesson];
 let key=currentSubject.id+'-'+currentCourse.title+'-'+currentLesson;
 document.getElementById('lessonContent').innerHTML=`
