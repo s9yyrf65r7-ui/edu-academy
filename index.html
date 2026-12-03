@@ -203,7 +203,6 @@ input{width:100%;background:#17242e;border:1px solid #3a4c59;padding:13px;border
 <section id="profile" class="page">
 <div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div>
 <h1>Мой профиль</h1>
-
 <div class="card premium-hero">
 <div class="eyebrow gold">EDU PREMIUM</div>
 <h2 style="margin:10px 0">Больше возможностей для обучения</h2>
@@ -216,7 +215,6 @@ input{width:100%;background:#17242e;border:1px solid #3a4c59;padding:13px;border
 <button class="primary" style="width:100%" onclick="showPage('premium')">Посмотреть тарифы →</button>
 <p class="muted" id="premiumStatus">Статус: бесплатный аккаунт</p>
 </div>
-
 <div class="card">
 <div class="cardrow">
 <div><strong id="profileName">Ученик EDU</strong><p class="muted" id="level">Уровень 1</p></div>
@@ -241,13 +239,11 @@ input{width:100%;background:#17242e;border:1px solid #3a4c59;padding:13px;border
 <h1>Учись без ограничений</h1>
 <p>Выбери подходящий период доступа к расширенным возможностям EDU Academy.</p>
 <div class="card premium-hero">
-  <div class="eyebrow gold">ПОДАРОК НОВЫМ УЧЕНИКАМ</div>
-  <h2 style="margin:12px 0">7 дней Premium бесплатно</h2>
-  <p>Попробуй все возможности EDU Academy без оплаты.</p>
-  <button class="primary" style="width:100%" onclick="activatePremiumTrial()">
-    Активировать бесплатно →
-  </button>
-  <p class="muted" id="trialMessage">Доступ предоставляется один раз.</p>
+<div class="eyebrow gold">ПОДАРОК НОВЫМ УЧЕНИКАМ</div>
+<h2 style="margin:12px 0">7 дней Premium бесплатно</h2>
+<p>Попробуй все возможности EDU Academy без оплаты.</p>
+<button class="primary" id="trialButton" style="width:100%" onclick="activatePremiumTrial()">Активировать бесплатно →</button>
+<p class="muted" id="trialMessage">Доступ предоставляется один раз.</p>
 </div>
 <div class="card">
 <div class="cardrow">
@@ -256,15 +252,13 @@ input{width:100%;background:#17242e;border:1px solid #3a4c59;padding:13px;border
 </div>
 <button class="secondary" style="width:100%;margin-top:15px" onclick="buyPremium('week')">Купить на 7 дней</button>
 </div>
-
 <div class="card premium-card">
 <div class="cardrow">
-<div><span class="tag">30 ДНЕЙ</span><h2 style="margin:12px 0 4px">Месяц</h2><span class="muted">Автоматическое продление</span></div>
+<div><span class="tag">30 ДНЕЙ</span><h2 style="margin:12px 0 4px">Месяц</h2><span class="muted">30 дней доступа</span></div>
 <strong class="premium-price">300 ⭐</strong>
 </div>
 <button class="primary" style="width:100%;margin-top:15px" onclick="buyPremium('month')">Подключить Premium</button>
 </div>
-
 <div class="card">
 <div class="cardrow">
 <div><span class="tag">365 ДНЕЙ</span><h2 style="margin:12px 0 4px">Год</h2><span class="muted">Доступ на целый год</span></div>
@@ -272,9 +266,8 @@ input{width:100%;background:#17242e;border:1px solid #3a4c59;padding:13px;border
 </div>
 <button class="secondary" style="width:100%;margin-top:15px" onclick="buyPremium('year')">Купить на год</button>
 </div>
-
 <div class="notice">
-Оплата проводится через Telegram Stars. Месячная подписка рассчитана на период 30 дней. Недельный и годовой тарифы — разовая покупка на выбранный срок.
+Оплата проводится через Telegram Stars. Недельный, месячный и годовой тарифы — разовая покупка на выбранный срок. Автоматическое продление пока не подключено.
 </div>
 <p class="muted" id="premiumMessage">После подтверждения оплаты сервер активирует Premium.</p>
 </section>
@@ -302,25 +295,22 @@ input{width:100%;background:#17242e;border:1px solid #3a4c59;padding:13px;border
 </div></nav>
 
 <script>
-/* =========================================
-   CONFIG
-========================================= */
-const SUPABASE_URL = 'https://ngxdtcohegesuzccoffm.supabase.co';
+/* CONFIG */
+const SUPABASE_URL='https://ngxdtcohegesuzccoffm.supabase.co';
+const SUPABASE_KEY='sb_publishable_JIZ0uQJtAD8RZQr0noTm4w_0Ib23WBM';
 
-// ВСТАВЬ СВОЙ ПУБЛИЧНЫЙ КЛЮЧ МЕЖДУ КАВЫЧКАМИ:
-const SUPABASE_KEY = 'sb_publishable_JIZ0uQJtAD8RZQr0noTm4w_0Ib23WBM';
-
-let supabaseClient = null;
-if(window.supabase && SUPABASE_KEY !== 'YOUR_PUBLIC_ANON_OR_PUBLISHABLE_KEY'){
-  supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let supabaseClient=null;
+if(window.supabase && SUPABASE_KEY){
+  supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 }
 
-const tg = window.Telegram?.WebApp;
-if(tg){tg.ready();tg.expand();}
+const tg=window.Telegram?.WebApp;
+if(tg){
+  tg.ready();
+  tg.expand();
+}
 
-/* =========================================
-   STATE
-========================================= */
+/* STATE */
 let courses=[];
 let currentCourse=null;
 let currentLesson=null;
@@ -334,49 +324,62 @@ let studentName=localStorage.getItem('edu_name')||'Ученик EDU';
 let streak=Number(localStorage.getItem('edu_streak')||0);
 let lastVisit=localStorage.getItem('edu_last_visit')||'';
 
-/* =========================================
-   NAVIGATION
-========================================= */
+/* NAVIGATION */
 function showPage(page){
   document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
   document.getElementById(page)?.classList.add('active');
+
   document.querySelectorAll('.nav button').forEach(btn=>{
     btn.classList.toggle('active',btn.dataset.page===page);
   });
+
   window.scrollTo({top:0,behavior:'smooth'});
   renderStats();
+
+  if(page==='premium') checkPremiumStatus();
 }
 
-/* =========================================
-   STREAK
-========================================= */
+/* STREAK */
 function updateStreak(){
   const today=new Date().toLocaleDateString('en-CA');
+
   if(lastVisit!==today){
     if(lastVisit){
       const previous=new Date(lastVisit+'T00:00:00');
       const current=new Date(today+'T00:00:00');
       const difference=Math.round((current-previous)/86400000);
       streak=difference===1?streak+1:1;
-    }else{streak=1;}
+    }else{
+      streak=1;
+    }
+
     lastVisit=today;
     localStorage.setItem('edu_streak',streak);
     localStorage.setItem('edu_last_visit',lastVisit);
   }
 }
 
-/* =========================================
-   STATS
-========================================= */
+/* STATS */
 function renderStats(){
   const totalDone=completedLessons.length;
-  ['streak','profileStreak'].forEach(id=>document.getElementById(id).textContent=streak);
-  ['xp','profileXP'].forEach(id=>document.getElementById(id).textContent=xp);
-  ['done','profileDone'].forEach(id=>document.getElementById(id).textContent=totalDone);
+
+  ['streak','profileStreak'].forEach(id=>{
+    document.getElementById(id).textContent=streak;
+  });
+
+  ['xp','profileXP'].forEach(id=>{
+    document.getElementById(id).textContent=xp;
+  });
+
+  ['done','profileDone'].forEach(id=>{
+    document.getElementById(id).textContent=totalDone;
+  });
+
   document.getElementById('level').textContent='Уровень '+(Math.floor(xp/100)+1);
 
   const total=courses.reduce((sum,c)=>sum+Number(c.lesson_count||0),0);
   const percent=total?Math.min(100,Math.round(totalDone/total*100)):0;
+
   document.getElementById('progressLabel').textContent=percent+'%';
   document.getElementById('progressBar').style.width=percent+'%';
   document.getElementById('progressSub').textContent=totalDone+' завершённых уроков';
@@ -387,59 +390,66 @@ function renderStats(){
     <div class="card"><strong>▲ Опыт</strong><p class="muted">${xp} заработанных XP</p></div>`;
 }
 
-/* =========================================
-   SUPABASE COURSES
-========================================= */
+/* SUPABASE COURSES */
 async function loadCourses(){
   if(!supabaseClient){
     document.getElementById('examCourses').innerHTML='<div class="notice">Supabase не подключён. Проверь публичный ключ в коде.</div>';
     renderLanguageCourses();
     return;
   }
+
   try{
     const {data,error}=await supabaseClient.from('courses')
       .select('id,title,description,grade,exam_type,subjects(name)').order('id');
-    if(error)throw error;
+
+    if(error) throw error;
+
     courses=data||[];
 
     const {data:lessons,error:lessonError}=await supabaseClient.from('lessons').select('course_id');
-    if(lessonError)throw lessonError;
+    if(lessonError) throw lessonError;
 
     courses.forEach(course=>{
       course.lesson_count=(lessons||[]).filter(l=>l.course_id===course.id).length;
     });
+
     renderExamCourses();
     renderLanguageCourses();
     renderStats();
+
   }catch(error){
     console.error(error);
     document.getElementById('examCourses').innerHTML='<div class="notice">Не удалось загрузить курсы. Проверь доступ Supabase.</div>';
   }
 }
 
-/* =========================================
-   EXAMS
-========================================= */
+/* EXAMS */
 function openExam(type){
   examType=type;
   document.getElementById('examTitle').textContent='Подготовка к '+type;
   document.getElementById('examEyebrow').textContent='ПРОГРАММА '+type;
-  document.getElementById('examDescription').textContent=type==='ОГЭ'?'Системная подготовка к экзамену за 9 класс.':'Системная подготовка к экзамену за 11 класс.';
+  document.getElementById('examDescription').textContent=
+    type==='ОГЭ'?'Системная подготовка к экзамену за 9 класс.':'Системная подготовка к экзамену за 11 класс.';
+
   renderExamCourses();
   showPage('exam');
 }
 
 function renderExamCourses(){
   const filtered=courses.filter(c=>c.exam_type===examType);
+
   filtered.sort((a,b)=>{
     const order=['Математика','Русский язык'];
     return order.indexOf(a.subjects?.name)-order.indexOf(b.subjects?.name);
   });
+
   const container=document.getElementById('examCourses');
+
   if(!filtered.length){
     container.innerHTML='<div class="notice">Курсы пока не найдены. Проверь, что SQL-скрипт успешно выполнился.</div>';
     return;
   }
+
   container.innerHTML=filtered.map(course=>`
     <div class="card"><div class="course-row">
       <div class="course-icon">${course.subjects?.name==='Математика'?'∑':'А'}</div>
@@ -448,22 +458,27 @@ function renderExamCourses(){
     </div></div>`).join('');
 }
 
-/* =========================================
-   COURSE
-========================================= */
+/* COURSE */
 async function openCourse(id){
   currentCourse=courses.find(c=>String(c.id)===String(id));
   if(!currentCourse)return;
+
   document.getElementById('courseTitle').textContent=currentCourse.title;
   document.getElementById('courseDescription').textContent=currentCourse.description||'Учебная программа EDU Academy';
   document.getElementById('courseEyebrow').textContent=currentCourse.exam_type+' · '+currentCourse.grade+' класс';
   document.getElementById('lessonList').innerHTML='<div class="notice">Загружаем учебный план...</div>';
+
   showPage('course');
+
   try{
-    const {data,error}=await supabaseClient.from('lessons').select('*').eq('course_id',currentCourse.id).order('lesson_order');
+    const {data,error}=await supabaseClient.from('lessons')
+      .select('*').eq('course_id',currentCourse.id).order('lesson_order');
+
     if(error)throw error;
+
     currentCourse.lessons=data||[];
     renderLessons();
+
   }catch(error){
     console.error(error);
     document.getElementById('lessonList').innerHTML='<div class="notice">Ошибка загрузки уроков.</div>';
@@ -474,11 +489,14 @@ function renderLessons(){
   const lessons=currentCourse.lessons||[];
   const completed=lessons.filter(l=>completedLessons.includes(String(l.id))).length;
   const percent=lessons.length?Math.round(completed/lessons.length*100):0;
+
   document.getElementById('courseProgress').textContent=percent+'%';
   document.getElementById('courseBar').style.width=percent+'%';
   document.getElementById('courseCount').textContent=completed+' из '+lessons.length+' уроков завершено';
+
   document.getElementById('lessonList').innerHTML=lessons.map((lesson,index)=>{
     const done=completedLessons.includes(String(lesson.id));
+
     return `<button class="lesson-item ${done?'done':''}" onclick="openLesson(${index})">
       <div class="lesson-num">${done?'✓':index+1}</div>
       <div class="lesson-info"><strong>${escapeHTML(lesson.title)}</strong><small>${done?'Завершено':'Учебный модуль'}</small></div><span>→</span>
@@ -486,48 +504,64 @@ function renderLessons(){
   }).join('');
 }
 
-/* =========================================
-   LESSON
-========================================= */
+/* LESSON */
 function openLesson(index){
   const lessons=currentCourse?.lessons||[];
   currentLesson=lessons[index];
   if(!currentLesson)return;
+
   selectedAnswer=null;
   answerChecked=false;
+
   document.getElementById('lessonTitle').textContent=currentLesson.title;
   document.getElementById('lessonEyebrow').textContent='МОДУЛЬ '+(index+1);
   document.getElementById('lessonTheory').innerHTML='<p>'+escapeHTML(currentLesson.content||'Материал урока скоро появится.')+'</p>';
   document.getElementById('quizQuestion').textContent=currentLesson.question||'Вопрос пока отсутствует.';
+
   const options=Array.isArray(currentLesson.options)?currentLesson.options:[];
+
   document.getElementById('quizOptions').innerHTML=options.map((option,i)=>`
     <button class="quiz-option" onclick="selectAnswer(${i})">${String.fromCharCode(65+i)}. ${escapeHTML(option)}</button>`).join('');
+
   document.getElementById('quizFeedback').innerHTML='';
   document.getElementById('checkButton').style.display='block';
   document.getElementById('nextButton').style.display='none';
+
   showPage('lesson');
 }
 
 function selectAnswer(index){
   if(answerChecked)return;
+
   selectedAnswer=index;
-  document.querySelectorAll('.quiz-option').forEach((button,i)=>button.classList.toggle('selected',i===index));
+
+  document.querySelectorAll('.quiz-option').forEach((button,i)=>{
+    button.classList.toggle('selected',i===index);
+  });
 }
 
 function checkAnswer(){
-  if(selectedAnswer===null){alert('Сначала выбери ответ.');return;}
+  if(selectedAnswer===null){
+    alert('Сначала выбери ответ.');
+    return;
+  }
+
   const correct=Number(currentLesson.correct_index);
+
   document.querySelectorAll('.quiz-option').forEach((button,index)=>{
     if(index===correct)button.classList.add('correct');
     else if(index===selectedAnswer)button.classList.add('wrong');
   });
+
   const isCorrect=selectedAnswer===correct;
   answerChecked=true;
+
   document.getElementById('quizFeedback').innerHTML=`
     <div class="feedback ${isCorrect?'good':'bad'}">
       <strong>${isCorrect?'Верно!':'Пока неверно'}</strong>
       <p>${escapeHTML(currentLesson.explanation||'')}</p>
     </div>`;
+
   document.getElementById('nextButton').textContent=isCorrect?'Завершить урок →':'Повторить вопрос';
   document.getElementById('nextButton').style.display='block';
   document.getElementById('checkButton').style.display='none';
@@ -535,25 +569,28 @@ function checkAnswer(){
 
 function completeLesson(){
   if(!answerChecked)return;
+
   if(selectedAnswer!==Number(currentLesson.correct_index)){
     openLesson(currentCourse.lessons.findIndex(l=>l.id===currentLesson.id));
     return;
   }
+
   const id=String(currentLesson.id);
+
   if(!completedLessons.includes(id)){
     completedLessons.push(id);
     xp+=10;
+
     localStorage.setItem('edu_completed',JSON.stringify(completedLessons));
     localStorage.setItem('edu_xp',xp);
   }
+
   renderStats();
   renderLessons();
   showPage('course');
 }
 
-/* =========================================
-   LANGUAGES
-========================================= */
+/* LANGUAGES */
 const languagePrograms=[
 {name:'Английский',level:'A1 — B2',description:'Грамматика, словарь, разговорная практика',symbol:'EN'},
 {name:'Немецкий',level:'A1 — B2',description:'Базовые конструкции и уверенное общение',symbol:'DE'},
@@ -568,86 +605,165 @@ function renderLanguageCourses(){
     </div><p class="muted">В разработке</p></div>`).join('');
 }
 
-/* =========================================
-   PROFILE
-========================================= */
+/* PROFILE */
 function saveProfile(){
   const value=document.getElementById('studentName').value.trim();
-  if(!value){alert('Введи имя.');return;}
+
+  if(!value){
+    alert('Введи имя.');
+    return;
+  }
+
   studentName=value;
   localStorage.setItem('edu_name',studentName);
   updateProfile();
 }
+
 function updateProfile(){
   document.getElementById('profileName').textContent=studentName;
   document.getElementById('studentName').value=studentName;
 }
 
-/* =========================================
-   PREMIUM — TELEGRAM STARS
-========================================= */
-
-/* =========================================
-   PREMIUM — TELEGRAM STARS
-========================================= */
-async function checkPremiumStatus(){
-  const status=document.getElementById('premiumStatus');
-  const message=document.getElementById('premiumMessage');
-  const trialMessage=document.getElementById('trialMessage');
-
-  if(!tg || !tg.initData || !supabaseClient) return;
-
-  try{
-    const {data,error}=await supabaseClient.functions.invoke(
-      'smart-handler',
-      {
-        body:{
-          action:'status',
-          initData:tg.initData
-        }
-      }
-    );
-
-    if(error) throw error;
-    if(!data?.success) throw new Error('Status unavailable');
-
-    if(data.active){
-      status.textContent='Статус: Premium активен';
-      message.textContent='Доступ действует до '+
-        new Date(data.expires_at).toLocaleString('ru-RU');
-    }else{
-      status.textContent='Статус: бесплатный аккаунт';
-      message.textContent='Активной подписки нет.';
-
-      if(data.trial_used && trialMessage){
-        trialMessage.textContent='Ты уже использовал бесплатный период.';
-      }
-    }
-  }catch(error){
-    console.error('Premium status error:',error);
-    message.textContent='Не удалось проверить статус Premium.';
-  }
-}
-
+/* PREMIUM PLANS */
 const premiumPlans={
   week:{title:'EDU Premium — 7 дней',price:60},
   month:{title:'EDU Premium — 30 дней',price:300},
   year:{title:'EDU Premium — 365 дней',price:3000}
 };
 
+/* PREMIUM TRIAL */
+async function activatePremiumTrial(){
+  const button=document.getElementById('trialButton');
+  const message=document.getElementById('trialMessage');
 
-/* =========================================
-   HELPERS
-========================================= */
+  if(!tg || !tg.initData){
+    message.textContent='Открой приложение через Telegram, чтобы активировать пробный период.';
+    return;
+  }
+
+  if(!supabaseClient){
+    message.textContent='Не удалось подключиться к серверу.';
+    return;
+  }
+
+  button.disabled=true;
+  button.textContent='Активируем...';
+  message.textContent='Проверяем возможность активации...';
+
+  try{
+    const {data,error}=await supabaseClient.functions.invoke('smart-handler',{
+      body:{
+        action:'trial',
+        initData:tg.initData
+      }
+    });
+
+    if(error)throw error;
+    if(!data?.success)throw new Error(data?.error||'Не удалось активировать пробный период');
+
+    message.textContent='Пробный Premium активирован на 7 дней!';
+    button.textContent='Premium активирован';
+
+    await checkPremiumStatus();
+
+  }catch(error){
+    console.error('Trial activation error:',error);
+    message.textContent=error.message||'Ошибка активации. Попробуй позже.';
+    button.disabled=false;
+    button.textContent='Попробовать ещё раз';
+  }
+}
+
+/* PREMIUM STATUS */
+async function checkPremiumStatus(){
+  const status=document.getElementById('premiumStatus');
+  const message=document.getElementById('premiumMessage');
+  const trialMessage=document.getElementById('trialMessage');
+  const button=document.getElementById('trialButton');
+
+  if(!tg || !tg.initData || !supabaseClient){
+    if(message)message.textContent='Открой приложение через Telegram для проверки Premium.';
+    return;
+  }
+
+  try{
+    const {data,error}=await supabaseClient.functions.invoke('smart-handler',{
+      body:{
+        action:'status',
+        initData:tg.initData
+      }
+    });
+
+    if(error)throw error;
+    if(!data?.success)throw new Error('Не удалось получить статус');
+
+    if(data.active){
+      if(status)status.textContent='Статус: Premium активен';
+
+      if(message){
+        message.textContent='Доступ действует до '+new Date(data.expires_at).toLocaleString('ru-RU');
+      }
+
+      if(button){
+        button.disabled=true;
+        button.textContent='Premium уже активен';
+      }
+
+    }else{
+      if(status)status.textContent='Статус: бесплатный аккаунт';
+      if(message)message.textContent='Активной подписки нет.';
+
+      if(data.trial_used){
+        if(trialMessage)trialMessage.textContent='Ты уже использовал бесплатный период.';
+        if(button){
+          button.disabled=true;
+          button.textContent='Пробный период использован';
+        }
+      }
+    }
+
+  }catch(error){
+    console.error('Premium status error:',error);
+    if(message)message.textContent='Не удалось проверить статус Premium.';
+  }
+}
+
+/* PREMIUM PAYMENT */
+async function buyPremium(plan){
+  const message=document.getElementById('premiumMessage');
+
+  if(!premiumPlans[plan]){
+    message.textContent='Неизвестный тариф.';
+    return;
+  }
+
+  if(!tg || !tg.initData){
+    message.textContent='Открой приложение через Telegram для оплаты.';
+    return;
+  }
+
+  /*
+    ВАЖНО:
+    Для настоящей оплаты сервер smart-handler должен поддерживать
+    action: create_invoice и возвращать invoice_link.
+    Пока эта серверная функция не добавлена, оплата не запускается.
+  */
+
+  message.textContent='Оплата Stars ещё не подключена на сервере. Следующий шаг — настроить создание счёта и подтверждение платежа.';
+}
+
+/* HELPERS */
 function escapeHTML(value){
   return String(value??'').replace(/[&<>"']/g,char=>({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
   })[char]);
 }
 
-/* =========================================
-   START
-========================================= */
+/* START */
 async function initApp(){
   updateStreak();
   updateProfile();
@@ -656,8 +772,10 @@ async function initApp(){
   await loadCourses();
   await checkPremiumStatus();
 }
+
 initApp();
 </script>
 </body>
 </html>
+
 
