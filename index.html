@@ -590,9 +590,6 @@ function updateProfile(){
 /* =========================================
    PREMIUM — TELEGRAM STARS
 ========================================= */
-
-
-
 async function checkPremiumStatus(){
   const status=document.getElementById('premiumStatus');
   const message=document.getElementById('premiumMessage');
@@ -612,7 +609,6 @@ async function checkPremiumStatus(){
     );
 
     if(error) throw error;
-
     if(!data?.success) throw new Error('Status unavailable');
 
     if(data.active){
