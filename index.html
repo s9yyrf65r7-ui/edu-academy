@@ -399,8 +399,7 @@ updateProfile();
 renderContinue();
 }catch(error){
 console.error('Ошибка Supabase:',error);
-alert('Не удалось загрузить курсы. Проверь публичный ключ и политики доступа Supabase.');
-}
+alert('Ошибка Supabase: ' + error.message);
 }
 
 function renderContinue(){
