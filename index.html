@@ -138,3 +138,606 @@ input{width:100%;background:#17242e;border:1px solid #3a4c59;padding:13px;border
 <button data-page="ai" onclick="showPage('ai')"><b>✧</b>EDU AI</button>
 <button data-page="profile" onclick="showPage('profile')"><b>◉</b>Профиль</button>
 </div></nav>
+
+<script>
+/* =========================================
+   EDU ACADEMY — CONFIG
+========================================= */
+
+const SUPABASE_URL = 'https://ngxdtcohegesuzccoffm.supabase.co';
+
+// Вставь сюда свой публичный Supabase publishable/anon key
+const SUPABASE_KEY = 'YOUR_PUBLIC_ANON_OR_PUBLISHABLE_KEY';
+
+let supabaseClient = null;
+
+if (window.supabase && SUPABASE_KEY !== 'YOUR_PUBLIC_ANON_OR_PUBLISHABLE_KEY') {
+  supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+}
+
+const tg = window.Telegram?.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
+
+/* =========================================
+   STATE
+========================================= */
+
+let courses = [];
+let currentCourse = null;
+let currentLesson = null;
+let selectedAnswer = null;
+let answerChecked = false;
+
+let completedLessons = JSON.parse(
+  localStorage.getItem('edu_completed') || '[]'
+);
+
+let xp = Number(localStorage.getItem('edu_xp') || 0);
+let studentName = localStorage.getItem('edu_name') || 'Ученик EDU';
+
+let streak = Number(localStorage.getItem('edu_streak') || 0);
+let lastVisit = localStorage.getItem('edu_last_visit') || '';
+
+let examType = 'ОГЭ';
+
+/* =========================================
+   NAVIGATION
+========================================= */
+
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(el => {
+    el.classList.remove('active');
+  });
+
+  const target = document.getElementById(page);
+
+  if (target) {
+    target.classList.add('active');
+  }
+
+  document.querySelectorAll('.nav button').forEach(btn => {
+    btn.classList.toggle(
+      'active',
+      btn.dataset.page === page
+    );
+  });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  renderStats();
+}
+
+/* =========================================
+   STREAK
+========================================= */
+
+function updateStreak() {
+  const today = new Date().toISOString().slice(0, 10);
+
+  if (lastVisit !== today) {
+    if (lastVisit) {
+      const previous = new Date(lastVisit + 'T00:00:00');
+      const current = new Date(today + 'T00:00:00');
+
+      const difference = Math.round(
+        (current - previous) / 86400000
+      );
+
+      if (difference === 1) {
+        streak++;
+      } else {
+        streak = 1;
+      }
+    } else {
+      streak = 1;
+    }
+
+    lastVisit = today;
+
+    localStorage.setItem('edu_streak', streak);
+    localStorage.setItem('edu_last_visit', lastVisit);
+  }
+}
+
+/* =========================================
+   STATISTICS
+========================================= */
+
+function renderStats() {
+  const totalDone = completedLessons.length;
+
+  document.getElementById('streak').textContent = streak;
+  document.getElementById('xp').textContent = xp;
+  document.getElementById('done').textContent = totalDone;
+
+  document.getElementById('profileXP').textContent = xp;
+  document.getElementById('profileDone').textContent = totalDone;
+  document.getElementById('profileStreak').textContent = streak;
+
+  document.getElementById('level').textContent =
+    'Уровень ' + (Math.floor(xp / 100) + 1);
+
+  const total = courses.reduce(
+    (sum, course) => sum + Number(course.lesson_count || 0),
+    0
+  );
+
+  const percent = total
+    ? Math.min(100, Math.round(totalDone / total * 100))
+    : 0;
+
+  document.getElementById('progressLabel').textContent =
+    percent + '%';
+
+  document.getElementById('progressBar').style.width =
+    percent + '%';
+
+  document.getElementById('progressSub').textContent =
+    totalDone + ' завершённых уроков';
+
+  document.getElementById('achievements').innerHTML = `
+    <div class="card achievement">
+      <div class="medal">◆</div>
+      <div><strong>Первый шаг</strong><div class="muted">Начни обучение</div></div>
+    </div>
+    <div class="card achievement">
+      <div class="medal">★</div>
+      <div><strong>Практика</strong><div class="muted">${totalDone} завершённых уроков</div></div>
+    </div>
+    <div class="card achievement">
+      <div class="medal">▲</div>
+      <div><strong>Опыт</strong><div class="muted">${xp} заработанных XP</div></div>
+    </div>
+  `;
+}
+
+/* =========================================
+   SUPABASE
+========================================= */
+
+async function loadCourses() {
+  if (!supabaseClient) {
+    document.getElementById('examCourses').innerHTML =
+      '<div class="notice">Supabase пока не подключён. Проверь публичный ключ в настройках приложения.</div>';
+
+    document.getElementById('languageCourses').innerHTML =
+      '<div class="notice">Для загрузки программ необходимо подключить Supabase.</div>';
+
+    return;
+  }
+
+  try {
+    const { data, error } = await supabaseClient
+      .from('courses')
+      .select('id,title,description,grade,exam_type,subjects(name)')
+      .order('id');
+
+    if (error) throw error;
+
+    courses = data || [];
+
+    const { data: lessons, error: lessonError } =
+      await supabaseClient
+        .from('lessons')
+        .select('course_id');
+
+    if (lessonError) throw lessonError;
+
+    courses.forEach(course => {
+      course.lesson_count = lessons.filter(
+        lesson => lesson.course_id === course.id
+      ).length;
+    });
+
+    renderExamCourses();
+    renderLanguageCourses();
+    renderStats();
+
+  } catch (error) {
+    console.error('Ошибка загрузки:', error);
+
+    document.getElementById('examCourses').innerHTML =
+      '<div class="notice">Не удалось загрузить курсы. Проверь доступ Supabase и структуру таблиц.</div>';
+  }
+}
+
+/* =========================================
+   EXAMS
+========================================= */
+
+function openExam(type) {
+  examType = type;
+
+  document.getElementById('examTitle').textContent =
+    'Подготовка к ' + type;
+
+  document.getElementById('examEyebrow').textContent =
+    'ПРОГРАММА ' + type;
+
+  document.getElementById('examDescription').textContent =
+    type === 'ОГЭ'
+      ? 'Системная подготовка к экзамену за 9 класс.'
+      : 'Системная подготовка к экзамену за 11 класс.';
+
+  renderExamCourses();
+  showPage('exam');
+}
+
+function renderExamCourses() {
+  const filtered = courses.filter(
+    course => course.exam_type === examType
+  );
+
+  filtered.sort((a, b) => {
+    const order = ['Математика', 'Русский язык'];
+
+    const aIndex = order.indexOf(a.subjects?.name);
+    const bIndex = order.indexOf(b.subjects?.name);
+
+    return aIndex - bIndex;
+  });
+
+  const container = document.getElementById('examCourses');
+
+  if (!filtered.length) {
+    container.innerHTML =
+      '<div class="notice">Курсы пока не найдены. Проверь, что SQL-скрипт успешно выполнился.</div>';
+    return;
+  }
+
+  container.innerHTML = filtered.map(course => `
+    <div class="card">
+      <div class="course-row">
+        <div class="course-icon">
+          ${course.subjects?.name === 'Математика' ? '∑' : 'А'}
+        </div>
+        <div class="course-meta">
+          <strong>${escapeHTML(course.subjects?.name || course.title)}</strong>
+          <p>${course.lesson_count || 0} уроков</p>
+        </div>
+        <button class="secondary" onclick="openCourse('${course.id}')">
+          Открыть
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* =========================================
+   COURSE
+========================================= */
+
+async function openCourse(id) {
+  currentCourse = courses.find(
+    course => String(course.id) === String(id)
+  );
+
+  if (!currentCourse) return;
+
+  document.getElementById('courseTitle').textContent =
+    currentCourse.title;
+
+  document.getElementById('courseDescription').textContent =
+    currentCourse.description || 'Учебная программа EDU Academy';
+
+  document.getElementById('courseEyebrow').textContent =
+    currentCourse.exam_type + ' · ' + currentCourse.grade + ' класс';
+
+  document.getElementById('lessonList').innerHTML =
+    '<div class="notice">Загружаем учебный план...</div>';
+
+  showPage('course');
+
+  try {
+    const { data, error } = await supabaseClient
+      .from('lessons')
+      .select('*')
+      .eq('course_id', currentCourse.id)
+      .order('lesson_order');
+
+    if (error) throw error;
+
+    currentCourse.lessons = data || [];
+
+    renderLessons();
+
+  } catch (error) {
+    console.error(error);
+
+    document.getElementById('lessonList').innerHTML =
+      '<div class="notice">Ошибка загрузки уроков.</div>';
+  }
+}
+
+function renderLessons() {
+  const lessons = currentCourse.lessons || [];
+
+  const completed = lessons.filter(
+    lesson => completedLessons.includes(String(lesson.id))
+  ).length;
+
+  const percent = lessons.length
+    ? Math.round(completed / lessons.length * 100)
+    : 0;
+
+  document.getElementById('courseProgress').textContent =
+    percent + '%';
+
+  document.getElementById('courseBar').style.width =
+    percent + '%';
+
+  document.getElementById('courseCount').textContent =
+    completed + ' из ' + lessons.length + ' уроков завершено';
+
+  document.getElementById('lessonList').innerHTML =
+    lessons.map((lesson, index) => {
+      const done = completedLessons.includes(String(lesson.id));
+
+      return `
+        <button class="lesson-item ${done ? 'done' : ''}"
+          onclick="openLesson(${index})">
+          <div class="lesson-num">${done ? '✓' : index + 1}</div>
+          <div class="lesson-info">
+            <strong>${escapeHTML(lesson.title)}</strong>
+            <small>${done ? 'Завершено' : 'Учебный модуль'}</small>
+          </div>
+          <span>→</span>
+        </button>
+      `;
+    }).join('');
+}
+
+/* =========================================
+   LESSON
+========================================= */
+
+function openLesson(index) {
+  const lessons = currentCourse?.lessons || [];
+
+  currentLesson = lessons[index];
+
+  if (!currentLesson) return;
+
+  selectedAnswer = null;
+  answerChecked = false;
+
+  document.getElementById('lessonTitle').textContent =
+    currentLesson.title;
+
+  document.getElementById('lessonEyebrow').textContent =
+    'МОДУЛЬ ' + (index + 1);
+
+  document.getElementById('lessonBar').style.width =
+    '100%';
+
+  document.getElementById('lessonTheory').innerHTML =
+    '<p>' + escapeHTML(currentLesson.content || 'Материал урока скоро появится.') + '</p>';
+
+  document.getElementById('quizQuestion').textContent =
+    currentLesson.question || 'Вопрос пока отсутствует.';
+
+  const options = Array.isArray(currentLesson.options)
+    ? currentLesson.options
+    : [];
+
+  document.getElementById('quizOptions').innerHTML =
+    options.map((option, i) => `
+      <button class="quiz-option" onclick="selectAnswer(${i})">
+        ${String.fromCharCode(65 + i)}. ${escapeHTML(option)}
+      </button>
+    `).join('');
+
+  document.getElementById('quizFeedback').innerHTML = '';
+
+  document.getElementById('checkButton').style.display =
+    'block';
+
+  document.getElementById('nextButton').style.display =
+    'none';
+
+  showPage('lesson');
+}
+
+function selectAnswer(index) {
+  if (answerChecked) return;
+
+  selectedAnswer = index;
+
+  document.querySelectorAll('.quiz-option').forEach(
+    (button, i) => {
+      button.classList.toggle('selected', i === index);
+    }
+  );
+}
+
+function checkAnswer() {
+  if (selectedAnswer === null) {
+    alert('Сначала выбери ответ.');
+    return;
+  }
+
+  const correct = Number(currentLesson.correct_index);
+
+  const buttons = document.querySelectorAll('.quiz-option');
+
+  buttons.forEach((button, index) => {
+    if (index === correct) {
+      button.classList.add('correct');
+    } else if (index === selectedAnswer) {
+      button.classList.add('wrong');
+    }
+  });
+
+  const isCorrect = selectedAnswer === correct;
+
+  answerChecked = true;
+
+  document.getElementById('quizFeedback').innerHTML = `
+    <div class="feedback ${isCorrect ? 'good' : 'bad'}">
+      <strong>${isCorrect ? 'Верно!' : 'Пока неверно'}</strong>
+      <p>${escapeHTML(currentLesson.explanation || '')}</p>
+    </div>
+  `;
+
+  if (isCorrect) {
+    document.getElementById('nextButton').textContent =
+      'Завершить урок →';
+
+    document.getElementById('nextButton').style.display =
+      'block';
+  } else {
+    document.getElementById('nextButton').textContent =
+      'Повторить вопрос';
+
+    document.getElementById('nextButton').style.display =
+      'block';
+  }
+
+  document.getElementById('checkButton').style.display =
+    'none';
+}
+
+function completeLesson() {
+  if (!answerChecked) return;
+
+  const correct = Number(currentLesson.correct_index);
+
+  if (selectedAnswer !== correct) {
+    openLesson(
+      currentCourse.lessons.findIndex(
+        lesson => lesson.id === currentLesson.id
+      )
+    );
+    return;
+  }
+
+  const id = String(currentLesson.id);
+
+  if (!completedLessons.includes(id)) {
+    completedLessons.push(id);
+    xp += 10;
+
+    localStorage.setItem(
+      'edu_completed',
+      JSON.stringify(completedLessons)
+    );
+
+    localStorage.setItem('edu_xp', xp);
+  }
+
+  renderStats();
+  renderLessons();
+
+  showPage('course');
+}
+
+/* =========================================
+   LANGUAGES
+========================================= */
+
+const languagePrograms = [
+  {
+    name: 'Английский',
+    level: 'A1 — B2',
+    description: 'Грамматика, словарь, разговорная практика',
+    symbol: 'EN',
+    status: 'В разработке'
+  },
+  {
+    name: 'Немецкий',
+    level: 'A1 — B2',
+    description: 'Базовые конструкции и уверенное общение',
+    symbol: 'DE',
+    status: 'В разработке'
+  },
+  {
+    name: 'Французский',
+    level: 'A1 — B2',
+    description: 'Произношение, лексика и грамматика',
+    symbol: 'FR',
+    status: 'В разработке'
+  }
+];
+
+function renderLanguageCourses() {
+  const container = document.getElementById('languageCourses');
+
+  container.innerHTML = languagePrograms.map(language => `
+    <div class="card">
+      <div class="course-row">
+        <div class="course-icon">${language.symbol}</div>
+        <div class="course-meta">
+          <strong>${language.name}</strong>
+          <p>${language.description}</p>
+          <span class="tag">${language.level}</span>
+        </div>
+      </div>
+      <p class="muted">${language.status}</p>
+    </div>
+  `).join('');
+}
+
+/* =========================================
+   PROFILE
+========================================= */
+
+function saveProfile() {
+  const value = document.getElementById('studentName')
+    .value.trim();
+
+  if (!value) {
+    alert('Введи имя.');
+    return;
+  }
+
+  studentName = value;
+
+  localStorage.setItem('edu_name', studentName);
+
+  updateProfile();
+}
+
+function updateProfile() {
+  document.getElementById('profileName').textContent =
+    studentName;
+
+  document.getElementById('studentName').value =
+    studentName;
+}
+
+/* =========================================
+   SECURITY / HELPERS
+========================================= */
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+/* =========================================
+   START
+========================================= */
+
+async function initApp() {
+  updateStreak();
+  updateProfile();
+  renderStats();
+
+  await loadCourses();
+}
+
+initApp();
+</script>
+</body>
+</html>
+
