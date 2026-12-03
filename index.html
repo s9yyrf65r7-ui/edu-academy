@@ -179,9 +179,20 @@ showPage('catalog');
 }
 function openCourse(i){
   currentCourse=currentSubject.courses[i];
-  currentLesson=0;
-  openLesson();
-  showPage('lesson');
+
+  document.getElementById('courseTitle').textContent=currentCourse.title;
+
+  document.getElementById('courseLessons').innerHTML=
+    currentCourse.lessons.map((lesson,index)=>`
+      <div class="course">
+        <h3>Урок ${index+1}. ${lesson[0]}</h3>
+        <button class="primary" onclick="openLessonFromList(${index})">
+          Начать урок →
+        </button>
+      </div>
+    `).join('');
+
+  showPage('course');
 }
 function openLesson(){
 let l=currentCourse.lessons[currentLesson];
