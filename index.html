@@ -172,9 +172,10 @@ document.getElementById('courseList').innerHTML=currentSubject.courses.map((c,i)
 showPage('catalog');
 }
 function openCourse(i){
-currentCourse=currentSubject.courses[i];
-currentLesson=0;
-openLesson();
+  currentCourse=currentSubject.courses[i];
+  currentLesson=0;
+  openLesson();
+  showPage('lesson');
 }
 function openLesson(){
 let l=currentCourse.lessons[currentLesson];
