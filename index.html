@@ -591,6 +591,7 @@ function updateProfile(){
    PREMIUM — TELEGRAM STARS
 ========================================= */
 
+
 async function activatePremiumTrial(){
   const message=document.getElementById('trialMessage');
 
@@ -641,54 +642,6 @@ const premiumPlans={
   month:{title:'EDU Premium — 30 дней',price:300},
   year:{title:'EDU Premium — 365 дней',price:3000}
 };
-
-async function buyPremium(plan){
-  const message=document.getElementById('premiumMessage');
-  if(!premiumPlans[plan])return;
-
-  if(!tg || !tg.initData){
-    message.textContent='Открой приложение внутри Telegram, чтобы купить Premium.';
-    return;
-  }
-
-  if(!supabaseClient){
-    message.textContent='Сначала необходимо подключить Supabase.';
-    return;
-  }
-
-  message.textContent='Подготавливаем счёт Telegram Stars...';
-
-  try{
-    const {data,error}=await supabaseClient.functions.invoke(
-      'create-premium-invoice',
-      {body:{plan:plan,initData:tg.initData}}
-    );
-
-    if(error)throw error;
-    if(!data?.invoice_url)throw new Error('Сервер не вернул ссылку на оплату.');
-
-    tg.openInvoice(data.invoice_url,status=>{
-      if(status==='paid'){
-        message.textContent='Платёж принят. Проверяем активацию Premium...';
-        checkPremiumStatus();
-      }else if(status==='cancelled'){
-        message.textContent='Оплата отменена.';
-      }else if(status==='failed'){
-        message.textContent='Не удалось провести оплату.';
-      }else if(status==='pending'){
-        message.textContent='Платёж обрабатывается.';
-      }
-    });
-  }catch(error){
-    console.error('Premium payment error:',error);
-    message.textContent='Платёжный сервер ещё не подключён. Настроим его следующим шагом.';
-  }
-}
-
-async function checkPremiumStatus(){
-  const message=document.getElementById('premiumMessage');
-  message.textContent='Ожидаем серверное подтверждение подписки.';
-}
 
 /* =========================================
    HELPERS
