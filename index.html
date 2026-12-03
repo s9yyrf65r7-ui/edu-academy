@@ -240,7 +240,15 @@ input{width:100%;background:#17242e;border:1px solid #3a4c59;padding:13px;border
 <div class="eyebrow gold">EDU ACADEMY · PREMIUM</div>
 <h1>Учись без ограничений</h1>
 <p>Выбери подходящий период доступа к расширенным возможностям EDU Academy.</p>
-
+<div class="card premium-hero">
+  <div class="eyebrow gold">ПОДАРОК НОВЫМ УЧЕНИКАМ</div>
+  <h2 style="margin:12px 0">7 дней Premium бесплатно</h2>
+  <p>Попробуй все возможности EDU Academy без оплаты.</p>
+  <button class="primary" style="width:100%" onclick="activatePremiumTrial()">
+    Активировать бесплатно →
+  </button>
+  <p class="muted" id="trialMessage">Доступ предоставляется один раз.</p>
+</div>
 <div class="card">
 <div class="cardrow">
 <div><span class="tag">7 ДНЕЙ</span><h2 style="margin:12px 0 4px">Неделя</h2><span class="muted">Попробовать Premium</span></div>
@@ -579,6 +587,50 @@ function updateProfile(){
    PREMIUM — TELEGRAM STARS
 ========================================= */
 const premiumPlans={
+   async function activatePremiumTrial(){
+  const message=document.getElementById('trialMessage');
+
+  if(!tg || !tg.initData){
+    message.textContent='Открой EDU Academy через Telegram.';
+    return;
+  }
+
+  if(!supabaseClient){
+    message.textContent='Supabase не подключён.';
+    return;
+  }
+
+  message.textContent='Активируем бесплатный Premium...';
+
+  try{
+    const {data,error}=await supabaseClient.functions.invoke(
+      'smart-handler',
+      {body:{initData:tg.initData}}
+    );
+
+    if(error)throw error;
+
+    if(!data?.success){
+      if(data?.error==='Trial already used'){
+        message.textContent='Ты уже использовал бесплатный период.';
+      }else if(data?.error==='Premium is already active'){
+        message.textContent='У тебя уже активен Premium.';
+      }else{
+        message.textContent=data?.error||'Не удалось активировать период.';
+      }
+      return;
+    }
+
+    message.textContent='Premium активирован на 7 дней!';
+    document.getElementById('premiumStatus').textContent='Статус: Premium активен';
+    document.getElementById('premiumMessage').textContent=
+      'Пробный период действует до '+new Date(data.expires_at).toLocaleString('ru-RU');
+
+  }catch(error){
+    console.error('Trial error:',error);
+    message.textContent='Ошибка подключения. Попробуй позже.';
+  }
+}
   week:{title:'EDU Premium — 7 дней',price:60},
   month:{title:'EDU Premium — 30 дней',price:300},
   year:{title:'EDU Premium — 365 дней',price:3000}
