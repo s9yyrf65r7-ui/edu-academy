@@ -3,606 +3,138 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101522">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09091b">
 <title>EDU Academy</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-
 <style>
+:root{--bg:#0d141b;--panel:#151f29;--panel2:#1b2935;--line:#2a3a47;--muted:#9eacb8;--text:#edf2f5;--accent:#78a9d4;--accent2:#4c83b2;--cyan:#78c6c2;--good:#58c69a;--bad:#e27d82;--gold:#d8b477}
 *{box-sizing:border-box}
-body{margin:0;background:#101522;color:#f5f6fa;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-button{font:inherit;cursor:pointer}
-.app{max-width:760px;margin:auto;padding:22px 17px 100px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
-.logo{font-size:21px;font-weight:800;letter-spacing:-.7px}
-.logo span{color:#8b9cff}
-.avatar{background:#252e42;border-radius:50%;width:40px;height:40px;display:grid;place-items:center}
-h1{font-size:29px;line-height:1.2;margin:12px 0}
-h2{font-size:21px;margin:27px 0 15px}
-p{color:#aab3c5;line-height:1.6}
-.hero{background:linear-gradient(135deg,#263a69,#51418b);padding:24px;border-radius:22px;margin-bottom:28px}
-.hero p{color:#d9def3}
-.primary{border:0;background:#9aa9ff;color:#101522;font-weight:750;padding:13px 18px;border-radius:12px}
-.primary:disabled{opacity:.45;cursor:not-allowed}
-.secondary{border:1px solid #39445b;background:#202a3d;color:white;padding:11px 15px;border-radius:12px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.subject{background:#1b2435;border:1px solid #2b364b;border-radius:17px;padding:17px;min-height:130px;text-align:left;color:white}
-.subject .emoji{font-size:27px}
-.subject strong{display:block;margin:12px 0 5px;font-size:16px}
-.subject small{color:#9ba8bf}
-.course{background:#1b2435;border:1px solid #2b364b;border-radius:16px;padding:17px;margin-bottom:11px}
-.course h3{margin:0 0 8px}
-.course p{font-size:14px;margin:0 0 13px}
-.tag{font-size:11px;color:#aab8ff;background:#293553;padding:5px 9px;border-radius:20px;display:inline-block;margin-bottom:10px}
-.bar{height:7px;background:#303b50;border-radius:20px;overflow:hidden;margin:12px 0}
-.bar div{height:100%;background:#9aa9ff}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#151e2e;border-top:1px solid #293449;display:flex;justify-content:center;z-index:5}
-.navinner{width:100%;max-width:760px;display:flex;justify-content:space-around;padding:12px 4px calc(12px + env(safe-area-inset-bottom))}
-.nav button{border:0;background:none;color:#9daac0;font-size:12px;display:grid;gap:5px;justify-items:center}
-.nav button.active{color:#aab8ff}
-.nav b{font-size:20px}
+html{background:var(--bg)}
+body{margin:0;background:linear-gradient(180deg,#111b24 0,#0d141b 420px);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,input{font:inherit}
+button{cursor:pointer;color:inherit}
+.app{max-width:760px;margin:auto;padding:20px 17px calc(105px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.55px;font-size:19px}
+.brandmark{width:38px;height:38px;border-radius:11px;background:#23384a;border:1px solid #38556c;display:grid;place-items:center;box-shadow:none}
+.brandmark svg{width:23px}
+.brand span{color:#9fc1dd}
+.avatar{height:41px;width:41px;border-radius:12px;border:1px solid #405363;background:#1a2934;font-size:18px;color:#c5d6e2}
+h1{font-size:29px;line-height:1.13;letter-spacing:-.8px;margin:9px 0 11px;font-weight:760}
+h2{font-size:18px;margin:27px 0 13px;letter-spacing:-.25px;font-weight:700}
+h3{font-size:16px;margin:0 0 8px}
+p{color:var(--muted);line-height:1.62;margin:6px 0 14px}
+.eyebrow{font-size:10px;letter-spacing:1.55px;color:#9ebbd0;font-weight:800}
+.muted{color:var(--muted);font-size:12px}
+.hero{position:relative;overflow:hidden;padding:24px;border:1px solid #344b5c;border-radius:19px;background:linear-gradient(125deg,#203545 0%,#1a2a36 60%,#17232d 100%);box-shadow:0 14px 34px #0003}
+.hero:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #a9c5d01a;border-radius:50%;right:-75px;top:-65px;box-shadow:0 0 0 18px #a9c5d008,0 0 0 38px #a9c5d006}
+.hero>*{position:relative;z-index:1}
+.hero p{max-width:440px;color:#c0ccd4}
+.primary{border:1px solid #8ab3d2;border-radius:11px;padding:12px 17px;font-weight:700;background:#739fc1;color:#0c1821;box-shadow:none}
+.secondary,.ghost{border:1px solid #405464;border-radius:11px;padding:10px 14px;background:#1b2a35;color:#e3edf3}
+.ghost{background:transparent}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+.stat{border:1px solid var(--line);border-radius:13px;padding:13px;background:#151f29}
+.stat strong{font-size:20px;display:block}
+.stat span{font-size:11px;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.tile{min-height:128px;text-align:left;border:1px solid #344754;border-radius:15px;padding:16px;background:#17242e;position:relative;overflow:hidden}
+.tile:after{content:"";position:absolute;width:75px;height:75px;border:1px solid #a8c6d018;border-radius:50%;right:-35px;bottom:-45px;box-shadow:0 0 0 12px #a8c6d008}
+.tile .symbol{font-size:22px;margin-bottom:14px;display:block;color:#a8c9df}
+.tile strong{display:block;font-size:15px}
+.tile small{display:block;color:var(--muted);margin-top:5px;font-size:11px}
+.tile.exam{background:linear-gradient(140deg,#203746,#17242e)}
+.tile.lang{background:linear-gradient(140deg,#1d3738,#17242e)}
+.card{background:#151f29;border:1px solid var(--line);border-radius:15px;padding:16px;margin:10px 0}
+.cardrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tag{display:inline-block;padding:5px 9px;border-radius:5px;background:#243744;color:#b6d1e2;font-size:10px;font-weight:750;letter-spacing:.35px}
 .page{display:none}
 .page.active{display:block}
-.lesson{background:#1b2435;border-radius:18px;padding:20px;line-height:1.7}
-.lesson h3{margin-top:22px}
-.answer{display:block;width:100%;text-align:left;background:#202b40;border:1px solid #38445b;color:white;padding:14px;border-radius:12px;margin:9px 0}
-.answer.selected{border-color:#9aa9ff;background:#303c5c}
-.answer:disabled{opacity:1}
-.muted{color:#929fb5;font-size:13px}
-.stat{background:#1b2435;padding:17px;border-radius:15px}
-.stat strong{font-size:25px;display:block;margin-bottom:5px}
-.back{background:none;border:0;color:#aab8ff;padding:0;margin:0 0 20px}
-input{background:#202a3d;color:white;border:1px solid #39445b;border-radius:10px;padding:12px;width:100%}
-.status{background:#202a3d;border:1px solid #39445b;padding:14px;border-radius:12px;margin:12px 0;color:#aab3c5;font-size:14px}
+.back{background:none;border:0;color:#9fc1db;padding:0;margin:0 0 17px;font-size:14px}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#111b24ed;backdrop-filter:blur(18px);border-top:1px solid #293945;padding-bottom:env(safe-area-inset-bottom)}
+.navinner{max-width:760px;margin:auto;display:flex;justify-content:space-around;padding:10px 4px 8px}
+.nav button{background:none;border:0;color:#81919e;font-size:10px;display:grid;gap:4px;justify-items:center;min-width:60px}
+.nav button b{font-size:19px}
+.nav button.active{color:#b4d2e7}
+.exam-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.exam-btn{padding:18px 15px;text-align:left;border:1px solid #3a4d5b;border-radius:15px;background:#1a2a35}
+.exam-btn strong{display:block;font-size:20px;margin-bottom:5px}
+.exam-btn small{color:var(--muted)}
+.course-row{display:flex;align-items:center;gap:13px}
+.course-icon{width:43px;height:43px;border-radius:11px;background:#263d4d;display:grid;place-items:center;font-size:19px;flex-shrink:0;color:#c0d8e7}
+.course-meta{flex:1;min-width:0}
+.course-meta p{font-size:12px;margin:4px 0}
+.course-row button{white-space:nowrap}
+.lesson-list{display:grid;gap:9px;position:relative}
+.lesson-item{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:13px;background:#151f29;text-align:left;width:100%}
+.lesson-item:disabled{opacity:.42;cursor:not-allowed}
+.lesson-num{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:#2a4050;color:#c1d9e8;font-weight:800;flex-shrink:0}
+.lesson-item.done .lesson-num{background:#1b493b;color:#8ce0bb}
+.lesson-info{flex:1}
+.lesson-info strong{display:block;font-size:13px}
+.lesson-info small{color:var(--muted);font-size:11px}
+.lesson-body{line-height:1.78;color:#e1e9ee;font-size:14px}
+.lesson-body p{color:#c3ced6}
+.lesson-body h4{color:#a9cbe2;margin:20px 0 7px}
+.lesson-body ul{padding-left:20px}
+.example{padding:13px;border-left:3px solid #739fc1;background:#1c2d39;border-radius:0 10px 10px 0;margin:14px 0}
+.quiz-option{width:100%;text-align:left;background:#182630;border:1px solid #3a4c59;padding:13px;border-radius:10px;margin:6px 0}
+.quiz-option.selected{border-color:#8eb8d6;background:#243c4d}
+.quiz-option.correct{border-color:var(--good);background:#17372e}
+.quiz-option.wrong{border-color:var(--bad);background:#3c252b}
+.feedback{padding:13px;border-radius:11px;margin:12px 0;background:#1c2d39;color:#dce7ed}
+.feedback.good{background:#17372e;color:#b8f1d6}
+.feedback.bad{background:#3c252b;color:#ffd2d4}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.pill{border:1px solid #3a4c59;background:#182630;border-radius:8px;padding:8px 12px;color:#c6d1d8;font-size:12px}
+.pill.active{background:#34546a;border-color:#85aecb;color:white}
+input{width:100%;background:#17242e;border:1px solid #3a4c59;padding:13px;border-radius:10px;color:white}
+.achievement{display:flex;align-items:center;gap:12px}
+.medal{width:40px;height:40px;border-radius:10px;background:#263d4d;display:grid;place-items:center;font-size:20px}
+.notice{padding:13px;border:1px solid #405665;background:#1a2a35;border-radius:11px;color:#c6d4dd;font-size:12px;line-height:1.6}
+.progress{height:6px;background:#2a3944;border-radius:10px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#78a9d4,#78c6c2);border-radius:10px}
+@media(min-width:600px){.app{padding-left:26px;padding-right:26px}.tiles{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
-
 <body>
 <div class="app">
-
 <header>
-<div class="logo">EDU <span>ACADEMY</span></div>
-<div class="avatar" id="headerAvatar">👤</div>
+<div class="brand"><div class="brandmark"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M3 8.5 12 4l9 4.5-9 4.5-9-4.5Z"/><path d="M6.5 10.5v5c3.5 2.5 7.5 2.5 11 0v-5M21 9v6"/></svg></div><div>EDU <span>ACADEMY</span></div></div>
+<button class="avatar" onclick="showPage('profile')" aria-label="Профиль">◉</button>
 </header>
 
 <section id="home" class="page active">
-<div class="hero">
-<div class="tag">ТВОЁ ОБРАЗОВАНИЕ</div>
-<h1>Знания, которые меняют мышление.</h1>
-<p>Изучай новое, проходи тесты и отслеживай свой прогресс.</p>
-<button class="primary" onclick="showPage('subjects')">Начать обучение →</button>
+<div class="hero"><div class="eyebrow">ТВОЯ СИСТЕМА ЗНАНИЙ</div><h1>Учись понимать.<br>Умей решать.</h1><p>Пошаговая подготовка к экзаменам и изучение языков — от первых принципов до уверенного результата.</p><button class="primary" onclick="showPage('learn')">Выбрать обучение →</button></div>
+<div class="stats"><div class="stat"><strong id="streak">0</strong><span>дней подряд</span></div><div class="stat"><strong id="xp">0</strong><span>опыта XP</span></div><div class="stat"><strong id="done">0</strong><span>уроков</span></div></div>
+<h2>Продолжить путь</h2><div class="card" id="continueCard"><p>Выбери программу и начни с первого модуля. Уроки открываются последовательно.</p><button class="secondary" onclick="showPage('learn')">Открыть программы</button></div>
+<h2>Программы обучения</h2><div class="tiles">
+<button class="tile exam" onclick="openExam('ОГЭ')"><span class="symbol">⌁</span><strong>Подготовка к ОГЭ</strong><small>Математика · Русский язык</small></button>
+<button class="tile exam" onclick="openExam('ЕГЭ')"><span class="symbol">∑</span><strong>Подготовка к ЕГЭ</strong><small>Математика · Русский язык</small></button>
+<button class="tile lang" onclick="showPage('languages')"><span class="symbol">文</span><strong>Иностранные языки</strong><small>Английский · Немецкий · Французский</small></button>
 </div>
-<h2>Направления обучения</h2>
-<div id="loadStatus" class="status">Загружаем образовательную библиотеку...</div>
-<div class="grid" id="homeSubjects"></div>
-<h2>Продолжить обучение</h2>
-<div id="continueBox"></div>
+<h2>Твой прогресс</h2><div class="card"><div class="cardrow"><strong>Освоено уроков</strong><strong id="progressLabel">0%</strong></div><div class="progress"><i id="progressBar" style="width:0%"></i></div><span class="muted" id="progressSub">Начни обучение, чтобы увидеть прогресс</span></div>
 </section>
 
-<section id="subjects" class="page">
-<button class="back" onclick="showPage('home')">← Главная</button>
-<h1>Направления</h1>
-<p>Выбери область знаний, которую хочешь изучить.</p>
-<div class="grid" id="subjectList"></div>
-</section>
+<section id="learn" class="page"><button class="back" onclick="showPage('home')">← Главная</button><div class="eyebrow">ОБРАЗОВАТЕЛЬНЫЕ ПРОГРАММЫ</div><h1>Выбери цель</h1><p>Каждая программа разделена на модули. Сначала основы, затем сложные темы и экзаменационная практика.</p><div class="exam-choice"><button class="exam-btn" onclick="openExam('ОГЭ')"><strong>ОГЭ</strong><small>Подготовка к экзамену за 9 класс</small></button><button class="exam-btn" onclick="openExam('ЕГЭ')"><strong>ЕГЭ</strong><small>Подготовка к экзамену за 11 класс</small></button></div><h2>Языки</h2><button class="card cardrow" style="width:100%;text-align:left" onclick="showPage('languages')"><span><strong>Английский · Немецкий · Французский</strong><span class="muted" style="display:block;margin-top:5px">От начального уровня к уверенному общению</span></span><b>→</b></button></section>
 
-<section id="catalog" class="page">
-<button class="back" onclick="showPage('subjects')">← Направления</button>
-<h1 id="catalogTitle">Курсы</h1>
-<p id="catalogDescription"></p>
-<div id="courseList"></div>
-</section>
+<section id="exam" class="page"><button class="back" onclick="showPage('learn')">← Программы</button><div class="eyebrow" id="examEyebrow">ЭКЗАМЕН</div><h1 id="examTitle">Подготовка</h1><p id="examDescription">Выбери предмет. Начнём с диагностики и выстроим фундамент.</p><div id="examCourses"></div></section>
 
-<section id="course" class="page">
-<button class="back" onclick="showPage('catalog')">← К курсам</button>
-<h1 id="courseTitle">Содержание курса</h1>
-<p id="courseDescription">Выбери урок, чтобы продолжить обучение.</p>
-<div id="courseLessons"></div>
-</section>
+<section id="course" class="page"><button class="back" onclick="showPage('exam')">← К предметам</button><div class="eyebrow" id="courseEyebrow">ПРОГРАММА</div><h1 id="courseTitle">Курс</h1><p id="courseDescription"></p><div class="card"><div class="cardrow"><strong>Прогресс программы</strong><strong id="courseProgress">0%</strong></div><div class="progress"><i id="courseBar" style="width:0%"></i></div><span class="muted" id="courseCount"></span></div><h2>Учебный план</h2><div class="lesson-list" id="lessonList"></div></section>
 
-<section id="lesson" class="page">
-<button class="back" onclick="showPage('course')">← К урокам</button>
-<div id="lessonContent"></div>
-</section>
+<section id="lesson" class="page"><button class="back" onclick="showPage('course')">← Учебный план</button><div class="eyebrow" id="lessonEyebrow">МОДУЛЬ 1</div><h1 id="lessonTitle"></h1><div class="progress"><i id="lessonBar" style="width:0%"></i></div><div class="card lesson-body" id="lessonTheory"></div><h2>Проверь себя</h2><p id="quizQuestion"></p><div id="quizOptions"></div><div id="quizFeedback"></div><button class="primary" id="checkButton" onclick="checkAnswer()" style="width:100%;margin-top:10px">Проверить ответ</button><button class="secondary" id="nextButton" onclick="completeLesson()" style="width:100%;margin-top:9px;display:none">Завершить урок →</button></section>
 
-<section id="profile" class="page">
-<h1>Мой профиль</h1>
-<p id="profileGreeting">Твой личный кабинет ученика.</p>
+<section id="languages" class="page"><button class="back" onclick="showPage('learn')">← Программы</button><div class="eyebrow">ЯЗЫКОВАЯ ЛАБОРАТОРИЯ</div><h1>Иностранные языки</h1><p>Языковые курсы будут построены по уровням CEFR: A1, A2, B1, B2. Каждый уровень — лексика, грамматика, аудирование, чтение и практика.</p><div id="languageCourses"></div><div class="notice">Языковые программы пока отображаются как направления. Полные уроки и проверочные задания добавим отдельным учебным пакетом — не будем выдавать пустой каталог за готовый курс.</div></section>
 
-<div class="grid">
-<div class="stat"><strong id="doneCount">0</strong><span class="muted">Уроков пройдено</span></div>
-<div class="stat"><strong id="percentCount">0%</strong><span class="muted">Общий прогресс</span></div>
-<div class="stat"><strong id="xpCount">0</strong><span class="muted">Опыт XP</span></div>
-<div class="stat"><strong id="coinCount">0</strong><span class="muted">EDU Coins</span></div>
+<section id="profile" class="page"><div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div><h1>Мой профиль</h1><div class="card"><div class="cardrow"><div><strong id="profileName">Ученик EDU</strong><p class="muted" id="level">Уровень 1</p></div><div class="brandmark" style="width:54px;height:54px;border-radius:18px">◈</div></div><label class="muted" for="studentName">Имя</label><input id="studentName" maxlength="24" placeholder="Как тебя называть?"><button class="secondary" style="margin-top:10px" onclick="saveProfile()">Сохранить</button></div><div class="stats"><div class="stat"><strong id="profileXP">0</strong><span>XP</span></div><div class="stat"><strong id="profileDone">0</strong><span>уроков</span></div><div class="stat"><strong id="profileStreak">0</strong><span>серия</span></div></div><h2>Достижения</h2><div id="achievements"></div></section>
+
+<section id="ai" class="page"><button class="back" onclick="showPage('home')">← Главная</button><div class="eyebrow">EDU AI</div><h1>Помощник по учёбе</h1><p>Здесь будет ИИ-репетитор: сможет объяснять темы разными способами, разбирать ошибки и подбирать задания под уровень.</p><div class="notice">Раздел подготовлен, но подключение настоящей ИИ-модели ещё не выполнено. Для безопасной работы понадобится серверный API — секретный ключ нельзя помещать в HTML.</div><div class="card"><strong>Попробуй формат вопроса</strong><p>«Объясни мне проценты на простом примере»</p><p>«Почему в этом уравнении нужно перенести число?»</p><p>«Дай ещё три задания по этой теме»</p></div></section>
 </div>
-
-<h2>Мои достижения</h2>
-<div id="achievements"></div>
-
-<h2>Имя ученика</h2>
-<input id="studentName" placeholder="Введи своё имя" maxlength="30">
-<button class="primary" style="margin-top:12px" onclick="saveName()">Сохранить имя</button>
-
-<h2>Аватар</h2>
-<div class="grid" id="avatarChoices"></div>
-</section>
-
-<section id="subscription" class="page">
-<h1>Подписка EDU Premium</h1>
-<p>Полный доступ к образовательной библиотеке.</p>
-<div class="hero">
-<div class="tag">PREMIUM</div>
-<h1>400 ⭐ / месяц</h1>
-<p>✓ Все курсы и уроки<br>✓ Все тесты и задания<br>✓ Отслеживание прогресса<br>✓ Новые материалы</p>
-<button class="primary" onclick="alert('Оплата через Telegram Stars пока не подключена.')">Оформить подписку</button>
-</div>
-<p class="muted">Реальная оплата через Telegram Stars будет подключена отдельно через безопасную серверную обработку платежей.</p>
-</section>
-
-</div>
-
-<nav class="nav">
-<div class="navinner">
+<nav class="nav"><div class="navinner">
 <button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>Главная</button>
-<button data-page="subjects" onclick="showPage('subjects')"><b>▦</b>Обучение</button>
+<button data-page="learn" onclick="showPage('learn')"><b>▦</b>Учёба</button>
+<button data-page="ai" onclick="showPage('ai')"><b>✧</b>EDU AI</button>
 <button data-page="profile" onclick="showPage('profile')"><b>◉</b>Профиль</button>
-<button data-page="subscription" onclick="showPage('subscription')"><b>★</b>Premium</button>
-</div>
-</nav>
-
-<script>
-/* НАСТРОЙКИ SUPABASE */
-const SUPABASE_URL = 'https://ngxdtcohegesuzccoffm.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5neGR0Y29oZWdlc3V6Y2NvZmZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNDYxMzEsImV4cCI6MjExMTgyMjEzMX0.fHCejWLlbmPKt9fhsNcER4IlBNV6Lv8RJWOodmzeWmM';
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-/* ЗАПУСК TELEGRAM */
-const tg = window.Telegram?.WebApp;
-if(tg){
-  tg.ready();
-  tg.expand();
-  if(tg.themeParams?.bg_color){
-    document.body.style.backgroundColor=tg.themeParams.bg_color;
-  }
-}
-
-  
-/* ДАННЫЕ ПРИЛОЖЕНИЯ */
-const emojiByName={
-  'Математика':'📐',
-  'Психология':'🧠',
-  'Финансы':'💰',
-  'История':'🏛️',
-  'Химия':'⚗️',
-  'Английский язык':'🇬🇧'
-};
-
-let subjects=[];
-let currentSubject=null;
-let currentCourse=null;
-let currentLesson=0;
-let selectedAnswer=-1;
-
-function readStorage(key,fallback){
-  try{
-    const value=localStorage.getItem(key);
-    return value===null?fallback:JSON.parse(value);
-  }catch(e){
-    return fallback;
-  }
-}
-
-let completed=readStorage('eduCompleted',[]);
-let xp=Number(localStorage.getItem('eduXP')||0);
-let coins=Number(localStorage.getItem('eduCoins')||0);
-let studentAvatar=localStorage.getItem('eduAvatar')||'👤';
-
-function saveStorage(key,value){
-  try{
-    localStorage.setItem(key,JSON.stringify(value));
-  }catch(e){
-    console.error('Ошибка сохранения:',e);
-  }
-}
-
-function showPage(id){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  const page=document.getElementById(id);
-  if(page)page.classList.add('active');
-
-  document.querySelectorAll('.nav button').forEach(b=>{
-    b.classList.toggle('active',b.dataset.page===id);
-  });
-
-  if(id==='profile')updateProfile();
-  window.scrollTo(0,0);
-}
-
-function escapeHtml(value){
-  return String(value??'').replace(/[&<>"']/g,char=>({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
-  }[char]));
-}
-
-function renderSubjects(target){
-  const element=document.getElementById(target);
-  if(!element)return;
-
-  if(!subjects.length){
-    element.innerHTML='';
-    return;
-  }
-
-  element.innerHTML=subjects.map(s=>`
-    <button class="subject" onclick="openSubject('${escapeHtml(s.id)}')">
-      <span class="emoji">${s.emoji}</span>
-      <strong>${escapeHtml(s.name)}</strong>
-      <small>${escapeHtml(s.desc)}</small>
-    </button>
-  `).join('');
-}
-
-function openSubject(id){
-  currentSubject=subjects.find(s=>s.id===String(id));
-  if(!currentSubject)return;
-
-  document.getElementById('catalogTitle').textContent=
-    currentSubject.emoji+' '+currentSubject.name;
-  document.getElementById('catalogDescription').textContent=
-    currentSubject.desc;
-
-  document.getElementById('courseList').innerHTML=
-    currentSubject.courses.map((c,i)=>{
-      const grade=c.grade?` · ${c.grade} класс`:'';
-      const exam=c.examType?` · ${c.examType}`:'';
-      const done=c.lessons.filter(l=>completed.includes(String(l.id))).length;
-
-      return `
-        <div class="course">
-          <span class="tag">${escapeHtml(c.level||'Обучение')}</span>
-          <h3>${escapeHtml(c.title)}</h3>
-          <p>${c.lessons.length} уроков${grade}${exam} · Пройдено: ${done}</p>
-          <button class="primary" onclick="openCourse(${i})">Открыть курс →</button>
-        </div>
-      `;
-    }).join('')||'<p>Пока нет доступных курсов.</p>';
-
-  showPage('catalog');
-}
-
-function openCourse(i){
-  if(!currentSubject)return;
-  currentCourse=currentSubject.courses[i];
-  if(!currentCourse)return;
-
-  document.getElementById('courseTitle').textContent=currentCourse.title;
-  document.getElementById('courseDescription').textContent=
-    `${currentCourse.lessons.length} уроков · ${currentCourse.examType||'Образовательная программа'}${currentCourse.grade?' · '+currentCourse.grade+' класс':''}`;
-
-  const done=currentCourse.lessons.filter(l=>completed.includes(String(l.id))).length;
-  const percent=currentCourse.lessons.length?
-    Math.round(done/currentCourse.lessons.length*100):0;
-
-  document.getElementById('courseLessons').innerHTML=`
-    <div class="course">
-      <div class="muted">Прогресс курса: ${done} из ${currentCourse.lessons.length}</div>
-      <div class="bar"><div style="width:${percent}%"></div></div>
-    </div>
-  `+currentCourse.lessons.map((lesson,index)=>{
-    const isDone=completed.includes(String(lesson.id));
-    return `
-      <div class="course">
-        <span class="tag">${isDone?'ПРОЙДЕН':'УРОК '+(index+1)}</span>
-        <h3>${escapeHtml(lesson.title)}</h3>
-        <button class="primary" onclick="openLessonFromList(${index})">${isDone?'Повторить урок':'Начать урок →'}</button>
-      </div>
-    `;
-  }).join('');
-
-  showPage('course');
-}
-
-function openLessonFromList(index){
-  currentLesson=index;
-  openLesson();
-  showPage('lesson');
-}
-
-function openLesson(){
-  if(!currentCourse)return;
-  const l=currentCourse.lessons[currentLesson];
-  if(!l)return;
-
-  selectedAnswer=-1;
-  const key=String(l.id);
-  const isDone=completed.includes(key);
-  const options=Array.isArray(l.options)?l.options:[];
-  const hasQuiz=Boolean(l.question)&&options.length>0&&
-    l.correctIndex!==null&&l.correctIndex!==undefined;
-
-  document.getElementById('lessonContent').innerHTML=`
-    <span class="tag">УРОК ${currentLesson+1} ИЗ ${currentCourse.lessons.length}</span>
-    <h1>${escapeHtml(l.title)}</h1>
-    <div class="bar"><div style="width:${(currentLesson+1)/currentCourse.lessons.length*100}%"></div></div>
-    <div class="lesson">
-      <p>${escapeHtml(l.content).replace(/\n/g,'<br>')}</p>
-    </div>
-
-    ${hasQuiz?`
-      <h2>Проверка знаний</h2>
-      <p>${escapeHtml(l.question)}</p>
-      <div id="quiz">
-        ${options.map((option,i)=>`
-          <button class="answer" onclick="checkAnswer(${i})">${escapeHtml(option)}</button>
-        `).join('')}
-      </div>
-      <div id="quizResult" class="muted"></div>
-    `:`
-      <h2>Проверка знаний</h2>
-      <p class="muted">Для этого урока тест пока не добавлен. Можно изучить материал и продолжить.</p>
-    `}
-
-    <button id="nextLesson" class="primary" style="margin-top:15px"
-      onclick="finishLesson()" ${hasQuiz&&!isDone?'disabled':''}>
-      ${isDone?'Продолжить':'Завершить урок'}
-    </button>
-  `;
-
-  if(isDone&&hasQuiz){
-    document.getElementById('quizResult').textContent=
-      'Этот урок уже пройден. Можешь повторить материал.';
-    document.querySelectorAll('#quiz .answer').forEach(b=>b.disabled=true);
-  }
-}
-
-function checkAnswer(i){
-  const l=currentCourse?.lessons[currentLesson];
-  if(!l)return;
-
-  const correct=Number(l.correctIndex);
-
-  document.querySelectorAll('#quiz .answer').forEach((b,n)=>{
-    b.classList.toggle('selected',n===i);
-    b.disabled=true;
-  });
-
-  const ok=i===correct;
-  const result=document.getElementById('quizResult');
-
-  result.textContent=ok?
-    'Верно! '+(l.explanation||'Отличная работа!'):
-    'Ответ неверный. '+(l.explanation||'Повтори материал и попробуй ещё раз.');
-
-  if(ok){
-    document.getElementById('nextLesson').disabled=false;
-    document.getElementById('nextLesson').textContent='Завершить урок';
-  }else{
-    document.getElementById('nextLesson').disabled=true;
-
-    const retry=document.createElement('button');
-    retry.className='secondary';
-    retry.style.marginTop='12px';
-    retry.textContent='Попробовать ещё раз';
-    retry.onclick=()=>openLesson();
-    result.appendChild(retry);
-  }
-}
-
-function finishLesson(){
-  const l=currentCourse?.lessons[currentLesson];
-  if(!l)return;
-
-  const key=String(l.id);
-
-  if(!completed.includes(key)){
-    completed.push(key);
-    saveStorage('eduCompleted',completed);
-    xp+=10;
-    coins+=5;
-    localStorage.setItem('eduXP',String(xp));
-    localStorage.setItem('eduCoins',String(coins));
-  }
-
-  updateProfile();
-
-  if(currentLesson<currentCourse.lessons.length-1){
-    currentLesson++;
-    openLesson();
-    window.scrollTo(0,0);
-  }else{
-    alert('Курс завершён! Отличная работа.');
-    openCourse(currentSubject.courses.indexOf(currentCourse));
-  }
-}
-
-function updateProfile(){
-  const allLessons=subjects.reduce((n,s)=>
-    n+s.courses.reduce((a,c)=>a+c.lessons.length,0),0);
-
-  const done=completed.length;
-
-  document.getElementById('doneCount').textContent=done;
-  document.getElementById('percentCount').textContent=
-    (allLessons?Math.min(100,Math.round(done/allLessons*100)):0)+'%';
-  document.getElementById('xpCount').textContent=xp;
-  document.getElementById('coinCount').textContent=coins;
-  document.getElementById('headerAvatar').textContent=studentAvatar;
-
-  const name=localStorage.getItem('eduName')||'';
-  document.getElementById('profileGreeting').textContent=
-    name?'Привет, '+name+'! Это твой личный кабинет.':'Твой личный кабинет ученика.';
-
-  const achievements=[];
-  if(done>=1)achievements.push('🎓 Первый шаг — пройден первый урок');
-  if(done>=5)achievements.push('📚 Любознательный — пройдено 5 уроков');
-  if(done>=10)achievements.push('🏆 Упорство — пройдено 10 уроков');
-  if(done>=40)achievements.push('🌟 Мастер курса — пройдено 40 уроков');
-
-  document.getElementById('achievements').innerHTML=achievements.length?
-    achievements.map(a=>`<div class="course">${a}</div>`).join(''):
-    '<div class="course">🎓 Первый шаг<br><span class="muted">Пройди первый урок, чтобы получить достижение.</span></div>';
-}
-
-function renderContinue(){
-  let next=null;
-
-  for(const s of subjects){
-    for(const c of s.courses){
-      const l=c.lessons.find(x=>!completed.includes(String(x.id)));
-      if(l){
-        next={s,c,l};
-        break;
-      }
-    }
-    if(next)break;
-  }
-
-  document.getElementById('continueBox').innerHTML=next?
-    `<div class="course">
-      <h3>${escapeHtml(next.c.title)}</h3>
-      <p>${escapeHtml(next.l.title)}</p>
-      <button class="primary" onclick="continueLearning('${next.s.id}',${next.c.id},${next.l.id})">Продолжить →</button>
-    </div>`:
-    '<div class="course"><h3>Твой путь начинается здесь</h3><p>Выбери направление и пройди первый урок.</p><button class="primary" onclick="showPage(\'subjects\')">Выбрать курс</button></div>';
-}
-
-function continueLearning(subjectId,courseId,lessonId){
-  currentSubject=subjects.find(s=>s.id===String(subjectId));
-  if(!currentSubject)return;
-
-  currentCourse=currentSubject.courses.find(c=>String(c.id)===String(courseId));
-  if(!currentCourse)return;
-
-  currentLesson=currentCourse.lessons.findIndex(l=>String(l.id)===String(lessonId));
-  if(currentLesson<0)return;
-
-  openLesson();
-  showPage('lesson');
-}
-
-function saveName(){
-  const name=document.getElementById('studentName').value.trim();
-  localStorage.setItem('eduName',name);
-  updateProfile();
-  alert('Имя сохранено!');
-}
-
-function renderAvatars(){
-  const avatars=['👤','🧑‍🎓','👨‍💻','👩‍🔬','🦊','🐼','🐺','🚀'];
-
-  document.getElementById('avatarChoices').innerHTML=avatars.map(a=>
-    `<button class="subject" onclick="chooseAvatar('${a}')"><span class="emoji">${a}</span></button>`
-  ).join('');
-}
-
-function chooseAvatar(a){
-  studentAvatar=a;
-  localStorage.setItem('eduAvatar',a);
-  updateProfile();
-}
-
-/* ЗАГРУЗКА ДАННЫХ ИЗ SUPABASE */
-async function loadSubjectsFromSupabase(){
-  const status=document.getElementById('loadStatus');
-
-  try{
-    if(!window.supabase){
-      throw new Error('Не загрузилась библиотека Supabase.');
-    }
-
-    if(!supabaseClient){
-      throw new Error('Не указан публичный ключ Supabase.');
-    }
-
-    const {data:subjectRows,error:subjectsError}=await supabaseClient
-      .from('subjects')
-      .select('id,name,description')
-      .order('id');
-
-    if(subjectsError)throw subjectsError;
-
-    const {data:courseRows,error:coursesError}=await supabaseClient
-      .from('courses')
-      .select('id,subject_id,title,description,grade,exam_type')
-      .order('id');
-
-    if(coursesError)throw coursesError;
-
-    const {data:lessonRows,error:lessonsError}=await supabaseClient
-      .from('lessons')
-      .select('id,course_id,title,content,lesson_order,question,options,correct_index,explanation')
-      .order('lesson_order');
-
-    if(lessonsError)throw lessonsError;
-
-    subjects=(subjectRows||[]).map(s=>({
-      id:String(s.id),
-      name:s.name,
-      emoji:emojiByName[s.name]||'📚',
-      desc:s.description||'',
-      courses:(courseRows||[])
-        .filter(c=>String(c.subject_id)===String(s.id))
-        .map(c=>({
-          id:c.id,
-          title:c.title,
-          description:c.description||'',
-          grade:c.grade,
-          examType:c.exam_type,
-          level:c.grade?`${c.grade} класс · ${c.exam_type||'Программа'}`:'Начальный',
-          lessons:(lessonRows||[])
-            .filter(l=>String(l.course_id)===String(c.id))
-            .map(l=>({
-              id:l.id,
-              title:l.title,
-              content:l.content||'',
-              lesson_order:l.lesson_order,
-              question:l.question||'',
-              options:Array.isArray(l.options)?l.options:[],
-              correctIndex:l.correct_index,
-              explanation:l.explanation||''
-            }))
-            .sort((a,b)=>a.lesson_order-b.lesson_order)
-        }))
-    }));
-
-    renderSubjects('homeSubjects');
-    renderSubjects('subjectList');
-    renderContinue();
-    updateProfile();
-
-    status.textContent=subjects.length?
-      'Образовательная библиотека загружена. Выбирай направление.':
-      'В базе пока нет направлений обучения.';
-
-  }catch(error){
-    console.error('Ошибка Supabase:',error);
-    status.textContent='Не удалось загрузить курсы: '+(error.message||'неизвестная ошибка');
-    document.getElementById('homeSubjects').innerHTML='';
-    document.getElementById('continueBox').innerHTML=
-      '<div class="course"><p>Библиотека временно недоступна. Попробуй обновить приложение позже.</p></div>';
-  }
-}
-
-/* ПЕРВИЧНЫЙ ЗАПУСК */
-document.getElementById('studentName').value=
-  localStorage.getItem('eduName')||'';
-
-renderAvatars();
-updateProfile();
-renderContinue();
-loadSubjectsFromSupabase();
-
-</script>
-</body>
-</html>
-
+</div></nav>
