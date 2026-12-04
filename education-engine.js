@@ -3843,6 +3843,7 @@ EDU.getCurriculum = getCurriculum;
     const tasks = EDU.gamification.getTaskProgress();
     const calendar = EDU.gamification.getActivityCalendar(28);
     const achievements = EDU.achievements ? EDU.achievements.getAchievements() : [];
+    const questData = EDU.quests ? EDU.quests.getAll() : { daily: [], weekly: [] };
     const safe = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
     root.innerHTML =
       '<h2>Цель на сегодня</h2><div class="card"><div class="cardrow"><strong>' + goal.earned + ' / ' + goal.goal + ' XP</strong><strong>' + goal.percent + '%</strong></div><div class="progress"><i style="width:' + goal.percent + '%"></i></div></div>' +
@@ -3850,6 +3851,10 @@ EDU.getCurriculum = getCurriculum;
         '<div class="card"><div class="cardrow"><strong>' + safe(task.title) + '</strong><span class="tag">' + task.progress + '/' + task.target + '</span></div><p class="muted">' + safe(task.description) + '</p>' +
         '<div class="progress"><i style="width:' + Math.round(task.progress / task.target * 100) + '%"></i></div>' +
         (task.completed && !task.claimed ? '<button class="secondary" onclick="EDU.claimDailyTask(\'' + safe(task.id) + '\')">Забрать ' + task.reward + ' XP</button>' : (task.claimed ? '<span class="muted">Награда получена</span>' : '')) + '</div>'
+      ).join('') +
+      '<h2>Задания недели</h2>' + (questData.weekly || []).map(task =>
+        '<div class="card"><div class="cardrow"><strong>' + safe(task.title) + '</strong><span class="tag">' + task.progress + '/' + task.target + '</span></div><p class="muted">' + safe(task.description || '') + '</p><div class="progress"><i style="width:' + Math.round(task.progress / task.target * 100) + '%"></i></div>' +
+        (task.completed && !task.claimed ? '<button class="secondary" onclick="EDU.claimQuestReward(\'weekly\',\'' + safe(task.id) + '\')">Забрать ' + task.reward + ' XP</button>' : (task.claimed ? '<span class="muted">Награда получена</span>' : '')) + '</div>'
       ).join('') +
       '<h2>Активность за 28 дней</h2><div class="card" style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px">' +
       calendar.map(day => '<div title="' + day.date + ': ' + day.count + '" style="height:25px;border-radius:5px;background:' + (day.active ? '#58cc02' : '#354452') + ';opacity:' + (day.active ? '1' : '.55') + '"></div>').join('') +
@@ -3861,6 +3866,11 @@ EDU.getCurriculum = getCurriculum;
   }
 
   window.EDU = EDU;
+  EDU.claimQuestReward = function (type, id) {
+    const result = EDU.quests.claim(type, id);
+    if (result && result.success) { syncLegacyDisplay(); renderProgressHub(); }
+    else window.alert(result && (result.message || result.error) ? (result.message || result.error) : 'Не удалось получить награду.');
+  };
   EDU.claimDailyTask = function (id) {
     const result = EDU.gamification.claimTask(id);
     if (result && result.success) {
