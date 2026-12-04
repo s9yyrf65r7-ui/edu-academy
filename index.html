@@ -645,14 +645,15 @@ function openLanguageLevel(id,level){
   <button class="secondary" style="width:100%;margin-top:14px" onclick="openLanguage('en')">Вернуться к языкам</button>`;
   renderLanguageCourses();renderStats();showPage('languageLevel');return;
  }
+ const fallbackLevel=id==='zh'?'HSK 1':'A1';
+ const fallbackReady=EDU.authoredCurriculum?.hasCourse?.(id,fallbackLevel);
  document.getElementById('languageLevelContent').innerHTML=`
  <div class="eyebrow">${lang.flag} ${lang.name.toUpperCase()} · ${level}</div>
  <h1>${escapeHTML(level)}</h1>
  <div class="card language-course-summary">
-  <div class="cardrow"><strong>Учебная программа</strong><span class="tag">Готовится</span></div>
-  <p>Мы готовим полноценные уроки, практику, аудирование и проверку знаний для этого уровня.</p>
-  <p class="muted">Сейчас полностью доступен английский A1. Остальные программы откроются после подготовки и проверки материалов.</p>
-  <button class="secondary" style="width:100%" onclick="openLanguage('en')">Перейти к английскому A1 →</button>
+  <div class="cardrow"><strong>Этот уровень готовится</strong><span class="tag">СКОРО</span></div>
+  <p>Сейчас можно пройти базовую авторскую программу ${escapeHTML(lang.name)} ${escapeHTML(fallbackLevel)}. Следующие уровни добавим после проверки учебных материалов.</p>
+  <button class="secondary" style="width:100%" onclick="${fallbackReady?`openLanguageLevel('${id}','${fallbackLevel}')`:`openLanguage('en')`}">${fallbackReady?`Начать ${lang.name} ${fallbackLevel} →`:'Перейти к английскому A1 →'}</button>
  </div>
  <button class="secondary" style="width:100%;margin-top:12px" onclick="openLanguage('${id}')">Вернуться к уровням</button>`;
  renderLanguageCourses();showPage('languageLevel');return;
