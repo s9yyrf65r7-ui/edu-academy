@@ -1834,10 +1834,23 @@ EDU.getCurriculum = getCurriculum;
             <span>Твой прогресс</span>
             <strong>${progress.completedUnits} из ${progress.totalUnits} тем · ${progress.percent}%</strong>
           </div>
+          <button class="edu-review-entry" type="button" data-open-review>
+            <span class="edu-review-entry-icon">↻</span>
+            <span><strong>Повторение слов</strong><small>Карточки из пройденных уроков</small></span>
+            <b data-review-due>0</b>
+          </button>
         </header>
         <div class="edu-unit-list">${unitsHTML}</div>
       </section>
     `;
+
+    const reviewEntry = container.querySelector('[data-open-review]');
+    if (reviewEntry) {
+      const due = EDU.reviewPractice?.dueCount?.() || 0;
+      const dueLabel = reviewEntry.querySelector('[data-review-due]');
+      if (dueLabel) dueLabel.textContent = String(due);
+      reviewEntry.addEventListener('click', () => EDU.reviewPractice?.open(container, level));
+    }
 
     container.querySelectorAll('[data-stage]').forEach(button => {
       button.addEventListener('click', () => {
@@ -4268,6 +4281,9 @@ EDU.getCurriculum = getCurriculum;
             return;
           }
           if (result.passed && serverResult.passed) {
+            if (stage.stageId === 'learn' && Array.isArray(sample.vocab)) {
+              EDU.reviewPractice?.seed(stage.unitIndex, sample.vocab);
+            }
             const saved = EDU.learningProgress.completeStage(stage.level, stage.unitIndex, stage.stageId, serverResult.score);
             if (saved.success) {
               trackLesson('engine_' + stage.level + '_unit' + stage.unitIndex + '_' + stage.stageId, serverResult.score);
@@ -4343,4 +4359,90 @@ EDU.getCurriculum = getCurriculum;
   } else {
     install();
   }
+})();
+
+
+/* EDU ACADEMY — lightweight spaced vocabulary review */
+(function () {
+  'use strict';
+  const EDU = window.EDU = window.EDU || {};
+  const KEY = 'edu_review_cards_v1';
+  const DAY = 86400000;
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (_) { return []; } };
+  const write = cards => localStorage.setItem(KEY, JSON.stringify(cards));
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  function parsePair(line) {
+    const parts = String(line || '').split(/\s+[—–-]\s+/);
+    if (parts.length < 2) return null;
+    const english = parts.shift().trim();
+    const russian = parts.join(' — ').trim();
+    return english && russian ? { english, russian } : null;
+  }
+  function seed(unitIndex, vocabulary) {
+    const cards = read();
+    const known = new Set(cards.map(card => card.id));
+    (vocabulary || []).forEach((line, index) => {
+      const pair = parsePair(line);
+      if (!pair) return;
+      const id = 'en-a1-u' + unitIndex + '-' + index;
+      if (known.has(id)) return;
+      cards.push({ id, unitIndex, prompt: pair.russian, answer: pair.english, dueAt: Date.now(), interval: 0, ease: 2.5, reps: 0, lapses: 0 });
+    });
+    write(cards);
+  }
+  function dueCards() {
+    const now = Date.now();
+    return read().filter(card => Number(card.dueAt) <= now).sort((a,b) => a.dueAt - b.dueAt);
+  }
+  function dueCount() { return dueCards().length; }
+  function open(container, level) {
+    if (!container) return;
+    if (String(level).toUpperCase() !== 'A1') {
+      container.innerHTML = '<p>Повторение пока доступно для английского A1.</p>';
+      return;
+    }
+    const queue = dueCards();
+    let index = 0;
+    let revealed = false;
+    function draw() {
+      const card = queue[index];
+      if (!card) {
+        const remaining = read().filter(item => item.dueAt > Date.now()).length;
+        container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-review-back>← К маршруту</button><div class="edu-review-empty"><div class="edu-review-star">✦</div><h2>' + (queue.length ? 'Отличная работа!' : 'Пока нечего повторять') + '</h2><p>' + (queue.length ? 'Карточки на сегодня закончились. Следующий повтор появится по расписанию.' : 'Сначала пройди этап «Изучение» — новые слова появятся здесь.') + '</p><small>Карточек ожидают следующего повтора: ' + remaining + '</small></div></section>';
+        container.querySelector('[data-review-back]')?.addEventListener('click', () => EDU.courseUI.renderOverview(container, level));
+        return;
+      }
+      container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-review-back>← К маршруту</button><div class="edu-review-top"><span>ПОВТОРЕНИЕ СЛОВ</span><b>' + (index + 1) + ' / ' + queue.length + '</b></div><div class="edu-review-meter"><i style="width:' + (index / queue.length * 100) + '%"></i></div><article class="edu-review-card"><small>ПЕРЕВЕДИ НА АНГЛИЙСКИЙ</small><h2>' + escape(card.prompt) + '</h2>' + (revealed ? '<div class="edu-review-answer">' + escape(card.answer) + '</div>' : '<button type="button" class="edu-review-reveal" data-review-reveal>Показать ответ</button>') + '</article>' + (revealed ? '<div class="edu-review-ratings"><button data-grade="again"><b>Снова</b><small>10 минут</small></button><button data-grade="good"><b>Знаю</b><small>По графику</small></button><button data-grade="easy"><b>Легко</b><small>Дольше</small></button></div>' : '') + '</section>';
+      container.querySelector('[data-review-back]')?.addEventListener('click', () => EDU.courseUI.renderOverview(container, level));
+      container.querySelector('[data-review-reveal]')?.addEventListener('click', () => { revealed = true; draw(); });
+      container.querySelectorAll('[data-grade]').forEach(button => button.addEventListener('click', () => {
+        const cards = read();
+        const saved = cards.find(item => item.id === card.id);
+        if (saved) {
+          const now = Date.now();
+          if (button.dataset.grade === 'again') {
+            saved.reps = 0; saved.interval = 10 / 1440; saved.lapses = (saved.lapses || 0) + 1;
+            saved.ease = Math.max(1.3, (saved.ease || 2.5) - 0.2);
+          } else {
+            const easy = button.dataset.grade === 'easy';
+            saved.interval = easy ? Math.max(3, (saved.interval || 1) * (saved.ease || 2.5) * 1.3) : (saved.reps === 0 ? 1 : saved.reps === 1 ? 3 : (saved.interval || 3) * (saved.ease || 2.5));
+            if (easy) saved.ease = Math.min(3.2, (saved.ease || 2.5) + 0.15);
+            saved.reps = (saved.reps || 0) + 1;
+          }
+          saved.dueAt = now + saved.interval * DAY;
+          saved.lastReviewedAt = now;
+          write(cards);
+        }
+        index++; revealed = false; draw();
+      }));
+    }
+    if (!document.getElementById('edu-review-styles')) {
+      const style = document.createElement('style');
+      style.id = 'edu-review-styles';
+      style.textContent = '.edu-review-entry{width:100%;display:flex;align-items:center;gap:12px;margin:12px 0 2px;padding:12px 14px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:linear-gradient(135deg,rgba(115,170,125,.18),rgba(255,255,255,.035));color:inherit;text-align:left;box-shadow:0 5px 14px rgba(0,0,0,.1)}.edu-review-entry-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:linear-gradient(145deg,#8ec99b,#427e58);color:#fff;font-size:23px;box-shadow:0 3px 0 #315f42}.edu-review-entry span:nth-child(2){display:grid;gap:3px;flex:1}.edu-review-entry small{opacity:.65;font-size:11px}.edu-review-entry>b{min-width:28px;padding:5px 8px;border-radius:10px;background:rgba(255,255,255,.1);text-align:center}.edu-review-screen{padding:4px 0 20px}.edu-review-back{border:0;background:transparent;color:inherit;padding:8px 0;font:inherit;opacity:.75}.edu-review-top{display:flex;justify-content:space-between;margin:22px 2px 10px;font-size:11px;letter-spacing:.08em;opacity:.72}.edu-review-meter{height:6px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}.edu-review-meter i{display:block;height:100%;background:#79b989;border-radius:9px}.edu-review-card{margin:18px 0 14px;min-height:220px;padding:24px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1px solid rgba(255,255,255,.1);border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.025));box-shadow:0 12px 25px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.08)}.edu-review-card>small{font-size:10px;letter-spacing:.1em;opacity:.6}.edu-review-card h2{font-size:clamp(25px,6vw,34px);margin:18px 0}.edu-review-reveal{padding:12px 22px;border:0;border-radius:14px;background:#78b888;color:#102317;font-weight:800;box-shadow:0 4px 0 #426f4d}.edu-review-answer{font-size:24px;font-weight:800;padding:12px 20px;border-radius:14px;background:rgba(120,184,136,.16)}.edu-review-ratings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.edu-review-ratings button{display:grid;gap:5px;padding:13px 5px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.05);color:inherit}.edu-review-ratings button:first-child{border-color:rgba(220,140,100,.35)}.edu-review-ratings small{font-size:10px;opacity:.65}.edu-review-empty{padding:46px 18px;text-align:center;border-radius:22px;background:rgba(255,255,255,.04)}.edu-review-empty h2{margin:12px 0 8px}.edu-review-empty p,.edu-review-empty small{opacity:.7}.edu-review-star{font-size:38px;color:#e5c46f}';
+      document.head.appendChild(style);
+    }
+    draw();
+  }
+  EDU.reviewPractice = { seed, dueCount, open };
 })();
