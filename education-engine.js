@@ -1834,11 +1834,18 @@ EDU.getCurriculum = getCurriculum;
             <span>Твой прогресс</span>
             <strong>${progress.completedUnits} из ${progress.totalUnits} тем · ${progress.percent}%</strong>
           </div>
-          <button class="edu-review-entry" type="button" data-open-review>
-            <span class="edu-review-entry-icon">↻</span>
-            <span><strong>Повторение слов</strong><small>Карточки из пройденных уроков</small></span>
-            <b data-review-due>0</b>
-          </button>
+          <div class="edu-practice-shortcuts">
+            <button class="edu-review-entry" type="button" data-open-review>
+              <span class="edu-review-entry-icon">↻</span>
+              <span><strong>Повторение слов</strong><small>Закрепляй изученную лексику</small></span>
+              <b data-review-due>0</b>
+            </button>
+            <button class="edu-review-entry edu-listen-entry" type="button" data-open-listening>
+              <span class="edu-review-entry-icon">♫</span>
+              <span><strong>Аудирование</strong><small>Слушай и выбирай услышанное</small></span>
+              <b>▶</b>
+            </button>
+          </div>
         </header>
         <div class="edu-unit-list">${unitsHTML}</div>
       </section>
@@ -1851,6 +1858,9 @@ EDU.getCurriculum = getCurriculum;
       if (dueLabel) dueLabel.textContent = String(due);
       reviewEntry.addEventListener('click', () => EDU.reviewPractice?.open(container, level));
     }
+    container.querySelector('[data-open-listening]')?.addEventListener('click', () => {
+      EDU.listeningPractice?.open(container, level);
+    });
 
     container.querySelectorAll('[data-stage]').forEach(button => {
       button.addEventListener('click', () => {
@@ -4445,4 +4455,95 @@ EDU.getCurriculum = getCurriculum;
     draw();
   }
   EDU.reviewPractice = { seed, dueCount, open };
+})();
+
+
+/* EDU ACADEMY — browser-native listening practice */
+(function () {
+  'use strict';
+  const EDU = window.EDU = window.EDU || {};
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  function parseVocab(value) {
+    const parts = String(value || '').split(/\s+[—–-]\s+/);
+    if (parts.length < 2) return null;
+    const english = parts.shift().trim();
+    const russian = parts.join(' — ').trim();
+    return english && russian ? { english, russian } : null;
+  }
+  function open(container, level) {
+    if (!container) return;
+    if (String(level).toUpperCase() !== 'A1' || !EDU.authoredCurriculum?.getLesson) {
+      container.innerHTML = '<p>Аудирование пока доступно для английского A1.</p>';
+      return;
+    }
+    const overview = EDU.learningProgress?.getFullCourseOverview(level);
+    const unlocked = new Set((overview?.units || []).filter(unit => unit.unlocked).map(unit => unit.unitIndex));
+    const pool = [];
+    unlocked.forEach(unitIndex => {
+      const lesson = EDU.authoredCurriculum.getLesson('en', 'A1', unitIndex);
+      (lesson?.vocab || []).forEach(value => {
+        const pair = parseVocab(value);
+        if (pair && !pool.some(item => item.english.toLowerCase() === pair.english.toLowerCase())) pool.push({...pair, unitIndex});
+      });
+    });
+    if (pool.length < 2) {
+      container.innerHTML = '<p>Открой первый урок, чтобы начать аудирование.</p>';
+      return;
+    }
+    const shuffle = values => values.slice().sort(() => Math.random() - .5);
+    const questions = shuffle(pool).slice(0, Math.min(10, pool.length)).map(item => {
+      const distractors = shuffle(pool.filter(other => other.english !== item.english)).slice(0, 3).map(other => other.russian);
+      return {...item, options: shuffle([item.russian, ...distractors])};
+    });
+    let index = 0, correct = 0, selected = null, answered = false;
+    const speak = word => {
+      if (!('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) return false;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(word);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.88;
+      window.speechSynthesis.speak(utterance);
+      return true;
+    };
+    function draw() {
+      if (index >= questions.length) {
+        window.speechSynthesis?.cancel?.();
+        container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-listen-back>← К маршруту</button><div class="edu-review-empty"><div class="edu-review-star">♫</div><h2>Тренировка завершена!</h2><p>Правильных ответов: ' + correct + ' из ' + questions.length + '</p><small>Повторяй аудирование регулярно — слух привыкает к английской речи.</small></div></section>';
+        container.querySelector('[data-listen-back]')?.addEventListener('click', () => EDU.courseUI.renderOverview(container, level));
+        return;
+      }
+      const q = questions[index];
+      selected = null; answered = false;
+      container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-listen-back>← К маршруту</button><div class="edu-review-top"><span>АУДИРОВАНИЕ · A1</span><b>' + (index + 1) + ' / ' + questions.length + '</b></div><div class="edu-review-meter"><i style="width:' + (index / questions.length * 100) + '%"></i></div><article class="edu-review-card"><div class="edu-listen-orb">♫</div><h2>Что ты услышал?</h2><p>Нажми на кнопку и выбери перевод.</p><button class="edu-review-reveal" type="button" data-play-audio>▶ Прослушать слово</button><small class="edu-listen-repeat">Можно прослушать несколько раз</small></article><div class="edu-listen-options">' + q.options.map((option,i) => '<button type="button" data-listen-choice="' + i + '">' + escape(option) + '</button>').join('') + '</div><div data-listen-feedback></div><button class="edu-review-reveal edu-listen-check" type="button" data-listen-check disabled>Проверить</button></section>';
+      container.querySelector('[data-listen-back]')?.addEventListener('click', () => { window.speechSynthesis?.cancel?.(); EDU.courseUI.renderOverview(container, level); });
+      container.querySelector('[data-play-audio]')?.addEventListener('click', () => {
+        if (!speak(q.english)) container.querySelector('[data-listen-feedback]').textContent = 'На этом устройстве озвучивание не поддерживается.';
+      });
+      container.querySelectorAll('[data-listen-choice]').forEach(button => button.addEventListener('click', () => {
+        if (answered) return;
+        selected = q.options[Number(button.dataset.listenChoice)];
+        container.querySelectorAll('[data-listen-choice]').forEach(item => item.classList.toggle('selected', item === button));
+        container.querySelector('[data-listen-check]').disabled = false;
+      }));
+      container.querySelector('[data-listen-check]')?.addEventListener('click', () => {
+        if (answered || selected === null) return;
+        answered = true;
+        const isCorrect = selected === q.russian;
+        if (isCorrect) correct++;
+        container.querySelector('[data-listen-feedback]').innerHTML = '<div class="edu-feedback ' + (isCorrect ? 'correct' : 'incorrect') + '"><strong>' + (isCorrect ? 'Верно!' : 'Почти!') + '</strong><p>' + escape(q.english) + ' — ' + escape(q.russian) + '</p></div>';
+        const button = container.querySelector('[data-listen-check]');
+        button.disabled = false;
+        button.textContent = 'Следующее слово';
+        button.onclick = () => { window.speechSynthesis?.cancel?.(); index++; draw(); };
+      });
+    }
+    if (!document.getElementById('edu-listening-styles')) {
+      const style = document.createElement('style');
+      style.id = 'edu-listening-styles';
+      style.textContent = '.edu-practice-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 2px}.edu-practice-shortcuts .edu-review-entry{margin:0;min-width:0;padding:10px;gap:8px}.edu-practice-shortcuts .edu-review-entry-icon{width:32px;height:32px;flex:0 0 32px}.edu-practice-shortcuts .edu-review-entry span:nth-child(2){min-width:0}.edu-practice-shortcuts .edu-review-entry strong{font-size:12px}.edu-practice-shortcuts .edu-review-entry small{font-size:10px;line-height:1.25}.edu-listen-entry .edu-review-entry-icon{background:linear-gradient(145deg,#8bbde9,#507eaf);box-shadow:0 3px 0 #365c86}.edu-listen-orb{display:grid;place-items:center;width:66px;height:66px;margin:0 auto 8px;border-radius:22px;background:linear-gradient(145deg,#9cc8f0,#527eae);color:white;font-size:34px;box-shadow:0 7px 0 #365c86,0 12px 22px rgba(0,0,0,.2)}.edu-listen-repeat{margin-top:12px;opacity:.6;font-size:11px}.edu-listen-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}.edu-listen-options button{min-height:54px;padding:10px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.055);color:inherit;font:inherit}.edu-listen-options button.selected{border:2px solid #78b888;background:rgba(120,184,136,.14)}.edu-listen-check{width:100%;margin-top:14px}.edu-listen-check:disabled{opacity:.45}@media(max-width:360px){.edu-practice-shortcuts{grid-template-columns:1fr}}';
+      document.head.appendChild(style);
+    }
+    draw();
+  }
+  EDU.listeningPractice = { open };
 })();
