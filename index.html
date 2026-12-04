@@ -110,35 +110,79 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <button class="avatar" onclick="showPage('profile')">◉</button>
 </header>
 
+
 <section id="home" class="page active">
-<div class="hero">
-<div class="eyebrow">ТВОЯ СИСТЕМА ЗНАНИЙ</div>
-<h1>Учись понимать.<br>Умей решать.</h1>
-<p>Пошаговая подготовка к экзаменам и изучение языков — от первых принципов до уверенного результата.</p>
-<button class="primary" onclick="showPage('learn')">Выбрать обучение →</button>
-</div>
-<div class="stats">
-<div class="stat"><strong id="streak">0</strong><span>дней подряд</span></div>
-<div class="stat"><strong id="xp">0</strong><span>опыта XP</span></div>
-<div class="stat"><strong id="done">0</strong><span>уроков</span></div>
-</div>
-<h2>Продолжить путь</h2>
-<div class="card" id="continueCard">
-<p>Выбери программу и начни с первого модуля.</p>
-<button class="secondary" onclick="showPage('learn')">Открыть программы</button>
-</div>
-<h2>Программы обучения</h2>
-<div class="tiles">
-<button class="tile exam" onclick="openExam('ОГЭ')"><span class="symbol">⌁</span><strong>Подготовка к ОГЭ</strong><small>Математика · Русский язык</small></button>
-<button class="tile exam" onclick="openExam('ЕГЭ')"><span class="symbol">∑</span><strong>Подготовка к ЕГЭ</strong><small>Математика · Русский язык</small></button>
-<button class="tile lang" onclick="showPage('languages')"><span class="symbol">文</span><strong>Иностранные языки</strong><small>Английский · Немецкий · Французский</small></button>
-</div>
-<h2>Твой прогресс</h2>
-<div class="card">
-<div class="cardrow"><strong>Освоено уроков</strong><strong id="progressLabel">0%</strong></div>
-<div class="progress"><i id="progressBar" style="width:0%"></i></div>
-<span class="muted" id="progressSub">Начни обучение</span>
-</div>
+  <div class="hero">
+    <div class="eyebrow">EDU ACADEMY · LANGUAGE LEARNING</div>
+    <h1>Новый язык.<br>Новые возможности.</h1>
+    <p>Изучай языки, практикуй разговорную речь и занимайся с персональным AI-преподавателем.</p>
+    <button class="primary" onclick="showPage('languages')">Выбрать язык →</button>
+  </div>
+
+  <div class="card" style="background:linear-gradient(130deg,#38291f,#211f24);border-color:#79502e">
+    <div class="cardrow">
+      <span class="eyebrow" style="color:#ffbd75">ТВОЯ СЕРИЯ</span>
+      <span>🔥</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;margin:12px 0">
+      <strong style="font-size:38px;color:#ffad55"><span id="streak">0</span></strong>
+      <span style="font-size:14px;color:#e5c7a8">дней подряд</span>
+    </div>
+    <p style="color:#d6b99f;margin-bottom:0">Занимайся каждый день и поддерживай свой огонёк!</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><strong id="xp">0</strong><span>опыта XP</span></div>
+    <div class="stat"><strong id="done">0</strong><span>уроков</span></div>
+    <div class="stat"><strong>AI</strong><span>твой преподаватель</span></div>
+  </div>
+
+  <h2>Продолжить обучение</h2>
+  <div class="card" id="continueCard">
+    <p>Выбери язык и начни свой первый урок.</p>
+    <button class="secondary" onclick="showPage('languages')">Мои языки →</button>
+  </div>
+
+  <h2>Популярные языки</h2>
+  <div class="tiles">
+    <button class="tile lang" onclick="showPage('languages')">
+      <span class="symbol">🇬🇧</span>
+      <strong>Английский</strong>
+      <small>Главный курс</small>
+    </button>
+    <button class="tile lang" onclick="showPage('languages')">
+      <span class="symbol">🇩🇪</span>
+      <strong>Немецкий</strong>
+      <small>Изучай с нуля</small>
+    </button>
+    <button class="tile lang" onclick="showPage('languages')">
+      <span class="symbol">🇪🇸</span>
+      <strong>Испанский</strong>
+      <small>Скоро</small>
+    </button>
+    <button class="tile lang" onclick="showPage('languages')">
+      <span class="symbol">🇫🇷</span>
+      <strong>Французский</strong>
+      <small>Скоро</small>
+    </button>
+  </div>
+
+  <h2>Твой прогресс</h2>
+  <div class="card">
+    <div class="cardrow">
+      <strong>Освоено уроков</strong>
+      <strong id="progressLabel">0%</strong>
+    </div>
+    <div class="progress"><i id="progressBar" style="width:0%"></i></div>
+    <span class="muted" id="progressSub">Начни обучение</span>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow">EDU AI</div>
+    <h2 style="margin:10px 0">Твой личный преподаватель</h2>
+    <p>Разбирай ошибки, задавай вопросы и тренируй разговорный язык.</p>
+    <button class="secondary" onclick="showPage('ai')">Открыть EDU AI →</button>
+  </div>
 </section>
 
 <section id="learn" class="page">
