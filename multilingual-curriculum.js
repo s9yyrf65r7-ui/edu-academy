@@ -584,8 +584,6 @@
       order('Составьте: Следовательно, необходимы дополнительные исследования.','Consequently, further research is required.',['Consequently','further','research','is','required'],'Consequently обозначает логическое следствие.','Начни со связки Consequently.','Research — неисчисляемое, поэтому is required.'),
       speak('Скажи: «Несмотря на ограничения, результаты обнадёживают».','Despite the limitations, the results are encouraging.',['Despite the limitations the results are encouraging.','Despite the limitations, the results are encouraging.'],'Despite вводит существительное или герундий.','После despite поставь the limitations.','Не используй although + существительное без предложения.')
     ]}
-  ];
-
     ,{title:'Инверсия, акцент и сложные конструкции',englishTitle:'Inversion, emphasis and advanced structures',grammar:'Negative adverbial inversion, cleft sentences, participle clauses and emphasis.',theory:'В формальной речи отрицательные или ограничительные наречия могут вызывать инверсию: Never have I seen…; Not only did she… . Cleft sentences выделяют важную часть: What I need is more time; It was John who called. Причастные обороты помогают сделать письменную речь компактнее: Having finished the report, she left.',vocab:['hardly ever — почти никогда','rarely — редко','under no circumstances — ни при каких обстоятельствах','not only — не только','what matters — то, что важно','the very reason — именно причина','having done — сделав/после того как сделал','whereas — тогда как','regardless — независимо','emphasis — акцент'],dialogue:'A: What impressed you most about the conference? — Что произвело на тебя наибольшее впечатление на конференции?\nB: What I found most useful was the practical workshop. — Самым полезным для меня оказался практический семинар.\nA: Did the speakers offer new ideas? — Спикеры предложили новые идеи?\nB: Not only did they share research, but they also demonstrated real projects. — Они не только поделились исследованиями, но и показали реальные проекты.',reading:'Rarely do people have the opportunity to discuss such complex issues with specialists from so many fields. What made the event particularly valuable was the range of perspectives. Having reviewed the feedback, the organisers decided to make the conference an annual event.',exercises:[
       choice('Never ___ such a convincing explanation.','have I heard',['I have heard','have I heard','I heard','did I heard'],'После Never в начале предложения используется инверсия.','Отрицательное наречие вынесено в начало.','Поставь вспомогательный have перед подлежащим I.'),
       choice('Not only ___ the report, but she also presented the results.','did she write',['she wrote','did she write','she did wrote','has she wrote'],'Not only в начале вызывает инверсию.','Нужно вспомогательное did перед подлежащим.','После did используй начальную форму write.'),
@@ -594,6 +592,9 @@
       order('Составьте: Закончив встречу, она отправила заметки.','Having finished the meeting, she sent the notes.',['Having','finished','the','meeting','she','sent','the','notes'],'Причастный оборот показывает, что первое действие завершилось раньше.','Начни с Having finished.','Затем добавь основное действие she sent the notes.'),
       speak('Скажи: «Редко мы видим такие впечатляющие результаты».','Rarely do we see such impressive results.',['Rarely do we see such impressive results.'],'Rarely в начале требует инверсии с do.','Поставь do перед we.','После do используй see без окончания.')
     ]}
+
+  ];
+
   function buildUpperLevel(units, level) {
     return units.map((unit, unitIndex) => {
       const pairs = unit.vocab.map(parseVocab).filter(Boolean);
