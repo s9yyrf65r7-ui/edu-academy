@@ -560,8 +560,8 @@ function renderLanguageCourses(){
  const container=document.getElementById('languageCourses');if(!container)return;
  container.innerHTML=languagePrograms.map(l=>{
   const saved=selectedLevels[l.id];
-  const available=l.id==='en';
-  const subtitle=available?'Английский A1 · 13 тем · 78 упражнений':'Программа готовится';
+  const available=['en','de','es','fr','zh'].includes(l.id);
+  const subtitle=l.id==='en'?'Английский A1 · 13 тем · 104 упражнения':l.id==='zh'?'Китайский HSK 1 · 8 тем · 48 упражнений':l.name+' A1 · 8 тем · 48 упражнений';
   const status=available?'ДОСТУПЕН':'СКОРО';
   return `<button class="language-card ${available?'is-available':'is-coming'}" onclick="openLanguage('${l.id}')" aria-label="${l.name}. ${status}">
    <span class="language-flag">${l.flag}</span>
@@ -631,15 +631,15 @@ function openLanguageLevel(id,level){
  currentLanguage=id;currentLanguageLevel=level;
  selectedLevels[id]=level;localStorage.setItem('edu_language_levels',JSON.stringify(selectedLevels));
  const lang=getLanguage(id),done=languageLessonDone(id,level);
- if(id==='en' && level==='A1'){
+ if(EDU.authoredCurriculum?.hasCourse?.(id,level)){
   document.getElementById('languageLevelContent').innerHTML=`
-  <div class="eyebrow">${lang.flag} ENGLISH · STARTER</div>
-  <h1>Английский A1</h1>
-  <p>Полный начальный маршрут: от знакомства и простых фраз до повседневного общения.</p>
+  <div class="eyebrow">${lang.flag} ${lang.name.toUpperCase()} · ${level}</div>
+  <h1>${lang.name} ${level}</h1>
+  <p>Последовательный учебный маршрут: от базовых фраз к самостоятельному общению в повседневных ситуациях.</p>
   <div class="card language-course-summary">
-   <div class="cardrow"><strong>Программа A1</strong><span class="tag">78 упражнений</span></div>
-   <p class="muted">13 последовательных тем · короткие уроки · практика и проверка знаний</p>
-   <div class="language-course-facts"><span>13 тем</span><span>3 этапа на тему</span><span>От простого к сложному</span></div>
+   <div class="cardrow"><strong>Учебная программа</strong><span class="tag">${EDU.authoredCurriculum.getCourse(id,level).reduce((sum,unit)=>sum+unit.exercises.length,0)} упражнений</span></div>
+   <p class="muted">${EDU.authoredCurriculum.getCourse(id,level).length} тематических разделов · изучение, практика и закрепление</p>
+   <div class="language-course-facts"><span>${EDU.authoredCurriculum.getCourse(id,level).length} тем</span><span>3 этапа на тему</span><span>${id==='zh'?'HSK 1':'CEFR A1'}</span></div>
   </div>
   <h2>Твой учебный маршрут</h2><div id="eduEngineCourseMap"></div>
   <button class="secondary" style="width:100%;margin-top:14px" onclick="openLanguage('en')">Вернуться к языкам</button>`;
@@ -885,7 +885,8 @@ window.eduStateReady=syncPersistentEduState();
 initApp();
 </script>
  <script src="english-a1-curriculum.js?v=20261204-state"></script>
- <script src="education-engine.js?v=20261204-state"></script>
+ <script src="multilingual-curriculum.js?v=20261204-a1"></script>
+ <script src="education-engine.js?v=20261204-a1"></script>
 </body>
 </html>
 
