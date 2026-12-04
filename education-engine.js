@@ -498,7 +498,7 @@ EDU.getCurriculum = getCurriculum;
       if (result.correct) {
         correctCount++;
 
-        if (typeof EDU.addXP === 'function') {
+        if (!lesson.serverAuthoritative && typeof EDU.addXP === 'function') {
           EDU.addXP(exercise.xp || 5);
         }
       } else {
