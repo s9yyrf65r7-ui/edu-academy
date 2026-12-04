@@ -2396,7 +2396,6 @@ EDU.getCurriculum = getCurriculum;
 
   function importLegacyState(legacyXP, legacyLessons, legacyIds = []) {
     const state = getState();
-    if (state.legacyImported) return { success: true, alreadyImported: true };
     const xpValue = Math.max(0, Math.floor(Number(legacyXP) || 0));
     const lessonValue = Math.max(0, Math.floor(Number(legacyLessons) || 0));
     state.xp = Math.max(state.xp || 0, xpValue);
@@ -2415,9 +2414,28 @@ EDU.getCurriculum = getCurriculum;
     return { success: true, xp: state.xp, totalLessons: state.totalLessons };
   }
 
+  function applyServerState(server = {}) {
+    const state = getState();
+    if (server.xp != null) state.xp = Math.max(0, Math.floor(Number(server.xp) || 0));
+    if (server.totalLessons != null) state.totalLessons = Math.max(0, Math.floor(Number(server.totalLessons) || 0));
+    if (server.streak != null) state.streak = Math.max(0, Math.floor(Number(server.streak) || 0));
+    if (server.bestStreak != null) state.bestStreak = Math.max(0, Math.floor(Number(server.bestStreak) || 0));
+    if (server.lastActiveDate) state.lastActiveDate = String(server.lastActiveDate);
+    if (Array.isArray(server.activity)) {
+      state.activity = {};
+      server.activity.forEach(day => {
+        if (day?.activity_date) state.activity[String(day.activity_date)] = Number(day.lessons_completed) || 0;
+      });
+    }
+    state.level = calculateLevel(state.xp).level;
+    write(GAME_KEY, state);
+    return getStats();
+  }
+
   EDU.gamification = {
     addXP,
     importLegacyState,
+    applyServerState,
     getStats,
     calculateLevel,
     getDailyGoal,
@@ -3997,14 +4015,25 @@ EDU.getCurriculum = getCurriculum;
       if (typeof xp !== 'undefined' && profile.xp != null) xp = Number(profile.xp) || 0;
       if (typeof streak !== 'undefined' && profile.current_streak != null) streak = Number(profile.current_streak) || 0;
     } catch (_) {}
+    let completedIds = [];
     if (EDU.gamification && EDU.gamification.importLegacyState && data.attempts) {
-      const completedIds = data.attempts.filter(item => item.completed).map(item => {
+      completedIds = data.attempts.filter(item => item.completed).map(item => {
         const match = String(item.lesson_key || '').match(/^en:A1:unit-(\d+):(learn|practice|challenge)$/);
         return match ? 'engine_A1_unit' + (Number(match[1]) - 1) + '_' + match[2] : null;
       }).filter(Boolean);
       const uniqueIds = [...new Set(completedIds)];
       localStorage.setItem('edu_completed', JSON.stringify(uniqueIds));
       EDU.gamification.importLegacyState(Number(profile.xp) || 0, uniqueIds.length, uniqueIds);
+    }
+    if (EDU.gamification && EDU.gamification.applyServerState) {
+      EDU.gamification.applyServerState({
+        xp: profile.xp,
+        totalLessons: data.completed_stages != null ? data.completed_stages : [...new Set(completedIds)].length,
+        streak: profile.current_streak,
+        bestStreak: profile.longest_streak,
+        lastActiveDate: profile.last_activity_date,
+        activity: data.activity
+      });
     }
     if (EDU.learningProgress && EDU.learningProgress.importServerAttempts && data.attempts) {
       EDU.learningProgress.importServerAttempts(data.attempts);
