@@ -139,6 +139,37 @@ body{background:#111820}
 #achievements{display:none!important}
 @media(max-width:380px){.edu-profile-stats{gap:6px}.edu-profile-stat strong{font-size:17px}}
 
+
+/* Human, warm editorial treatment */
+:root{--bg:#171916;--panel:#20231f;--panel2:#292d27;--line:#3a4037;--muted:#b0b3a8;--text:#eeeede;--accent:#d1b58b;--cyan:#a7b49b;--good:#9eb58f;--gold:#d7b77d}
+body{background:#171916;color:var(--text);font-family:ui-rounded,"Avenir Next",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{margin-bottom:22px}
+.brandmark{background:#353b2f;border-color:#515943;border-radius:13px}
+.brand span{color:#d1b58b}
+.hero{background:#292e25!important;border:1px solid #444a3b!important;border-radius:16px}
+.hero .eyebrow{color:#cdbb94}
+.primary{background:#cbb28a;border-color:#cbb28a;color:#24251f}
+.secondary,.ghost{border-color:#555b4d;color:#e5e3d5}
+.card,.stat,.tile,.lesson-item,.exam-btn,.language-card,.test-question,.word-card{background:#20231f;border-color:#3a4037;border-radius:12px}
+.tile.lang{background:#242a23}
+.tile .symbol{color:#d2b88e}
+h1{letter-spacing:-.45px;font-weight:690}
+h2{font-weight:650;letter-spacing:-.2px}
+.home-activity-card{background:#282b22;border-color:#494a37;padding:16px}
+.home-flame{font-size:20px}
+.home-streak-line{display:flex;align-items:baseline;gap:9px;margin:9px 0 12px;color:#d4d0bd}
+.home-streak-line strong{font-size:37px;line-height:1;color:#e0b875;font-weight:700}
+.home-streak-line span{font-size:13px;color:#c1bdad}
+.home-calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0 7px}
+.home-calendar-day{height:20px;border-radius:4px;background:#3a4036}
+.home-calendar-day.active{background:#9eaa79}
+.home-activity-note{font-size:11px;margin:6px 0 0;color:#c0bdad}
+.profile-premium{margin-top:0;margin-bottom:16px;padding:13px 0;border-top:0;border-bottom:1px solid var(--line)}
+.profile-premium strong{font-size:15px}
+.profile-identity{border-top:0}
+.edu-profile-summary{padding-top:10px}
+.edu-profile-section summary{font-weight:550}
+
 </style>
 </head>
 <body>
@@ -150,8 +181,8 @@ body{background:#111820}
 
 <section id="home" class="page active">
 <div class="hero"><div class="eyebrow">EDU ACADEMY · LANGUAGE LEARNING</div><h1>Новый язык.<br>Новые возможности.</h1><p>Изучай языки, практикуй разговорную речь и занимайся с персональным AI-преподавателем.</p><button class="primary" onclick="showPage('languages')">Выбрать язык →</button></div>
-<div class="card" style="background:linear-gradient(130deg,#38291f,#211f24);border-color:#79502e"><div class="cardrow"><span class="eyebrow" style="color:#ffbd75">ТВОЯ СЕРИЯ</span><span>🔥</span></div><div style="display:flex;align-items:center;gap:10px;margin:12px 0"><strong style="font-size:38px;color:#ffad55"><span id="streak">0</span></strong><span style="font-size:14px;color:#e5c7a8">дней подряд</span></div><p style="color:#d6b99f;margin-bottom:0">Занимайся каждый день и поддерживай свой огонёк!</p></div>
-<div class="stats"><div class="stat"><strong id="xp">0</strong><span>опыта XP</span></div><div class="stat"><strong id="done">0</strong><span>уроков</span></div><div class="stat"><strong>AI</strong><span>твой преподаватель</span></div></div>
+<div class="card home-activity-card"><div class="cardrow"><strong>Твоя серия</strong><span class="home-flame">🔥</span></div><div class="home-streak-line"><strong><span id="streak">0</span></strong><span>дней подряд</span></div><div class="home-calendar" id="homeActivityCalendar" aria-label="Календарь активности за 28 дней"></div><p class="home-activity-note" id="homeActivityNote">Каждый урок приближает тебя к цели.</p></div>
+
 <h2>Продолжить обучение</h2><div class="card" id="continueCard"><p>Выбери язык и начни свой первый урок.</p><button class="secondary" onclick="showPage('languages')">Мои языки →</button></div>
 <h2>Выбери язык</h2><div class="tiles">
 <button class="tile lang" onclick="openLanguage('en')"><span class="symbol">🇬🇧</span><strong>Английский</strong><small>Уровни A1–C2</small></button>
@@ -160,7 +191,6 @@ body{background:#111820}
 <button class="tile lang" onclick="openLanguage('fr')"><span class="symbol">🇫🇷</span><strong>Французский</strong><small>Уровни A1–C2</small></button>
 <button class="tile lang" onclick="openLanguage('zh')"><span class="symbol">🇨🇳</span><strong>Китайский</strong><small>Уровни HSK 1–9</small></button>
 </div>
-<h2>Твой прогресс</h2><div class="card"><div class="cardrow"><strong>Освоено уроков</strong><strong id="progressLabel">0%</strong></div><div class="progress"><i id="progressBar" style="width:0%"></i></div><span class="muted" id="progressSub">Начни обучение</span></div>
 <div class="card"><div class="eyebrow">EDU AI</div><h2 style="margin:10px 0">Твой личный преподаватель</h2><p>Разбирай ошибки, задавай вопросы и тренируй разговорный язык.</p><button class="secondary" onclick="showPage('ai')">Открыть EDU AI →</button></div>
 </section>
 
@@ -184,6 +214,7 @@ body{background:#111820}
 
 <section id="profile" class="page profile-page">
 <div class="eyebrow">ПРОФИЛЬ</div><h1>Мой профиль</h1>
+<div class="profile-premium"><div><strong>EDU Premium</strong><p class="muted" id="premiumStatus">Статус: бесплатный аккаунт</p></div><button class="secondary" onclick="showPage('premium')">Тарифы</button></div>
 <div class="profile-identity">
   <div class="profile-initial" aria-hidden="true">У</div>
   <div class="profile-name-wrap"><strong id="profileName">Ученик EDU</strong><span class="muted" id="level">Уровень 1</span></div>
@@ -191,7 +222,6 @@ body{background:#111820}
 </div>
 <div class="profile-edit" id="profileEdit" hidden><label class="muted" for="studentName">Имя</label><input id="studentName" maxlength="24" placeholder="Как тебя называть?"><button class="secondary" style="margin-top:8px" onclick="saveProfile()">Сохранить</button></div>
 <div id="eduProgressHub"></div>
-<div class="profile-premium"><div><strong>EDU Premium</strong><p class="muted" id="premiumStatus">Статус: бесплатный аккаунт</p></div><button class="secondary" onclick="showPage('premium')">Тарифы</button></div>
 <div id="achievements" hidden></div>
 </section>
 

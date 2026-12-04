@@ -3844,6 +3844,7 @@ EDU.getCurriculum = getCurriculum;
     }
     syncLegacyDisplay();
     renderProgressHub();
+    renderHomeActivity();
   }
 
   function renderProgressHub() {
@@ -3853,7 +3854,6 @@ EDU.getCurriculum = getCurriculum;
     const stats = EDU.gamification.getStats();
     const goal = EDU.gamification.getDailyGoal();
     const tasks = EDU.gamification.getTaskProgress() || [];
-    const calendar = EDU.gamification.getActivityCalendar(28) || [];
     const achievements = EDU.achievements ? EDU.achievements.getAchievements() : [];
     const questData = EDU.quests ? EDU.quests.getAll() : { daily: [], weekly: [] };
     const safe = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -3892,15 +3892,29 @@ EDU.getCurriculum = getCurriculum;
         '<div class="edu-profile-stats">' +
           '<div class="edu-profile-stat"><strong>' + Number(stats.xp || 0) + '</strong><span>Всего XP</span></div>' +
           '<div class="edu-profile-stat"><strong>' + Number(stats.totalLessons || 0) + '</strong><span>Уроков</span></div>' +
-          '<div class="edu-profile-stat"><strong>' + Number(stats.streak || 0) + '</strong><span>Дней подряд</span></div>' +
+          '<div class="edu-profile-stat"><strong>' + statCount + '</strong><span>Достижений</span></div>' +
         '</div>' +
       '</div>' +
       '<details class="edu-profile-section"><summary><span>Задания</span><span class="section-meta">' + (pending ? pending + ' наград' : allTasks.length + ' всего') + '</span></summary><div class="edu-profile-content">' + taskMarkup + '</div></details>' +
-      '<details class="edu-profile-section"><summary><span>Достижения</span><span class="section-meta">' + statCount + ' из ' + achievements.length + '</span></summary><div class="edu-profile-content">' + achievementMarkup + '</div></details>' +
-      '<details class="edu-profile-section"><summary><span>Серия и активность</span><span class="section-meta">' + Number(stats.streak || 0) + ' дней подряд · 28 дней</span></summary><div class="edu-profile-content">' +
-        '<div class="edu-profile-stats edu-streak-stats"><div class="edu-profile-stat"><strong>' + Number(stats.streak || 0) + '</strong><span>Текущая серия</span></div><div class="edu-profile-stat"><strong>' + Number(stats.bestStreak || 0) + '</strong><span>Личный рекорд</span></div></div>' +
-        '<div class="edu-calendar">' + calendar.map(day => '<div class="edu-calendar-day' + (day.active ? ' active' : '') + '" title="' + safe(day.date) + ': ' + Number(day.count || 0) + '"></div>').join('') +
-        '</div><p class="edu-profile-note">История занятий за последние 28 дней</p></div></details>';
+      '<details class="edu-profile-section"><summary><span>Достижения</span><span class="section-meta">' + statCount + ' из ' + achievements.length + '</span></summary><div class="edu-profile-content">' + achievementMarkup + '</div></details>';
+  }
+
+  function renderHomeActivity() {
+    const calendarRoot = document.getElementById('homeActivityCalendar');
+    if (!calendarRoot || !EDU.gamification) return;
+    const stats = EDU.gamification.getStats();
+    const calendar = EDU.gamification.getActivityCalendar(30) || [];
+    const streakNode = document.getElementById('streak');
+    if (streakNode) streakNode.textContent = Number(stats.streak || 0);
+    calendarRoot.innerHTML = calendar.map(day =>
+      '<span class="home-calendar-day' + (day.active ? ' active' : '') +
+      '" title="' + String(day.date || '').replace(/["<>]/g, '') +
+      ': ' + Number(day.count || 0) + '"></span>'
+    ).join('');
+    const note = document.getElementById('homeActivityNote');
+    if (note) note.textContent = stats.streak
+      ? 'Личный рекорд: ' + Number(stats.bestStreak || 0) + ' дней. Не прерывай привычку.'
+      : 'Начни сегодня — первый день серии уже близко.';
   }
 
   window.EDU = EDU;
@@ -4047,6 +4061,7 @@ EDU.getCurriculum = getCurriculum;
     syncLegacyDisplay();
     if (EDU.quests && EDU.quests.refresh) EDU.quests.refresh();
     renderProgressHub();
+    renderHomeActivity();
   }
 
   if (document.readyState === 'loading') {
