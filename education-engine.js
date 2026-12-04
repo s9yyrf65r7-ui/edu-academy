@@ -2081,7 +2081,7 @@ EDU.getCurriculum = getCurriculum;
           translate: 'Сначала составь короткую основу предложения, затем добавь остальные слова.',
           word_order: 'Начни с главного слова: обычно это подлежащее или вопросительное слово.',
           listening: 'Прослушай фразу ещё раз и обрати внимание на ключевое слово.'
-        }[exercise.type] || 'Раздели задание на маленькие части и проверь каждую по очереди.'));
+        }[exercise.type] || 'Раздели задание на маленькие части и проверь каждую по очереди.');
         const secondHint = exercise.explanation || exercise.theory || 'Перечитай правило темы и попробуй ещё раз.';
         feedback.innerHTML = `
           <div class="edu-feedback edu-hint-feedback">
