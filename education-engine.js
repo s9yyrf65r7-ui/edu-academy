@@ -1688,11 +1688,49 @@ EDU.getCurriculum = getCurriculum;
       margin-bottom: 18px;
     }
 
+    .edu-lesson-card {
+      background: linear-gradient(150deg, #202f50, #151f38);
+      border: 1px solid #3b507c;
+      border-radius: 20px;
+      padding: 18px;
+      color: #eef2ff;
+      box-shadow: inset 0 1px rgba(255,255,255,.07), 0 10px 24px rgba(0,0,0,.2);
+    }
+    .edu-lesson-meta { color: #aebbd8; }
+    .edu-lesson-question { color: #f5f6ff; }
+    .edu-lesson-theory {
+      color: #dce5ff;
+      background: linear-gradient(145deg, rgba(125,151,224,.15), rgba(125,151,224,.07));
+      border: 1px solid rgba(151,174,237,.2);
+      border-left: 3px solid #91a8f0;
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 16px;
+      line-height: 1.55;
+    }
     .edu-answer-list {
       display: grid;
       gap: 10px;
     }
-
+    .edu-answer-button {
+      width: 100%;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      padding: 13px 15px;
+      border: 1px solid #465b88;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #2a3c64, #202e50);
+      color: #f0f3ff;
+      text-align: left;
+      font: inherit;
+      font-size: 15px;
+      line-height: 1.35;
+      box-shadow: inset 0 1px rgba(255,255,255,.07), 0 3px 0 #111b32;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .edu-answer-button:active { transform: translateY(2px); }
     .edu-answer-button.selected {
       border: 2px solid #58cc02;
       background: rgba(88,204,2,.12);
