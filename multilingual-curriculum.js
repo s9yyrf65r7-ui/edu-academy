@@ -412,6 +412,8 @@
       hint2:'Сопоставь услышанное слово с уже изученной лексикой.'
     }));
 
+  });
+
   // English A2: a second, more independent level with narrative and practical communication.
   const a2Units = [
     {title:'Прошедшие события',englishTitle:'Past simple: telling what happened',grammar:'Past Simple: правильные и неправильные глаголы, did/didn’t.',theory:'Past Simple описывает завершённое действие в прошлом. У правильных глаголов добавляется -ed: work → worked. Неправильные формы нужно запоминать: go → went, see → saw, have → had. В вопросах и отрицаниях используется did/didn’t, а основной глагол возвращается в начальную форму.',vocab:['yesterday — вчера','last night — прошлой ночью','last weekend — в прошлые выходные','visited — посетил','bought — купил','went — пошёл/поехал','saw — увидел','had — имел/поел','met — встретил','spent — провёл (время/деньги)'],dialogue:'A: What did you do last weekend? — Что ты делал в прошлые выходные?\nB: I went to the city centre and met my friend. — Я ездил в центр и встретил друга.\nA: Did you have a good time? — Хорошо провёл время?\nB: Yes, we had lunch and watched a film. — Да, мы пообедали и посмотрели фильм.',reading:'Last Saturday, Emma went to the city centre. She bought a book, met her friend and had lunch in a small café. They talked for two hours and went home by bus.',exercises:[
@@ -607,5 +609,4 @@
   }
   catalog.en.B1 = buildUpperLevel(b1Units, 'B1');
   catalog.en.B2 = buildUpperLevel(b2Units, 'B2');
-  });
 })();
