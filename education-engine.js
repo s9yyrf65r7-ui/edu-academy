@@ -1757,6 +1757,31 @@ EDU.getCurriculum = getCurriculum;
       margin-top: 16px;
       line-height: 1.5;
     }
+    .edu-hint-button {
+      width: 100%;
+      justify-content: center;
+      margin-top: 12px;
+      color: #e4d7ff;
+      border-color: rgba(173,145,255,.28);
+      background: linear-gradient(145deg, rgba(113,86,174,.22), rgba(62,54,112,.25));
+    }
+    .edu-hint-button:disabled { opacity: .65; }
+    .edu-hint-icon {
+      display: inline-grid;
+      place-items: center;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #8e79d4;
+      color: #fff;
+      font-weight: 900;
+    }
+    .edu-hint-feedback {
+      color: #eee8ff;
+      background: rgba(133,105,205,.14);
+      border: 1px solid rgba(173,145,255,.22);
+    }
+    .edu-hint-feedback p { margin: 6px 0 0; }
 
     .edu-feedback.correct {
       background: rgba(88,204,2,.15);
@@ -1991,11 +2016,9 @@ EDU.getCurriculum = getCurriculum;
 
             ${inputHTML}
 
-            ${exercise.hint ? `
-              <button class="edu-stage-button" data-hint>
-                Показать подсказку
-              </button>
-            ` : ''}
+            <button class="edu-stage-button edu-hint-button" data-hint>
+              <span class="edu-hint-icon">?</span> Подсказка <span data-hint-level>1/2</span>
+            </button>
 
             <div data-feedback></div>
 
@@ -2048,12 +2071,27 @@ EDU.getCurriculum = getCurriculum;
         draw();
       });
 
-      container.querySelector('[data-hint]')?.addEventListener('click', () => {
+      let hintLevel = 0;
+      const hintButton = container.querySelector('[data-hint]');
+      hintButton?.addEventListener('click', () => {
+        hintLevel = Math.min(2, hintLevel + 1);
+        const firstHint = exercise.hint || ({
+          choice: 'Сравни варианты и найди тот, который грамматически подходит к словам в вопросе.',
+          fill: 'Вспомни правило и проверь, какая форма слова подходит к подлежащему.',
+          translate: 'Сначала составь короткую основу предложения, затем добавь остальные слова.',
+          word_order: 'Начни с главного слова: обычно это подлежащее или вопросительное слово.',
+          listening: 'Прослушай фразу ещё раз и обрати внимание на ключевое слово.'
+        }[exercise.type] || 'Раздели задание на маленькие части и проверь каждую по очереди.');
+        const secondHint = exercise.explanation || exercise.theory || 'Перечитай правило темы и попробуй ещё раз.';
         feedback.innerHTML = `
-          <div class="edu-feedback">
-            Подсказка: ${escapeHTML(exercise.hint)}
+          <div class="edu-feedback edu-hint-feedback">
+            <strong>${hintLevel === 1 ? 'Небольшая подсказка' : 'Подсказка посильнее'}</strong>
+            <p>${escapeHTML(hintLevel === 1 ? firstHint : secondHint)}</p>
           </div>
         `;
+        const levelLabel = hintButton.querySelector('[data-hint-level]');
+        if (levelLabel) levelLabel.textContent = hintLevel >= 2 ? 'готово' : '2/2';
+        if (hintLevel >= 2) hintButton.disabled = true;
       });
 
       container.querySelector('[data-speak]')?.addEventListener('click', async () => {
