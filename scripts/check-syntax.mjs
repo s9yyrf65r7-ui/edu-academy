@@ -33,6 +33,8 @@ const expectedCourses = [
   { language: 'en', level: 'A2', units: 8, exercises: 8, minWords: 10 },
   { language: 'en', level: 'B1', units: 6, exercises: 8, minWords: 10 },
   { language: 'en', level: 'B2', units: 6, exercises: 8, minWords: 10 },
+  { language: 'en', level: 'C1', units: 6, exercises: 8, minWords: 10 },
+  { language: 'en', level: 'C2', units: 6, exercises: 8, minWords: 10 },
   { language: 'de', level: 'A1', units: 8, exercises: 8, minWords: 10 },
   { language: 'es', level: 'A1', units: 8, exercises: 8, minWords: 10 },
   { language: 'fr', level: 'A1', units: 8, exercises: 8, minWords: 10 },
