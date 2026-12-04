@@ -627,7 +627,6 @@ function openLanguageLevel(id,level){
  </div>
  <button class="secondary" style="width:100%;margin-top:12px" onclick="openLanguage('${id}')">Вернуться к уровням</button>`;
  renderLanguageCourses();showPage('languageLevel');return;
- }
  document.getElementById('languageLevelContent').innerHTML=`
  <div class="eyebrow">${lang.flag} ${lang.name.toUpperCase()}</div><h1>${level}</h1><p>${escapeHTML(levelDescriptions[level])}</p>
  <div class="card"><div class="cardrow"><strong>Твой выбранный уровень</strong><span class="tag">${level}</span></div><p class="muted">${done?'Первый урок пройден. Можешь повторить его или продолжить программу по мере добавления материалов.':'Начни с первого урока. Он уже доступен.'}</p><div class="progress"><i style="width:${done?20:0}%"></i></div><span class="muted">${done?'1 из 5 модулей завершён':'0 из 5 модулей завершено'}</span></div>
