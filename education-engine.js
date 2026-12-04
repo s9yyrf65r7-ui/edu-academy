@@ -676,18 +676,19 @@ EDU.getCurriculum = getCurriculum;
       title: 'Beginner',
       description: 'Базовое общение в повседневных ситуациях',
       units: [
-        ['Personal information', 'Знакомство и личная информация', 'to be, местоимения, вопросы'],
-        ['Daily routine', 'Повседневная жизнь', 'Present Simple, наречия частотности'],
-        ['Home and family', 'Дом и семья', 'притяжательные формы, there is/are'],
-        ['Food and shopping', 'Еда и покупки', 'исчисляемые существительные, some/any'],
-        ['Time and dates', 'Время и даты', 'предлоги времени, порядковые числительные'],
-        ['City and transport', 'Город и транспорт', 'повелительное наклонение, предлоги места'],
-        ['Work and study', 'Работа и учёба', 'Present Simple, can/can’t'],
-        ['Free time', 'Свободное время', 'like/love/hate + ing'],
-        ['Clothes and weather', 'Одежда и погода', 'Present Continuous'],
-        ['Health', 'Здоровье и самочувствие', 'have got, should'],
-        ['Past events', 'События в прошлом', 'Past Simple: was/were, regular verbs'],
-        ['Future plans', 'Планы на будущее', 'be going to, базовые конструкции будущего']
+        ['Personal information', 'Знакомство и личная информация', 'to be, личные местоимения, вопросы'],
+        ['People and nationalities', 'Люди, страны и национальности', 'to be, страны и национальности'],
+        ['Family and relationships', 'Семья и отношения', 'have got, притяжательная форма'],
+        ['My home', 'Дом и комнаты', 'there is/are, предлоги места'],
+        ['Daily routine', 'Распорядок дня и время', 'Present Simple, do/does, наречия частотности'],
+        ['Food and cafés', 'Еда и заказ в кафе', 'исчисляемые/неисчисляемые, some/any'],
+        ['Town and directions', 'Город и маршруты', 'can, повелительное наклонение, предлоги'],
+        ['Work and abilities', 'Работа, учёба и способности', 'can/can’t, профессии, артикли'],
+        ['Free time and hobbies', 'Свободное время и увлечения', 'like/love/enjoy + -ing, invitations'],
+        ['Clothes and weather', 'Одежда и погода', 'Present Continuous vs Present Simple'],
+        ['Health and advice', 'Здоровье и советы', 'have got, should/shouldn’t, mustn’t'],
+        ['Past events', 'События в прошлом', 'Past Simple, was/were, did'],
+        ['Future plans and review', 'Планы и итоговое повторение A1', 'be going to, интегрированная практика']
       ]
     },
 
@@ -3952,19 +3953,19 @@ EDU.getCurriculum = getCurriculum;
 
   function openEngineStage(stage) {
     if (!stage || stage.level == null) return;
-    if (stage.unitIndex !== 0) {
+    const authoredLesson = EDU.authoredCurriculum?.getLesson('en', stage.level, stage.unitIndex);
+    const sample = authoredLesson || (stage.unitIndex === 0 ? EDU.courseCatalog.getSampleLesson(stage.level) : null);
+    if (!sample || !Array.isArray(sample.exercises) || !sample.exercises.length) {
       const root = document.getElementById('eduEngineCourseMap');
       if (root) {
         const note = document.createElement('div');
         note.className = 'notice';
-        note.textContent = 'Этот раздел уже включён в учебный план. Материалы следующих разделов будут добавлены после завершения и проверки первого учебного блока.';
+        note.textContent = 'Полноценные материалы этого уровня ещё готовятся. Сейчас доступны авторские уроки английского A1.';
         root.prepend(note);
       }
       return;
     }
 
-    const sample = EDU.courseCatalog.getSampleLesson(stage.level);
-    if (!sample || !Array.isArray(sample.exercises) || !sample.exercises.length) return;
     const stages = ['learn', 'practice', 'challenge'];
     const stageIndex = stages.indexOf(stage.stageId);
     if (stageIndex < 0) return;
@@ -3974,7 +3975,7 @@ EDU.getCurriculum = getCurriculum;
     const exercises = sample.exercises.slice(start, Math.max(start + 1, end));
     const lesson = {
       ...sample,
-      id: sample.id + '_unit0_' + stage.stageId,
+      id: sample.id + '_unit' + stage.unitIndex + '_' + stage.stageId,
       title: sample.title + ' — ' + (stage.stageId === 'learn' ? 'Изучение' : stage.stageId === 'practice' ? 'Практика' : 'Закрепление'),
       exercises
     };
@@ -3985,11 +3986,15 @@ EDU.getCurriculum = getCurriculum;
       showPage('languageLevel');
     };
     document.getElementById('languageLesson').querySelector('.eyebrow').textContent =
-      stage.level + ' · РАЗДЕЛ 1 · ' + lesson.title;
+      stage.level + ' · РАЗДЕЛ ' + (stage.unitIndex + 1) + ' · ' + lesson.title;
     document.getElementById('languageLesson').querySelector('h1').textContent = lesson.title;
     document.getElementById('languageLesson').querySelector('.progress').innerHTML = '<i style="width:0%"></i>';
+    const escapeLessonText = value => String(value || '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+    const vocabularyHTML = Array.isArray(sample.vocab)
+      ? '<h3>Новые слова</h3><ul>' + sample.vocab.map(item => '<li>' + escapeLessonText(item) + '</li>').join('') + '</ul>'
+      : '';
     document.getElementById('languageLesson').querySelector('.card.lesson-body').innerHTML =
-      '<p>' + String(sample.theory || '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])) + '</p>';
+      '<p>' + escapeLessonText(sample.theory) + '</p>' + vocabularyHTML;
     container.innerHTML = '';
     showPage('languageLesson');
     const session = EDU.lessonEngine.createSession(lesson);
