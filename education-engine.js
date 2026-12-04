@@ -3975,7 +3975,7 @@ EDU.getCurriculum = getCurriculum;
     const exercises = sample.exercises.slice(start, Math.max(start + 1, end));
     const lesson = {
       ...sample,
-      id: sample.id + '_unit0_' + stage.stageId,
+      id: sample.id + '_unit' + stage.unitIndex + '_' + stage.stageId,
       title: sample.title + ' — ' + (stage.stageId === 'learn' ? 'Изучение' : stage.stageId === 'practice' ? 'Практика' : 'Закрепление'),
       exercises
     };
@@ -3986,11 +3986,15 @@ EDU.getCurriculum = getCurriculum;
       showPage('languageLevel');
     };
     document.getElementById('languageLesson').querySelector('.eyebrow').textContent =
-      stage.level + ' · РАЗДЕЛ 1 · ' + lesson.title;
+      stage.level + ' · РАЗДЕЛ ' + (stage.unitIndex + 1) + ' · ' + lesson.title;
     document.getElementById('languageLesson').querySelector('h1').textContent = lesson.title;
     document.getElementById('languageLesson').querySelector('.progress').innerHTML = '<i style="width:0%"></i>';
+    const escapeLessonText = value => String(value || '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+    const vocabularyHTML = Array.isArray(sample.vocab)
+      ? '<h3>Новые слова</h3><ul>' + sample.vocab.map(item => '<li>' + escapeLessonText(item) + '</li>').join('') + '</ul>'
+      : '';
     document.getElementById('languageLesson').querySelector('.card.lesson-body').innerHTML =
-      '<p>' + String(sample.theory || '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])) + '</p>';
+      '<p>' + escapeLessonText(sample.theory) + '</p>' + vocabularyHTML;
     container.innerHTML = '';
     showPage('languageLesson');
     const session = EDU.lessonEngine.createSession(lesson);
