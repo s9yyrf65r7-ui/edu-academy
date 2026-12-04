@@ -240,6 +240,26 @@ button:active{filter:brightness(1.12)}
 @media(max-width:420px){.hero.edu-hero{min-height:255px;padding:21px 16px}.hero-copy{width:66%}.hero-art{right:-27px;width:59%;opacity:.94}.hero.edu-hero p{font-size:12px;max-width:220px}.hero.edu-hero h1{font-size:29px}.tile{min-height:130px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
 
+/* Compact language catalog cards */
+#languageCourses{display:grid;gap:8px;margin:16px 0}
+#languageCourses .language-card{
+ min-height:68px;height:auto;padding:10px 12px;margin:0;gap:11px;
+ border-radius:15px;align-items:center;transition:transform .16s,border-color .16s,background .16s
+}
+#languageCourses .language-flag{width:39px;height:39px;min-width:39px;border-radius:12px;font-size:23px}
+#languageCourses .language-info{min-width:0;display:flex;flex-direction:column;gap:3px}
+#languageCourses .language-info strong{font-size:14px;line-height:1.2}
+#languageCourses .language-info small{font-size:10px;line-height:1.3;margin:0;white-space:normal}
+#languageCourses .language-card-meta{display:flex;align-items:center;gap:7px;flex-shrink:0}
+#languageCourses .language-card-meta small{font-size:8px;letter-spacing:.55px;font-weight:800;color:#9daac0}
+#languageCourses .language-card.is-available{border-color:#657c9e}
+#languageCourses .language-card.is-available .language-card-meta small{color:#8ed8c8}
+#languageCourses .language-card.is-coming{opacity:.82}
+#languageCourses .language-card:active{transform:scale(.99)}
+@media(min-width:560px){#languageCourses{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.language-course-summary{margin:16px 0;padding:14px}
+.language-course-facts{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.language-course-facts span{font-size:10px;padding:6px 9px;border-radius:8px;background:#ffffff0b;border:1px solid #ffffff16;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -255,11 +275,11 @@ button:active{filter:brightness(1.12)}
 
 <h2>Продолжить обучение</h2><div class="card" id="continueCard"><p>Выбери язык и начни свой первый урок.</p><button class="secondary" onclick="showPage('languages')">Мои языки →</button></div>
 <h2>Выбери язык</h2><div class="tiles">
-<button class="tile lang" onclick="openLanguage('en')"><span class="symbol">🇬🇧</span><strong>Английский</strong><small>Уровни A1–C2</small></button>
-<button class="tile lang" onclick="openLanguage('de')"><span class="symbol">🇩🇪</span><strong>Немецкий</strong><small>Уровни A1–C2</small></button>
-<button class="tile lang" onclick="openLanguage('es')"><span class="symbol">🇪🇸</span><strong>Испанский</strong><small>Уровни A1–C2</small></button>
-<button class="tile lang" onclick="openLanguage('fr')"><span class="symbol">🇫🇷</span><strong>Французский</strong><small>Уровни A1–C2</small></button>
-<button class="tile lang" onclick="openLanguage('zh')"><span class="symbol">🇨🇳</span><strong>Китайский</strong><small>Уровни HSK 1–9</small></button>
+<button class="tile lang" onclick="openLanguage('en')"><span class="symbol">🇬🇧</span><strong>Английский</strong><small>Английский A1 · доступен</small></button>
+<button class="tile lang" onclick="openLanguage('de')"><span class="symbol">🇩🇪</span><strong>Немецкий</strong><small>Курс готовится</small></button>
+<button class="tile lang" onclick="openLanguage('es')"><span class="symbol">🇪🇸</span><strong>Испанский</strong><small>Курс готовится</small></button>
+<button class="tile lang" onclick="openLanguage('fr')"><span class="symbol">🇫🇷</span><strong>Французский</strong><small>Курс готовится</small></button>
+<button class="tile lang" onclick="openLanguage('zh')"><span class="symbol">🇨🇳</span><strong>Китайский</strong><small>Курс готовится</small></button>
 </div>
 <div class="card"><div class="eyebrow">EDU AI</div><h2 style="margin:10px 0">Твой личный преподаватель</h2><p>Разбирай ошибки, задавай вопросы и тренируй разговорный язык.</p><button class="secondary" onclick="showPage('ai')">Открыть EDU AI →</button></div>
 </section>
@@ -511,7 +531,14 @@ function renderLanguageCourses(){
  const container=document.getElementById('languageCourses');if(!container)return;
  container.innerHTML=languagePrograms.map(l=>{
   const saved=selectedLevels[l.id];
-  return `<button class="language-card" onclick="openLanguage('${l.id}')"><span class="language-flag">${l.flag}</span><span class="language-info"><strong>${l.name}</strong><small>${l.system==='HSK'?'HSK 1–9':'CEFR A1–C2'}${saved?' · Твой уровень: '+escapeHTML(saved):''}</small></span><b>→</b></button>`;
+  const available=l.id==='en';
+  const subtitle=available?'Английский A1 · 13 тем · 78 упражнений':'Программа готовится';
+  const status=available?'ДОСТУПЕН':'СКОРО';
+  return `<button class="language-card ${available?'is-available':'is-coming'}" onclick="openLanguage('${l.id}')" aria-label="${l.name}. ${status}">
+   <span class="language-flag">${l.flag}</span>
+   <span class="language-info"><strong>${l.name}</strong><small>${subtitle}${saved?' · Выбран '+escapeHTML(saved):''}</small></span>
+   <span class="language-card-meta"><small>${status}</small><b aria-hidden="true">→</b></span>
+  </button>`;
  }).join('');
 }
 
@@ -575,18 +602,31 @@ function openLanguageLevel(id,level){
  currentLanguage=id;currentLanguageLevel=level;
  selectedLevels[id]=level;localStorage.setItem('edu_language_levels',JSON.stringify(selectedLevels));
  const lang=getLanguage(id),done=languageLessonDone(id,level);
+ if(id==='en' && level==='A1'){
+  document.getElementById('languageLevelContent').innerHTML=`
+  <div class="eyebrow">${lang.flag} ENGLISH · STARTER</div>
+  <h1>Английский A1</h1>
+  <p>Полный начальный маршрут: от знакомства и простых фраз до повседневного общения.</p>
+  <div class="card language-course-summary">
+   <div class="cardrow"><strong>Программа A1</strong><span class="tag">78 упражнений</span></div>
+   <p class="muted">13 последовательных тем · короткие уроки · практика и проверка знаний</p>
+   <div class="language-course-facts"><span>13 тем</span><span>3 этапа на тему</span><span>От простого к сложному</span></div>
+  </div>
+  <h2>Твой учебный маршрут</h2><div id="eduEngineCourseMap"></div>
+  <button class="secondary" style="width:100%;margin-top:14px" onclick="openLanguage('en')">Вернуться к языкам</button>`;
+  renderLanguageCourses();renderStats();showPage('languageLevel');return;
+ }
  document.getElementById('languageLevelContent').innerHTML=`
- <div class="eyebrow">${lang.flag} ${lang.name.toUpperCase()}</div><h1>${level}</h1><p>${escapeHTML(levelDescriptions[level])}</p>
- <div class="card"><div class="cardrow"><strong>Твой выбранный уровень</strong><span class="tag">${level}</span></div><p class="muted">${done?'Первый урок пройден. Можешь повторить его или продолжить программу по мере добавления материалов.':'Начни с первого урока. Он уже доступен.'}</p><div class="progress"><i style="width:${done?20:0}%"></i></div><span class="muted">${done?'1 из 5 модулей завершён':'0 из 5 модулей завершено'}</span></div>
- <h2>Программа уровня</h2><div class="lesson-list">
- <button class="lesson-item ${done?'done':''}" onclick="openStarterLanguageLesson()"><div class="lesson-num">${done?'✓':'1'}</div><div class="lesson-info"><strong>Знакомство: первые фразы</strong><small>${done?'Урок завершён · Можно повторить':'Доступен сейчас · 5 минут'}</small></div><span>→</span></button>
- <div class="lesson-item"><div class="lesson-num">2</div><div class="lesson-info"><strong>Словарный запас</strong><small>Следующий модуль программы</small></div><span>В разработке</span></div>
- <div class="lesson-item"><div class="lesson-num">3</div><div class="lesson-info"><strong>Грамматика</strong><small>Правила и примеры</small></div><span>В разработке</span></div>
- <div class="lesson-item"><div class="lesson-num">4</div><div class="lesson-info"><strong>Практика общения</strong><small>Диалоги и применение знаний</small></div><span>В разработке</span></div>
- <div class="lesson-item"><div class="lesson-num">5</div><div class="lesson-info"><strong>Проверка знаний</strong><small>Итоговое задание уровня</small></div><span>В разработке</span></div>
- </div><div class="notice">Первый урок уже работает. Остальные модули будут добавляться по мере разработки курса.</div>
- <button class="secondary" style="width:100%;margin-top:14px" onclick="openLanguage('${id}')">Вернуться к уровням</button>`;
- renderLanguageCourses();renderStats();showPage('languageLevel');
+ <div class="eyebrow">${lang.flag} ${lang.name.toUpperCase()} · ${level}</div>
+ <h1>${escapeHTML(level)}</h1>
+ <div class="card language-course-summary">
+  <div class="cardrow"><strong>Учебная программа</strong><span class="tag">Готовится</span></div>
+  <p>Мы готовим полноценные уроки, практику, аудирование и проверку знаний для этого уровня.</p>
+  <p class="muted">Сейчас полностью доступен английский A1. Остальные программы откроются после подготовки и проверки материалов.</p>
+  <button class="secondary" style="width:100%" onclick="openLanguage('en')">Перейти к английскому A1 →</button>
+ </div>
+ <button class="secondary" style="width:100%;margin-top:12px" onclick="openLanguage('${id}')">Вернуться к уровням</button>`;
+ renderLanguageCourses();showPage('languageLevel');return;
 }
 
 function openStarterLanguageLesson(){
