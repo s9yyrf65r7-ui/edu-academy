@@ -2357,8 +2357,22 @@ EDU.getCurriculum = getCurriculum;
     }));
   }
 
+  function importLegacyState(legacyXP, legacyLessons) {
+    const state = getState();
+    if (state.legacyImported) return { success: true, alreadyImported: true };
+    const xpValue = Math.max(0, Math.floor(Number(legacyXP) || 0));
+    const lessonValue = Math.max(0, Math.floor(Number(legacyLessons) || 0));
+    state.xp = Math.max(state.xp || 0, xpValue);
+    state.totalLessons = Math.max(state.totalLessons || 0, lessonValue);
+    state.level = calculateLevel(state.xp).level;
+    state.legacyImported = true;
+    write(GAME_KEY, state);
+    return { success: true, xp: state.xp, totalLessons: state.totalLessons };
+  }
+
   EDU.gamification = {
     addXP,
+    importLegacyState,
     getStats,
     calculateLevel,
     getDailyGoal,
@@ -3744,3 +3758,114 @@ EDU.getCurriculum = getCurriculum;
 
 })();
 
+
+
+/* EDU Academy legacy-interface integration.
+   Keeps old user data, routes successful lesson completions into one XP ledger,
+   and connects achievements and quests without touching payment code. */
+(function () {
+  'use strict';
+  const EDU = window.EDU = window.EDU || {};
+  const STORAGE = {
+    xp: 'edu_xp',
+    completed: 'edu_completed'
+  };
+
+  function readLegacyXP() {
+    const value = Number(localStorage.getItem(STORAGE.xp) || 0);
+    return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+  }
+
+  function readLegacyLessons() {
+    try {
+      const value = JSON.parse(localStorage.getItem(STORAGE.completed) || '[]');
+      return Array.isArray(value) ? value.length : 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  function syncLegacyDisplay() {
+    const stats = EDU.gamification && EDU.gamification.getStats
+      ? EDU.gamification.getStats() : null;
+    if (!stats) return;
+    try {
+      if (typeof xp !== 'undefined') xp = stats.xp;
+    } catch (_) {}
+    localStorage.setItem(STORAGE.xp, String(stats.xp));
+    if (typeof renderStats === 'function') renderStats();
+    if (EDU.achievements && EDU.achievements.updateMetrics) {
+      EDU.achievements.updateMetrics({
+        xp: stats.xp,
+        lessons: stats.totalLessons,
+        streak: stats.streak
+      });
+    }
+  }
+
+  function trackLesson(id, accuracy) {
+    if (!id || !EDU.gamification) return;
+    const result = EDU.gamification.recordLessonCompletion(String(id), accuracy || 100);
+    if (result && !result.duplicate) {
+      if (EDU.quests && EDU.quests.track) {
+        EDU.quests.track('lesson_completed', { amount: 1, accuracy: accuracy || 100 });
+        if (result.gained) EDU.quests.track('xp_earned', { amount: result.gained });
+      }
+      if (EDU.achievements && EDU.achievements.updateMetrics) {
+        const stats = EDU.gamification.getStats();
+        EDU.achievements.updateMetrics({
+          xp: stats.xp,
+          lessons: stats.totalLessons,
+          streak: stats.streak
+        });
+      }
+    }
+    syncLegacyDisplay();
+  }
+
+  function install() {
+    if (!EDU.gamification || window.__eduLegacyBridgeInstalled) return;
+    window.__eduLegacyBridgeInstalled = true;
+
+    EDU.gamification.importLegacyState(readLegacyXP(), readLegacyLessons());
+
+    if (typeof window.completeLesson === 'function') {
+      const originalCompleteLesson = window.completeLesson;
+      window.completeLesson = function () {
+        const lesson = typeof currentLesson !== 'undefined' ? currentLesson : null;
+        const valid = !!(lesson && typeof answerChecked !== 'undefined' &&
+          answerChecked && typeof selectedAnswer !== 'undefined' &&
+          Number(selectedAnswer) === Number(lesson.correct_index));
+        const result = originalCompleteLesson.apply(this, arguments);
+        if (valid && lesson) trackLesson('course_' + lesson.id, 100);
+        return result;
+      };
+    }
+
+    if (typeof window.finishLanguageLesson === 'function') {
+      const originalFinishLanguageLesson = window.finishLanguageLesson;
+      window.finishLanguageLesson = function () {
+        const language = typeof currentLanguage !== 'undefined' ? currentLanguage : '';
+        const level = typeof currentLanguageLevel !== 'undefined' ? currentLanguageLevel : '';
+        const key = 'edu_lang_done_' + language + '_' + level;
+        const wasDone = localStorage.getItem(key) === '1';
+        const valid = typeof langAnswerChecked !== 'undefined' &&
+          langAnswerChecked && typeof langAnswer !== 'undefined' &&
+          typeof starterLessons !== 'undefined' && starterLessons[language] &&
+          Number(langAnswer) === Number(starterLessons[language].correct);
+        const result = originalFinishLanguageLesson.apply(this, arguments);
+        if (valid && !wasDone) trackLesson('language_' + language + '_' + level + '_lesson1', 100);
+        return result;
+      };
+    }
+
+    syncLegacyDisplay();
+    if (EDU.quests && EDU.quests.refresh) EDU.quests.refresh();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', install, { once: true });
+  } else {
+    install();
+  }
+})();
