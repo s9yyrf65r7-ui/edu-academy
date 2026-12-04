@@ -42,7 +42,7 @@ const expectedCourses = [
 for (const expected of expectedCourses) {
   const units = authored.getCourse(expected.language, expected.level);
   if (!Array.isArray(units) || units.length !== expected.units) {
-    throw new Error(`${expected.language} ${expected.level}: expected ${expected.units} units`);
+    throw new Error(`${expected.language} ${expected.level}: expected ${expected.units} units, got ${Array.isArray(units) ? units.length : typeof units}; available: ${Object.keys(authored[expected.language] || {}).join(', ')}`);
   }
   units.forEach((unit, index) => {
     if ((unit.exercises || []).length !== expected.exercises) {
