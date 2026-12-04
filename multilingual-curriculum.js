@@ -347,11 +347,11 @@
     ['museum — музей','hospital — больница','bus stop — автобусная остановка','near — близко','far — далеко'],
     ['watch films — смотреть фильмы','play games — играть в игры','weekend — выходные','windy — ветрено','cloudy — облачно'],
     ['buy — покупать','price — цена','cash — наличные','size — размер','try on — примерять'],
-    ['stomach ache — боль в животе','toothache — зубная боль','tired — уставший','rest — отдыхать','feel better — чувствовать себя лучше'],
-    ['yesterday — вчера','last week — на прошлой неделе','visited — посетил','went — ходил/ездил','saw — видел'],
-    ['tomorrow — завтра','next week — на следующей неделе','plan — план','visit — посещать','meet — встречать(ся)'],
-    ['because — потому что','first — сначала','then — затем','after that — после этого','finally — наконец'],
-    ['review — повторение','conversation — разговор','question — вопрос','answer — ответ','understand — понимать']
+    ['stomach ache — боль в животе','toothache — зубная боль','tired — уставший','rest — отдыхать','feel better — чувствовать себя лучше','doctor — врач','headache — головная боль','medicine — лекарство','cold — простуда','healthy — здоровый'],
+    ['yesterday — вчера','last week — на прошлой неделе','visited — посетил','went — ходил/ездил','saw — видел','had — имел','met — встретил','bought — купил','came back — вернулся','was — был'],
+    ['tomorrow — завтра','next week — на следующей неделе','plan — план','visit — посещать','meet — встречать(ся)','going to — собираться','travel — путешествовать','ticket — билет','holiday — отпуск/каникулы','soon — скоро'],
+    ['because — потому что','first — сначала','then — затем','after that — после этого','finally — наконец','conversation — разговор','question — вопрос','answer — ответ','understand — понимать','practice — практика'],
+    ['review — повторение','conversation — разговор','question — вопрос','answer — ответ','understand — понимать','remember — помнить','forget — забывать','sentence — предложение','mistake — ошибка','improve — улучшать']
   ];
   const englishDialogs = [
     'A: Hi! What’s your name? — Привет! Как тебя зовут?\nB: My name is Alex. I’m from Moscow. — Меня зовут Алекс. Я из Москвы.\nA: Nice to meet you! — Приятно познакомиться!\nB: Nice to meet you too. — Мне тоже.',
@@ -361,7 +361,11 @@
     'A: Are you ready to order? — Готовы заказать?\nB: I’d like chicken and rice, please. — Я бы хотел курицу с рисом.\nA: Anything to drink? — Что-нибудь выпить?\nB: Water, please. — Воду, пожалуйста.',
     'A: Excuse me, where is the museum? — Извините, где музей?\nB: Go straight and turn left. — Идите прямо и поверните налево.\nA: Is it far? — Это далеко?\nB: No, it’s near the station. — Нет, рядом со станцией.',
     'A: What do you do at weekends? — Что ты делаешь по выходным?\nB: I play games and watch films. — Играю в игры и смотрю фильмы.\nA: What’s the weather like today? — Какая сегодня погода?\nB: It’s cloudy but warm. — Облачно, но тепло.',
-    'A: Can I try this jacket on? — Можно примерить эту куртку?\nB: Of course. What size do you need? — Конечно. Какой размер нужен?\nA: Medium, please. — Средний, пожалуйста.\nB: The fitting room is over there. — Примерочная вон там.'
+    'A: Can I try this jacket on? — Можно примерить эту куртку?\nB: Of course. What size do you need? — Конечно. Какой размер нужен?\nA: Medium, please. — Средний, пожалуйста.\nB: The fitting room is over there. — Примерочная вон там.',
+    'A: What’s the matter? — Что случилось?\nB: I have a headache and I feel tired. — У меня болит голова, и я устал.\nA: You should get some rest. — Тебе стоит отдохнуть.\nB: Thank you. — Спасибо.',
+    'A: What did you do yesterday? — Что ты делал вчера?\nB: I visited my friend and watched a film. — Я навестил друга и посмотрел фильм.\nA: Did you enjoy it? — Тебе понравилось?\nB: Yes, it was great. — Да, было здорово.',
+    'A: What are you going to do tomorrow? — Что ты собираешься делать завтра?\nB: I’m going to visit my family. — Я собираюсь навестить семью.\nA: Are you going by train? — Ты поедешь на поезде?\nB: Yes, I am. — Да.',
+    'A: Can you tell me about your day? — Можешь рассказать о своём дне?\nB: First, I went to work. Then I met a friend. — Сначала я пошёл на работу. Затем встретил друга.\nA: That sounds nice! — Звучит здорово!\nB: It was a good day. — Это был хороший день.'
   ];
   const englishReadings = [
     'My name is Alex. I am twenty-two years old. I live in Moscow and I study English. I want to travel and meet new people.',
@@ -371,7 +375,11 @@
     'On weekdays I cook at home. At weekends I sometimes eat in a café with my friends. I usually drink tea.',
     'The station is opposite the supermarket. The bus stop is near my home. I go to work by bus.',
     'At weekends I play football, watch films and meet my friends. Today it is windy, so we are staying inside.',
-    'I need a new jacket. I want to try on a blue one. It is not cheap, but it fits well.'
+    'I need a new jacket. I want to try on a blue one. It is not cheap, but it fits well.',
+    'Tom does not feel well today. He has a headache and a sore throat. He drinks water and rests at home.',
+    'Yesterday, Anna went to the city centre. She met her friend, bought a book and had lunch in a café. They came home at six.',
+    'Next weekend, Alex is going to visit his parents. He is going to travel by train and stay for two days.',
+    'My day was busy but good. First, I got up early. Then I went to work. After that, I met a friend. Finally, I came home and read a book.'
   ];
   english.forEach((unit,index)=>{
     if(!unit) return;
