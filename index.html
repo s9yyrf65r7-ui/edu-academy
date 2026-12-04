@@ -170,6 +170,76 @@ h2{font-weight:650;letter-spacing:-.2px}
 .edu-profile-summary{padding-top:10px}
 .edu-profile-section summary{font-weight:550}
 
+
+/* EDU Academy — original dimensional design system */
+:root{--bg:#0b1020;--panel:#141d34;--panel2:#1c2946;--line:#2c3b60;--muted:#aab7d2;--text:#f4f6ff;--accent:#a997ff;--cyan:#76dfd4;--good:#8bd9b0;--gold:#ffc979}
+html{background:var(--bg)}
+body{background:radial-gradient(ellipse at 92% -8%,rgba(103,91,204,.24),transparent 36%),radial-gradient(ellipse at -8% 35%,rgba(40,151,174,.13),transparent 32%),#0b1020;color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.app{max-width:760px;padding-top:17px}
+header{margin-bottom:20px}
+.brandmark{width:42px;height:42px;border-radius:15px;background:linear-gradient(145deg,#9b8cff,#5148a8);border:1px solid rgba(255,255,255,.25);box-shadow:inset 0 2px 3px #ffffff55,0 7px 18px #5748b955}
+.brand span{color:#9eafff}
+.avatar{border-radius:15px;background:linear-gradient(145deg,#27375e,#17213d);border:1px solid #536794;box-shadow:inset 0 1px #ffffff20,0 5px 14px #050a19}
+h1{font-size:clamp(29px,7vw,39px);line-height:1.04;letter-spacing:-1.25px;font-weight:800}
+h2{font-weight:750;letter-spacing:-.35px}
+p{color:#b4c0dc}
+.eyebrow{color:#9fafff;letter-spacing:1.45px}
+.hero.edu-hero{position:relative;display:flex;align-items:center;min-height:270px;overflow:hidden;padding:25px 20px;border:1px solid #5266a0!important;border-radius:25px;background:linear-gradient(120deg,#1d2b52 0%,#28366b 53%,#263d68 100%)!important;box-shadow:inset 0 1px rgba(255,255,255,.17),0 18px 38px rgba(3,8,25,.34)}
+.hero-copy{position:relative;z-index:2;width:61%;max-width:390px}
+.hero.edu-hero h1{font-size:clamp(29px,7vw,39px);margin:13px 0 10px}
+.hero.edu-hero p{font-size:13px;line-height:1.5;color:#d0d9f3;max-width:275px;margin-bottom:17px}
+.hero.edu-hero .eyebrow{font-size:9px;color:#b9c8ff}
+.hero-art{position:absolute;right:-11px;top:7px;width:55%;height:100%;display:grid;place-items:center;pointer-events:none}
+.hero-art svg{width:100%;max-width:315px;overflow:visible;filter:drop-shadow(0 13px 14px rgba(4,8,26,.22));position:relative;z-index:1}
+.hero-orbit{position:absolute;border:1px solid rgba(195,208,255,.23);border-radius:50%;transform:rotate(-25deg)}
+.hero-orbit-one{width:230px;height:82px}
+.hero-orbit-two{width:185px;height:60px;transform:rotate(43deg);border-color:rgba(125,231,222,.2)}
+.primary{background:linear-gradient(180deg,#c1b4ff,#8b7ae8);color:#171333;border:1px solid #d5ccff;border-radius:14px;padding:13px 17px;font-weight:800;box-shadow:inset 0 2px 0 rgba(255,255,255,.52),0 5px 0 #5c50b3,0 10px 20px rgba(8,10,35,.28);transform:translateY(-2px);transition:transform .15s,box-shadow .15s}
+.primary:active{transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 1px 0 #5c50b3}
+.secondary,.ghost{background:linear-gradient(180deg,#26385e,#1b2948);border:1px solid #536895;border-radius:13px;box-shadow:inset 0 1px rgba(255,255,255,.11),0 4px 0 #111b35;color:#e8edff}
+.card,.stat,.tile,.lesson-item,.exam-btn,.language-card,.test-question,.word-card{border:1px solid #2e416b;border-radius:19px;background:linear-gradient(145deg,#192644,#121b32);box-shadow:inset 0 1px rgba(255,255,255,.075),0 9px 22px rgba(2,7,23,.19)}
+.card{padding:17px}
+.home-activity-card{background:linear-gradient(145deg,#1b2b4d,#17213b);border-color:#40578a}
+.home-streak-line strong{color:#ffc979;text-shadow:0 3px 14px rgba(255,190,92,.24)}
+.home-calendar-day{background:#2c3a5d;border-radius:6px}
+.home-calendar-day.active{background:linear-gradient(145deg,#85e6d9,#38a99f);box-shadow:0 2px 8px #46c5b866}
+.tiles{gap:12px}
+.tile{position:relative;min-height:137px;padding:15px;overflow:hidden;transition:transform .16s,border-color .16s}
+.tile:active,.language-card:active,.level-card:active{transform:scale(.985)}
+.tile:after{content:"";position:absolute;width:90px;height:90px;right:-28px;top:-30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.2),rgba(255,255,255,0) 68%);pointer-events:none}
+.tile .symbol{display:grid;place-items:center;width:45px;height:45px;border-radius:15px;background:linear-gradient(145deg,#3b5688,#202e51);border:1px solid #6079ad;box-shadow:inset 0 2px 3px #ffffff25,0 5px 0 #111a31,0 9px 14px #050b1b66;font-size:25px;margin:0 0 16px}
+.tile strong{font-size:14px}
+.tile small{color:#aab8d9}
+.tile.lang{background:linear-gradient(145deg,#1d3155,#141f39)}
+.tile.exam{background:linear-gradient(145deg,#283968,#172441)}
+.language-card{padding:15px 16px;border-radius:17px}
+.language-flag{width:49px;height:49px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#344d7d,#1b2b4d);box-shadow:inset 0 2px 3px #ffffff25,0 5px 0 #101a31,0 9px 16px #050b1b66;font-size:28px}
+.level-card{border:1px solid #344a78;border-radius:17px;background:linear-gradient(145deg,#1b2b4d,#121d35);box-shadow:inset 0 1px #ffffff12,0 7px 15px #050b1b55}
+.level-card.selected{border-color:#a99aff;background:linear-gradient(145deg,#3a3975,#202d56);box-shadow:inset 0 1px #ffffff30,0 0 0 2px #9c8bff33,0 8px 18px #050b1b66}
+.tag{background:linear-gradient(145deg,#3a4771,#273354);color:#d9ddff;border:1px solid #56689b;border-radius:8px}
+.progress{height:9px;border-radius:99px;background:#29385b;overflow:hidden;box-shadow:inset 0 2px 4px #090f20}
+.progress i{border-radius:99px;background:linear-gradient(90deg,#6de0d1,#a99aff);box-shadow:0 0 12px #80dcd577}
+.test-option{border:1px solid #3a4e7a;background:linear-gradient(145deg,#1c2b4b,#141f38);border-radius:14px}
+.test-option.selected{border-color:#a99aff;background:#30376a;box-shadow:0 0 0 2px #a99aff33}
+.test-question{background:linear-gradient(145deg,#1d2c4b,#141f38)}
+.word-card{background:linear-gradient(145deg,#263b67,#182747)}
+.word-card .foreign{color:#a9e8e1}
+.nav{background:rgba(12,18,37,.9);border-top:1px solid #2b3c65;box-shadow:0 -8px 28px #03081788}
+.nav button{color:#9caed4}
+.nav button.active{color:#c1b5ff}
+.profile-premium{border-color:#354a75}
+.profile-initial{background:linear-gradient(145deg,#8e82e8,#3c5793);color:white;box-shadow:inset 0 2px 4px #ffffff44,0 5px 0 #20294b}
+.edu-profile-summary,.edu-profile-section{border-color:#344467}
+.edu-profile-stat strong{color:#e8e9ff}
+.edu-calendar-day{background:#29385a}
+.edu-calendar-day.active{background:#6fd6c7;box-shadow:0 0 8px #6fd6c755}
+.premium-hero{background:linear-gradient(135deg,#3a2f69,#202d56)!important;border-color:#8574ce!important;box-shadow:inset 0 1px #ffffff30,0 12px 30px #080d24}
+.premium-price{color:#ffd27f;text-shadow:0 2px 12px #ffd27f33}
+button{transition:filter .15s,transform .15s}
+button:active{filter:brightness(1.12)}
+@media(max-width:420px){.hero.edu-hero{min-height:255px;padding:21px 16px}.hero-copy{width:66%}.hero-art{right:-27px;width:59%;opacity:.94}.hero.edu-hero p{font-size:12px;max-width:220px}.hero.edu-hero h1{font-size:29px}.tile{min-height:130px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+
 </style>
 </head>
 <body>
@@ -180,7 +250,7 @@ h2{font-weight:650;letter-spacing:-.2px}
 </header>
 
 <section id="home" class="page active">
-<div class="hero"><div class="eyebrow">EDU ACADEMY · LANGUAGE LEARNING</div><h1>Новый язык.<br>Новые возможности.</h1><p>Изучай языки, практикуй разговорную речь и занимайся с персональным AI-преподавателем.</p><button class="primary" onclick="showPage('languages')">Выбрать язык →</button></div>
+<div class="hero edu-hero"><div class="hero-copy"><div class="eyebrow">EDU ACADEMY · LANGUAGE LEARNING</div><h1>Открой мир<br>новых языков.</h1><p>Учись в своём ритме. Практикуйся каждый день. Замечай, как растёт твой уровень.</p><button class="primary" onclick="showPage('languages')">Начать обучение <span aria-hidden="true">↗</span></button></div><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 300 260" role="img"><defs><linearGradient id="orbA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#83e4dc"/><stop offset="1" stop-color="#318fbd"/></linearGradient><linearGradient id="bookA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a88cff"/><stop offset="1" stop-color="#6653c9"/></linearGradient><linearGradient id="bookB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd58c"/><stop offset="1" stop-color="#e88a62"/></linearGradient><filter id="softShadow" x="-40%" y="-40%" width="180%" height="190%"><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dy="9"/><feComponentTransfer><feFuncA type="linear" slope=".28"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><ellipse cx="153" cy="225" rx="104" ry="15" fill="#09152c" opacity=".28"/><circle cx="191" cy="83" r="55" fill="url(#orbA)" filter="url(#softShadow)"/><path d="M166 78c10-15 25-15 36 0M166 94c10 15 25 15 36 0" fill="none" stroke="#e9fffb" stroke-width="5" stroke-linecap="round"/><path d="M188 29c-14 16-21 34-21 54s7 38 21 54M194 29c14 16 21 34 21 54s-7 38-21 54" fill="none" stroke="#e9fffb" stroke-width="3" opacity=".7"/><path d="M133 149l76-20 38 24-76 22z" fill="#3c3a86"/><path d="M133 149v19l38 23v-16z" fill="#564bb0"/><path d="M171 175l76-22v20l-76 24z" fill="#302b75"/><path d="M89 125l76-23 42 25-77 25z" fill="url(#bookA)" filter="url(#softShadow)"/><path d="M130 152l77-25v22l-77 27z" fill="#4d3eaa"/><path d="M89 125v22l41 29v-24z" fill="#6654cf"/><path d="M130 152l77-25" stroke="#d7ccff" stroke-width="2" opacity=".8"/><path d="M67 165l60-18 37 22-60 19z" fill="url(#bookB)" filter="url(#softShadow)"/><path d="M104 188l60-19v19l-60 20z" fill="#c96e50"/><path d="M67 165v19l37 24v-20z" fill="#e99a6e"/><path d="M80 169l25-8 20 12-25 8z" fill="#fff1d7" opacity=".95"/><path d="M229 37l7-14 7 14 14 7-14 7-7 14-7-14-14-7z" fill="#ffd58c"/><circle cx="66" cy="78" r="8" fill="#ffd58c"/><circle cx="245" cy="178" r="6" fill="#8fe6d9"/><path d="M42 111c12-12 24-12 36 0" stroke="#9d91ff" stroke-width="5" stroke-linecap="round" fill="none"/></svg><div class="hero-orbit hero-orbit-one"></div><div class="hero-orbit hero-orbit-two"></div></div></div>
 <div class="card home-activity-card"><div class="cardrow"><strong>Твоя серия</strong><span class="home-flame">🔥</span></div><div class="home-streak-line"><strong><span id="streak">0</span></strong><span>дней подряд</span></div><div class="home-calendar" id="homeActivityCalendar" aria-label="Календарь активности за 28 дней"></div><p class="home-activity-note" id="homeActivityNote">Каждый урок приближает тебя к цели.</p></div>
 
 <h2>Продолжить обучение</h2><div class="card" id="continueCard"><p>Выбери язык и начни свой первый урок.</p><button class="secondary" onclick="showPage('languages')">Мои языки →</button></div>
