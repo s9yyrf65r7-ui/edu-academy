@@ -256,7 +256,7 @@ function isLessonComplete(level, unit, lesson) {
 }
 
 function getLevelProgress(level) {
-  const curriculum = LEVELS[level];
+  const curriculum = LEVELS[level] || EDU.courseCatalog?.getCourse(level);
   if (!curriculum) return null;
 
   let completed = 0;
@@ -276,7 +276,8 @@ function getLevelProgress(level) {
 }
 
 function getUnit(level, unitIndex) {
-  return LEVELS[level]?.units[unitIndex] || null;
+  if (LEVELS[level]?.units[unitIndex]) return LEVELS[level].units[unitIndex];
+  return EDU.courseCatalog?.getUnit(level, unitIndex) || null;
 }
 
 function canOpenUnit(level, unitIndex) {
@@ -1022,27 +1023,31 @@ EDU.getCurriculum = getCurriculum;
   };
 
   function getCourse(level) {
-    return COURSE[String(level).toUpperCase()] || null;
+    const key = String(level).toUpperCase();
+    const match = key.match(/^([A-Z]{2})_(A1|HSK1)$/);
+    if (match && EDU.authoredCurriculum?.getCourse) {
+      const language = match[1].toLowerCase();
+      const courseLevel = match[2] === 'HSK1' ? 'HSK 1' : match[2];
+      const authored = EDU.authoredCurriculum.getCourse(language, courseLevel);
+      if (Array.isArray(authored) && authored.length) {
+        return {
+          title: language === 'zh' ? 'HSK 1' : 'A1',
+          description: 'Авторская программа с последовательной практикой и повторением',
+          language,
+          courseLevel,
+          units: authored.map(unit => [unit.englishTitle, unit.title, unit.grammar])
+        };
+      }
+    }
+    return COURSE[key] || null;
   }
 
   function getUnit(level, unitIndex) {
     const course = getCourse(level);
-
-    if (!course || !Number.isInteger(unitIndex)) {
-      return null;
-    }
-
+    if (!course || !Number.isInteger(unitIndex)) return null;
     const unit = course.units[unitIndex];
-
     if (!unit) return null;
-
-    return {
-      level: String(level).toUpperCase(),
-      index: unitIndex,
-      title: unit[1],
-      englishTitle: unit[0],
-      grammar: unit[2]
-    };
+    return { level:String(level).toUpperCase(), index:unitIndex, title:unit[1], englishTitle:unit[0], grammar:unit[2] };
   }
 
   function getSampleLesson(level) {
@@ -1957,6 +1962,7 @@ EDU.getCurriculum = getCurriculum;
 
       if (exercise.type === 'choice' || exercise.type === 'listening') {
         inputHTML = `
+          ${exercise.type === 'listening' && exercise.audioText ? '<button class="edu-stage-button" type="button" data-play-audio>▶ Прослушать</button>' : ''}
           <div class="edu-answer-list">
             ${(exercise.options || []).map((option, index) => `
               <button
@@ -2036,6 +2042,9 @@ EDU.getCurriculum = getCurriculum;
       const submitButton = container.querySelector('[data-submit]');
       const feedback = container.querySelector('[data-feedback]');
 
+      container.querySelector('[data-play-audio]')?.addEventListener('click', () => {
+        if (!EDU.lessonEngine.speak(exercise.audioText, lang)) feedback.textContent = 'Озвучивание не поддерживается на этом устройстве.';
+      });
       container.querySelectorAll('[data-choice]').forEach(button => {
         button.addEventListener('click', () => {
           if (answered) return;
@@ -2082,7 +2091,7 @@ EDU.getCurriculum = getCurriculum;
           word_order: 'Начни с главного слова: обычно это подлежащее или вопросительное слово.',
           listening: 'Прослушай фразу ещё раз и обрати внимание на ключевое слово.'
         }[exercise.type] || 'Раздели задание на маленькие части и проверь каждую по очереди.');
-        const secondHint = exercise.explanation || exercise.theory || 'Перечитай правило темы и попробуй ещё раз.';
+        const secondHint = exercise.hint2 || ({choice:'Сравни оставшиеся варианты с подлежащим и временем; правильная форма должна согласоваться с обоими.',fill:'Проверь окончание и грамматическую роль пропуска, не подставляя случайную форму.',translate:'Собери основу предложения и проверь порядок слов, артикли и предлоги.',word_order:'Сначала поставь подлежащее и спрягаемый глагол, затем собери остальные части.',listening:'Прослушай ещё раз и сравни звучание с ключевыми словами темы.',speaking:'Произнеси фразу короткими смысловыми группами и проверь порядок слов.'}[exercise.type] || 'Вернись к правилу темы и проверь грамматическую форму.');
         feedback.innerHTML = `
           <div class="edu-feedback edu-hint-feedback">
             <strong>${hintLevel === 1 ? 'Небольшая подсказка' : 'Подсказка посильнее'}</strong>
@@ -4205,8 +4214,9 @@ EDU.getCurriculum = getCurriculum;
   };
 
   function renderEngineCourseMap() {
-    if (typeof currentLanguage === 'undefined' || currentLanguage !== 'en') return;
+    if (typeof currentLanguage === 'undefined' || !currentLanguage) return;
     if (typeof currentLanguageLevel === 'undefined' || !EDU.courseUI || !EDU.courseCatalog) return;
+    if (!EDU.authoredCurriculum?.hasCourse?.(currentLanguage, currentLanguageLevel)) return;
     const container = document.getElementById('languageLevelContent');
     if (!container) return;
     let root = document.getElementById('eduEngineCourseMap');
@@ -4218,7 +4228,8 @@ EDU.getCurriculum = getCurriculum;
       container.appendChild(heading);
       container.appendChild(root);
     }
-    EDU.courseUI.renderOverview(root, currentLanguageLevel);
+    const courseKey = currentLanguage === 'en' && currentLanguageLevel === 'A1' ? 'A1' : currentLanguage + '_' + (currentLanguageLevel === 'HSK 1' ? 'HSK1' : currentLanguageLevel);
+    EDU.courseUI.renderOverview(root, courseKey);
   }
 
   function applyServerLearningStats(data) {
@@ -4317,18 +4328,23 @@ EDU.getCurriculum = getCurriculum;
 
   function openEngineStage(stage) {
     if (!stage || stage.level == null) return;
-    if (String(stage.level).toUpperCase() !== 'A1') {
+    const courseKey = String(stage.level).toUpperCase();
+    const composite = courseKey.match(/^([A-Z]{2})_(A1|HSK1)$/);
+    const language = composite ? composite[1].toLowerCase() : 'en';
+    const courseLevel = composite ? (composite[2] === 'HSK1' ? 'HSK 1' : composite[2]) : courseKey;
+    const serverAuthoritative = language === 'en' && courseLevel === 'A1';
+    if (!EDU.authoredCurriculum?.hasCourse?.(language, courseLevel)) {
       const root = document.getElementById('eduEngineCourseMap');
       if (root) {
         const note = document.createElement('div');
         note.className = 'notice';
-        note.textContent = 'Полноценные материалы этого уровня ещё готовятся. Сейчас доступны авторские уроки английского A1.';
+        note.textContent = 'Материалы этого уровня ещё готовятся. Сейчас можно пройти доступный авторский курс A1.';
         root.prepend(note);
       }
       return;
     }
-    const authoredLesson = EDU.authoredCurriculum?.getLesson('en', stage.level, stage.unitIndex);
-    const sample = authoredLesson || (stage.unitIndex === 0 ? EDU.courseCatalog.getSampleLesson(stage.level) : null);
+    const authoredLesson = EDU.authoredCurriculum.getLesson(language, courseLevel, stage.unitIndex);
+    const sample = authoredLesson;
     if (!sample || !Array.isArray(sample.exercises) || !sample.exercises.length) {
       const root = document.getElementById('eduEngineCourseMap');
       if (root) {
@@ -4349,7 +4365,7 @@ EDU.getCurriculum = getCurriculum;
     const exercises = sample.exercises.slice(start, Math.max(start + 1, end));
     const lesson = {
       ...sample,
-      serverAuthoritative: true,
+      serverAuthoritative,
       id: sample.id + '_unit' + stage.unitIndex + '_' + stage.stageId,
       title: sample.title + ' — ' + (stage.stageId === 'learn' ? 'Изучение' : stage.stageId === 'practice' ? 'Практика' : 'Закрепление'),
       exercises
@@ -4361,11 +4377,14 @@ EDU.getCurriculum = getCurriculum;
     const vocabularyHTML = Array.isArray(sample.vocab)
       ? '<h3>Новые слова</h3><ul>' + sample.vocab.map(item => '<li>' + escapeLessonText(item) + '</li>').join('') + '</ul>'
       : '';
+    const dialogueHTML = sample.dialogue ? '<section class="card lesson-body"><h3>Живой диалог</h3><p style="white-space:pre-line">' + escapeLessonText(sample.dialogue) + '</p></section>' : '';
+    const readingHTML = sample.reading && stage.stageId === 'challenge' ? '<section class="card lesson-body"><h3>Прочитай и пойми</h3><p style="white-space:pre-line">' + escapeLessonText(sample.reading) + '</p></section>' : '';
+    const languageNames = {en:'АНГЛИЙСКИЙ',de:'НЕМЕЦКИЙ',es:'ИСПАНСКИЙ',fr:'ФРАНЦУЗСКИЙ',zh:'КИТАЙСКИЙ'};
     container.innerHTML =
       '<button class="back" type="button" data-engine-back>← К учебному маршруту</button>' +
-      '<div class="eyebrow">АНГЛИЙСКИЙ A1 · ТЕМА ' + (stage.unitIndex + 1) + '</div>' +
+      '<div class="eyebrow">' + languageNames[language] + ' · ' + escapeLessonText(courseLevel) + ' · ТЕМА ' + (stage.unitIndex + 1) + '</div>' +
       '<h1>' + escapeLessonText(lesson.title) + '</h1>' +
-      '<article class="card lesson-body"><p>' + escapeLessonText(sample.theory) + '</p>' + vocabularyHTML + '</article>' +
+      '<article class="card lesson-body"><p>' + escapeLessonText(sample.theory) + '</p>' + vocabularyHTML + '</article>' + dialogueHTML + readingHTML +
       '<div id="eduEngineStageExercise"></div>';
     container.querySelector('[data-engine-back]')?.addEventListener('click', () => {
       renderEngineCourseMap();
@@ -4374,23 +4393,24 @@ EDU.getCurriculum = getCurriculum;
     const exerciseContainer = document.getElementById('eduEngineStageExercise');
     showPage('languageLesson');
     const session = EDU.lessonEngine.createSession(lesson);
+    const speechLocale = ({en:'en-US',de:'de-DE',es:'es-ES',fr:'fr-FR',zh:'zh-CN'})[language] || 'en-US';
     EDU.courseUI.renderExercise(session.current(), session, exerciseContainer, {
-      language: 'en-US',
+      language: speechLocale,
       onFinish: async result => {
         if (result) {
-          const serverResult = await syncLearningStage(stage, result);
+          const serverResult = serverAuthoritative ? await syncLearningStage(stage, result) : {success:true,passed:result.passed,score:result.percent};
           if (!serverResult.success) {
             window.alert(serverResult.error || 'Не удалось сохранить результат.');
             return;
           }
           if (result.passed && serverResult.passed) {
             if (stage.stageId === 'learn' && Array.isArray(sample.vocab)) {
-              EDU.reviewPractice?.seed(stage.unitIndex, sample.vocab);
+              EDU.reviewPractice?.seed(stage.unitIndex, sample.vocab, language + ':' + courseLevel);
             }
             const saved = EDU.learningProgress.completeStage(stage.level, stage.unitIndex, stage.stageId, serverResult.score);
             if (saved.success) {
               trackLesson('engine_' + stage.level + '_unit' + stage.unitIndex + '_' + stage.stageId, serverResult.score);
-              applyServerLearningStats({ profile: { xp: serverResult.total_xp, current_streak: serverResult.current_streak } });
+              if (serverAuthoritative) applyServerLearningStats({ profile: { xp: serverResult.total_xp, current_streak: serverResult.current_streak } });
             } else {
               window.alert(saved.error || 'Не удалось сохранить прогресс.');
             }
