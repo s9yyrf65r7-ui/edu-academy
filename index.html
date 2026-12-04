@@ -88,6 +88,57 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .word-card .foreign{font-size:25px;font-weight:800;color:#b9d8ec}
 .word-card .translation{font-size:16px;margin-top:7px}
 @media(min-width:600px){.app{padding-left:26px;padding-right:26px}.tiles{grid-template-columns:repeat(3,1fr)}.level-grid{grid-template-columns:repeat(3,1fr)}}
+
+/* A quieter, more editorial visual system */
+:root{--bg:#111820;--panel:#19232c;--panel2:#202c36;--line:#303d47;--muted:#a3adb5;--text:#e7ebee;--accent:#9ab4c7;--cyan:#91b8b2;--good:#83b79e;--bad:#c98588;--gold:#c8b58c}
+body{background:#111820}
+.hero,.premium-hero,.tile.exam,.tile.lang{background:#1b2731!important;border-color:#34424d!important}
+.hero{border-radius:12px;padding:21px}
+.card,.stat,.tile,.lesson-item,.exam-btn,.language-card,.test-question,.word-card{border-radius:10px;box-shadow:none}
+.card{background:#19232c;border-color:#303d47}
+.stat{background:#19232c;padding:11px 12px}
+.primary{background:#a9bdcb;color:#17212a;border:1px solid #a9bdcb;border-radius:8px}
+.secondary,.ghost{background:transparent;border:1px solid #53616b;border-radius:8px}
+.tile{background:#19232c;border-color:#34424d}
+.tile .symbol{color:#a9bdcb}
+.tag{background:#293640;color:#c0cbd2;border-radius:4px}
+.progress{height:5px;background:#303b44}
+.progress i{background:#91afa9}
+.profile-page h1{margin-bottom:17px}
+.profile-identity{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.profile-initial{width:38px;height:38px;display:grid;place-items:center;background:#293640;border-radius:50%;font-weight:650;color:#d9e0e5}
+.profile-name-wrap{display:grid;gap:3px;flex:1}
+.profile-name-wrap strong{font-size:15px}
+.text-button{border:0;background:none;color:#b8c5ce;padding:8px;font-size:13px}
+.profile-edit{padding:12px 0}
+.profile-premium{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;margin-top:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.profile-premium p{margin:4px 0 0}
+.edu-profile-summary{padding:15px 0 13px;border-bottom:1px solid var(--line)}
+.edu-profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 0}
+.edu-profile-stat{display:grid;gap:3px}
+.edu-profile-stat strong{font-size:19px;font-weight:650}
+.edu-profile-stat span{font-size:11px;color:var(--muted)}
+.edu-profile-goal{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin:0 0 9px}
+.edu-profile-section{border-bottom:1px solid var(--line)}
+.edu-profile-section summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 1px;cursor:pointer;font-size:14px;font-weight:600}
+.edu-profile-section summary::-webkit-details-marker{display:none}
+.edu-profile-section summary:after{content:'＋';color:var(--muted);font-weight:400}
+.edu-profile-section[open] summary:after{content:'−'}
+.edu-profile-section .section-meta{font-size:11px;color:var(--muted);font-weight:400}
+.edu-profile-content{padding:0 0 12px}
+.edu-profile-item{padding:11px 0;border-top:1px solid #2a3640}
+.edu-profile-item:first-child{border-top:0}
+.edu-profile-item-head{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:13px}
+.edu-profile-item p{font-size:12px;margin:4px 0 8px;line-height:1.45}
+.edu-profile-item .progress{margin-top:7px}
+.edu-profile-item button{margin-top:8px;padding:7px 10px;font-size:12px}
+.edu-calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:5px 0}
+.edu-calendar-day{height:22px;border-radius:3px;background:#303b44}
+.edu-calendar-day.active{background:#789b8e}
+.edu-profile-note{font-size:12px;color:var(--muted);margin:7px 0}
+#achievements{display:none!important}
+@media(max-width:380px){.edu-profile-stats{gap:6px}.edu-profile-stat strong{font-size:17px}}
+
 </style>
 </head>
 <body>
@@ -131,10 +182,18 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 <section id="languageLesson" class="page"><button class="back" onclick="openLanguageLevel(currentLanguage,currentLanguageLevel)">← К программе уровня</button><div id="languageLessonContent"></div></section>
 
-<section id="profile" class="page"><div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div><h1>Мой профиль</h1>
-<div class="card premium-hero"><div class="eyebrow gold">EDU PREMIUM</div><h2 style="margin:10px 0">Больше возможностей для обучения</h2><p>Расширенный ИИ-репетитор, полный доступ к учебным программам и дополнительная практика.</p><span class="tag">Все курсы</span> <span class="tag">EDU AI</span> <span class="tag">Безлимитная практика</span><button class="primary" style="width:100%;margin-top:14px" onclick="showPage('premium')">Посмотреть тарифы →</button><p class="muted" id="premiumStatus">Статус: бесплатный аккаунт</p></div>
-<div class="card"><div class="cardrow"><div><strong id="profileName">Ученик EDU</strong><p class="muted" id="level">Уровень 1</p></div><div class="brandmark">◈</div></div><label class="muted" for="studentName">Имя</label><input id="studentName" maxlength="24" placeholder="Как тебя называть?"><button class="secondary" style="margin-top:10px" onclick="saveProfile()">Сохранить</button></div>
-<div class="stats"><div class="stat"><strong id="profileXP">0</strong><span>XP</span></div><div class="stat"><strong id="profileDone">0</strong><span>уроков</span></div><div class="stat"><strong id="profileStreak">0</strong><span>серия</span></div></div><h2>Достижения</h2><div id="achievements"></div><div id="eduProgressHub"></div></section>
+<section id="profile" class="page profile-page">
+<div class="eyebrow">ПРОФИЛЬ</div><h1>Мой профиль</h1>
+<div class="profile-identity">
+  <div class="profile-initial" aria-hidden="true">У</div>
+  <div class="profile-name-wrap"><strong id="profileName">Ученик EDU</strong><span class="muted" id="level">Уровень 1</span></div>
+  <button class="text-button" type="button" onclick="document.getElementById('profileEdit').hidden=!document.getElementById('profileEdit').hidden">Изменить</button>
+</div>
+<div class="profile-edit" id="profileEdit" hidden><label class="muted" for="studentName">Имя</label><input id="studentName" maxlength="24" placeholder="Как тебя называть?"><button class="secondary" style="margin-top:8px" onclick="saveProfile()">Сохранить</button></div>
+<div id="eduProgressHub"></div>
+<div class="profile-premium"><div><strong>EDU Premium</strong><p class="muted" id="premiumStatus">Статус: бесплатный аккаунт</p></div><button class="secondary" onclick="showPage('premium')">Тарифы</button></div>
+<div id="achievements" hidden></div>
+</section>
 
 <section id="premium" class="page"><button class="back" onclick="showPage('profile')">← Профиль</button><div class="eyebrow gold">EDU ACADEMY · PREMIUM</div><h1>Учись без ограничений</h1><p>Выбери подходящий период доступа к расширенным возможностям EDU Academy.</p>
 <div class="card premium-hero"><div class="eyebrow gold">ПОДАРОК НОВЫМ УЧЕНИКАМ</div><h2 style="margin:12px 0">7 дней Premium бесплатно</h2><p>Попробуй все возможности EDU Academy без оплаты.</p><button class="primary" id="trialButton" style="width:100%" onclick="activatePremiumTrial()">Активировать бесплатно →</button><p class="muted" id="trialMessage">Доступ предоставляется один раз.</p></div>
