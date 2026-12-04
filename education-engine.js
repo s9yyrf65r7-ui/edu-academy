@@ -2201,7 +2201,7 @@ EDU.getCurriculum = getCurriculum;
 
     const points = Math.max(
       5,
-      Math.min(30, Math.round(Number(score) / 5) || 5)
+      Math.min(30, Math.round(Number(score) / 10) || 5)
     );
 
     return addXP(points, 'lesson-xp:' + id);
@@ -3822,6 +3822,11 @@ EDU.getCurriculum = getCurriculum;
       if (EDU.quests && EDU.quests.track) {
         EDU.quests.track('lesson_completed', { amount: 1, accuracy: accuracy || 100 });
         if (result.gained) EDU.quests.track('xp_earned', { amount: result.gained });
+        const activeDate = new Date().toISOString().slice(0, 10);
+        if (localStorage.getItem('edu_quest_active_day') !== activeDate) {
+          localStorage.setItem('edu_quest_active_day', activeDate);
+          EDU.quests.track('active_day', { amount: 1 });
+        }
       }
       if (EDU.achievements && EDU.achievements.updateMetrics) {
         const stats = EDU.gamification.getStats();
