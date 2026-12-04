@@ -3943,7 +3943,10 @@ EDU.getCurriculum = getCurriculum;
     };
     const container = document.getElementById('languageLessonContent');
     if (!container) return;
-    document.getElementById('languageLesson').querySelector('.back').onclick = renderEngineCourseMap;
+    document.getElementById('languageLesson').querySelector('.back').onclick = function () {
+      renderEngineCourseMap();
+      showPage('languageLevel');
+    };
     document.getElementById('languageLesson').querySelector('.eyebrow').textContent =
       stage.level + ' · РАЗДЕЛ 1 · ' + lesson.title;
     document.getElementById('languageLesson').querySelector('h1').textContent = lesson.title;
