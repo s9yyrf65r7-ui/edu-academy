@@ -1006,7 +1006,7 @@
         choice('Cuando llegué, ellos ya ___.','habían salido',['salieron','han salido','habían salido','salían'],'Pluscuamperfecto — действие раньше другого прошлого.','Они ушли до моего прихода.','Используй habían + participio.'),
         choice('Yo ___ cuando sonó el teléfono.','estaba durmiendo',['dormí','estaba durmiendo','he dormido','duermo'],'Imperfecto описывает процесс, прерванный событием.','Звонок прервал сон.','Используй estaba + gerundio.'),
         fill('Mientras nosotros ___, empezó a nevar. (говорили)','hablábamos','Imperfecto для фонового действия.','Mientras вводит длительный процесс.','Форма nosotros — hablábamos.'),
-        translate('Переведите: Когда я приехал, она уже había comido?','Cuando llegué, ella ya había comido.',['Cuando llegué, ella ya había comido.'],'Pluscuamperfecto для более раннего действия.','Сначала llegó, до этого había comido.','Собери Cuando llegué, ella ya había comido.'),
+        translate('Переведите: Когда я приехал, она уже поела.','Cuando llegué, ella ya había comido.',['Cuando llegué, ella ya había comido.'],'Pluscuamperfecto для более раннего действия.','Сначала llegó, до этого había comido.','Собери Cuando llegué, ella ya había comido.'),
         order('Составьте: Я читал, когда ты позвонил.','Estaba leyendo cuando llamaste.',['Estaba','leyendo','cuando','llamaste'],'Фоновое действие + короткое событие.','Начни с Estaba leyendo.','Затем cuando llamaste.'),
         speak('Скажи: «Мы уже закончили, когда они пришли».','Ya habíamos terminado cuando llegaron.',['Ya habíamos terminado cuando llegaron.'],'Habíamos terminado — действие раньше другого прошлого.','Начни с Ya habíamos terminado.','Заверши cuando llegaron.')
       ]},
