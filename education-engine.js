@@ -2052,10 +2052,10 @@ EDU.getCurriculum = getCurriculum;
     };
   }
 
-  function updateActivity(state) {
+  function updateActivity(state, amount = 1) {
     const date = today();
 
-    state.activity[date] = (state.activity[date] || 0) + 1;
+    state.activity[date] = (state.activity[date] || 0) + Math.max(1, Math.floor(Number(amount) || 1));
 
     if (state.lastActiveDate === date) {
       return;
@@ -2106,13 +2106,14 @@ EDU.getCurriculum = getCurriculum;
 
     state.xp += Math.floor(numericAmount);
 
-    updateActivity(state);
+    updateActivity(state, numericAmount);
 
     const newLevel = calculateLevel(state.xp).level;
 
     state.level = newLevel;
 
     write(GAME_KEY, state);
+    updateTaskProgress('xp', Math.floor(numericAmount));
 
     return {
       success: true,
@@ -2196,10 +2197,11 @@ EDU.getCurriculum = getCurriculum;
     state.totalLessons++;
 
     write(GAME_KEY, state);
+    updateTaskProgress('lessons', 1);
 
     const points = Math.max(
       5,
-      Math.min(30, Math.round(Number(score) / 5) || 5)
+      Math.min(30, Math.round(Number(score) / 10) || 5)
     );
 
     return addXP(points, 'lesson-xp:' + id);
@@ -2357,8 +2359,30 @@ EDU.getCurriculum = getCurriculum;
     }));
   }
 
+  function importLegacyState(legacyXP, legacyLessons, legacyIds = []) {
+    const state = getState();
+    if (state.legacyImported) return { success: true, alreadyImported: true };
+    const xpValue = Math.max(0, Math.floor(Number(legacyXP) || 0));
+    const lessonValue = Math.max(0, Math.floor(Number(legacyLessons) || 0));
+    state.xp = Math.max(state.xp || 0, xpValue);
+    state.totalLessons = Math.max(state.totalLessons || 0, lessonValue);
+    if (!state.awarded || typeof state.awarded !== 'object') state.awarded = {};
+    (Array.isArray(legacyIds) ? legacyIds : []).forEach(rawId => {
+      const id = String(rawId || '');
+      if (!id) return;
+      const normalized = id.startsWith('language_') ? id : 'course_' + id;
+      state.awarded['lesson:' + normalized] = state.awarded['lesson:' + normalized] || Date.now();
+      state.awarded['lesson-xp:' + normalized] = state.awarded['lesson-xp:' + normalized] || Date.now();
+    });
+    state.level = calculateLevel(state.xp).level;
+    state.legacyImported = true;
+    write(GAME_KEY, state);
+    return { success: true, xp: state.xp, totalLessons: state.totalLessons };
+  }
+
   EDU.gamification = {
     addXP,
+    importLegacyState,
     getStats,
     calculateLevel,
     getDailyGoal,
@@ -3744,3 +3768,267 @@ EDU.getCurriculum = getCurriculum;
 
 })();
 
+
+
+/* EDU Academy legacy-interface integration.
+   Keeps old user data, routes successful lesson completions into one XP ledger,
+   and connects achievements and quests without touching payment code. */
+(function () {
+  'use strict';
+  const EDU = window.EDU = window.EDU || {};
+  const STORAGE = {
+    xp: 'edu_xp',
+    completed: 'edu_completed'
+  };
+
+  function readLegacyXP() {
+    const value = Number(localStorage.getItem(STORAGE.xp) || 0);
+    return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+  }
+
+  function readLegacyCompleted() {
+    try {
+      const value = JSON.parse(localStorage.getItem(STORAGE.completed) || '[]');
+      return Array.isArray(value) ? value.map(String) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function syncLegacyDisplay() {
+    const stats = EDU.gamification && EDU.gamification.getStats
+      ? EDU.gamification.getStats() : null;
+    if (!stats) return;
+    try {
+      if (typeof xp !== 'undefined') xp = stats.xp;
+      if (typeof streak !== 'undefined') streak = stats.streak;
+    } catch (_) {}
+    localStorage.setItem(STORAGE.xp, String(stats.xp));
+    localStorage.setItem('edu_streak', String(stats.streak));
+    if (typeof renderStats === 'function') renderStats();
+    if (EDU.achievements && EDU.achievements.updateMetrics) {
+      EDU.achievements.updateMetrics({
+        xp: stats.xp,
+        lessons: stats.totalLessons,
+        streak: stats.streak
+      });
+    }
+  }
+
+  function trackLesson(id, accuracy) {
+    if (!id || !EDU.gamification) return;
+    const result = EDU.gamification.recordLessonCompletion(String(id), accuracy || 100);
+    if (result && !result.duplicate) {
+      if (EDU.quests && EDU.quests.track) {
+        EDU.quests.track('lesson_completed', { amount: 1, accuracy: accuracy || 100 });
+        if (result.gained) EDU.quests.track('xp_earned', { amount: result.gained });
+        const activeNow = new Date();
+        const activeDate = [
+          activeNow.getFullYear(),
+          String(activeNow.getMonth() + 1).padStart(2, '0'),
+          String(activeNow.getDate()).padStart(2, '0')
+        ].join('-');
+        if (localStorage.getItem('edu_quest_active_day') !== activeDate) {
+          localStorage.setItem('edu_quest_active_day', activeDate);
+          EDU.quests.track('active_day', { amount: 1 });
+        }
+      }
+      if (EDU.achievements && EDU.achievements.updateMetrics) {
+        const stats = EDU.gamification.getStats();
+        EDU.achievements.updateMetrics({
+          xp: stats.xp,
+          lessons: stats.totalLessons,
+          streak: stats.streak
+        });
+      }
+    }
+    syncLegacyDisplay();
+    renderProgressHub();
+  }
+
+  function renderProgressHub() {
+    const root = document.getElementById('eduProgressHub');
+    if (!root || !EDU.gamification) return;
+    const stats = EDU.gamification.getStats();
+    const goal = EDU.gamification.getDailyGoal();
+    const tasks = EDU.gamification.getTaskProgress();
+    const calendar = EDU.gamification.getActivityCalendar(28);
+    const achievements = EDU.achievements ? EDU.achievements.getAchievements() : [];
+    const questData = EDU.quests ? EDU.quests.getAll() : { daily: [], weekly: [] };
+    const safe = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    root.innerHTML =
+      '<h2>Цель на сегодня</h2><div class="card"><div class="cardrow"><strong>' + goal.earned + ' / ' + goal.goal + ' XP</strong><strong>' + goal.percent + '%</strong></div><div class="progress"><i style="width:' + goal.percent + '%"></i></div></div>' +
+      '<h2>Ежедневные задания</h2>' + tasks.map(task =>
+        '<div class="card"><div class="cardrow"><strong>' + safe(task.title) + '</strong><span class="tag">' + task.progress + '/' + task.target + '</span></div><p class="muted">' + safe(task.description) + '</p>' +
+        '<div class="progress"><i style="width:' + Math.round(task.progress / task.target * 100) + '%"></i></div>' +
+        (task.completed && !task.claimed ? '<button class="secondary" onclick="EDU.claimDailyTask(\'' + safe(task.id) + '\')">Забрать ' + task.reward + ' XP</button>' : (task.claimed ? '<span class="muted">Награда получена</span>' : '')) + '</div>'
+      ).join('') +
+      '<h2>Ежедневные квесты</h2>' + (questData.daily || []).map(task =>
+        '<div class="card"><div class="cardrow"><strong>' + safe(task.title) + '</strong><span class="tag">' + task.progress + '/' + task.target + '</span></div><p class="muted">' + safe(task.description || '') + '</p><div class="progress"><i style="width:' + Math.round(task.progress / task.target * 100) + '%"></i></div>' +
+        (task.completed && !task.claimed ? '<button class="secondary" onclick="EDU.claimQuestReward(\'daily\',\'' + safe(task.id) + '\')">Забрать ' + task.reward + ' XP</button>' : (task.claimed ? '<span class="muted">Награда получена</span>' : '')) + '</div>'
+      ).join('') +
+      '<h2>Задания недели</h2>' + (questData.weekly || []).map(task =>
+        '<div class="card"><div class="cardrow"><strong>' + safe(task.title) + '</strong><span class="tag">' + task.progress + '/' + task.target + '</span></div><p class="muted">' + safe(task.description || '') + '</p><div class="progress"><i style="width:' + Math.round(task.progress / task.target * 100) + '%"></i></div>' +
+        (task.completed && !task.claimed ? '<button class="secondary" onclick="EDU.claimQuestReward(\'weekly\',\'' + safe(task.id) + '\')">Забрать ' + task.reward + ' XP</button>' : (task.claimed ? '<span class="muted">Награда получена</span>' : '')) + '</div>'
+      ).join('') +
+      '<h2>Активность за 28 дней</h2><div class="card" style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px">' +
+      calendar.map(day => '<div title="' + day.date + ': ' + day.count + '" style="height:25px;border-radius:5px;background:' + (day.active ? '#58cc02' : '#354452') + ';opacity:' + (day.active ? '1' : '.55') + '"></div>').join('') +
+      '</div><p class="muted">Текущая серия: ' + stats.streak + ' дней · Рекорд: ' + stats.bestStreak + ' дней</p>' +
+      '<h2>Коллекция достижений</h2>' + achievements.map(item =>
+        '<div class="card"><div class="cardrow"><strong>' + safe(item.title || item.name || item.id) + '</strong><span class="tag">' + (item.unlocked ? 'Получено' : item.percent + '%') + '</span></div>' +
+        '<p class="muted">' + safe(item.description || '') + '</p><div class="progress"><i style="width:' + item.percent + '%"></i></div></div>'
+      ).join('');
+  }
+
+  window.EDU = EDU;
+  EDU.claimQuestReward = function (type, id) {
+    const result = EDU.quests.claim(type, id);
+    if (result && result.success) { syncLegacyDisplay(); renderProgressHub(); }
+    else window.alert(result && (result.message || result.error) ? (result.message || result.error) : 'Не удалось получить награду.');
+  };
+  EDU.claimDailyTask = function (id) {
+    const result = EDU.gamification.claimTask(id);
+    if (result && result.success) {
+      syncLegacyDisplay();
+      renderProgressHub();
+    } else {
+      window.alert(result && result.error ? result.error : 'Не удалось получить награду.');
+    }
+  };
+
+  function renderEngineCourseMap() {
+    if (typeof currentLanguage === 'undefined' || currentLanguage !== 'en') return;
+    if (typeof currentLanguageLevel === 'undefined' || !EDU.courseUI || !EDU.courseCatalog) return;
+    const container = document.getElementById('languageLevelContent');
+    if (!container) return;
+    let root = document.getElementById('eduEngineCourseMap');
+    if (!root) {
+      root = document.createElement('div');
+      root.id = 'eduEngineCourseMap';
+      const heading = document.createElement('h2');
+      heading.textContent = 'Полная учебная карта';
+      container.appendChild(heading);
+      container.appendChild(root);
+    }
+    EDU.courseUI.renderOverview(root, currentLanguageLevel);
+  }
+
+  function openEngineStage(stage) {
+    if (!stage || stage.level == null) return;
+    if (stage.unitIndex !== 0) {
+      const root = document.getElementById('eduEngineCourseMap');
+      if (root) {
+        const note = document.createElement('div');
+        note.className = 'notice';
+        note.textContent = 'Этот раздел уже включён в учебный план. Материалы следующих разделов будут добавлены после завершения и проверки первого учебного блока.';
+        root.prepend(note);
+      }
+      return;
+    }
+
+    const sample = EDU.courseCatalog.getSampleLesson(stage.level);
+    if (!sample || !Array.isArray(sample.exercises) || !sample.exercises.length) return;
+    const stages = ['learn', 'practice', 'challenge'];
+    const stageIndex = stages.indexOf(stage.stageId);
+    if (stageIndex < 0) return;
+
+    const start = Math.floor(sample.exercises.length * stageIndex / stages.length);
+    const end = Math.floor(sample.exercises.length * (stageIndex + 1) / stages.length);
+    const exercises = sample.exercises.slice(start, Math.max(start + 1, end));
+    const lesson = {
+      ...sample,
+      id: sample.id + '_unit0_' + stage.stageId,
+      title: sample.title + ' — ' + (stage.stageId === 'learn' ? 'Изучение' : stage.stageId === 'practice' ? 'Практика' : 'Закрепление'),
+      exercises
+    };
+    const container = document.getElementById('languageLessonContent');
+    if (!container) return;
+    document.getElementById('languageLesson').querySelector('.back').onclick = function () {
+      renderEngineCourseMap();
+      showPage('languageLevel');
+    };
+    document.getElementById('languageLesson').querySelector('.eyebrow').textContent =
+      stage.level + ' · РАЗДЕЛ 1 · ' + lesson.title;
+    document.getElementById('languageLesson').querySelector('h1').textContent = lesson.title;
+    document.getElementById('languageLesson').querySelector('.progress').innerHTML = '<i style="width:0%"></i>';
+    document.getElementById('languageLesson').querySelector('.card.lesson-body').innerHTML =
+      '<p>' + String(sample.theory || '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])) + '</p>';
+    container.innerHTML = '';
+    showPage('languageLesson');
+    const session = EDU.lessonEngine.createSession(lesson);
+    EDU.courseUI.renderExercise(session.current(), session, container, {
+      language: 'en-US',
+      onFinish: result => {
+        if (result && result.passed) {
+          const saved = EDU.learningProgress.completeStage(stage.level, stage.unitIndex, stage.stageId, result.percent);
+          if (saved.success) {
+            trackLesson('engine_' + stage.level + '_unit' + stage.unitIndex + '_' + stage.stageId, result.percent);
+          } else {
+            window.alert(saved.error || 'Не удалось сохранить прогресс.');
+          }
+        }
+        renderEngineCourseMap();
+        showPage('languageLevel');
+      }
+    });
+  }
+
+  function install() {
+    if (!EDU.gamification || window.__eduLegacyBridgeInstalled) return;
+    window.__eduLegacyBridgeInstalled = true;
+
+    EDU.onOpenStage = openEngineStage;
+    if (typeof window.openLanguageLevel === 'function' && !window.__eduLanguageLevelWrapped) {
+      const originalOpenLanguageLevel = window.openLanguageLevel;
+      window.openLanguageLevel = function () {
+        const result = originalOpenLanguageLevel.apply(this, arguments);
+        renderEngineCourseMap();
+        return result;
+      };
+      window.__eduLanguageLevelWrapped = true;
+    }
+
+    const legacyCompleted = readLegacyCompleted();
+    EDU.gamification.importLegacyState(readLegacyXP(), legacyCompleted.length, legacyCompleted);
+
+    if (typeof window.completeLesson === 'function') {
+      const originalCompleteLesson = window.completeLesson;
+      window.completeLesson = function () {
+        const lesson = typeof currentLesson !== 'undefined' ? currentLesson : null;
+        const valid = !!(lesson && typeof answerChecked !== 'undefined' &&
+          answerChecked && typeof selectedAnswer !== 'undefined' &&
+          Number(selectedAnswer) === Number(lesson.correct_index));
+        const result = originalCompleteLesson.apply(this, arguments);
+        if (valid && lesson) trackLesson('course_' + lesson.id, 100);
+        return result;
+      };
+    }
+
+    if (typeof window.finishLanguageLesson === 'function') {
+      const originalFinishLanguageLesson = window.finishLanguageLesson;
+      window.finishLanguageLesson = function () {
+        const language = typeof currentLanguage !== 'undefined' ? currentLanguage : '';
+        const level = typeof currentLanguageLevel !== 'undefined' ? currentLanguageLevel : '';
+        const key = 'edu_lang_done_' + language + '_' + level;
+        const wasDone = localStorage.getItem(key) === '1';
+        const valid = typeof langAnswerChecked !== 'undefined' &&
+          langAnswerChecked && typeof langAnswer !== 'undefined' &&
+          typeof starterLessons !== 'undefined' && starterLessons[language] &&
+          Number(langAnswer) === Number(starterLessons[language].correct);
+        const result = originalFinishLanguageLesson.apply(this, arguments);
+        if (valid && !wasDone) trackLesson('language_' + language + '_' + level + '_lesson1', 100);
+        return result;
+      };
+    }
+
+    syncLegacyDisplay();
+    if (EDU.quests && EDU.quests.refresh) EDU.quests.refresh();
+    renderProgressHub();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', install, { once: true });
+  } else {
+    install();
+  }
+})();
