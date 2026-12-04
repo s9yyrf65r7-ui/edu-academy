@@ -302,7 +302,7 @@
         type:'listening',
         prompt:'Прослушай фразу и выбери её значение.',
         audioText:pair.term,
-        options:[pair.translation,...pairs.filter(item=>item.translation!==pair.translation).slice(index,index+3).map(item=>item.translation)].slice(0,4),
+        options:Array.from(new Set([pair.translation,...pairs.filter(item=>item.translation!==pair.translation).map(item=>item.translation)])).slice(0,4),
         answer:pair.translation,
         explanation:pair.term+' — '+pair.translation,
         hint:'Слушай целиком и улови знакомое ключевое слово.',
@@ -485,7 +485,7 @@
     const pairs=unit.vocab.map(parseVocab).filter(Boolean);
     const listening=pairs.slice(0,2).map((pair,index)=>({
       type:'listening',prompt:'Прослушай фразу и выбери её значение.',audioText:pair.term,
-      options:[pair.translation,...pairs.filter(item=>item.translation!==pair.translation).slice(index,index+3).map(item=>item.translation)].slice(0,4),
+      options:Array.from(new Set([pair.translation,...pairs.filter(item=>item.translation!==pair.translation).map(item=>item.translation)])).slice(0,4),
       answer:pair.translation,explanation:pair.term+' — '+pair.translation,
       hint:'Улови ключевое слово и соотнеси его с темой раздела.',
       hint2:'Слушай всю фразу целиком, затем выбери перевод, который соответствует смыслу.'
@@ -602,7 +602,7 @@
         type:'listening',
         prompt:'Прослушай фразу и выбери её значение.',
         audioText:pair.term,
-        options:[pair.translation,...pairs.filter(item=>item.translation!==pair.translation).slice(index,index+3).map(item=>item.translation)].slice(0,4),
+        options:Array.from(new Set([pair.translation,...pairs.filter(item=>item.translation!==pair.translation).map(item=>item.translation)])).slice(0,4),
         answer:pair.translation,
         explanation:pair.term+' — '+pair.translation,
         hint:'Улови ключевое выражение и определи его функцию в контексте.',
@@ -727,7 +727,7 @@
       const pairs=unit.vocab.map(parseVocab).filter(Boolean);
       const listening=pairs.slice(0,2).map((pair,index)=>({
         type:'listening',prompt:'Прослушай выражение и выбери его точное значение.',audioText:pair.term,
-        options:[pair.translation,...pairs.filter(item=>item.translation!==pair.translation).slice(index,index+3).map(item=>item.translation)].slice(0,4),
+        options:Array.from(new Set([pair.translation,...pairs.filter(item=>item.translation!==pair.translation).map(item=>item.translation)])).slice(0,4),
         answer:pair.translation,explanation:pair.term+' — '+pair.translation,
         hint:'Определи оттенок выражения и его функцию в контексте.',
         hint2:'Слушай сочетание целиком: значение может отличаться от буквального перевода.'
@@ -951,7 +951,7 @@
       const pairs=unit.vocab.map(parseVocab).filter(Boolean);
       const listening=pairs.slice(0,2).map((pair,index)=>({
         type:'listening',prompt:'Прослушай выражение и выбери перевод.',audioText:pair.term,
-        options:[pair.translation,...pairs.filter(item=>item.translation!==pair.translation).slice(index,index+3).map(item=>item.translation)].slice(0,4),
+        options:Array.from(new Set([pair.translation,...pairs.filter(item=>item.translation!==pair.translation).map(item=>item.translation)])).slice(0,4),
         answer:pair.translation,explanation:pair.term+' — '+pair.translation,
         hint:'Узнай знакомое слово и определи тему.',
         hint2:'Слушай выражение целиком и сопоставь его с контекстом.'
@@ -1137,7 +1137,7 @@
       const pairs=unit.vocab.map(parseVocab).filter(Boolean);
       const listening=pairs.slice(0,2).map((pair,index)=>({
         type:'listening',prompt:'Прослушай выражение и выбери его перевод.',audioText:pair.term,
-        options:[pair.translation,...pairs.filter(item=>item.translation!==pair.translation).slice(index,index+3).map(item=>item.translation)].slice(0,4),
+        options:Array.from(new Set([pair.translation,...pairs.filter(item=>item.translation!==pair.translation).map(item=>item.translation)])).slice(0,4),
         answer:pair.translation,explanation:pair.term+' — '+pair.translation,
         hint:'Определи ключевое слово и грамматическую конструкцию.',
         hint2:'Слушай выражение целиком и учитывай контекст.'
@@ -1325,7 +1325,7 @@
       const pairs=unit.vocab.map(parseVocab).filter(Boolean);
       const listening=pairs.slice(0,2).map((pair,index)=>({
         type:'listening',prompt:'Прослушай выражение и выбери его точный перевод.',audioText:pair.term,
-        options:[pair.translation,...pairs.filter(item=>item.translation!==pair.translation).slice(index,index+3).map(item=>item.translation)].slice(0,4),
+        options:Array.from(new Set([pair.translation,...pairs.filter(item=>item.translation!==pair.translation).map(item=>item.translation)])).slice(0,4),
         answer:pair.translation,explanation:pair.term+' — '+pair.translation,
         hint:'Обрати внимание на грамматическую конструкцию и устойчивое сочетание.',
         hint2:'Слушай выражение целиком и выбери перевод по смыслу.'
@@ -1511,7 +1511,7 @@
       const pairs=unit.vocab.map(parseVocab).filter(Boolean);
       const listening=pairs.slice(0,2).map((pair,index)=>({
         type:'listening',prompt:'Прослушай выражение и выбери его точный перевод.',audioText:pair.term,
-        options:[pair.translation,...pairs.filter(item=>item.translation!==pair.translation).slice(index,index+3).map(item=>item.translation)].slice(0,4),
+        options:Array.from(new Set([pair.translation,...pairs.filter(item=>item.translation!==pair.translation).map(item=>item.translation)])).slice(0,4),
         answer:pair.translation,explanation:pair.term+' — '+pair.translation,
         hint:'Определи оттенок выражения и его роль в аргументе.',
         hint2:'Слушай сочетание целиком, не ограничивайся отдельными словами.'
@@ -1698,7 +1698,7 @@
       const pairs=unit.vocab.map(parseVocab).filter(Boolean);
       const listening=pairs.slice(0,2).map((pair,index)=>({
         type:'listening',prompt:'Прослушай выражение и выбери его точный перевод.',audioText:pair.term,
-        options:[pair.translation,...pairs.filter(item=>item.translation!==pair.translation).slice(index,index+3).map(item=>item.translation)].slice(0,4),
+        options:Array.from(new Set([pair.translation,...pairs.filter(item=>item.translation!==pair.translation).map(item=>item.translation)])).slice(0,4),
         answer:pair.translation,explanation:pair.term+' — '+pair.translation,
         hint:'Определи не только значение, но и прагматический оттенок выражения.',
         hint2:'Слушай всё сочетание в контексте, затем выбери наиболее точный смысл.'
