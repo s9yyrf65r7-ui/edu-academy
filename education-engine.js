@@ -4,31 +4,33 @@
 
   const originalOpenLevel = window.openLanguageLevel;
   const originalOpenLesson = window.openStarterLanguageLesson;
-
   const STORAGE_KEY = 'edu_en_a1_lessons';
 
   const lessons = [
+    // 1. GREETINGS
     {
       id: 'greetings',
       title: 'Приветствия и знакомство',
       subtitle: 'Hello, Good morning, Goodbye',
-      theory: 'В английском есть несколько способов поздороваться. Hello подходит почти для любой ситуации. Good morning говорят утром, Good afternoon — днём, Good evening — вечером. Goodbye используют при прощании.',
+      theory: 'В английском есть несколько способов поздороваться. Hello подходит почти для любой ситуации. Good morning говорят утром, Good afternoon — днём, Good evening — вечером. Goodbye используют при прощании. В неформальном общении также часто говорят Hi.',
       words: [
         ['Hello', 'хэлоу', 'Привет'],
+        ['Hi', 'хай', 'Привет'],
         ['Good morning', 'гуд морнинг', 'Доброе утро'],
         ['Good afternoon', 'гуд афтэнун', 'Добрый день'],
         ['Good evening', 'гуд ивнинг', 'Добрый вечер'],
         ['Goodbye', 'гудбай', 'До свидания'],
-        ['Thank you', 'сэнк ю', 'Спасибо']
+        ['Thank you', 'сэнк ю', 'Спасибо'],
+        ['Please', 'плиз', 'Пожалуйста']
       ],
-      example: 'Hello! Good morning. — Привет! Доброе утро.',
+      example: 'A: Hello! Good morning! B: Hi! — А: Привет! Доброе утро! Б: Привет!',
       tasks: [
         {
           type: 'choice',
           question: 'Как переводится Hello?',
           options: ['Спасибо', 'Привет', 'До свидания'],
           correct: 1,
-          explanation: 'Hello — универсальное приветствие. Его можно использовать утром, днём и вечером.',
+          explanation: 'Hello — универсальное приветствие. Его можно использовать почти в любой ситуации.',
           hint: 'Это слово часто используют при встрече.'
         },
         {
@@ -49,7 +51,7 @@
         },
         {
           type: 'gap',
-          question: 'Выбери слово: Good _____!',
+          question: 'Good _____!',
           options: ['night', 'morning', 'thank'],
           correct: 1,
           explanation: 'Good morning означает «Доброе утро».',
@@ -61,10 +63,12 @@
           question: 'Прослушай слово и выбери перевод.',
           options: ['Привет', 'Спасибо', 'До свидания'],
           correct: 2,
-          explanation: 'Goodbye — «до свидания». Нажми на кнопку прослушивания ещё раз, чтобы повторить произношение.'
+          explanation: 'Goodbye — «до свидания».'
         }
       ]
     },
+
+    // 2. INTRODUCTIONS
     {
       id: 'introduce',
       title: 'Представляемся',
@@ -75,7 +79,8 @@
         ['I am...', 'ай эм', 'Я...'],
         ['I am from...', 'ай эм фром', 'Я из...'],
         ['Nice to meet you', 'найс ту мит ю', 'Приятно познакомиться'],
-        ['What about you?', 'уот эбаут ю', 'А ты?']
+        ['What about you?', 'уот эбаут ю', 'А ты?'],
+        ['I live in...', 'ай лив ин', 'Я живу в...']
       ],
       example: 'Hello! My name is Alex. I am from Russia. — Привет! Меня зовут Алекс. Я из России.',
       tasks: [
@@ -121,6 +126,8 @@
         }
       ]
     },
+
+    // 3. TO BE
     {
       id: 'to-be',
       title: 'Местоимения и глагол to be',
@@ -179,6 +186,8 @@
         }
       ]
     },
+
+    // 4. QUESTIONS
     {
       id: 'questions',
       title: 'Простые вопросы',
@@ -234,6 +243,380 @@
           explanation: 'How are you? — «Как дела?». Ответить можно: I am fine, thank you.'
         }
       ]
+    },
+
+    // 5. NUMBERS AND AGE
+    {
+      id: 'numbers-age',
+      title: 'Числа и возраст',
+      subtitle: 'Numbers, How old are you?',
+      theory: 'Научимся считать и говорить о возрасте. Числа от 1 до 10: one, two, three, four, five, six, seven, eight, nine, ten. Чтобы спросить возраст, скажи How old are you? — «Сколько тебе лет?». Ответ начинается с I am… years old. В английском не говорят I have 20 years для обозначения возраста.',
+      words: [
+        ['One', 'уан', 'Один'],
+        ['Two', 'ту', 'Два'],
+        ['Three', 'сри', 'Три'],
+        ['Four', 'фо', 'Четыре'],
+        ['Five', 'файв', 'Пять'],
+        ['Ten', 'тэн', 'Десять'],
+        ['Twenty', 'твэнти', 'Двадцать'],
+        ['How old are you?', 'хау оулд ар ю', 'Сколько тебе лет?'],
+        ['I am twenty years old', 'ай эм твэнти йирз оулд', 'Мне двадцать лет']
+      ],
+      example: 'A: How old are you? B: I am twenty years old. — А: Сколько тебе лет? Б: Мне двадцать лет.',
+      tasks: [
+        {
+          type: 'choice',
+          question: 'Как по-английски будет «пять»?',
+          options: ['Four', 'Five', 'Seven'],
+          correct: 1,
+          explanation: 'Five — пять. Four — четыре, Seven — семь.',
+          hint: 'Начинается на букву F.'
+        },
+        {
+          type: 'input',
+          question: 'Напиши по-английски число «три».',
+          answers: ['three'],
+          placeholder: 'Введи число',
+          explanation: 'Three — три. Обрати внимание на сочетание th в начале слова.',
+          hint: 'Слово начинается с th.'
+        },
+        {
+          type: 'arrange',
+          question: 'Составь вопрос: «Сколько тебе лет?»',
+          words: ['you', 'old', 'are', 'How'],
+          answer: 'How old are you',
+          explanation: 'How old are you? — устойчивый вопрос о возрасте.',
+          hint: 'Начни с How old.'
+        },
+        {
+          type: 'gap',
+          question: 'I _____ twenty years old.',
+          options: ['am', 'is', 'are'],
+          correct: 0,
+          explanation: 'С I используется am: I am twenty years old.',
+          hint: 'I am.'
+        },
+        {
+          type: 'listen',
+          phrase: 'I am ten years old',
+          question: 'Прослушай фразу и выбери правильный перевод.',
+          options: ['Мне десять лет', 'Мне двадцать лет', 'Я из десяти стран'],
+          correct: 0,
+          explanation: 'I am ten years old — «Мне десять лет».'
+        }
+      ]
+    },
+
+    // 6. COUNTRIES AND NATIONALITIES
+    {
+      id: 'countries',
+      title: 'Страны и национальности',
+      subtitle: 'Countries and nationalities',
+      theory: 'Названия стран и национальностей в английском пишутся с заглавной буквы. Russia — Россия, Russian — русский / россиянин. Так же: Germany — German, Spain — Spanish, France — French. Чтобы сказать, откуда ты, используй I am from… Чтобы назвать национальность — I am Russian.',
+      words: [
+        ['Russia', 'раша', 'Россия'],
+        ['Russian', 'рашэн', 'Русский / россиянин'],
+        ['Germany', 'джёрмэни', 'Германия'],
+        ['German', 'джёрмэн', 'Немецкий / немец'],
+        ['Spain', 'спэйн', 'Испания'],
+        ['Spanish', 'спэниш', 'Испанский / испанец'],
+        ['France', 'франс', 'Франция'],
+        ['French', 'фрэнч', 'Французский / француз'],
+        ['Country', 'кантри', 'Страна']
+      ],
+      example: 'I am from Spain. I am Spanish. — Я из Испании. Я испанец / испанка.',
+      tasks: [
+        {
+          type: 'choice',
+          question: 'Как называется Германия по-английски?',
+          options: ['German', 'Germany', 'France'],
+          correct: 1,
+          explanation: 'Germany — Германия. German — немецкий язык или немец.',
+          hint: 'Название страны заканчивается на -many.'
+        },
+        {
+          type: 'input',
+          question: 'Переведи: «Я из Франции».',
+          answers: ['i am from france', "i'm from france"],
+          placeholder: 'Введи предложение',
+          explanation: 'I am from France. Названия стран пишутся с заглавной буквы.',
+          hint: 'I am from...'
+        },
+        {
+          type: 'arrange',
+          question: 'Составь: «Я русский».',
+          words: ['Russian', 'am', 'I'],
+          answer: 'I am Russian',
+          explanation: 'I am Russian — «Я русский». После I используется am.',
+          hint: 'I → am → Russian.'
+        },
+        {
+          type: 'gap',
+          question: 'I am from Spain. I am _____.',
+          options: ['Spanish', 'Spain', 'French'],
+          correct: 0,
+          explanation: 'Spain — страна, Spanish — испанский / испанец.',
+          hint: 'Нужна национальность, а не название страны.'
+        },
+        {
+          type: 'listen',
+          phrase: 'I am from Germany',
+          question: 'Прослушай предложение и выбери перевод.',
+          options: ['Я из Франции', 'Я из Германии', 'Я из Испании'],
+          correct: 1,
+          explanation: 'I am from Germany — «Я из Германии».'
+        }
+      ]
+    },
+
+    // 7. FAMILY
+    {
+      id: 'family',
+      title: 'Семья и родственники',
+      subtitle: 'Family members',
+      theory: 'В этом уроке изучим названия членов семьи. В английском my означает «мой / моя», поэтому my mother — моя мама, my father — мой папа. Для описания семьи можно использовать конструкцию This is my… — «Это мой / моя…».',
+      words: [
+        ['Family', 'фэмили', 'Семья'],
+        ['Mother', 'мазэ', 'Мама'],
+        ['Father', 'фазэ', 'Папа'],
+        ['Parents', 'пэрэнтс', 'Родители'],
+        ['Sister', 'систэ', 'Сестра'],
+        ['Brother', 'бразэ', 'Брат'],
+        ['Daughter', 'дотэ', 'Дочь'],
+        ['Son', 'сан', 'Сын'],
+        ['Grandmother', 'грэндмазэ', 'Бабушка'],
+        ['Grandfather', 'грэндфазэ', 'Дедушка']
+      ],
+      example: 'This is my mother. This is my brother. — Это моя мама. Это мой брат.',
+      tasks: [
+        {
+          type: 'choice',
+          question: 'Как переводится Brother?',
+          options: ['Сестра', 'Брат', 'Отец'],
+          correct: 1,
+          explanation: 'Brother — брат. Sister — сестра.',
+          hint: 'Это мужчина из твоей семьи, который не отец.'
+        },
+        {
+          type: 'input',
+          question: 'Напиши по-английски: «Моя мама».',
+          answers: ['my mother', 'my mom'],
+          placeholder: 'Введи перевод',
+          explanation: 'My mother — моя мама. My mom — более разговорный вариант.',
+          hint: 'My + Mother.'
+        },
+        {
+          type: 'arrange',
+          question: 'Составь: «Это мой отец».',
+          words: ['father', 'my', 'is', 'This'],
+          answer: 'This is my father',
+          explanation: 'This is my father — «Это мой отец». После This используется is.',
+          hint: 'This → is → my → father.'
+        },
+        {
+          type: 'gap',
+          question: 'My _____ is my female sibling.',
+          options: ['brother', 'father', 'sister'],
+          correct: 2,
+          explanation: 'Sister — сестра. Brother — брат.',
+          hint: 'Это слово означает «сестра».'
+        },
+        {
+          type: 'listen',
+          phrase: 'This is my family',
+          question: 'Прослушай предложение и выбери перевод.',
+          options: ['Это моя семья', 'Это мой брат', 'Это моя мама'],
+          correct: 0,
+          explanation: 'This is my family — «Это моя семья».'
+        }
+      ]
+    },
+
+    // 8. JOBS
+    {
+      id: 'jobs',
+      title: 'Профессии и работа',
+      subtitle: 'Jobs and occupations',
+      theory: 'Изучим названия профессий и научимся рассказывать о работе. A teacher — учитель, a doctor — врач, a student — студент. Перед профессией в единственном числе обычно используется a или an: I am a student. Вопрос What do you do? означает «Кем ты работаешь?» или «Чем ты занимаешься?».',
+      words: [
+        ['Teacher', 'тичэ', 'Учитель'],
+        ['Doctor', 'доктэ', 'Врач'],
+        ['Student', 'стьюдэнт', 'Студент'],
+        ['Driver', 'драйвэ', 'Водитель'],
+        ['Engineer', 'энджиниэ', 'Инженер'],
+        ['Worker', 'уоркэ', 'Рабочий'],
+        ['Job', 'джоб', 'Работа / профессия'],
+        ['What do you do?', 'уот ду ю ду', 'Кем ты работаешь?'],
+        ['I am a student', 'ай эм э стьюдэнт', 'Я студент']
+      ],
+      example: 'A: What do you do? B: I am a teacher. — А: Кем ты работаешь? Б: Я учитель.',
+      tasks: [
+        {
+          type: 'choice',
+          question: 'Как переводится Teacher?',
+          options: ['Врач', 'Учитель', 'Водитель'],
+          correct: 1,
+          explanation: 'Teacher — учитель. Doctor — врач, Driver — водитель.',
+          hint: 'Это человек, который обучает других.'
+        },
+        {
+          type: 'input',
+          question: 'Переведи: «Я студент».',
+          answers: ['i am a student', "i'm a student"],
+          placeholder: 'Введи предложение',
+          explanation: 'I am a student. Перед исчисляемой профессией или статусом в единственном числе нужен артикль a.',
+          hint: 'I am a...'
+        },
+        {
+          type: 'arrange',
+          question: 'Составь вопрос: «Кем ты работаешь?»',
+          words: ['do', 'you', 'What', 'do'],
+          answer: 'What do you do',
+          explanation: 'What do you do? — распространённый вопрос о работе или занятии.',
+          hint: 'What → do → you → do.'
+        },
+        {
+          type: 'gap',
+          question: 'I am _____ doctor.',
+          options: ['a', 'an', 'are'],
+          correct: 0,
+          explanation: 'Doctor начинается с согласного звука, поэтому используем a: a doctor.',
+          hint: 'Перед doctor используется артикль a.'
+        },
+        {
+          type: 'listen',
+          phrase: 'I am a teacher',
+          question: 'Прослушай предложение и выбери перевод.',
+          options: ['Я студент', 'Я учитель', 'Я врач'],
+          correct: 1,
+          explanation: 'I am a teacher — «Я учитель».'
+        }
+      ]
+    },
+
+    // 9. EVERYDAY OBJECTS
+    {
+      id: 'objects',
+      title: 'Повседневные предметы',
+      subtitle: 'Objects, this and that',
+      theory: 'Научимся называть обычные предметы. Book — книга, phone — телефон, table — стол. This означает «это» или «этот» для предмета рядом. That означает «то» или «тот» для предмета подальше. Например: This is a book — Это книга рядом со мной. That is a car — Вон та машина.',
+      words: [
+        ['Book', 'бук', 'Книга'],
+        ['Phone', 'фоун', 'Телефон'],
+        ['Table', 'тэйбл', 'Стол'],
+        ['Chair', 'чэа', 'Стул'],
+        ['Pen', 'пэн', 'Ручка'],
+        ['Bag', 'бэг', 'Сумка'],
+        ['Key', 'ки', 'Ключ'],
+        ['This', 'зис', 'Этот / это (рядом)'],
+        ['That', 'зэт', 'Тот / то (подальше)'],
+        ['What is this?', 'уот из зис', 'Что это?']
+      ],
+      example: 'This is a book. That is a phone. — Это книга. Вон тот предмет — телефон.',
+      tasks: [
+        {
+          type: 'choice',
+          question: 'Как переводится Book?',
+          options: ['Стол', 'Книга', 'Телефон'],
+          correct: 1,
+          explanation: 'Book — книга. Phone — телефон, Table — стол.',
+          hint: 'Это можно читать.'
+        },
+        {
+          type: 'input',
+          question: 'Напиши по-английски: «Это книга».',
+          answers: ['this is a book'],
+          placeholder: 'Введи предложение',
+          explanation: 'This is a book — «Это книга». Перед book нужен артикль a.',
+          hint: 'This is a...'
+        },
+        {
+          type: 'arrange',
+          question: 'Составь вопрос: «Что это?»',
+          words: ['this', 'What', 'is'],
+          answer: 'What is this',
+          explanation: 'What is this? — вопрос о предмете, который находится рядом.',
+          hint: 'What → is → this.'
+        },
+        {
+          type: 'gap',
+          question: '_____ is a phone. (Предмет находится рядом.)',
+          options: ['That', 'This', 'They'],
+          correct: 1,
+          explanation: 'This используют, когда предмет находится рядом с говорящим.',
+          hint: 'Для предмета рядом используется This.'
+        },
+        {
+          type: 'listen',
+          phrase: 'That is a table',
+          question: 'Прослушай предложение и выбери перевод.',
+          options: ['Это стул', 'Вон тот стол', 'Это книга'],
+          correct: 1,
+          explanation: 'That is a table — «Вон тот стол». That указывает на предмет подальше.'
+        }
+      ]
+    },
+
+    // 10. FINAL A1 REVIEW
+    {
+      id: 'final-review',
+      title: 'Итоговое повторение A1',
+      subtitle: 'Проверь, чему ты научился',
+      theory: 'Это итоговая практика по всему разделу. Вспомни приветствия, представление, глагол to be, вопросы, числа, страны, семью, профессии и предметы. Постарайся отвечать самостоятельно. Если ошибёшься, прочитай объяснение и попробуй снова.',
+      words: [
+        ['Hello', 'хэлоу', 'Привет'],
+        ['My name is...', 'май нейм из', 'Меня зовут...'],
+        ['I am', 'ай эм', 'Я'],
+        ['How are you?', 'хау ар ю', 'Как дела?'],
+        ['Twenty', 'твэнти', 'Двадцать'],
+        ['Russian', 'рашэн', 'Русский / россиянин'],
+        ['Family', 'фэмили', 'Семья'],
+        ['Teacher', 'тичэ', 'Учитель'],
+        ['Book', 'бук', 'Книга']
+      ],
+      example: 'Hello! My name is Alex. I am from Russia. I am twenty years old. I am a student. — Привет! Меня зовут Алекс. Я из России. Мне двадцать лет. Я студент.',
+      tasks: [
+        {
+          type: 'choice',
+          question: 'Выбери правильное предложение: «Она студентка».',
+          options: ['She are a student', 'She is a student', 'She am student'],
+          correct: 1,
+          explanation: 'She is a student. С She используется is, а перед student нужен артикль a.',
+          hint: 'She + is + a student.'
+        },
+        {
+          type: 'input',
+          question: 'Переведи: «Как тебя зовут?»',
+          answers: ['what is your name', "what's your name"],
+          placeholder: 'Введи вопрос',
+          explanation: 'What is your name? Также правильно What’s your name? — сокращённая форма.',
+          hint: 'What is your...'
+        },
+        {
+          type: 'arrange',
+          question: 'Составь: «Я из Германии».',
+          words: ['Germany', 'from', 'am', 'I'],
+          answer: 'I am from Germany',
+          explanation: 'I am from Germany — правильный порядок слов. Названия стран пишутся с заглавной буквы.',
+          hint: 'I → am → from → Germany.'
+        },
+        {
+          type: 'gap',
+          question: 'This is my _____. (моя сестра)',
+          options: ['brother', 'sister', 'father'],
+          correct: 1,
+          explanation: 'Sister — сестра. Brother — брат, Father — отец.',
+          hint: 'Выбери слово, которое означает «сестра».'
+        },
+        {
+          type: 'listen',
+          phrase: 'I am a student',
+          question: 'Прослушай предложение и выбери перевод.',
+          options: ['Я учитель', 'Я студент', 'Я из Испании'],
+          correct: 1,
+          explanation: 'I am a student — «Я студент». Ты повторил одну из основных конструкций уровня A1.'
+        }
+      ]
     }
   ];
 
@@ -272,12 +655,13 @@
 
     const done = getDone();
     const next = getNextLesson();
-    const percent = Math.round(done.length / lessons.length * 100);
+    const completedCount = lessons.filter(lesson => done.includes(lesson.id)).length;
+    const percent = Math.round(completedCount / lessons.length * 100);
 
     let html = `
       <div class="eyebrow">🇬🇧 ENGLISH · BEGINNER</div>
       <h1>Английский A1</h1>
-      <p>Твой первый последовательный учебный раздел. Проходи уроки по порядку и закрепляй знания на практике.</p>
+      <p>Последовательная программа для начинающих. Изучай новые темы, тренируй навыки и закрепляй знания на практике.</p>
 
       <div class="card">
         <div class="cardrow">
@@ -285,7 +669,7 @@
           <strong>${percent}%</strong>
         </div>
         <div class="progress"><i style="width:${percent}%"></i></div>
-        <p class="muted">${done.length} из ${lessons.length} уроков завершено</p>
+        <p class="muted">${completedCount} из ${lessons.length} уроков завершено</p>
       </div>
 
       <h2>Учебная программа</h2>
@@ -319,12 +703,12 @@
     html += `
       </div>
       <div class="notice">
-        Каждый урок включает объяснение, новые выражения и пять практических заданий. За первое прохождение начисляется 10 XP.
+        Каждый урок включает объяснение, словарь и пять практических заданий. За первое прохождение начисляется 10 XP.
       </div>
       ${next === -1 ? `
         <div class="card">
           <h3>Раздел завершён!</h3>
-          <p>Ты прошёл все четыре урока английского A1. Можешь повторить любой из них.</p>
+          <p>Ты прошёл все ${lessons.length} уроков английского A1. Теперь можно повторять уроки и закреплять знания.</p>
         </div>
       ` : `
         <button class="primary" style="width:100%;margin-top:14px"
@@ -371,10 +755,9 @@
     const lesson = lessons[currentIndex];
     const done = getDone();
     const task = lesson.tasks[taskIndex];
-    const percent = Math.round(taskIndex / lesson.tasks.length * 100);
 
     let html = `
-      <div class="eyebrow">🇬🇧 ENGLISH A1 · УРОК ${currentIndex + 1}</div>
+      <div class="eyebrow">🇬🇧 ENGLISH A1 · УРОК ${currentIndex + 1} ИЗ ${lessons.length}</div>
       <h1>${lesson.title}</h1>
       <p>${lesson.subtitle}</p>
 
@@ -667,6 +1050,8 @@
     }
 
     const next = getNextLesson();
+    const completedCount = lessons.filter(item => done.includes(item.id)).length;
+    const percent = Math.round(completedCount / lessons.length * 100);
 
     document.getElementById('languageLessonContent').innerHTML = `
       <div class="eyebrow">УРОК ЗАВЕРШЁН</div>
@@ -679,12 +1064,14 @@
         </p>
         <div class="stats">
           <div class="stat"><strong>${xp}</strong><span>Всего XP</span></div>
-          <div class="stat"><strong>${done.length}/4</strong><span>Уроков</span></div>
-          <div class="stat"><strong>${Math.round(done.length / 4 * 100)}%</strong><span>Прогресс</span></div>
+          <div class="stat"><strong>${completedCount}/${lessons.length}</strong><span>Уроков</span></div>
+          <div class="stat"><strong>${percent}%</strong><span>Прогресс</span></div>
         </div>
       </div>
       ${next === -1 ? `
-        <div class="notice">Все четыре урока раздела завершены. Следующий этап — расширение программы A1.</div>
+        <div class="notice">
+          Ты завершил все десять уроков английского A1! Это первый этап обучения. Следующий этап — расширение программы и переход к новым темам.
+        </div>
         <button class="primary" style="width:100%;margin-top:14px"
           onclick="openLanguageLevel('en','A1')">Вернуться к программе →</button>
       ` : `
