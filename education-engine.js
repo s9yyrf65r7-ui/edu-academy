@@ -3822,7 +3822,12 @@ EDU.getCurriculum = getCurriculum;
       if (EDU.quests && EDU.quests.track) {
         EDU.quests.track('lesson_completed', { amount: 1, accuracy: accuracy || 100 });
         if (result.gained) EDU.quests.track('xp_earned', { amount: result.gained });
-        const activeDate = new Date().toISOString().slice(0, 10);
+        const activeNow = new Date();
+        const activeDate = [
+          activeNow.getFullYear(),
+          String(activeNow.getMonth() + 1).padStart(2, '0'),
+          String(activeNow.getDate()).padStart(2, '0')
+        ].join('-');
         if (localStorage.getItem('edu_quest_active_day') !== activeDate) {
           localStorage.setItem('edu_quest_active_day', activeDate);
           EDU.quests.track('active_day', { amount: 1 });
