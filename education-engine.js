@@ -3833,6 +3833,7 @@ EDU.getCurriculum = getCurriculum;
       }
     }
     syncLegacyDisplay();
+    renderProgressHub();
   }
 
   function renderProgressHub() {
@@ -3851,6 +3852,10 @@ EDU.getCurriculum = getCurriculum;
         '<div class="card"><div class="cardrow"><strong>' + safe(task.title) + '</strong><span class="tag">' + task.progress + '/' + task.target + '</span></div><p class="muted">' + safe(task.description) + '</p>' +
         '<div class="progress"><i style="width:' + Math.round(task.progress / task.target * 100) + '%"></i></div>' +
         (task.completed && !task.claimed ? '<button class="secondary" onclick="EDU.claimDailyTask(\'' + safe(task.id) + '\')">Забрать ' + task.reward + ' XP</button>' : (task.claimed ? '<span class="muted">Награда получена</span>' : '')) + '</div>'
+      ).join('') +
+      '<h2>Ежедневные квесты</h2>' + (questData.daily || []).map(task =>
+        '<div class="card"><div class="cardrow"><strong>' + safe(task.title) + '</strong><span class="tag">' + task.progress + '/' + task.target + '</span></div><p class="muted">' + safe(task.description || '') + '</p><div class="progress"><i style="width:' + Math.round(task.progress / task.target * 100) + '%"></i></div>' +
+        (task.completed && !task.claimed ? '<button class="secondary" onclick="EDU.claimQuestReward(\\'daily\\',\\'' + safe(task.id) + '\\')">Забрать ' + task.reward + ' XP</button>' : (task.claimed ? '<span class="muted">Награда получена</span>' : '')) + '</div>'
       ).join('') +
       '<h2>Задания недели</h2>' + (questData.weekly || []).map(task =>
         '<div class="card"><div class="cardrow"><strong>' + safe(task.title) + '</strong><span class="tag">' + task.progress + '/' + task.target + '</span></div><p class="muted">' + safe(task.description || '') + '</p><div class="progress"><i style="width:' + Math.round(task.progress / task.target * 100) + '%"></i></div>' +
