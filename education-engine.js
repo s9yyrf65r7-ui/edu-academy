@@ -2113,6 +2113,7 @@ EDU.getCurriculum = getCurriculum;
     state.level = newLevel;
 
     write(GAME_KEY, state);
+    updateTaskProgress('xp', Math.floor(numericAmount));
 
     return {
       success: true,
@@ -2196,6 +2197,7 @@ EDU.getCurriculum = getCurriculum;
     state.totalLessons++;
 
     write(GAME_KEY, state);
+    updateTaskProgress('lessons', 1);
 
     const points = Math.max(
       5,
