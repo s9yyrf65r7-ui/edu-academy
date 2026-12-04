@@ -80,6 +80,12 @@ for (const expected of expectedCourses) {
       if (!exercise.prompt || !exercise.answer || !exercise.explanation || !exercise.hint || !exercise.hint2) {
         throw new Error(`${expected.language} unit ${index + 1}, exercise ${exerciseIndex + 1}: incomplete learning content`);
       }
+      if (expected.language !== 'en' && /^(Переведите|Скажи|Составьте|Произнеси)/.test(exercise.prompt) && /[A-Za-z]{3,}/.test(exercise.prompt)) {
+        throw new Error(`${expected.language} unit ${index + 1}, exercise ${exerciseIndex + 1}: mixed-language Russian prompt`);
+      }
+      if (exercise.options && new Set(exercise.options).size !== exercise.options.length) {
+        throw new Error(`${expected.language} unit ${index + 1}, exercise ${exerciseIndex + 1}: duplicate answer options`);
+      }
       if (['choice', 'listening'].includes(exercise.type) && !(exercise.options || []).includes(exercise.answer)) {
         throw new Error(`${expected.language} unit ${index + 1}, exercise ${exerciseIndex + 1}: answer missing from options`);
       }
