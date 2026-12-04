@@ -3849,35 +3849,58 @@ EDU.getCurriculum = getCurriculum;
   function renderProgressHub() {
     const root = document.getElementById('eduProgressHub');
     if (!root || !EDU.gamification) return;
+
     const stats = EDU.gamification.getStats();
     const goal = EDU.gamification.getDailyGoal();
-    const tasks = EDU.gamification.getTaskProgress();
-    const calendar = EDU.gamification.getActivityCalendar(28);
+    const tasks = EDU.gamification.getTaskProgress() || [];
+    const calendar = EDU.gamification.getActivityCalendar(28) || [];
     const achievements = EDU.achievements ? EDU.achievements.getAchievements() : [];
     const questData = EDU.quests ? EDU.quests.getAll() : { daily: [], weekly: [] };
     const safe = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const percent = value => Math.max(0, Math.min(100, Number(value) || 0));
+    const statCount = achievements.filter(item => item.unlocked).length;
+    const allTasks = [
+      ...tasks.map(task => ({...task, kind:'dailyTask'})),
+      ...(questData.daily || []).map(task => ({...task, kind:'dailyQuest'})),
+      ...(questData.weekly || []).map(task => ({...task, kind:'weeklyQuest'}))
+    ];
+    const pending = allTasks.filter(task => task.completed && !task.claimed).length;
+
+    const taskMarkup = allTasks.length ? allTasks.map(task => {
+      const ratio = task.target ? percent(task.progress / task.target * 100) : 0;
+      const claim = task.completed && !task.claimed
+        ? (task.kind === 'dailyTask'
+          ? '<button class="secondary" onclick="EDU.claimDailyTask(\'' + safe(task.id) + '\')">Забрать ' + Number(task.reward || 0) + ' XP</button>'
+          : '<button class="secondary" onclick="EDU.claimQuestReward(\'' + (task.kind === 'weeklyQuest' ? 'weekly' : 'daily') + '\',\'' + safe(task.id) + '\')">Забрать ' + Number(task.reward || 0) + ' XP</button>')
+        : '<span class="section-meta">' + (task.claimed ? 'Награда получена' : task.completed ? 'Выполнено' : '') + '</span>';
+      return '<div class="edu-profile-item"><div class="edu-profile-item-head"><strong>' + safe(task.title) + '</strong><span class="section-meta">' + Number(task.progress || 0) + '/' + Number(task.target || 0) + '</span></div>' +
+        (task.description ? '<p>' + safe(task.description) + '</p>' : '') +
+        '<div class="progress"><i style="width:' + ratio + '%"></i></div>' + claim + '</div>';
+    }).join('') : '<p class="edu-profile-note">Новые задания появятся здесь.</p>';
+
+    const achievementMarkup = achievements.length ? achievements.map(item => {
+      const value = item.unlocked ? 100 : percent(item.percent);
+      return '<div class="edu-profile-item"><div class="edu-profile-item-head"><strong>' + safe(item.title || item.name || item.id) + '</strong><span class="section-meta">' + (item.unlocked ? 'Получено' : value + '%') + '</span></div>' +
+        (item.description ? '<p>' + safe(item.description) + '</p>' : '') +
+        '<div class="progress"><i style="width:' + value + '%"></i></div></div>';
+    }).join('') : '<p class="edu-profile-note">Пока нет достижений. Первый урок станет началом.</p>';
+
     root.innerHTML =
-      '<h2>Цель на сегодня</h2><div class="card"><div class="cardrow"><strong>' + goal.earned + ' / ' + goal.goal + ' XP</strong><strong>' + goal.percent + '%</strong></div><div class="progress"><i style="width:' + goal.percent + '%"></i></div></div>' +
-      '<h2>Ежедневные задания</h2>' + tasks.map(task =>
-        '<div class="card"><div class="cardrow"><strong>' + safe(task.title) + '</strong><span class="tag">' + task.progress + '/' + task.target + '</span></div><p class="muted">' + safe(task.description) + '</p>' +
-        '<div class="progress"><i style="width:' + Math.round(task.progress / task.target * 100) + '%"></i></div>' +
-        (task.completed && !task.claimed ? '<button class="secondary" onclick="EDU.claimDailyTask(\'' + safe(task.id) + '\')">Забрать ' + task.reward + ' XP</button>' : (task.claimed ? '<span class="muted">Награда получена</span>' : '')) + '</div>'
-      ).join('') +
-      '<h2>Ежедневные квесты</h2>' + (questData.daily || []).map(task =>
-        '<div class="card"><div class="cardrow"><strong>' + safe(task.title) + '</strong><span class="tag">' + task.progress + '/' + task.target + '</span></div><p class="muted">' + safe(task.description || '') + '</p><div class="progress"><i style="width:' + Math.round(task.progress / task.target * 100) + '%"></i></div>' +
-        (task.completed && !task.claimed ? '<button class="secondary" onclick="EDU.claimQuestReward(\'daily\',\'' + safe(task.id) + '\')">Забрать ' + task.reward + ' XP</button>' : (task.claimed ? '<span class="muted">Награда получена</span>' : '')) + '</div>'
-      ).join('') +
-      '<h2>Задания недели</h2>' + (questData.weekly || []).map(task =>
-        '<div class="card"><div class="cardrow"><strong>' + safe(task.title) + '</strong><span class="tag">' + task.progress + '/' + task.target + '</span></div><p class="muted">' + safe(task.description || '') + '</p><div class="progress"><i style="width:' + Math.round(task.progress / task.target * 100) + '%"></i></div>' +
-        (task.completed && !task.claimed ? '<button class="secondary" onclick="EDU.claimQuestReward(\'weekly\',\'' + safe(task.id) + '\')">Забрать ' + task.reward + ' XP</button>' : (task.claimed ? '<span class="muted">Награда получена</span>' : '')) + '</div>'
-      ).join('') +
-      '<h2>Активность за 28 дней</h2><div class="card" style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px">' +
-      calendar.map(day => '<div title="' + day.date + ': ' + day.count + '" style="height:25px;border-radius:5px;background:' + (day.active ? '#58cc02' : '#354452') + ';opacity:' + (day.active ? '1' : '.55') + '"></div>').join('') +
-      '</div><p class="muted">Текущая серия: ' + stats.streak + ' дней · Рекорд: ' + stats.bestStreak + ' дней</p>' +
-      '<h2>Коллекция достижений</h2>' + achievements.map(item =>
-        '<div class="card"><div class="cardrow"><strong>' + safe(item.title || item.name || item.id) + '</strong><span class="tag">' + (item.unlocked ? 'Получено' : item.percent + '%') + '</span></div>' +
-        '<p class="muted">' + safe(item.description || '') + '</p><div class="progress"><i style="width:' + item.percent + '%"></i></div></div>'
-      ).join('');
+      '<div class="edu-profile-summary">' +
+        '<div class="edu-profile-goal"><strong>Цель на сегодня</strong><span>' + Number(goal.earned || 0) + ' / ' + Number(goal.goal || 0) + ' XP</span></div>' +
+        '<div class="progress"><i style="width:' + percent(goal.percent) + '%"></i></div>' +
+        '<div class="edu-profile-stats">' +
+          '<div class="edu-profile-stat"><strong>' + Number(stats.xp || 0) + '</strong><span>Всего XP</span></div>' +
+          '<div class="edu-profile-stat"><strong>' + Number(stats.totalLessons || 0) + '</strong><span>Уроков</span></div>' +
+          '<div class="edu-profile-stat"><strong>' + Number(stats.streak || 0) + '</strong><span>Дней подряд</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<details class="edu-profile-section"><summary><span>Задания</span><span class="section-meta">' + (pending ? pending + ' наград' : allTasks.length + ' всего') + '</span></summary><div class="edu-profile-content">' + taskMarkup + '</div></details>' +
+      '<details class="edu-profile-section"><summary><span>Достижения</span><span class="section-meta">' + statCount + ' из ' + achievements.length + '</span></summary><div class="edu-profile-content">' + achievementMarkup + '</div></details>' +
+      '<details class="edu-profile-section"><summary><span>Серия и активность</span><span class="section-meta">' + Number(stats.streak || 0) + ' дней подряд · 28 дней</span></summary><div class="edu-profile-content">' +
+        '<div class="edu-profile-stats edu-streak-stats"><div class="edu-profile-stat"><strong>' + Number(stats.streak || 0) + '</strong><span>Текущая серия</span></div><div class="edu-profile-stat"><strong>' + Number(stats.bestStreak || 0) + '</strong><span>Личный рекорд</span></div></div>' +
+        '<div class="edu-calendar">' + calendar.map(day => '<div class="edu-calendar-day' + (day.active ? ' active' : '') + '" title="' + safe(day.date) + ': ' + Number(day.count || 0) + '"></div>').join('') +
+        '</div><p class="edu-profile-note">История занятий за последние 28 дней</p></div></details>';
   }
 
   window.EDU = EDU;
