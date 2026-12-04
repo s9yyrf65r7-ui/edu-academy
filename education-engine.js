@@ -3211,3 +3211,536 @@ EDU.getCurriculum = getCurriculum;
   };
 
 })();
+(function () {
+  'use strict';
+
+  const EDU = window.EDU = window.EDU || {};
+
+  const QUEST_KEY = 'edu_quests_v1';
+
+  const DAILY_TEMPLATES = [
+    {
+      id: 'daily_lesson',
+      title: 'Первый урок',
+      description: 'Заверши 1 урок',
+      metric: 'lessons',
+      target: 1,
+      reward: 20
+    },
+    {
+      id: 'daily_three_lessons',
+      title: 'Учебный марафон',
+      description: 'Заверши 3 урока',
+      metric: 'lessons',
+      target: 3,
+      reward: 40
+    },
+    {
+      id: 'daily_xp',
+      title: 'Набери обороты',
+      description: 'Получи 50 XP',
+      metric: 'xp',
+      target: 50,
+      reward: 25
+    },
+    {
+      id: 'daily_words',
+      title: 'Новые слова',
+      description: 'Изучи 10 новых слов',
+      metric: 'words',
+      target: 10,
+      reward: 30
+    },
+    {
+      id: 'daily_speaking',
+      title: 'Говори смелее',
+      description: 'Выполни 2 задания на произношение',
+      metric: 'pronunciation',
+      target: 2,
+      reward: 30
+    }
+  ];
+
+  const WEEKLY_TEMPLATES = [
+    {
+      id: 'weekly_lessons',
+      title: 'Неделя обучения',
+      description: 'Заверши 15 уроков',
+      metric: 'lessons',
+      target: 15,
+      reward: 150
+    },
+    {
+      id: 'weekly_xp',
+      title: 'Мастер опыта',
+      description: 'Набери 500 XP',
+      metric: 'xp',
+      target: 500,
+      reward: 120
+    },
+    {
+      id: 'weekly_streak',
+      title: 'Стабильность',
+      description: 'Занимайся 5 дней за неделю',
+      metric: 'activeDays',
+      target: 5,
+      reward: 100
+    },
+    {
+      id: 'weekly_words',
+      title: 'Словарный запас',
+      description: 'Изучи 50 новых слов',
+      metric: 'words',
+      target: 50,
+      reward: 100
+    },
+    {
+      id: 'weekly_perfect',
+      title: 'Точность',
+      description: 'Пройди 5 уроков с результатом не ниже 90%',
+      metric: 'highAccuracyLessons',
+      target: 5,
+      reward: 150
+    }
+  ];
+
+  function dateKey(date = new Date()) {
+    return [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, '0'),
+      String(date.getDate()).padStart(2, '0')
+    ].join('-');
+  }
+
+  function getWeekKey(date = new Date()) {
+    const d = new Date(Date.UTC(
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate()
+    ));
+
+    const day = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - day);
+
+    const yearStart = new Date(Date.UTC(
+      d.getUTCFullYear(), 0, 1
+    ));
+
+    const week = Math.ceil(
+      (((d - yearStart) / 86400000) + 1) / 7
+    );
+
+    return `${d.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
+  }
+
+  function readState() {
+    try {
+      return JSON.parse(
+        localStorage.getItem(QUEST_KEY) || 'null'
+      ) || {
+        daily: null,
+        weekly: null
+      };
+    } catch {
+      return {
+        daily: null,
+        weekly: null
+      };
+    }
+  }
+
+  function saveState(state) {
+    localStorage.setItem(
+      QUEST_KEY,
+      JSON.stringify(state)
+    );
+  }
+
+  function createQuest(template, period) {
+    return {
+      ...template,
+      progress: 0,
+      claimed: false,
+      completed: false,
+      period
+    };
+  }
+
+  function selectDaily(date) {
+    const shuffled = [...DAILY_TEMPLATES]
+      .sort(() => Math.random() - 0.5);
+
+    return shuffled
+      .slice(0, 3)
+      .map(template => createQuest(
+        template,
+        date
+      ));
+  }
+
+  function selectWeekly(week) {
+    return WEEKLY_TEMPLATES.map(template =>
+      createQuest(template, week)
+    );
+  }
+
+  function ensureCurrentQuests() {
+    const state = readState();
+
+    const today = dateKey();
+    const week = getWeekKey();
+
+    if (!state.daily || state.daily.date !== today) {
+      state.daily = {
+        date: today,
+        quests: selectDaily(today)
+      };
+    }
+
+    if (!state.weekly || state.weekly.week !== week) {
+      state.weekly = {
+        week,
+        quests: selectWeekly(week)
+      };
+    }
+
+    saveState(state);
+
+    return state;
+  }
+
+  function updateQuestProgress(type, metric, amount = 1) {
+    const state = ensureCurrentQuests();
+
+    const collection = type === 'weekly'
+      ? state.weekly.quests
+      : state.daily.quests;
+
+    collection.forEach(quest => {
+      if (
+        quest.metric !== metric ||
+        quest.completed
+      ) {
+        return;
+      }
+
+      quest.progress = Math.min(
+        quest.target,
+        quest.progress + Math.max(0, Number(amount) || 0)
+      );
+
+      quest.completed =
+        quest.progress >= quest.target;
+    });
+
+    saveState(state);
+
+    return state;
+  }
+
+  function track(event, payload = {}) {
+    const amount = Math.max(
+      0,
+      Number(payload.amount ?? 1) || 0
+    );
+
+    switch (event) {
+      case 'lesson_completed':
+        updateQuestProgress('daily', 'lessons', amount);
+        updateQuestProgress('weekly', 'lessons', amount);
+
+        if (Number(payload.accuracy) >= 90) {
+          updateQuestProgress(
+            'weekly',
+            'highAccuracyLessons',
+            1
+          );
+        }
+        break;
+
+      case 'xp_earned':
+        updateQuestProgress('daily', 'xp', amount);
+        updateQuestProgress('weekly', 'xp', amount);
+        break;
+
+      case 'word_learned':
+        updateQuestProgress('daily', 'words', amount);
+        updateQuestProgress('weekly', 'words', amount);
+        break;
+
+      case 'pronunciation_completed':
+        updateQuestProgress(
+          'daily',
+          'pronunciation',
+          amount
+        );
+        break;
+
+      case 'active_day':
+        updateQuestProgress(
+          'weekly',
+          'activeDays',
+          amount
+        );
+        break;
+    }
+
+    return getAllQuests();
+  }
+
+  function getAllQuests() {
+    const state = ensureCurrentQuests();
+
+    return {
+      daily: state.daily.quests,
+      weekly: state.weekly.quests
+    };
+  }
+
+  function claimQuest(type, questId) {
+    const state = ensureCurrentQuests();
+
+    const collection = type === 'weekly'
+      ? state.weekly.quests
+      : state.daily.quests;
+
+    const quest = collection.find(
+      item => item.id === questId
+    );
+
+    if (!quest) {
+      return {
+        success: false,
+        message: 'Задание не найдено'
+      };
+    }
+
+    if (!quest.completed) {
+      return {
+        success: false,
+        message: 'Сначала выполни задание'
+      };
+    }
+
+    if (quest.claimed) {
+      return {
+        success: false,
+        message: 'Награда уже получена'
+      };
+    }
+
+    quest.claimed = true;
+
+    saveState(state);
+
+    const reward = Number(quest.reward) || 0;
+
+    if (EDU.gamification?.addXP) {
+      EDU.gamification.addXP(
+        reward,
+        'quest:' + type + ':' + quest.id + ':' + quest.period
+      );
+    } else if (typeof EDU.addXP === 'function') {
+      EDU.addXP(reward);
+    } else {
+      return {
+        success: false,
+        message: 'Система XP пока не подключена'
+      };
+    }
+
+    return {
+      success: true,
+      reward,
+      message: `Получено ${reward} XP!`
+    };
+  }
+
+  function getQuestStats() {
+    const quests = getAllQuests();
+
+    const all = [
+      ...quests.daily,
+      ...quests.weekly
+    ];
+
+    return {
+      total: all.length,
+      completed: all.filter(q => q.completed).length,
+      claimed: all.filter(q => q.claimed).length,
+      availableRewards: all
+        .filter(q => q.completed && !q.claimed)
+        .reduce((sum, q) => sum + q.reward, 0)
+    };
+  }
+
+  function renderQuestList(container, type) {
+    if (!container) return;
+
+    const quests = getAllQuests()[type];
+
+    container.innerHTML = quests.map(quest => {
+      const percent = Math.min(
+        100,
+        Math.round(quest.progress / quest.target * 100)
+      );
+
+      const buttonText = quest.claimed
+        ? 'Получено'
+        : quest.completed
+          ? `Забрать ${quest.reward} XP`
+          : 'В процессе';
+
+      return `
+        <article class="edu-quest">
+          <div class="edu-quest-top">
+            <div>
+              <h3>${escapeHTML(quest.title)}</h3>
+              <p>${escapeHTML(quest.description)}</p>
+            </div>
+
+            <strong>+${quest.reward} XP</strong>
+          </div>
+
+          <div class="edu-quest-progress">
+            <div style="width:${percent}%"></div>
+          </div>
+
+          <div class="edu-quest-bottom">
+            <span>
+              ${quest.progress} / ${quest.target}
+            </span>
+
+            <button
+              type="button"
+              data-quest="${escapeHTML(quest.id)}"
+              ${!quest.completed || quest.claimed ? 'disabled' : ''}
+            >
+              ${buttonText}
+            </button>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    container.querySelectorAll('[data-quest]')
+      .forEach(button => {
+        button.addEventListener('click', () => {
+          const result = claimQuest(
+            type,
+            button.dataset.quest
+          );
+
+          if (result.success) {
+            renderQuestList(container, type);
+          } else {
+            button.textContent = result.message;
+          }
+        });
+      });
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[char]));
+  }
+
+  function installStyles() {
+    if (document.getElementById('edu-quests-styles')) {
+      return;
+    }
+
+    const style = document.createElement('style');
+
+    style.id = 'edu-quests-styles';
+
+    style.textContent = `
+      .edu-quest {
+        padding: 16px;
+        margin-bottom: 12px;
+        border-radius: 15px;
+        background: var(--card-bg, #17212b);
+        color: var(--text-color, #fff);
+      }
+
+      .edu-quest-top,
+      .edu-quest-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .edu-quest h3 {
+        margin: 0 0 5px;
+        font-size: 16px;
+      }
+
+      .edu-quest p {
+        margin: 0;
+        opacity: .7;
+        font-size: 13px;
+      }
+
+      .edu-quest-top strong {
+        color: #58cc02;
+        white-space: nowrap;
+      }
+
+      .edu-quest-progress {
+        height: 8px;
+        background: #354452;
+        border-radius: 20px;
+        overflow: hidden;
+        margin: 15px 0 10px;
+      }
+
+      .edu-quest-progress div {
+        height: 100%;
+        background: #58cc02;
+        border-radius: inherit;
+      }
+
+      .edu-quest-bottom span {
+        font-size: 12px;
+        opacity: .7;
+      }
+
+      .edu-quest-bottom button {
+        border: 0;
+        border-radius: 9px;
+        padding: 9px 12px;
+        background: #58cc02;
+        color: #14210c;
+        font-weight: 700;
+      }
+
+      .edu-quest-bottom button:disabled {
+        opacity: .5;
+        background: #52616d;
+        color: white;
+      }
+    `;
+
+    document.head.appendChild(style);
+  }
+
+  installStyles();
+  ensureCurrentQuests();
+
+  EDU.quests = {
+    getAll: getAllQuests,
+    track,
+    claim: claimQuest,
+    getStats: getQuestStats,
+    render: renderQuestList,
+    refresh: ensureCurrentQuests
+  };
+
+})();
+
