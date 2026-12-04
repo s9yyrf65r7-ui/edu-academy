@@ -257,6 +257,9 @@ button:active{filter:brightness(1.12)}
 #languageCourses .language-card.is-coming{opacity:.82}
 #languageCourses .language-card:active{transform:scale(.99)}
 @media(min-width:560px){#languageCourses{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.language-course-summary{margin:16px 0;padding:14px}
+.language-course-facts{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.language-course-facts span{font-size:10px;padding:6px 9px;border-radius:8px;background:#ffffff0b;border:1px solid #ffffff16;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -599,6 +602,20 @@ function openLanguageLevel(id,level){
  currentLanguage=id;currentLanguageLevel=level;
  selectedLevels[id]=level;localStorage.setItem('edu_language_levels',JSON.stringify(selectedLevels));
  const lang=getLanguage(id),done=languageLessonDone(id,level);
+ if(id==='en' && level==='A1'){
+  document.getElementById('languageLevelContent').innerHTML=`
+  <div class="eyebrow">${lang.flag} ENGLISH · STARTER</div>
+  <h1>Английский A1</h1>
+  <p>Полный начальный маршрут: от знакомства и простых фраз до повседневного общения.</p>
+  <div class="card language-course-summary">
+   <div class="cardrow"><strong>Программа A1</strong><span class="tag">78 упражнений</span></div>
+   <p class="muted">13 последовательных тем · короткие уроки · практика и проверка знаний</p>
+   <div class="language-course-facts"><span>13 тем</span><span>3 этапа на тему</span><span>От простого к сложному</span></div>
+  </div>
+  <h2>Твой учебный маршрут</h2><div id="eduEngineCourseMap"></div>
+  <button class="secondary" style="width:100%;margin-top:14px" onclick="openLanguage('en')">Вернуться к языкам</button>`;
+  renderLanguageCourses();renderStats();showPage('languageLevel');return;
+ }
  document.getElementById('languageLevelContent').innerHTML=`
  <div class="eyebrow">${lang.flag} ${lang.name.toUpperCase()}</div><h1>${level}</h1><p>${escapeHTML(levelDescriptions[level])}</p>
  <div class="card"><div class="cardrow"><strong>Твой выбранный уровень</strong><span class="tag">${level}</span></div><p class="muted">${done?'Первый урок пройден. Можешь повторить его или продолжить программу по мере добавления материалов.':'Начни с первого урока. Он уже доступен.'}</p><div class="progress"><i style="width:${done?20:0}%"></i></div><span class="muted">${done?'1 из 5 модулей завершён':'0 из 5 модулей завершено'}</span></div>
