@@ -3896,9 +3896,94 @@ EDU.getCurriculum = getCurriculum;
     }
   };
 
+  function renderEngineCourseMap() {
+    if (typeof currentLanguage === 'undefined' || currentLanguage !== 'en') return;
+    if (typeof currentLanguageLevel === 'undefined' || !EDU.courseUI || !EDU.courseCatalog) return;
+    const container = document.getElementById('languageLevelContent');
+    if (!container) return;
+    let root = document.getElementById('eduEngineCourseMap');
+    if (!root) {
+      root = document.createElement('div');
+      root.id = 'eduEngineCourseMap';
+      const heading = document.createElement('h2');
+      heading.textContent = 'Полная учебная карта';
+      container.appendChild(heading);
+      container.appendChild(root);
+    }
+    EDU.courseUI.renderOverview(root, currentLanguageLevel);
+  }
+
+  function openEngineStage(stage) {
+    if (!stage || stage.level == null) return;
+    if (stage.unitIndex !== 0) {
+      const root = document.getElementById('eduEngineCourseMap');
+      if (root) {
+        const note = document.createElement('div');
+        note.className = 'notice';
+        note.textContent = 'Этот раздел уже включён в учебный план. Материалы следующих разделов будут добавлены после завершения и проверки первого учебного блока.';
+        root.prepend(note);
+      }
+      return;
+    }
+
+    const sample = EDU.courseCatalog.getSampleLesson(stage.level);
+    if (!sample || !Array.isArray(sample.exercises) || !sample.exercises.length) return;
+    const stages = ['learn', 'practice', 'challenge'];
+    const stageIndex = stages.indexOf(stage.stageId);
+    if (stageIndex < 0) return;
+
+    const start = Math.floor(sample.exercises.length * stageIndex / stages.length);
+    const end = Math.floor(sample.exercises.length * (stageIndex + 1) / stages.length);
+    const exercises = sample.exercises.slice(start, Math.max(start + 1, end));
+    const lesson = {
+      ...sample,
+      id: sample.id + '_unit0_' + stage.stageId,
+      title: sample.title + ' — ' + (stage.stageId === 'learn' ? 'Изучение' : stage.stageId === 'practice' ? 'Практика' : 'Закрепление'),
+      exercises
+    };
+    const container = document.getElementById('languageLessonContent');
+    if (!container) return;
+    document.getElementById('languageLesson').querySelector('.back').onclick = renderEngineCourseMap;
+    document.getElementById('languageLesson').querySelector('.eyebrow').textContent =
+      stage.level + ' · РАЗДЕЛ 1 · ' + lesson.title;
+    document.getElementById('languageLesson').querySelector('h1').textContent = lesson.title;
+    document.getElementById('languageLesson').querySelector('.progress').innerHTML = '<i style="width:0%"></i>';
+    document.getElementById('languageLesson').querySelector('.card.lesson-body').innerHTML =
+      '<p>' + String(sample.theory || '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])) + '</p>';
+    container.innerHTML = '';
+    showPage('languageLesson');
+    const session = EDU.lessonEngine.createSession(lesson);
+    EDU.courseUI.renderExercise(session.current(), session, container, {
+      language: 'en-US',
+      onFinish: result => {
+        if (result && result.passed) {
+          const saved = EDU.learningProgress.completeStage(stage.level, stage.unitIndex, stage.stageId, result.percent);
+          if (saved.success) {
+            trackLesson('engine_' + stage.level + '_unit' + stage.unitIndex + '_' + stage.stageId, result.percent);
+          } else {
+            window.alert(saved.error || 'Не удалось сохранить прогресс.');
+          }
+        }
+        renderEngineCourseMap();
+        showPage('languageLevel');
+      }
+    });
+  }
+
   function install() {
     if (!EDU.gamification || window.__eduLegacyBridgeInstalled) return;
     window.__eduLegacyBridgeInstalled = true;
+
+    EDU.onOpenStage = openEngineStage;
+    if (typeof window.openLanguageLevel === 'function' && !window.__eduLanguageLevelWrapped) {
+      const originalOpenLanguageLevel = window.openLanguageLevel;
+      window.openLanguageLevel = function () {
+        const result = originalOpenLanguageLevel.apply(this, arguments);
+        renderEngineCourseMap();
+        return result;
+      };
+      window.__eduLanguageLevelWrapped = true;
+    }
 
     const legacyCompleted = readLegacyCompleted();
     EDU.gamification.importLegacyState(readLegacyXP(), legacyCompleted.length, legacyCompleted);
