@@ -1024,14 +1024,14 @@ EDU.getCurriculum = getCurriculum;
 
   function getCourse(level) {
     const key = String(level).toUpperCase();
-    const match = key.match(/^([A-Z]{2})_(A1|HSK1)$/);
+    const match = key.match(/^([A-Z]{2})_(A1|A2|B1|B2|HSK1)$/);
     if (match && EDU.authoredCurriculum?.getCourse) {
       const language = match[1].toLowerCase();
       const courseLevel = match[2] === 'HSK1' ? 'HSK 1' : match[2];
       const authored = EDU.authoredCurriculum.getCourse(language, courseLevel);
       if (Array.isArray(authored) && authored.length) {
         return {
-          title: language === 'zh' ? 'HSK 1' : 'A1',
+          title: courseLevel,
           description: 'Авторская программа с последовательной практикой и повторением',
           language,
           courseLevel,
@@ -4329,7 +4329,7 @@ EDU.getCurriculum = getCurriculum;
   function openEngineStage(stage) {
     if (!stage || stage.level == null) return;
     const courseKey = String(stage.level).toUpperCase();
-    const composite = courseKey.match(/^([A-Z]{2})_(A1|HSK1)$/);
+    const composite = courseKey.match(/^([A-Z]{2})_(A1|A2|B1|B2|HSK1)$/);
     const language = composite ? composite[1].toLowerCase() : 'en';
     const courseLevel = composite ? (composite[2] === 'HSK1' ? 'HSK 1' : composite[2]) : courseKey;
     const serverAuthoritative = language === 'en' && courseLevel === 'A1';
@@ -4601,7 +4601,7 @@ EDU.getCurriculum = getCurriculum;
   function open(container, level) {
     if (!container || !EDU.authoredCurriculum?.getLesson) return;
     const key=String(level).toUpperCase();
-    const match=key.match(/^([A-Z]{2})_(A1|HSK1)$/);
+    const match=key.match(/^([A-Z]{2})_(A1|A2|B1|B2|HSK1)$/);
     const language=match?match[1].toLowerCase():'en';
     const courseLevel=match?(match[2]==='HSK1'?'HSK 1':match[2]):key;
     const locale=({en:'en-US',de:'de-DE',es:'es-ES',fr:'fr-FR',zh:'zh-CN'})[language]||'en-US';
@@ -4694,7 +4694,7 @@ EDU.getCurriculum = getCurriculum;
     if (!container) return;
     if (!EDU.authoredCurriculum?.getLesson) return;
     const key=String(level).toUpperCase();
-    const match=key.match(/^([A-Z]{2})_(A1|HSK1)$/);
+    const match=key.match(/^([A-Z]{2})_(A1|A2|B1|B2|HSK1)$/);
     const language=match?match[1].toLowerCase():'en';
     const courseLevel=match?(match[2]==='HSK1'?'HSK 1':match[2]):key;
     const locale=({en:'en-US',de:'de-DE',es:'es-ES',fr:'fr-FR',zh:'zh-CN'})[language]||'en-US';
