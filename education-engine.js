@@ -3897,9 +3897,10 @@ EDU.getCurriculum = getCurriculum;
       '</div>' +
       '<details class="edu-profile-section"><summary><span>Задания</span><span class="section-meta">' + (pending ? pending + ' наград' : allTasks.length + ' всего') + '</span></summary><div class="edu-profile-content">' + taskMarkup + '</div></details>' +
       '<details class="edu-profile-section"><summary><span>Достижения</span><span class="section-meta">' + statCount + ' из ' + achievements.length + '</span></summary><div class="edu-profile-content">' + achievementMarkup + '</div></details>' +
-      '<details class="edu-profile-section"><summary><span>Календарь активности</span><span class="section-meta">28 дней · рекорд ' + Number(stats.bestStreak || 0) + '</span></summary><div class="edu-profile-content"><div class="edu-calendar">' +
-        calendar.map(day => '<div class="edu-calendar-day' + (day.active ? ' active' : '') + '" title="' + safe(day.date) + ': ' + Number(day.count || 0) + '"></div>').join('') +
-      '</div><p class="edu-profile-note">Текущая серия — ' + Number(stats.streak || 0) + ' дн. Активные дни отмечены.</p></div></details>';
+      '<details class="edu-profile-section"><summary><span>Серия и активность</span><span class="section-meta">' + Number(stats.streak || 0) + ' дней подряд · 28 дней</span></summary><div class="edu-profile-content">' +
+        '<div class="edu-profile-stats edu-streak-stats"><div class="edu-profile-stat"><strong>' + Number(stats.streak || 0) + '</strong><span>Текущая серия</span></div><div class="edu-profile-stat"><strong>' + Number(stats.bestStreak || 0) + '</strong><span>Личный рекорд</span></div></div>' +
+        '<div class="edu-calendar">' + calendar.map(day => '<div class="edu-calendar-day' + (day.active ? ' active' : '') + '" title="' + safe(day.date) + ': ' + Number(day.count || 0) + '"></div>').join('') +
+        '</div><p class="edu-profile-note">История занятий за последние 28 дней</p></div></details>';
   }
 
   window.EDU = EDU;
