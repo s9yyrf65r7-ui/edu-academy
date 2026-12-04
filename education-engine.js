@@ -1024,7 +1024,7 @@ EDU.getCurriculum = getCurriculum;
 
   function getCourse(level) {
     const key = String(level).toUpperCase();
-    const match = key.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK1|HSK2|HSK3|HSK4|HSK5)$/);
+    const match = key.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK1|HSK2|HSK3|HSK4|HSK5|HSK6)$/);
     if (match && EDU.authoredCurriculum?.getCourse) {
       const language = match[1].toLowerCase();
       const courseLevel = match[2].startsWith('HSK') ? 'HSK ' + match[2].slice(3) : match[2];
@@ -4329,7 +4329,7 @@ EDU.getCurriculum = getCurriculum;
   function openEngineStage(stage) {
     if (!stage || stage.level == null) return;
     const courseKey = String(stage.level).toUpperCase();
-    const composite = courseKey.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK1|HSK2|HSK3|HSK4|HSK5)$/);
+    const composite = courseKey.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK1|HSK2|HSK3|HSK4|HSK5|HSK6)$/);
     const language = composite ? composite[1].toLowerCase() : 'en';
     const courseLevel = composite ? (composite[2].startsWith('HSK') ? 'HSK ' + composite[2].slice(3) : composite[2]) : courseKey;
     const serverAuthoritative = language === 'en' && courseLevel === 'A1';
@@ -4522,7 +4522,7 @@ EDU.getCurriculum = getCurriculum;
   function normalizeCourseKey(level) {
     const key=String(level).toUpperCase();
     if(key==='A1') return 'en:A1';
-    const match=key.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK1|HSK2|HSK3|HSK4|HSK5)$/);
+    const match=key.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK1|HSK2|HSK3|HSK4|HSK5|HSK6)$/);
     if(!match) return String(level);
     return match[1].toLowerCase()+':'+(match[2].startsWith('HSK')?'HSK '+match[2].slice(3):match[2]);
   }
@@ -4601,7 +4601,7 @@ EDU.getCurriculum = getCurriculum;
   function open(container, level) {
     if (!container || !EDU.authoredCurriculum?.getLesson) return;
     const key=String(level).toUpperCase();
-    const match=key.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK1|HSK2|HSK3|HSK4|HSK5)$/);
+    const match=key.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK1|HSK2|HSK3|HSK4|HSK5|HSK6)$/);
     const language=match?match[1].toLowerCase():'en';
     const courseLevel=match?(match[2].startsWith('HSK')?'HSK '+match[2].slice(3):match[2]):key;
     const locale=({en:'en-US',de:'de-DE',es:'es-ES',fr:'fr-FR',zh:'zh-CN'})[language]||'en-US';
@@ -4694,7 +4694,7 @@ EDU.getCurriculum = getCurriculum;
     if (!container) return;
     if (!EDU.authoredCurriculum?.getLesson) return;
     const key=String(level).toUpperCase();
-    const match=key.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK1|HSK2|HSK3|HSK4|HSK5)$/);
+    const match=key.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK1|HSK2|HSK3|HSK4|HSK5|HSK6)$/);
     const language=match?match[1].toLowerCase():'en';
     const courseLevel=match?(match[2].startsWith('HSK')?'HSK '+match[2].slice(3):match[2]):key;
     const locale=({en:'en-US',de:'de-DE',es:'es-ES',fr:'fr-FR',zh:'zh-CN'})[language]||'en-US';
