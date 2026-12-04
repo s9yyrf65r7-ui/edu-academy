@@ -2630,16 +2630,20 @@ EDU.getCurriculum = getCurriculum;
 
   function applyServerState(server = {}) {
     const state = getState();
-    if (server.xp != null) state.xp = Math.max(0, Math.floor(Number(server.xp) || 0));
-    if (server.totalLessons != null) state.totalLessons = Math.max(0, Math.floor(Number(server.totalLessons) || 0));
-    if (server.streak != null) state.streak = Math.max(0, Math.floor(Number(server.streak) || 0));
-    if (server.bestStreak != null) state.bestStreak = Math.max(0, Math.floor(Number(server.bestStreak) || 0));
-    if (server.lastActiveDate) state.lastActiveDate = String(server.lastActiveDate);
+    if (server.xp != null) state.xp = Math.max(Number(state.xp) || 0, Math.max(0, Math.floor(Number(server.xp) || 0)));
+    if (server.totalLessons != null) state.totalLessons = Math.max(Number(state.totalLessons) || 0, Math.max(0, Math.floor(Number(server.totalLessons) || 0)));
+    if (server.streak != null) state.streak = Math.max(Number(state.streak) || 0, Math.max(0, Math.floor(Number(server.streak) || 0)));
+    if (server.bestStreak != null) state.bestStreak = Math.max(Number(state.bestStreak) || 0, Math.max(0, Math.floor(Number(server.bestStreak) || 0)));
+    if (server.lastActiveDate && (!state.lastActiveDate || String(server.lastActiveDate) > String(state.lastActiveDate))) state.lastActiveDate = String(server.lastActiveDate);
     if (Array.isArray(server.activity)) {
-      state.activity = {};
+      const activity = { ...(state.activity || {}) };
       server.activity.forEach(day => {
-        if (day?.activity_date) state.activity[String(day.activity_date)] = Number(day.lessons_completed) || 0;
+        if (day?.activity_date) {
+          const key = String(day.activity_date);
+          activity[key] = Math.max(Number(activity[key]) || 0, Number(day.lessons_completed) || 0);
+        }
       });
+      state.activity = activity;
     }
     state.level = calculateLevel(state.xp).level;
     write(GAME_KEY, state);
@@ -4222,33 +4226,41 @@ EDU.getCurriculum = getCurriculum;
     const profile = data.profile || data;
     const hasServerProgress = Number(profile.xp || 0) > 0 || (Array.isArray(data.attempts) && data.attempts.length > 0);
     if (data.attempts && !hasServerProgress) return;
-    if (profile.xp != null) localStorage.setItem('edu_xp', String(Number(profile.xp) || 0));
-    if (profile.current_streak != null) localStorage.setItem('edu_streak', String(Number(profile.current_streak) || 0));
-    if (profile.last_activity_date) localStorage.setItem('edu_last_visit', String(profile.last_activity_date));
+    const legacyXp = Number(localStorage.getItem('edu_xp') || 0);
+    const mergedXp = Math.max(legacyXp, Number(profile.xp) || 0);
+    const legacyStreak = Number(localStorage.getItem('edu_streak') || 0);
+    const mergedStreak = Math.max(legacyStreak, Number(profile.current_streak) || 0);
+    const legacyDate = localStorage.getItem('edu_last_visit') || '';
+    const mergedDate = [legacyDate, String(profile.last_activity_date || '')].sort().pop();
+    localStorage.setItem('edu_xp', String(mergedXp));
+    localStorage.setItem('edu_streak', String(mergedStreak));
+    if (mergedDate) localStorage.setItem('edu_last_visit', mergedDate);
     try {
-      if (typeof xp !== 'undefined' && profile.xp != null) xp = Number(profile.xp) || 0;
-      if (typeof streak !== 'undefined' && profile.current_streak != null) streak = Number(profile.current_streak) || 0;
+      if (typeof xp !== 'undefined') xp = mergedXp;
+      if (typeof streak !== 'undefined') streak = mergedStreak;
     } catch (_) {}
     let completedIds = [];
+    try { completedIds = JSON.parse(localStorage.getItem('edu_completed') || '[]'); } catch (_) {}
+    if (!Array.isArray(completedIds)) completedIds = [];
     if (data.attempts) {
-      completedIds = data.attempts.filter(item => item.completed).map(item => {
+      const serverIds = data.attempts.filter(item => item.completed).map(item => {
         const match = String(item.lesson_key || '').match(/^en:A1:unit-(\d+):(learn|practice|challenge)$/);
         return match ? 'engine_A1_unit' + (Number(match[1]) - 1) + '_' + match[2] : null;
       }).filter(Boolean);
-      const uniqueIds = [...new Set(completedIds)];
-      localStorage.setItem('edu_completed', JSON.stringify(uniqueIds));
+      completedIds = [...new Set([...completedIds, ...serverIds])];
+      localStorage.setItem('edu_completed', JSON.stringify(completedIds));
       if (EDU.gamification && EDU.gamification.importLegacyState) {
-        EDU.gamification.importLegacyState(Number(profile.xp) || 0, uniqueIds.length, uniqueIds);
+        EDU.gamification.importLegacyState(mergedXp, completedIds.length, completedIds);
       }
     }
     if (EDU.gamification && EDU.gamification.applyServerState) {
       const uniqueCount = [...new Set(completedIds)].length;
       EDU.gamification.applyServerState({
-        xp: profile.xp,
-        totalLessons: data.completed_stages != null ? data.completed_stages : (data.attempts ? uniqueCount : null),
-        streak: profile.current_streak,
-        bestStreak: profile.longest_streak,
-        lastActiveDate: profile.last_activity_date,
+        xp: mergedXp,
+        totalLessons: Math.max(uniqueCount, Number(data.completed_stages) || 0),
+        streak: mergedStreak,
+        bestStreak: Math.max(legacyStreak, Number(profile.longest_streak) || 0),
+        lastActiveDate: mergedDate,
         activity: data.activity
       });
     }
@@ -4263,6 +4275,7 @@ EDU.getCurriculum = getCurriculum;
 
   async function syncLearningState() {
     try {
+      if (window.eduStateReady) await window.eduStateReady;
       const app = window.Telegram?.WebApp;
       if (!app?.initData || typeof supabaseClient === 'undefined' || !supabaseClient) return;
       const { data, error } = await supabaseClient.functions.invoke('learning-sync', {
