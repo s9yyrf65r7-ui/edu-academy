@@ -3892,7 +3892,7 @@ EDU.getCurriculum = getCurriculum;
         '<div class="edu-profile-stats">' +
           '<div class="edu-profile-stat"><strong>' + Number(stats.xp || 0) + '</strong><span>Всего XP</span></div>' +
           '<div class="edu-profile-stat"><strong>' + Number(stats.totalLessons || 0) + '</strong><span>Уроков</span></div>' +
-          '<div class="edu-profile-stat"><strong>' + Number(stats.streak || 0) + '</strong><span>Дней подряд</span></div>' +
+          '<div class="edu-profile-stat"><strong>' + statCount + '</strong><span>Достижений</span></div>' +
         '</div>' +
       '</div>' +
       '<details class="edu-profile-section"><summary><span>Задания</span><span class="section-meta">' + (pending ? pending + ' наград' : allTasks.length + ' всего') + '</span></summary><div class="edu-profile-content">' + taskMarkup + '</div></details>' +
