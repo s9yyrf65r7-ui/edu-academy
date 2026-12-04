@@ -91,6 +91,7 @@ input{width:100%;background:#17242e;border:1px solid #3a4c59;padding:13px;border
 .premium-price{font-size:28px;font-weight:800;color:#a9cce6}
 .premium-card{border-color:#55758d}
 .gold{color:var(--gold)}
+button:disabled{opacity:.55;cursor:not-allowed}
 @media(min-width:600px){.app{padding-left:26px;padding-right:26px}.tiles{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
@@ -247,27 +248,27 @@ input{width:100%;background:#17242e;border:1px solid #3a4c59;padding:13px;border
 </div>
 <div class="card">
 <div class="cardrow">
-<div><span class="tag">7 ДНЕЙ</span><h2 style="margin:12px 0 4px">Неделя</h2><span class="muted">Попробовать Premium</span></div>
+<div><span class="tag">7 ДНЕЙ</span><h2 style="margin:12px 0 4px">Неделя</h2><span class="muted">Разовая покупка</span></div>
 <strong class="premium-price">60 ⭐</strong>
 </div>
 <button class="secondary" style="width:100%;margin-top:15px" onclick="buyPremium('week')">Купить на 7 дней</button>
 </div>
 <div class="card premium-card">
 <div class="cardrow">
-<div><span class="tag">30 ДНЕЙ</span><h2 style="margin:12px 0 4px">Месяц</h2><span class="muted">30 дней доступа</span></div>
+<div><span class="tag">30 ДНЕЙ</span><h2 style="margin:12px 0 4px">Месяц</h2><span class="muted">Автоматическое продление каждые 30 дней</span></div>
 <strong class="premium-price">300 ⭐</strong>
 </div>
 <button class="primary" style="width:100%;margin-top:15px" onclick="buyPremium('month')">Подключить Premium</button>
 </div>
 <div class="card">
 <div class="cardrow">
-<div><span class="tag">365 ДНЕЙ</span><h2 style="margin:12px 0 4px">Год</h2><span class="muted">Доступ на целый год</span></div>
+<div><span class="tag">365 ДНЕЙ</span><h2 style="margin:12px 0 4px">Год</h2><span class="muted">Разовая покупка</span></div>
 <strong class="premium-price">3 000 ⭐</strong>
 </div>
 <button class="secondary" style="width:100%;margin-top:15px" onclick="buyPremium('year')">Купить на год</button>
 </div>
 <div class="notice">
-Оплата проводится через Telegram Stars. Недельный, месячный и годовой тарифы — разовая покупка на выбранный срок. Автоматическое продление пока не подключено.
+Оплата проводится через Telegram Stars. Недельный и годовой тарифы — разовая покупка. Месячный тариф — подписка с автоматическим продлением на 30 дней. Управление подпиской доступно через Telegram.
 </div>
 <p class="muted" id="premiumMessage">После подтверждения оплаты сервер активирует Premium.</p>
 </section>
@@ -683,7 +684,7 @@ async function checkPremiumStatus(){
 
   if(!tg || !tg.initData || !supabaseClient){
     if(message)message.textContent='Открой приложение через Telegram для проверки Premium.';
-    return;
+    return false;
   }
 
   try{
@@ -709,6 +710,7 @@ async function checkPremiumStatus(){
         button.textContent='Premium уже активен';
       }
 
+      return true;
     }else{
       if(status)status.textContent='Статус: бесплатный аккаунт';
       if(message)message.textContent='Активной подписки нет.';
@@ -719,18 +721,25 @@ async function checkPremiumStatus(){
           button.disabled=true;
           button.textContent='Пробный период использован';
         }
+      }else if(button){
+        button.disabled=false;
+        button.textContent='Активировать бесплатно →';
       }
+
+      return false;
     }
 
   }catch(error){
     console.error('Premium status error:',error);
     if(message)message.textContent='Не удалось проверить статус Premium.';
+    return false;
   }
 }
 
 /* PREMIUM PAYMENT */
 async function buyPremium(plan){
   const message=document.getElementById('premiumMessage');
+  const buttons=document.querySelectorAll('#premium button[onclick^="buyPremium"]');
 
   if(!premiumPlans[plan]){
     message.textContent='Неизвестный тариф.';
@@ -738,18 +747,78 @@ async function buyPremium(plan){
   }
 
   if(!tg || !tg.initData){
-    message.textContent='Открой приложение через Telegram для оплаты.';
+    message.textContent='Открой EDU Academy через Telegram.';
     return;
   }
 
-  /*
-    ВАЖНО:
-    Для настоящей оплаты сервер smart-handler должен поддерживать
-    action: create_invoice и возвращать invoice_link.
-    Пока эта серверная функция не добавлена, оплата не запускается.
-  */
+  if(!supabaseClient){
+    message.textContent='Нет подключения к серверу.';
+    return;
+  }
 
-  message.textContent='Оплата Stars ещё не подключена на сервере. Следующий шаг — настроить создание счёта и подтверждение платежа.';
+  buttons.forEach(button=>button.disabled=true);
+  message.textContent='Создаём счёт Telegram Stars...';
+
+  try{
+    const {data,error}=await supabaseClient.functions.invoke(
+      'telegram-payment',
+      {
+        body:{
+          action:'create_invoice',
+          plan:plan,
+          initData:tg.initData
+        }
+      }
+    );
+
+    if(error)throw error;
+
+    if(!data?.success || !data?.invoice_link){
+      throw new Error(data?.error||'Не удалось создать счёт.');
+    }
+
+    message.textContent='Открываем оплату Telegram Stars...';
+
+    tg.openInvoice(data.invoice_link,async(status)=>{
+      if(status==='paid'){
+        message.textContent='Оплата прошла! Проверяем активацию Premium...';
+
+        let activated=false;
+
+        for(let attempt=0;attempt<5;attempt++){
+          await new Promise(resolve=>setTimeout(resolve,2000));
+          activated=await checkPremiumStatus();
+          if(activated)break;
+        }
+
+        if(activated){
+          message.textContent='Premium успешно активирован!';
+        }else{
+          message.textContent='Оплата получена. Сервер обрабатывает активацию. Обнови статус чуть позже.';
+        }
+
+        buttons.forEach(button=>button.disabled=false);
+
+      }else if(status==='cancelled'){
+        message.textContent='Оплата отменена. Можешь попробовать снова.';
+        buttons.forEach(button=>button.disabled=false);
+
+      }else if(status==='failed'){
+        message.textContent='Платёж не прошёл. Попробуй ещё раз.';
+        buttons.forEach(button=>button.disabled=false);
+
+      }else{
+        message.textContent='Платёж обрабатывается. Проверим Premium чуть позже.';
+        buttons.forEach(button=>button.disabled=false);
+        setTimeout(checkPremiumStatus,3000);
+      }
+    });
+
+  }catch(error){
+    console.error('Payment error:',error);
+    message.textContent=error.message||'Ошибка создания платежа.';
+    buttons.forEach(button=>button.disabled=false);
+  }
 }
 
 /* HELPERS */
