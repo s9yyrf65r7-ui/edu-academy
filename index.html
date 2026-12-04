@@ -268,9 +268,20 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <button type="button" class="secondary premium-buy" data-premium-plan="year" style="width:100%;margin-top:15px">Купить на год</button>
 </div>
 <div class="notice">
-Оплата проводится через Telegram Stars. Недельный и годовой тарифы — разовая покупка. Месячный тариф — подписка с автоматическим продлением на 30 дней. Управление подпиской доступно через Telegram.
+Оплата проводится через Telegram Stars. Недельный и годовой тарифы — разовая покупка. Месячный тариф — подписка с автоматическим продлением на 30 дней.
 </div>
 <p class="muted" id="premiumMessage">После подтверждения оплаты сервер активирует Premium.</p>
+
+<!-- Управление месячной подпиской -->
+<div class="card" id="subscriptionManagement">
+  <div class="eyebrow gold">УПРАВЛЕНИЕ ПОДПИСКОЙ</div>
+  <h2 style="margin:12px 0">Автопродление</h2>
+  <p>Отключение остановит следующее списание. Уже оплаченный Premium останется активным до конца периода.</p>
+  <button class="secondary" id="cancelPremiumButton" style="width:100%">
+    Отменить автопродление
+  </button>
+  <p class="muted" id="cancelPremiumMessage">Доступно для активной месячной подписки.</p>
+</div>
 </section>
 
 <section id="ai" class="page">
@@ -813,6 +824,52 @@ document.addEventListener('click',function(event){
   buyPremium(plan);
 },true);
 
+/* CANCEL MONTHLY SUBSCRIPTION */
+document.getElementById('cancelPremiumButton').addEventListener('click',async function(){
+  const button=this;
+  const message=document.getElementById('cancelPremiumMessage');
+
+  if(!tg || !tg.initData){
+    message.textContent='Открой приложение через Telegram.';
+    return;
+  }
+
+  if(!supabaseClient){
+    message.textContent='Нет подключения к серверу.';
+    return;
+  }
+
+  const confirmed=window.confirm(
+    'Отключить автопродление месячной подписки? Уже оплаченный Premium останется активным до конца периода.'
+  );
+
+  if(!confirmed)return;
+
+  button.disabled=true;
+  button.textContent='Отменяем...';
+  message.textContent='Отправляем запрос в Telegram...';
+
+  try{
+    const {data,error}=await supabaseClient.functions.invoke('telegram-cancel',{
+      body:{initData:tg.initData}
+    });
+
+    if(error)throw error;
+    if(!data?.success){
+      throw new Error(data?.error||'Не удалось отменить автопродление.');
+    }
+
+    button.textContent='Автопродление отключено';
+    message.textContent='Premium действует до '+new Date(data.expires_at).toLocaleString('ru-RU')+'. Следующее списание отключено.';
+
+  }catch(error){
+    console.error('Cancellation error:',error);
+    button.disabled=false;
+    button.textContent='Отменить автопродление';
+    message.textContent=error.message||'Ошибка отмены. Попробуй позже.';
+  }
+});
+
 /* HELPERS */
 function escapeHTML(value){
   return String(value??'').replace(/[&<>"']/g,char=>({
@@ -838,5 +895,6 @@ initApp();
 </script>
 </body>
 </html>
+
 
 
