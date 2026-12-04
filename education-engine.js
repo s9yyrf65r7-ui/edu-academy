@@ -2052,10 +2052,10 @@ EDU.getCurriculum = getCurriculum;
     };
   }
 
-  function updateActivity(state) {
+  function updateActivity(state, amount = 1) {
     const date = today();
 
-    state.activity[date] = (state.activity[date] || 0) + 1;
+    state.activity[date] = (state.activity[date] || 0) + Math.max(1, Math.floor(Number(amount) || 1));
 
     if (state.lastActiveDate === date) {
       return;
@@ -2106,7 +2106,7 @@ EDU.getCurriculum = getCurriculum;
 
     state.xp += Math.floor(numericAmount);
 
-    updateActivity(state);
+    updateActivity(state, numericAmount);
 
     const newLevel = calculateLevel(state.xp).level;
 
