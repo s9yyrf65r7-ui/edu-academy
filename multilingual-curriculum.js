@@ -1706,4 +1706,22 @@
       return {...unit,id:language+'_'+level.toLowerCase().replace(' ','_')+'_unit_'+(unitIndex+1),level,unitIndex,exercises:unit.exercises.concat(listening).map((exercise,index)=>({...exercise,id:language+'_'+level.toLowerCase().replace(' ','_')+'_u'+(unitIndex+1)+'_e'+(index+1)}))};
     });
   });
+
+  // Normalize distractors across all authored courses: remove duplicate/whitespace-only options
+  // while guaranteeing that the canonical answer remains selectable.
+  Object.values(catalog).forEach(levels => {
+    Object.values(levels || {}).forEach(units => {
+      if (!Array.isArray(units)) return;
+      units.forEach(unit => {
+        (unit.exercises || []).forEach(exercise => {
+          if (!Array.isArray(exercise.options)) return;
+          const answer = String(exercise.answer ?? '').trim();
+          const options = Array.from(new Set(exercise.options.map(option => String(option).trim()).filter(Boolean)));
+          if (answer && !options.includes(answer)) options.unshift(answer);
+          exercise.answer = answer || exercise.answer;
+          exercise.options = options;
+        });
+      });
+    });
+  });
 })();
