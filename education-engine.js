@@ -1921,7 +1921,7 @@ EDU.getCurriculum = getCurriculum;
 
     const reviewEntry = container.querySelector('[data-open-review]');
     if (reviewEntry) {
-      const due = EDU.reviewPractice?.dueCount?.() || 0;
+      const due = EDU.reviewPractice?.dueCount?.(level) || 0;
       const dueLabel = reviewEntry.querySelector('[data-review-due]');
       if (dueLabel) dueLabel.textContent = String(due);
       reviewEntry.addEventListener('click', () => { if (!reviewEntry.disabled) EDU.reviewPractice?.open(container, level); });
@@ -4518,7 +4518,12 @@ EDU.getCurriculum = getCurriculum;
     const now = Date.now();
     return read().filter(card => Number(card.dueAt) <= now).sort((a,b) => a.dueAt - b.dueAt);
   }
-  function dueCount() { return dueCards().length; }
+  function dueCount(level) {
+    const queue=dueCards();
+    if(!level)return queue.length;
+    const courseKey=String(level).toUpperCase()==='A1'?'en:A1':String(level).replace('_',':').toLowerCase().replace('hsk1','HSK 1');
+    return queue.filter(card=>(card.courseKey||'en:A1')===courseKey).length;
+  }
   function open(container, level, onBack) {
     if (!container) return;
     const backToCaller = () => {
