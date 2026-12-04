@@ -1421,7 +1421,7 @@ EDU.getCurriculum = getCurriculum;
     const levelData = getLevelData(data, 'A1');
     (Array.isArray(attempts) ? attempts : []).forEach(attempt => {
       if (!attempt || attempt.completed !== true) return;
-      const match = String(attempt.lesson_key || '').match(/^en:A1:unit-(\\d+):(learn|practice|challenge)$/);
+      const match = String(attempt.lesson_key || '').match(/^en:A1:unit-(\d+):(learn|practice|challenge)$/);
       if (!match) return;
       const unitIndex = Number(match[1]) - 1;
       const stageId = match[2];
@@ -3999,7 +3999,7 @@ EDU.getCurriculum = getCurriculum;
     } catch (_) {}
     if (EDU.gamification && EDU.gamification.importLegacyState && data.attempts) {
       const completedIds = data.attempts.filter(item => item.completed).map(item => {
-        const match = String(item.lesson_key || '').match(/^en:A1:unit-(\\d+):(learn|practice|challenge)$/);
+        const match = String(item.lesson_key || '').match(/^en:A1:unit-(\d+):(learn|practice|challenge)$/);
         return match ? 'engine_A1_unit' + (Number(match[1]) - 1) + '_' + match[2] : null;
       }).filter(Boolean);
       const uniqueIds = [...new Set(completedIds)];
