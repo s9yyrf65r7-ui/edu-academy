@@ -9,16 +9,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{
---bg:#0d141b;--panel:#151f29;--panel2:#1b2935;
---line:#2a3a47;--muted:#9eacb8;--text:#edf2f5;
---accent:#78a9d4;--cyan:#78c6c2;--good:#58c69a;
---bad:#e27d82;--gold:#e5c27b
-}
+:root{--bg:#0d141b;--panel:#151f29;--panel2:#1b2935;--line:#2a3a47;--muted:#9eacb8;--text:#edf2f5;--accent:#78a9d4;--cyan:#78c6c2;--good:#58c69a;--bad:#e27d82;--gold:#e5c27b}
 *{box-sizing:border-box}
 body{margin:0;background:linear-gradient(180deg,#111b24,#0d141b 450px);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
-button,input{font:inherit}
-button{cursor:pointer;color:inherit}
+button,input{font:inherit}button{cursor:pointer;color:inherit}
 .app{max-width:760px;margin:auto;padding:20px 17px calc(105px + env(safe-area-inset-bottom))}
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
 .brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:19px}
@@ -27,76 +21,60 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .brand span{color:#9fc1dd}
 .avatar{height:41px;width:41px;border-radius:12px;border:1px solid #405363;background:#1a2934;font-size:18px}
 h1{font-size:29px;line-height:1.13;letter-spacing:-.8px;margin:9px 0 11px;font-weight:760}
-h2{font-size:18px;margin:27px 0 13px}
-h3{font-size:16px;margin:0 0 8px}
+h2{font-size:18px;margin:27px 0 13px}h3{font-size:16px;margin:0 0 8px}
 p{color:var(--muted);line-height:1.62;margin:6px 0 14px}
 .eyebrow{font-size:10px;letter-spacing:1.55px;color:#9ebbd0;font-weight:800}
 .muted{color:var(--muted);font-size:12px}
-.hero{padding:24px;border:1px solid #344b5c;border-radius:19px;background:linear-gradient(125deg,#203545,#1a2a36 60%,#17232d);position:relative;overflow:hidden}
+.hero{padding:24px;border:1px solid #344b5c;border-radius:19px;background:linear-gradient(125deg,#203545,#1a2a36 60%,#17232d)}
 .hero p{max-width:440px;color:#c0ccd4}
 .primary{border:1px solid #8ab3d2;border-radius:11px;padding:12px 17px;font-weight:700;background:#739fc1;color:#0c1821}
 .secondary,.ghost{border:1px solid #405464;border-radius:11px;padding:10px 14px;background:#1b2a35;color:#e3edf3}
 .ghost{background:transparent}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
 .stat{border:1px solid var(--line);border-radius:13px;padding:13px;background:#151f29}
-.stat strong{font-size:20px;display:block}
-.stat span{font-size:11px;color:var(--muted)}
+.stat strong{font-size:20px;display:block}.stat span{font-size:11px;color:var(--muted)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:11px}
 .tile{min-height:128px;text-align:left;border:1px solid #344754;border-radius:15px;padding:16px;background:#17242e}
 .tile .symbol{font-size:22px;margin-bottom:14px;display:block;color:#a8c9df}
-.tile strong{display:block;font-size:15px}
-.tile small{display:block;color:var(--muted);margin-top:5px;font-size:11px}
-.tile.exam{background:linear-gradient(140deg,#203746,#17242e)}
-.tile.lang{background:linear-gradient(140deg,#1d3738,#17242e)}
+.tile strong{display:block;font-size:15px}.tile small{display:block;color:var(--muted);margin-top:5px;font-size:11px}
+.tile.exam{background:linear-gradient(140deg,#203746,#17242e)}.tile.lang{background:linear-gradient(140deg,#1d3738,#17242e)}
 .card{background:#151f29;border:1px solid var(--line);border-radius:15px;padding:16px;margin:10px 0}
 .cardrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .tag{display:inline-block;padding:5px 9px;border-radius:5px;background:#243744;color:#b6d1e2;font-size:10px;font-weight:750}
-.page{display:none}
-.page.active{display:block}
+.page{display:none}.page.active{display:block}
 .back{background:none;border:0;color:#9fc1db;padding:0;margin:0 0 17px;font-size:14px}
 .nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#111b24ed;backdrop-filter:blur(18px);border-top:1px solid #293945;padding-bottom:env(safe-area-inset-bottom)}
 .navinner{max-width:760px;margin:auto;display:flex;justify-content:space-around;padding:10px 4px 8px}
 .nav button{background:none;border:0;color:#81919e;font-size:10px;display:grid;gap:4px;justify-items:center;min-width:60px}
-.nav button b{font-size:19px}
-.nav button.active{color:#b4d2e7}
+.nav button b{font-size:19px}.nav button.active{color:#b4d2e7}
 .exam-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .exam-btn{padding:18px 15px;text-align:left;border:1px solid #3a4d5b;border-radius:15px;background:#1a2a35}
-.exam-btn strong{display:block;font-size:20px;margin-bottom:5px}
-.exam-btn small{color:var(--muted)}
-.course-row{display:flex;align-items:center;gap:13px}
-.course-icon{width:43px;height:43px;border-radius:11px;background:#263d4d;display:grid;place-items:center;font-size:19px;flex-shrink:0}
-.course-meta{flex:1;min-width:0}
-.course-meta p{font-size:12px;margin:4px 0}
+.exam-btn strong{display:block;font-size:20px;margin-bottom:5px}.exam-btn small{color:var(--muted)}
+.course-row{display:flex;align-items:center;gap:13px}.course-icon{width:43px;height:43px;border-radius:11px;background:#263d4d;display:grid;place-items:center;font-size:19px;flex-shrink:0}
+.course-meta{flex:1;min-width:0}.course-meta p{font-size:12px;margin:4px 0}
 .lesson-list{display:grid;gap:9px}
 .lesson-item{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:13px;background:#151f29;text-align:left;width:100%}
 .lesson-num{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:#2a4050;flex-shrink:0}
 .lesson-item.done .lesson-num{background:#1b493b;color:#8ce0bb}
-.lesson-info{flex:1}
-.lesson-info strong{display:block;font-size:13px}
-.lesson-info small{color:var(--muted);font-size:11px}
-.lesson-body{line-height:1.78;color:#e1e9ee;font-size:14px}
-.lesson-body p{color:#c3ced6}
+.lesson-info{flex:1}.lesson-info strong{display:block;font-size:13px}.lesson-info small{color:var(--muted);font-size:11px}
+.lesson-body{line-height:1.78;color:#e1e9ee;font-size:14px}.lesson-body p{color:#c3ced6}
 .quiz-option{width:100%;text-align:left;background:#182630;border:1px solid #3a4c59;padding:13px;border-radius:10px;margin:6px 0}
 .quiz-option.selected{border-color:#8eb8d6;background:#243c4d}
 .quiz-option.correct{border-color:var(--good);background:#17372e}
 .quiz-option.wrong{border-color:var(--bad);background:#3c252b}
 .feedback{padding:13px;border-radius:11px;margin:12px 0;background:#1c2d39}
-.feedback.good{background:#17372e}
-.feedback.bad{background:#3c252b}
+.feedback.good{background:#17372e}.feedback.bad{background:#3c252b}
 input{width:100%;background:#17242e;border:1px solid #3a4c59;padding:13px;border-radius:10px;color:white}
 .notice{padding:13px;border:1px solid #405665;background:#1a2a35;border-radius:11px;color:#c6d4dd;font-size:12px;line-height:1.6}
 .progress{height:6px;background:#2a3944;border-radius:10px;overflow:hidden}
 .progress i{display:block;height:100%;background:linear-gradient(90deg,#78a9d4,#78c6c2)}
 .premium-hero{background:linear-gradient(135deg,#253d50,#182630);border:1px solid #6688a1}
 .premium-price{font-size:28px;font-weight:800;color:#a9cce6}
-.premium-card{border-color:#55758d}
-.gold{color:var(--gold)}
+.premium-card{border-color:#55758d}.gold{color:var(--gold)}
 button:disabled{opacity:.55;cursor:not-allowed}
 .language-card{width:100%;text-align:left;display:flex;align-items:center;gap:13px;background:#151f29;border:1px solid var(--line);border-radius:15px;padding:15px;margin:9px 0}
-.language-flag{font-size:29px;width:43px;text-align:center}
-.language-info{flex:1}
-.language-info strong{display:block;font-size:15px}
-.language-info small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.language-flag{font-size:29px;width:43px;text-align:center}.language-info{flex:1}
+.language-info strong{display:block;font-size:15px}.language-info small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
 .level-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:15px 0}
 .level-card{background:#172630;border:1px solid #354b5a;border-radius:13px;padding:15px;text-align:left;min-height:105px}
 .level-card.selected{border-color:#83b8d5;background:#203849}
@@ -106,224 +84,67 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .test-option{width:100%;text-align:left;padding:14px;border:1px solid #3a4c59;background:#182630;border-radius:11px;margin:6px 0}
 .test-option.selected{border-color:#8eb8d6;background:#243c4d}
 .test-question{padding:15px;border:1px solid var(--line);border-radius:13px;background:#151f29;margin:12px 0}
+.word-card{padding:17px;border:1px solid #405665;background:#1a2a35;border-radius:13px;margin:10px 0}
+.word-card .foreign{font-size:25px;font-weight:800;color:#b9d8ec}
+.word-card .translation{font-size:16px;margin-top:7px}
 @media(min-width:600px){.app{padding-left:26px;padding-right:26px}.tiles{grid-template-columns:repeat(3,1fr)}.level-grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
-<div class="brand">
-<div class="brandmark">
-<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8">
-<path d="M3 8.5 12 4l9 4.5-9 4.5-9-4.5Z"/>
-<path d="M6.5 10.5v5c3.5 2.5 7.5 2.5 11 0v-5M21 9v6"/>
-</svg>
-</div>
-<div>EDU <span>ACADEMY</span></div>
-</div>
+<div class="brand"><div class="brandmark"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M3 8.5 12 4l9 4.5-9 4.5-9-4.5Z"/><path d="M6.5 10.5v5c3.5 2.5 7.5 2.5 11 0v-5M21 9v6"/></svg></div><div>EDU <span>ACADEMY</span></div></div>
 <button class="avatar" onclick="showPage('profile')">◉</button>
 </header>
 
 <section id="home" class="page active">
-  <div class="hero">
-    <div class="eyebrow">EDU ACADEMY · LANGUAGE LEARNING</div>
-    <h1>Новый язык.<br>Новые возможности.</h1>
-    <p>Изучай языки, практикуй разговорную речь и занимайся с персональным AI-преподавателем.</p>
-    <button class="primary" onclick="showPage('languages')">Выбрать язык →</button>
-  </div>
-
-  <div class="card" style="background:linear-gradient(130deg,#38291f,#211f24);border-color:#79502e">
-    <div class="cardrow">
-      <span class="eyebrow" style="color:#ffbd75">ТВОЯ СЕРИЯ</span><span>🔥</span>
-    </div>
-    <div style="display:flex;align-items:center;gap:10px;margin:12px 0">
-      <strong style="font-size:38px;color:#ffad55"><span id="streak">0</span></strong>
-      <span style="font-size:14px;color:#e5c7a8">дней подряд</span>
-    </div>
-    <p style="color:#d6b99f;margin-bottom:0">Занимайся каждый день и поддерживай свой огонёк!</p>
-  </div>
-
-  <div class="stats">
-    <div class="stat"><strong id="xp">0</strong><span>опыта XP</span></div>
-    <div class="stat"><strong id="done">0</strong><span>уроков</span></div>
-    <div class="stat"><strong>AI</strong><span>твой преподаватель</span></div>
-  </div>
-
-  <h2>Продолжить обучение</h2>
-  <div class="card" id="continueCard">
-    <p>Выбери язык и начни свой первый урок.</p>
-    <button class="secondary" onclick="showPage('languages')">Мои языки →</button>
-  </div>
-
-  <h2>Выбери язык</h2>
-  <div class="tiles">
-    <button class="tile lang" onclick="openLanguage('en')"><span class="symbol">🇬🇧</span><strong>Английский</strong><small>Уровни A1–C2</small></button>
-    <button class="tile lang" onclick="openLanguage('de')"><span class="symbol">🇩🇪</span><strong>Немецкий</strong><small>Уровни A1–C2</small></button>
-    <button class="tile lang" onclick="openLanguage('es')"><span class="symbol">🇪🇸</span><strong>Испанский</strong><small>Уровни A1–C2</small></button>
-    <button class="tile lang" onclick="openLanguage('fr')"><span class="symbol">🇫🇷</span><strong>Французский</strong><small>Уровни A1–C2</small></button>
-    <button class="tile lang" onclick="openLanguage('zh')"><span class="symbol">🇨🇳</span><strong>Китайский</strong><small>Уровни HSK 1–9</small></button>
-  </div>
-
-  <h2>Твой прогресс</h2>
-  <div class="card">
-    <div class="cardrow"><strong>Освоено уроков</strong><strong id="progressLabel">0%</strong></div>
-    <div class="progress"><i id="progressBar" style="width:0%"></i></div>
-    <span class="muted" id="progressSub">Начни обучение</span>
-  </div>
-
-  <div class="card">
-    <div class="eyebrow">EDU AI</div>
-    <h2 style="margin:10px 0">Твой личный преподаватель</h2>
-    <p>Разбирай ошибки, задавай вопросы и тренируй разговорный язык.</p>
-    <button class="secondary" onclick="showPage('ai')">Открыть EDU AI →</button>
-  </div>
-</section>
-
-<section id="learn" class="page">
-<button class="back" onclick="showPage('home')">← Главная</button>
-<div class="eyebrow">ЭКЗАМЕНАЦИОННАЯ ПОДГОТОВКА</div>
-<h1>Выбери цель</h1>
-<p>Подготовка к государственным экзаменам.</p>
-<div class="exam-choice">
-<button class="exam-btn" onclick="openExam('ОГЭ')"><strong>ОГЭ</strong><small>Подготовка за 9 класс</small></button>
-<button class="exam-btn" onclick="openExam('ЕГЭ')"><strong>ЕГЭ</strong><small>Подготовка за 11 класс</small></button>
+<div class="hero"><div class="eyebrow">EDU ACADEMY · LANGUAGE LEARNING</div><h1>Новый язык.<br>Новые возможности.</h1><p>Изучай языки, практикуй разговорную речь и занимайся с персональным AI-преподавателем.</p><button class="primary" onclick="showPage('languages')">Выбрать язык →</button></div>
+<div class="card" style="background:linear-gradient(130deg,#38291f,#211f24);border-color:#79502e"><div class="cardrow"><span class="eyebrow" style="color:#ffbd75">ТВОЯ СЕРИЯ</span><span>🔥</span></div><div style="display:flex;align-items:center;gap:10px;margin:12px 0"><strong style="font-size:38px;color:#ffad55"><span id="streak">0</span></strong><span style="font-size:14px;color:#e5c7a8">дней подряд</span></div><p style="color:#d6b99f;margin-bottom:0">Занимайся каждый день и поддерживай свой огонёк!</p></div>
+<div class="stats"><div class="stat"><strong id="xp">0</strong><span>опыта XP</span></div><div class="stat"><strong id="done">0</strong><span>уроков</span></div><div class="stat"><strong>AI</strong><span>твой преподаватель</span></div></div>
+<h2>Продолжить обучение</h2><div class="card" id="continueCard"><p>Выбери язык и начни свой первый урок.</p><button class="secondary" onclick="showPage('languages')">Мои языки →</button></div>
+<h2>Выбери язык</h2><div class="tiles">
+<button class="tile lang" onclick="openLanguage('en')"><span class="symbol">🇬🇧</span><strong>Английский</strong><small>Уровни A1–C2</small></button>
+<button class="tile lang" onclick="openLanguage('de')"><span class="symbol">🇩🇪</span><strong>Немецкий</strong><small>Уровни A1–C2</small></button>
+<button class="tile lang" onclick="openLanguage('es')"><span class="symbol">🇪🇸</span><strong>Испанский</strong><small>Уровни A1–C2</small></button>
+<button class="tile lang" onclick="openLanguage('fr')"><span class="symbol">🇫🇷</span><strong>Французский</strong><small>Уровни A1–C2</small></button>
+<button class="tile lang" onclick="openLanguage('zh')"><span class="symbol">🇨🇳</span><strong>Китайский</strong><small>Уровни HSK 1–9</small></button>
 </div>
+<h2>Твой прогресс</h2><div class="card"><div class="cardrow"><strong>Освоено уроков</strong><strong id="progressLabel">0%</strong></div><div class="progress"><i id="progressBar" style="width:0%"></i></div><span class="muted" id="progressSub">Начни обучение</span></div>
+<div class="card"><div class="eyebrow">EDU AI</div><h2 style="margin:10px 0">Твой личный преподаватель</h2><p>Разбирай ошибки, задавай вопросы и тренируй разговорный язык.</p><button class="secondary" onclick="showPage('ai')">Открыть EDU AI →</button></div>
 </section>
 
-<section id="exam" class="page">
-<button class="back" onclick="showPage('learn')">← К экзаменам</button>
-<div class="eyebrow" id="examEyebrow">ЭКЗАМЕН</div>
-<h1 id="examTitle">Подготовка</h1>
-<p id="examDescription">Выбери предмет.</p>
-<div id="examCourses"></div>
-</section>
+<section id="learn" class="page"><button class="back" onclick="showPage('home')">← Главная</button><div class="eyebrow">ЭКЗАМЕНАЦИОННАЯ ПОДГОТОВКА</div><h1>Выбери цель</h1><p>Подготовка к государственным экзаменам.</p><div class="exam-choice"><button class="exam-btn" onclick="openExam('ОГЭ')"><strong>ОГЭ</strong><small>Подготовка за 9 класс</small></button><button class="exam-btn" onclick="openExam('ЕГЭ')"><strong>ЕГЭ</strong><small>Подготовка за 11 класс</small></button></div></section>
 
-<section id="course" class="page">
-<button class="back" onclick="showPage('exam')">← К предметам</button>
-<div class="eyebrow" id="courseEyebrow">ПРОГРАММА</div>
-<h1 id="courseTitle">Курс</h1>
-<p id="courseDescription"></p>
-<div class="card">
-<div class="cardrow"><strong>Прогресс программы</strong><strong id="courseProgress">0%</strong></div>
-<div class="progress"><i id="courseBar" style="width:0%"></i></div>
-<span class="muted" id="courseCount"></span>
-</div>
-<h2>Учебный план</h2>
-<div class="lesson-list" id="lessonList"></div>
-</section>
+<section id="exam" class="page"><button class="back" onclick="showPage('learn')">← К экзаменам</button><div class="eyebrow" id="examEyebrow">ЭКЗАМЕН</div><h1 id="examTitle">Подготовка</h1><p id="examDescription">Выбери предмет.</p><div id="examCourses"></div></section>
 
-<section id="lesson" class="page">
-<button class="back" onclick="showPage('course')">← Учебный план</button>
-<div class="eyebrow" id="lessonEyebrow">МОДУЛЬ 1</div>
-<h1 id="lessonTitle"></h1>
-<div class="progress"><i id="lessonBar" style="width:100%"></i></div>
-<div class="card lesson-body" id="lessonTheory"></div>
-<h2>Проверь себя</h2>
-<p id="quizQuestion"></p>
-<div id="quizOptions"></div>
-<div id="quizFeedback"></div>
-<button class="primary" id="checkButton" onclick="checkAnswer()" style="width:100%">Проверить ответ</button>
-<button class="secondary" id="nextButton" onclick="completeLesson()" style="width:100%;margin-top:9px;display:none">Завершить урок →</button>
-</section>
+<section id="course" class="page"><button class="back" onclick="showPage('exam')">← К предметам</button><div class="eyebrow" id="courseEyebrow">ПРОГРАММА</div><h1 id="courseTitle">Курс</h1><p id="courseDescription"></p><div class="card"><div class="cardrow"><strong>Прогресс программы</strong><strong id="courseProgress">0%</strong></div><div class="progress"><i id="courseBar" style="width:0%"></i></div><span class="muted" id="courseCount"></span></div><h2>Учебный план</h2><div class="lesson-list" id="lessonList"></div></section>
 
-<section id="languages" class="page">
-<button class="back" onclick="showPage('home')">← Главная</button>
-<div class="eyebrow">ЯЗЫКОВАЯ ЛАБОРАТОРИЯ</div>
-<h1>Выбери язык</h1>
-<p>Открой курс, выбери уровень или пройди входной тест.</p>
-<div id="languageCourses"></div>
-<div class="notice">У каждого языка будет собственная программа и отдельный учебный путь.</div>
-</section>
+<section id="lesson" class="page"><button class="back" onclick="showPage('course')">← Учебный план</button><div class="eyebrow" id="lessonEyebrow">МОДУЛЬ 1</div><h1 id="lessonTitle"></h1><div class="progress"><i id="lessonBar" style="width:100%"></i></div><div class="card lesson-body" id="lessonTheory"></div><h2>Проверь себя</h2><p id="quizQuestion"></p><div id="quizOptions"></div><div id="quizFeedback"></div><button class="primary" id="checkButton" onclick="checkAnswer()" style="width:100%">Проверить ответ</button><button class="secondary" id="nextButton" onclick="completeLesson()" style="width:100%;margin-top:9px;display:none">Завершить урок →</button></section>
 
-<section id="languageDetail" class="page">
-<button class="back" onclick="showPage('languages')">← Все языки</button>
-<div id="languageDetailContent"></div>
-</section>
+<section id="languages" class="page"><button class="back" onclick="showPage('home')">← Главная</button><div class="eyebrow">ЯЗЫКОВАЯ ЛАБОРАТОРИЯ</div><h1>Выбери язык</h1><p>Открой курс, выбери уровень или пройди входной тест.</p><div id="languageCourses"></div><div class="notice">У каждого языка собственная программа и отдельный учебный путь.</div></section>
 
-<section id="placement" class="page">
-<button class="back" onclick="openLanguage(currentLanguage)">← К курсу</button>
-<div class="eyebrow">ВХОДНОЙ ТЕСТ</div>
-<h1 id="placementTitle">Определение уровня</h1>
-<p>Ответь на вопросы о своих навыках. Это поможет подобрать стартовый уровень.</p>
-<div id="placementQuestions"></div>
-<button class="primary" id="placementFinish" style="width:100%;margin-top:12px" onclick="finishPlacement()">Определить мой уровень →</button>
-<div id="placementResult"></div>
-</section>
+<section id="languageDetail" class="page"><button class="back" onclick="showPage('languages')">← Все языки</button><div id="languageDetailContent"></div></section>
 
-<section id="languageLevel" class="page">
-<button class="back" onclick="openLanguage(currentLanguage)">← К уровням языка</button>
-<div id="languageLevelContent"></div>
-</section>
+<section id="placement" class="page"><button class="back" onclick="openLanguage(currentLanguage)">← К курсу</button><div class="eyebrow">ВХОДНОЙ ТЕСТ</div><h1 id="placementTitle">Определение уровня</h1><p>Ответь на вопросы о своих навыках. Это предварительная оценка, которая поможет подобрать стартовый уровень.</p><div id="placementQuestions"></div><button class="primary" id="placementFinish" style="width:100%;margin-top:12px" onclick="finishPlacement()">Определить мой уровень →</button><div id="placementResult"></div></section>
 
-<section id="profile" class="page">
-<div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div>
-<h1>Мой профиль</h1>
-<div class="card premium-hero">
-<div class="eyebrow gold">EDU PREMIUM</div>
-<h2 style="margin:10px 0">Больше возможностей для обучения</h2>
-<p>Расширенный ИИ-репетитор, полный доступ к учебным программам и дополнительная практика.</p>
-<div class="pills"><span class="tag">Все курсы</span> <span class="tag">EDU AI</span> <span class="tag">Безлимитная практика</span></div>
-<button class="primary" style="width:100%" onclick="showPage('premium')">Посмотреть тарифы →</button>
-<p class="muted" id="premiumStatus">Статус: бесплатный аккаунт</p>
-</div>
-<div class="card">
-<div class="cardrow"><div><strong id="profileName">Ученик EDU</strong><p class="muted" id="level">Уровень 1</p></div><div class="brandmark">◈</div></div>
-<label class="muted" for="studentName">Имя</label>
-<input id="studentName" maxlength="24" placeholder="Как тебя называть?">
-<button class="secondary" style="margin-top:10px" onclick="saveProfile()">Сохранить</button>
-</div>
-<div class="stats">
-<div class="stat"><strong id="profileXP">0</strong><span>XP</span></div>
-<div class="stat"><strong id="profileDone">0</strong><span>уроков</span></div>
-<div class="stat"><strong id="profileStreak">0</strong><span>серия</span></div>
-</div>
-<h2>Достижения</h2>
-<div id="achievements"></div>
-</section>
+<section id="languageLevel" class="page"><button class="back" onclick="openLanguage(currentLanguage)">← К уровням языка</button><div id="languageLevelContent"></div></section>
 
-<section id="premium" class="page">
-<button class="back" onclick="showPage('profile')">← Профиль</button>
-<div class="eyebrow gold">EDU ACADEMY · PREMIUM</div>
-<h1>Учись без ограничений</h1>
-<p>Выбери подходящий период доступа к расширенным возможностям EDU Academy.</p>
-<div class="card premium-hero">
-<div class="eyebrow gold">ПОДАРОК НОВЫМ УЧЕНИКАМ</div>
-<h2 style="margin:12px 0">7 дней Premium бесплатно</h2>
-<p>Попробуй все возможности EDU Academy без оплаты.</p>
-<button class="primary" id="trialButton" style="width:100%" onclick="activatePremiumTrial()">Активировать бесплатно →</button>
-<p class="muted" id="trialMessage">Доступ предоставляется один раз.</p>
-</div>
-<div class="card">
-<div class="cardrow"><div><span class="tag">7 ДНЕЙ</span><h2 style="margin:12px 0 4px">Неделя</h2><span class="muted">Разовая покупка</span></div><strong class="premium-price">60 ⭐</strong></div>
-<button type="button" class="secondary premium-buy" data-premium-plan="week" style="width:100%;margin-top:15px">Купить на 7 дней</button>
-</div>
-<div class="card premium-card">
-<div class="cardrow"><div><span class="tag">30 ДНЕЙ</span><h2 style="margin:12px 0 4px">Месяц</h2><span class="muted">Автоматическое продление каждые 30 дней</span></div><strong class="premium-price">300 ⭐</strong></div>
-<button type="button" class="primary premium-buy" data-premium-plan="month" style="width:100%;margin-top:15px">Подключить Premium</button>
-</div>
-<div class="card">
-<div class="cardrow"><div><span class="tag">365 ДНЕЙ</span><h2 style="margin:12px 0 4px">Год</h2><span class="muted">Разовая покупка</span></div><strong class="premium-price">3 000 ⭐</strong></div>
-<button type="button" class="secondary premium-buy" data-premium-plan="year" style="width:100%;margin-top:15px">Купить на год</button>
-</div>
-<div class="notice">Оплата проводится через Telegram Stars. Недельный и годовой тарифы — разовая покупка. Месячный тариф — подписка с автоматическим продлением на 30 дней.</div>
-<p class="muted" id="premiumMessage">После подтверждения оплаты сервер активирует Premium.</p>
-<div class="card" id="subscriptionManagement">
-<div class="eyebrow gold">УПРАВЛЕНИЕ ПОДПИСКОЙ</div>
-<h2 style="margin:12px 0">Автопродление</h2>
-<p>Отключение остановит следующее списание. Уже оплаченный Premium останется активным до конца периода.</p>
-<button class="secondary" id="cancelPremiumButton" style="width:100%">Отменить автопродление</button>
-<p class="muted" id="cancelPremiumMessage">Доступно для активной месячной подписки.</p>
-</div>
-</section>
+<section id="languageLesson" class="page"><button class="back" onclick="openLanguageLevel(currentLanguage,currentLanguageLevel)">← К программе уровня</button><div id="languageLessonContent"></div></section>
 
-<section id="ai" class="page">
-<button class="back" onclick="showPage('home')">← Главная</button>
-<div class="eyebrow">EDU AI</div>
-<h1>Помощник по учёбе</h1>
-<p>ИИ-репетитор сможет объяснять темы, разбирать ошибки и подбирать задания под твой уровень.</p>
-<div class="notice">Подключение ИИ-модели ещё предстоит выполнить через сервер.</div>
-<div class="card"><strong>Примеры вопросов</strong><p>«Объясни грамматику на простом примере»</p><p>«Помоги разобраться с ошибками»</p><p>«Дай ещё три задания по этой теме»</p></div>
-</section>
+<section id="profile" class="page"><div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div><h1>Мой профиль</h1>
+<div class="card premium-hero"><div class="eyebrow gold">EDU PREMIUM</div><h2 style="margin:10px 0">Больше возможностей для обучения</h2><p>Расширенный ИИ-репетитор, полный доступ к учебным программам и дополнительная практика.</p><span class="tag">Все курсы</span> <span class="tag">EDU AI</span> <span class="tag">Безлимитная практика</span><button class="primary" style="width:100%;margin-top:14px" onclick="showPage('premium')">Посмотреть тарифы →</button><p class="muted" id="premiumStatus">Статус: бесплатный аккаунт</p></div>
+<div class="card"><div class="cardrow"><div><strong id="profileName">Ученик EDU</strong><p class="muted" id="level">Уровень 1</p></div><div class="brandmark">◈</div></div><label class="muted" for="studentName">Имя</label><input id="studentName" maxlength="24" placeholder="Как тебя называть?"><button class="secondary" style="margin-top:10px" onclick="saveProfile()">Сохранить</button></div>
+<div class="stats"><div class="stat"><strong id="profileXP">0</strong><span>XP</span></div><div class="stat"><strong id="profileDone">0</strong><span>уроков</span></div><div class="stat"><strong id="profileStreak">0</strong><span>серия</span></div></div><h2>Достижения</h2><div id="achievements"></div></section>
+
+<section id="premium" class="page"><button class="back" onclick="showPage('profile')">← Профиль</button><div class="eyebrow gold">EDU ACADEMY · PREMIUM</div><h1>Учись без ограничений</h1><p>Выбери подходящий период доступа к расширенным возможностям EDU Academy.</p>
+<div class="card premium-hero"><div class="eyebrow gold">ПОДАРОК НОВЫМ УЧЕНИКАМ</div><h2 style="margin:12px 0">7 дней Premium бесплатно</h2><p>Попробуй все возможности EDU Academy без оплаты.</p><button class="primary" id="trialButton" style="width:100%" onclick="activatePremiumTrial()">Активировать бесплатно →</button><p class="muted" id="trialMessage">Доступ предоставляется один раз.</p></div>
+<div class="card"><div class="cardrow"><div><span class="tag">7 ДНЕЙ</span><h2 style="margin:12px 0 4px">Неделя</h2><span class="muted">Разовая покупка</span></div><strong class="premium-price">60 ⭐</strong></div><button type="button" class="secondary premium-buy" data-premium-plan="week" style="width:100%;margin-top:15px">Купить на 7 дней</button></div>
+<div class="card premium-card"><div class="cardrow"><div><span class="tag">30 ДНЕЙ</span><h2 style="margin:12px 0 4px">Месяц</h2><span class="muted">Автоматическое продление каждые 30 дней</span></div><strong class="premium-price">300 ⭐</strong></div><button type="button" class="primary premium-buy" data-premium-plan="month" style="width:100%;margin-top:15px">Подключить Premium</button></div>
+<div class="card"><div class="cardrow"><div><span class="tag">365 ДНЕЙ</span><h2 style="margin:12px 0 4px">Год</h2><span class="muted">Разовая покупка</span></div><strong class="premium-price">3 000 ⭐</strong></div><button type="button" class="secondary premium-buy" data-premium-plan="year" style="width:100%;margin-top:15px">Купить на год</button></div>
+<div class="notice">Оплата проводится через Telegram Stars. Недельный и годовой тарифы — разовая покупка. Месячный тариф — подписка с автоматическим продлением на 30 дней.</div><p class="muted" id="premiumMessage">После подтверждения оплаты сервер активирует Premium.</p>
+<div class="card" id="subscriptionManagement"><div class="eyebrow gold">УПРАВЛЕНИЕ ПОДПИСКОЙ</div><h2 style="margin:12px 0">Автопродление</h2><p>Отключение остановит следующее списание. Уже оплаченный Premium останется активным до конца периода.</p><button class="secondary" id="cancelPremiumButton" style="width:100%">Отменить автопродление</button><p class="muted" id="cancelPremiumMessage">Доступно для активной месячной подписки.</p></div></section>
+
+<section id="ai" class="page"><button class="back" onclick="showPage('home')">← Главная</button><div class="eyebrow">EDU AI</div><h1>Помощник по учёбе</h1><p>ИИ-репетитор сможет объяснять темы, разбирать ошибки и подбирать задания под твой уровень.</p><div class="notice">Подключение ИИ-модели ещё предстоит выполнить через сервер.</div><div class="card"><strong>Примеры вопросов</strong><p>«Объясни грамматику на простом примере»</p><p>«Помоги разобраться с ошибками»</p><p>«Дай ещё три задания по этой теме»</p></div></section>
 </div>
 
 <nav class="nav"><div class="navinner">
@@ -334,37 +155,23 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </div></nav>
 
 <script>
-/* CONFIG */
 const SUPABASE_URL='https://ngxdtcohegesuzccoffm.supabase.co';
 const SUPABASE_KEY='sb_publishable_JIZ0uQJtAD8RZQr0noTm4w_0Ib23WBM';
-
 let supabaseClient=null;
-if(window.supabase && SUPABASE_KEY){
-  supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-}
-
+if(window.supabase&&SUPABASE_KEY)supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const tg=window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
 
-/* STATE */
-let courses=[];
-let currentCourse=null;
-let currentLesson=null;
-let selectedAnswer=null;
-let answerChecked=false;
-let examType='ОГЭ';
-
+let courses=[],currentCourse=null,currentLesson=null,selectedAnswer=null,answerChecked=false,examType='ОГЭ';
 let completedLessons=JSON.parse(localStorage.getItem('edu_completed')||'[]');
 let xp=Number(localStorage.getItem('edu_xp')||0);
 let studentName=localStorage.getItem('edu_name')||'Ученик EDU';
 let streak=Number(localStorage.getItem('edu_streak')||0);
 let lastVisit=localStorage.getItem('edu_last_visit')||'';
+let currentLanguage='en',currentLanguageLevel='',placementAnswers=[];
+let selectedLevels=JSON.parse(localStorage.getItem('edu_language_levels')||'{}');
+let langAnswer=null,langAnswerChecked=false;
 
-let currentLanguage='en';
-let currentLanguageLevel='';
-let placementAnswers=[];
-
-/* LANGUAGE DATA */
 const languagePrograms=[
 {id:'en',name:'Английский',flag:'🇬🇧',symbol:'EN',description:'Международный язык для учёбы, работы и общения.',system:'CEFR',levels:['A1','A2','B1','B2','C1','C2']},
 {id:'de',name:'Немецкий',flag:'🇩🇪',symbol:'DE',description:'Немецкий для путешествий, работы и жизни.',system:'CEFR',levels:['A1','A2','B1','B2','C1','C2']},
@@ -391,281 +198,177 @@ const levelDescriptions={
 'HSK 9':'Высокий уровень владения китайским языком.'
 };
 
-let selectedLevels=JSON.parse(localStorage.getItem('edu_language_levels')||'{}');
+/* СОДЕРЖАНИЕ ПЕРВОГО ДЕМОНСТРАЦИОННОГО УРОКА */
+const starterLessons={
+en:{title:'Знакомство: первые фразы',word:'Hello!',pronunciation:'хэлоу',translation:'Привет!',extra:'My name is Alex. — Меня зовут Алекс.',question:'Как по-английски сказать «Меня зовут Анна»?',options:['I am name Anna','My name is Anna','Me name Anna'],correct:1,explanation:'My name is Anna — стандартный способ представиться: «Меня зовут Анна».',next:'Попробуй произнести вслух: Hello! My name is Anna.'},
+de:{title:'Знакомство: первые фразы',word:'Hallo!',pronunciation:'халло',translation:'Привет!',extra:'Ich heiße Anna. — Меня зовут Анна.',question:'Как по-немецки сказать «Меня зовут Анна»?',options:['Ich heiße Anna','Ich bin Name Anna','Mein heiße Anna'],correct:0,explanation:'Ich heiße Anna — «Меня зовут Анна». Глагол heißen используется при представлении.',next:'Попробуй произнести: Hallo! Ich heiße Anna.'},
+es:{title:'Знакомство: первые фразы',word:'¡Hola!',pronunciation:'ола',translation:'Привет!',extra:'Me llamo Ana. — Меня зовут Ана.',question:'Как по-испански сказать «Меня зовут Ана»?',options:['Mi llamo Ana','Me llamo Ana','Yo nombre Ana'],correct:1,explanation:'Me llamo Ana — стандартная фраза для представления: «Меня зовут Ана».',next:'Попробуй произнести: ¡Hola! Me llamo Ana.'},
+fr:{title:'Знакомство: первые фразы',word:'Bonjour!',pronunciation:'бонжур',translation:'Здравствуйте! / Добрый день!',extra:"Je m'appelle Anna. — Меня зовут Анна.",question:'Как по-французски сказать «Меня зовут Анна»?',options:["Je m'appelle Anna","Je suis nom Anna","Moi appelle Anna"],correct:0,explanation:"Je m'appelle Anna — правильная фраза для представления: «Меня зовут Анна».",next:"Попробуй произнести: Bonjour ! Je m'appelle Anna."},
+zh:{title:'Знакомство: первые фразы',word:'你好',pronunciation:'nǐ hǎo (ни хао)',translation:'Привет! / Здравствуйте!',extra:'我叫安娜。— Меня зовут Анна.',question:'Как переводится выражение 你好?',options:['Спасибо','Привет / Здравствуйте','До свидания'],correct:1,explanation:'你好 (nǐ hǎo) — приветствие. Буквально: «ты хорошо».',next:'Попробуй произнести: 你好！我叫安娜。'}
+};
 
-/* NAVIGATION */
 function showPage(page){
-  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
-  document.getElementById(page)?.classList.add('active');
-
-  let navPage=page;
-  if(['languages','languageDetail','languageLevel','placement'].includes(page))navPage='home';
-
-  document.querySelectorAll('.nav button').forEach(btn=>{
-    btn.classList.toggle('active',btn.dataset.page===navPage);
-  });
-
-  window.scrollTo({top:0,behavior:'smooth'});
-  renderStats();
-
-  if(page==='premium')checkPremiumStatus();
+ document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+ document.getElementById(page)?.classList.add('active');
+ let navPage=page;
+ if(['languages','languageDetail','languageLevel','placement','languageLesson'].includes(page))navPage='home';
+ document.querySelectorAll('.nav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.page===navPage));
+ window.scrollTo({top:0,behavior:'smooth'});renderStats();
+ if(page==='premium')checkPremiumStatus();
 }
 
-/* STREAK */
 function updateStreak(){
-  const today=new Date().toLocaleDateString('en-CA');
-  if(lastVisit!==today){
-    if(lastVisit){
-      const previous=new Date(lastVisit+'T00:00:00');
-      const current=new Date(today+'T00:00:00');
-      const difference=Math.round((current-previous)/86400000);
-      streak=difference===1?streak+1:1;
-    }else{streak=1;}
-    lastVisit=today;
-    localStorage.setItem('edu_streak',streak);
-    localStorage.setItem('edu_last_visit',lastVisit);
-  }
+ const today=new Date().toLocaleDateString('en-CA');
+ if(lastVisit!==today){
+  if(lastVisit){
+   const previous=new Date(lastVisit+'T00:00:00');
+   const current=new Date(today+'T00:00:00');
+   const difference=Math.round((current-previous)/86400000);
+   streak=difference===1?streak+1:1;
+  }else streak=1;
+  lastVisit=today;
+  localStorage.setItem('edu_streak',streak);
+  localStorage.setItem('edu_last_visit',lastVisit);
+ }
 }
 
-/* STATS */
 function renderStats(){
-  const totalDone=completedLessons.length;
-  ['streak','profileStreak'].forEach(id=>{
-    const el=document.getElementById(id);if(el)el.textContent=streak;
-  });
-  ['xp','profileXP'].forEach(id=>{
-    const el=document.getElementById(id);if(el)el.textContent=xp;
-  });
-  ['done','profileDone'].forEach(id=>{
-    const el=document.getElementById(id);if(el)el.textContent=totalDone;
-  });
-
-  const level=document.getElementById('level');
-  if(level)level.textContent='Уровень '+(Math.floor(xp/100)+1);
-
-  const total=courses.reduce((sum,c)=>sum+Number(c.lesson_count||0),0);
-  const percent=total?Math.min(100,Math.round(totalDone/total*100)):0;
-
-  const label=document.getElementById('progressLabel');
-  const bar=document.getElementById('progressBar');
-  const sub=document.getElementById('progressSub');
-  if(label)label.textContent=percent+'%';
-  if(bar)bar.style.width=percent+'%';
-  if(sub)sub.textContent=totalDone+' завершённых уроков';
-
-  const achievements=document.getElementById('achievements');
-  if(achievements){
-    achievements.innerHTML=`
-    <div class="card"><strong>◆ Первый шаг</strong><p class="muted">Начни обучение</p></div>
-    <div class="card"><strong>★ Практика</strong><p class="muted">${totalDone} завершённых уроков</p></div>
-    <div class="card"><strong>▲ Опыт</strong><p class="muted">${xp} заработанных XP</p></div>`;
-  }
+ const totalDone=completedLessons.length;
+ ['streak','profileStreak'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=streak;});
+ ['xp','profileXP'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=xp;});
+ ['done','profileDone'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=totalDone;});
+ const level=document.getElementById('level');if(level)level.textContent='Уровень '+(Math.floor(xp/100)+1);
+ const total=courses.reduce((sum,c)=>sum+Number(c.lesson_count||0),0);
+ const percent=total?Math.min(100,Math.round(totalDone/total*100)):0;
+ const label=document.getElementById('progressLabel'),bar=document.getElementById('progressBar'),sub=document.getElementById('progressSub');
+ if(label)label.textContent=percent+'%';if(bar)bar.style.width=percent+'%';if(sub)sub.textContent=totalDone+' завершённых уроков';
+ const achievements=document.getElementById('achievements');
+ if(achievements)achievements.innerHTML=`<div class="card"><strong>◆ Первый шаг</strong><p class="muted">Начни обучение</p></div><div class="card"><strong>★ Практика</strong><p class="muted">${totalDone} завершённых уроков</p></div><div class="card"><strong>▲ Опыт</strong><p class="muted">${xp} заработанных XP</p></div>`;
+ updateContinueCard();
 }
 
-/* SUPABASE COURSES */
+function updateContinueCard(){
+ const card=document.getElementById('continueCard');if(!card)return;
+ const ids=Object.keys(languagePrograms.map(x=>x.id).reduce((a,id)=>(a[id]=1,a),{}));
+ const last=localStorage.getItem('edu_last_language');
+ if(last&&getLanguage(last)){
+  const lang=getLanguage(last),level=selectedLevels[last]||lang.levels[0];
+  const done=languageLessonDone(last,level);
+  card.innerHTML=`<div class="cardrow"><strong>${lang.flag} ${lang.name}</strong><span class="tag">${escapeHTML(level)}</span></div><p>${done?'Первый урок завершён. Можно повторить материал.':'Продолжи обучение с первого урока.'}</p><button class="secondary" onclick="openLanguageLevel('${last}','${level}')">Продолжить →</button>`;
+ }else card.innerHTML='<p>Выбери язык и начни свой первый урок.</p><button class="secondary" onclick="showPage(\'languages\')">Мои языки →</button>';
+}
+
 async function loadCourses(){
-  if(!supabaseClient){
-    document.getElementById('examCourses').innerHTML='<div class="notice">Supabase не подключён. Проверь публичный ключ в коде.</div>';
-    renderLanguageCourses();
-    return;
-  }
-  try{
-    const {data,error}=await supabaseClient.from('courses')
-      .select('id,title,description,grade,exam_type,subjects(name)').order('id');
-    if(error)throw error;
-    courses=data||[];
-
-    const {data:lessons,error:lessonError}=await supabaseClient.from('lessons').select('course_id');
-    if(lessonError)throw lessonError;
-
-    courses.forEach(course=>{
-      course.lesson_count=(lessons||[]).filter(l=>l.course_id===course.id).length;
-    });
-    renderExamCourses();
-    renderStats();
-  }catch(error){
-    console.error(error);
-    document.getElementById('examCourses').innerHTML='<div class="notice">Не удалось загрузить курсы. Проверь доступ Supabase.</div>';
-  }
+ if(!supabaseClient){document.getElementById('examCourses').innerHTML='<div class="notice">Supabase не подключён. Проверь публичный ключ в коде.</div>';renderLanguageCourses();return;}
+ try{
+  const {data,error}=await supabaseClient.from('courses').select('id,title,description,grade,exam_type,subjects(name)').order('id');
+  if(error)throw error;courses=data||[];
+  const {data:lessons,error:lessonError}=await supabaseClient.from('lessons').select('course_id');
+  if(lessonError)throw lessonError;
+  courses.forEach(course=>course.lesson_count=(lessons||[]).filter(l=>l.course_id===course.id).length);
+  renderExamCourses();renderStats();
+ }catch(error){console.error(error);document.getElementById('examCourses').innerHTML='<div class="notice">Не удалось загрузить курсы. Проверь доступ Supabase.</div>';}
 }
 
-/* EXAMS */
 function openExam(type){
-  examType=type;
-  document.getElementById('examTitle').textContent='Подготовка к '+type;
-  document.getElementById('examEyebrow').textContent='ПРОГРАММА '+type;
-  document.getElementById('examDescription').textContent=
-    type==='ОГЭ'?'Системная подготовка к экзамену за 9 класс.':'Системная подготовка к экзамену за 11 класс.';
-  renderExamCourses();
-  showPage('exam');
+ examType=type;
+ document.getElementById('examTitle').textContent='Подготовка к '+type;
+ document.getElementById('examEyebrow').textContent='ПРОГРАММА '+type;
+ document.getElementById('examDescription').textContent=type==='ОГЭ'?'Системная подготовка к экзамену за 9 класс.':'Системная подготовка к экзамену за 11 класс.';
+ renderExamCourses();showPage('exam');
 }
 
 function renderExamCourses(){
-  const filtered=courses.filter(c=>c.exam_type===examType);
-  filtered.sort((a,b)=>{
-    const order=['Математика','Русский язык'];
-    return order.indexOf(a.subjects?.name)-order.indexOf(b.subjects?.name);
-  });
-  const container=document.getElementById('examCourses');
-  if(!container)return;
-  if(!filtered.length){
-    container.innerHTML='<div class="notice">Курсы пока не найдены. Проверь, что SQL-скрипт успешно выполнился.</div>';
-    return;
-  }
-  container.innerHTML=filtered.map(course=>`
-    <div class="card"><div class="course-row">
-      <div class="course-icon">${course.subjects?.name==='Математика'?'∑':'А'}</div>
-      <div class="course-meta"><strong>${escapeHTML(course.subjects?.name||course.title)}</strong><p>${course.lesson_count||0} уроков</p></div>
-      <button class="secondary" onclick="openCourse('${course.id}')">Открыть</button>
-    </div></div>`).join('');
+ const filtered=courses.filter(c=>c.exam_type===examType);
+ filtered.sort((a,b)=>{const order=['Математика','Русский язык'];return order.indexOf(a.subjects?.name)-order.indexOf(b.subjects?.name);});
+ const container=document.getElementById('examCourses');if(!container)return;
+ if(!filtered.length){container.innerHTML='<div class="notice">Курсы пока не найдены. Проверь, что SQL-скрипт успешно выполнился.</div>';return;}
+ container.innerHTML=filtered.map(course=>`<div class="card"><div class="course-row"><div class="course-icon">${course.subjects?.name==='Математика'?'∑':'А'}</div><div class="course-meta"><strong>${escapeHTML(course.subjects?.name||course.title)}</strong><p>${course.lesson_count||0} уроков</p></div><button class="secondary" onclick="openCourse('${course.id}')">Открыть</button></div></div>`).join('');
 }
 
-/* COURSE */
 async function openCourse(id){
-  currentCourse=courses.find(c=>String(c.id)===String(id));
-  if(!currentCourse)return;
-  document.getElementById('courseTitle').textContent=currentCourse.title;
-  document.getElementById('courseDescription').textContent=currentCourse.description||'Учебная программа EDU Academy';
-  document.getElementById('courseEyebrow').textContent=currentCourse.exam_type+' · '+currentCourse.grade+' класс';
-  document.getElementById('lessonList').innerHTML='<div class="notice">Загружаем учебный план...</div>';
-  showPage('course');
-  try{
-    const {data,error}=await supabaseClient.from('lessons')
-      .select('*').eq('course_id',currentCourse.id).order('lesson_order');
-    if(error)throw error;
-    currentCourse.lessons=data||[];
-    renderLessons();
-  }catch(error){
-    console.error(error);
-    document.getElementById('lessonList').innerHTML='<div class="notice">Ошибка загрузки уроков.</div>';
-  }
+ currentCourse=courses.find(c=>String(c.id)===String(id));if(!currentCourse)return;
+ document.getElementById('courseTitle').textContent=currentCourse.title;
+ document.getElementById('courseDescription').textContent=currentCourse.description||'Учебная программа EDU Academy';
+ document.getElementById('courseEyebrow').textContent=currentCourse.exam_type+' · '+currentCourse.grade+' класс';
+ document.getElementById('lessonList').innerHTML='<div class="notice">Загружаем учебный план...</div>';showPage('course');
+ try{
+  const {data,error}=await supabaseClient.from('lessons').select('*').eq('course_id',currentCourse.id).order('lesson_order');
+  if(error)throw error;currentCourse.lessons=data||[];renderLessons();
+ }catch(error){console.error(error);document.getElementById('lessonList').innerHTML='<div class="notice">Ошибка загрузки уроков.</div>';}
 }
 
 function renderLessons(){
-  const lessons=currentCourse.lessons||[];
-  const completed=lessons.filter(l=>completedLessons.includes(String(l.id))).length;
-  const percent=lessons.length?Math.round(completed/lessons.length*100):0;
-  document.getElementById('courseProgress').textContent=percent+'%';
-  document.getElementById('courseBar').style.width=percent+'%';
-  document.getElementById('courseCount').textContent=completed+' из '+lessons.length+' уроков завершено';
-  document.getElementById('lessonList').innerHTML=lessons.map((lesson,index)=>{
-    const done=completedLessons.includes(String(lesson.id));
-    return `<button class="lesson-item ${done?'done':''}" onclick="openLesson(${index})">
-      <div class="lesson-num">${done?'✓':index+1}</div>
-      <div class="lesson-info"><strong>${escapeHTML(lesson.title)}</strong><small>${done?'Завершено':'Учебный модуль'}</small></div><span>→</span>
-    </button>`;
-  }).join('');
+ const lessons=currentCourse.lessons||[];
+ const completed=lessons.filter(l=>completedLessons.includes(String(l.id))).length;
+ const percent=lessons.length?Math.round(completed/lessons.length*100):0;
+ document.getElementById('courseProgress').textContent=percent+'%';
+ document.getElementById('courseBar').style.width=percent+'%';
+ document.getElementById('courseCount').textContent=completed+' из '+lessons.length+' уроков завершено';
+ document.getElementById('lessonList').innerHTML=lessons.map((lesson,index)=>{
+  const done=completedLessons.includes(String(lesson.id));
+  return `<button class="lesson-item ${done?'done':''}" onclick="openLesson(${index})"><div class="lesson-num">${done?'✓':index+1}</div><div class="lesson-info"><strong>${escapeHTML(lesson.title)}</strong><small>${done?'Завершено':'Учебный модуль'}</small></div><span>→</span></button>`;
+ }).join('');
 }
 
-/* LESSON */
 function openLesson(index){
-  const lessons=currentCourse?.lessons||[];
-  currentLesson=lessons[index];
-  if(!currentLesson)return;
-  selectedAnswer=null;answerChecked=false;
-  document.getElementById('lessonTitle').textContent=currentLesson.title;
-  document.getElementById('lessonEyebrow').textContent='МОДУЛЬ '+(index+1);
-  document.getElementById('lessonTheory').innerHTML='<p>'+escapeHTML(currentLesson.content||'Материал урока скоро появится.')+'</p>';
-  document.getElementById('quizQuestion').textContent=currentLesson.question||'Вопрос пока отсутствует.';
-  const options=Array.isArray(currentLesson.options)?currentLesson.options:[];
-  document.getElementById('quizOptions').innerHTML=options.map((option,i)=>`
-    <button class="quiz-option" onclick="selectAnswer(${i})">${String.fromCharCode(65+i)}. ${escapeHTML(option)}</button>`).join('');
-  document.getElementById('quizFeedback').innerHTML='';
-  document.getElementById('checkButton').style.display='block';
-  document.getElementById('nextButton').style.display='none';
-  showPage('lesson');
+ const lessons=currentCourse?.lessons||[];currentLesson=lessons[index];if(!currentLesson)return;
+ selectedAnswer=null;answerChecked=false;
+ document.getElementById('lessonTitle').textContent=currentLesson.title;
+ document.getElementById('lessonEyebrow').textContent='МОДУЛЬ '+(index+1);
+ document.getElementById('lessonTheory').innerHTML='<p>'+escapeHTML(currentLesson.content||'Материал урока скоро появится.')+'</p>';
+ document.getElementById('quizQuestion').textContent=currentLesson.question||'Вопрос пока отсутствует.';
+ const options=Array.isArray(currentLesson.options)?currentLesson.options:[];
+ document.getElementById('quizOptions').innerHTML=options.map((option,i)=>`<button class="quiz-option" onclick="selectAnswer(${i})">${String.fromCharCode(65+i)}. ${escapeHTML(option)}</button>`).join('');
+ document.getElementById('quizFeedback').innerHTML='';
+ document.getElementById('checkButton').style.display='block';document.getElementById('nextButton').style.display='none';showPage('lesson');
 }
 
 function selectAnswer(index){
-  if(answerChecked)return;
-  selectedAnswer=index;
-  document.querySelectorAll('.quiz-option').forEach((button,i)=>{
-    button.classList.toggle('selected',i===index);
-  });
+ if(answerChecked)return;selectedAnswer=index;
+ document.querySelectorAll('.quiz-option').forEach((button,i)=>button.classList.toggle('selected',i===index));
 }
 
 function checkAnswer(){
-  if(selectedAnswer===null){alert('Сначала выбери ответ.');return;}
-  const correct=Number(currentLesson.correct_index);
-  document.querySelectorAll('.quiz-option').forEach((button,index)=>{
-    if(index===correct)button.classList.add('correct');
-    else if(index===selectedAnswer)button.classList.add('wrong');
-  });
-  const isCorrect=selectedAnswer===correct;
-  answerChecked=true;
-  document.getElementById('quizFeedback').innerHTML=`
-    <div class="feedback ${isCorrect?'good':'bad'}">
-      <strong>${isCorrect?'Верно!':'Пока неверно'}</strong>
-      <p>${escapeHTML(currentLesson.explanation||'')}</p>
-    </div>`;
-  document.getElementById('nextButton').textContent=isCorrect?'Завершить урок →':'Повторить вопрос';
-  document.getElementById('nextButton').style.display='block';
-  document.getElementById('checkButton').style.display='none';
+ if(selectedAnswer===null){alert('Сначала выбери ответ.');return;}
+ const correct=Number(currentLesson.correct_index);
+ document.querySelectorAll('.quiz-option').forEach((button,index)=>{if(index===correct)button.classList.add('correct');else if(index===selectedAnswer)button.classList.add('wrong');});
+ const isCorrect=selectedAnswer===correct;answerChecked=true;
+ document.getElementById('quizFeedback').innerHTML=`<div class="feedback ${isCorrect?'good':'bad'}"><strong>${isCorrect?'Верно!':'Пока неверно'}</strong><p>${escapeHTML(currentLesson.explanation||'')}</p></div>`;
+ document.getElementById('nextButton').textContent=isCorrect?'Завершить урок →':'Повторить вопрос';
+ document.getElementById('nextButton').style.display='block';document.getElementById('checkButton').style.display='none';
 }
 
 function completeLesson(){
-  if(!answerChecked)return;
-  if(selectedAnswer!==Number(currentLesson.correct_index)){
-    openLesson(currentCourse.lessons.findIndex(l=>l.id===currentLesson.id));
-    return;
-  }
-  const id=String(currentLesson.id);
-  if(!completedLessons.includes(id)){
-    completedLessons.push(id);xp+=10;
-    localStorage.setItem('edu_completed',JSON.stringify(completedLessons));
-    localStorage.setItem('edu_xp',xp);
-  }
-  renderStats();renderLessons();showPage('course');
+ if(!answerChecked)return;
+ if(selectedAnswer!==Number(currentLesson.correct_index)){openLesson(currentCourse.lessons.findIndex(l=>l.id===currentLesson.id));return;}
+ const id=String(currentLesson.id);
+ if(!completedLessons.includes(id)){completedLessons.push(id);xp+=10;localStorage.setItem('edu_completed',JSON.stringify(completedLessons));localStorage.setItem('edu_xp',xp);}
+ renderStats();renderLessons();showPage('course');
 }
 
 /* LANGUAGE CATALOG */
 function renderLanguageCourses(){
-  const container=document.getElementById('languageCourses');
-  if(!container)return;
-  container.innerHTML=languagePrograms.map(l=>{
-    const saved=selectedLevels[l.id];
-    return `<button class="language-card" onclick="openLanguage('${l.id}')">
-      <span class="language-flag">${l.flag}</span>
-      <span class="language-info"><strong>${l.name}</strong>
-      <small>${l.system==='HSK'?'HSK 1–9':'CEFR A1–C2'}${saved?' · Твой уровень: '+escapeHTML(saved):''}</small></span>
-      <b>→</b>
-    </button>`;
-  }).join('');
+ const container=document.getElementById('languageCourses');if(!container)return;
+ container.innerHTML=languagePrograms.map(l=>{
+  const saved=selectedLevels[l.id];
+  return `<button class="language-card" onclick="openLanguage('${l.id}')"><span class="language-flag">${l.flag}</span><span class="language-info"><strong>${l.name}</strong><small>${l.system==='HSK'?'HSK 1–9':'CEFR A1–C2'}${saved?' · Твой уровень: '+escapeHTML(saved):''}</small></span><b>→</b></button>`;
+ }).join('');
 }
 
-function getLanguage(id){
-  return languagePrograms.find(l=>l.id===id)||languagePrograms[0];
-}
+function getLanguage(id){return languagePrograms.find(l=>l.id===id)||languagePrograms[0];}
+function languageLessonDone(id,level){return localStorage.getItem('edu_lang_done_'+id+'_'+level)==='1';}
 
 function openLanguage(id){
-  currentLanguage=id;
-  const lang=getLanguage(id);
-  const saved=selectedLevels[id];
-  const levels=lang.levels;
-
-  document.getElementById('languageDetailContent').innerHTML=`
-    <div class="eyebrow">${lang.flag} ${lang.symbol} · ЯЗЫКОВОЙ КУРС</div>
-    <h1>${lang.name}</h1>
-    <p>${lang.description}</p>
-    <div class="card">
-      <div class="cardrow"><strong>Твой текущий уровень</strong><span class="tag">${saved?escapeHTML(saved):'Пока не выбран'}</span></div>
-      <p class="muted">${saved?'Ты можешь продолжить обучение или изменить уровень.':'Пройди тест или выбери стартовый уровень самостоятельно.'}</p>
-      <button class="primary" style="width:100%" onclick="startPlacement()">Определить уровень тестом →</button>
-    </div>
-    <h2>Путь обучения</h2>
-    <p>${lang.system==='HSK'?'Китайский язык разделён на девять уровней HSK.':'Программа построена по международной системе CEFR.'}</p>
-    <div class="level-grid">
-      ${levels.map((level,index)=>`
-        <button class="level-card ${saved===level?'selected':''}" onclick="openLanguageLevel('${id}','${level}')">
-          <strong>${level}</strong>
-          <small>${escapeHTML(levelDescriptions[level])}</small>
-          <span class="level-status">${saved===level?'ТВОЙ УРОВЕНЬ':'Открыть уровень →'}</span>
-        </button>`).join('')}
-    </div>
-    <div class="notice">Каждый уровень будет включать последовательные уроки, практические задания, проверку знаний и отслеживание прогресса.</div>
-  `;
-  renderLanguageCourses();
-  showPage('languageDetail');
+ currentLanguage=id;localStorage.setItem('edu_last_language',id);
+ const lang=getLanguage(id),saved=selectedLevels[id],levels=lang.levels;
+ document.getElementById('languageDetailContent').innerHTML=`
+ <div class="eyebrow">${lang.flag} ${lang.symbol} · ЯЗЫКОВОЙ КУРС</div><h1>${lang.name}</h1><p>${lang.description}</p>
+ <div class="card"><div class="cardrow"><strong>Твой текущий уровень</strong><span class="tag">${saved?escapeHTML(saved):'Пока не выбран'}</span></div><p class="muted">${saved?'Ты можешь продолжить обучение или изменить уровень.':'Пройди тест или выбери стартовый уровень самостоятельно.'}</p><button class="primary" style="width:100%" onclick="startPlacement()">Определить уровень тестом →</button></div>
+ <h2>Путь обучения</h2><p>${lang.system==='HSK'?'Китайский язык разделён на девять уровней HSK.':'Программа построена по международной системе CEFR.'}</p>
+ <div class="level-grid">${levels.map(level=>`<button class="level-card ${saved===level?'selected':''}" onclick="openLanguageLevel('${id}','${level}')"><strong>${level}</strong><small>${escapeHTML(levelDescriptions[level])}</small><span class="level-status">${saved===level?'ТВОЙ УРОВЕНЬ':'Открыть уровень →'}</span></button>`).join('')}</div>
+ <div class="notice">Выбери любой уровень, чтобы посмотреть программу и начать доступный урок.</div>`;
+ renderLanguageCourses();showPage('languageDetail');
 }
 
 /* PLACEMENT TEST */
@@ -679,274 +382,206 @@ const placementPrompts=[
 ];
 
 function startPlacement(){
-  placementAnswers=new Array(placementPrompts.length).fill(null);
-  const lang=getLanguage(currentLanguage);
-  document.getElementById('placementTitle').textContent='Тест: '+lang.name;
-  document.getElementById('placementResult').innerHTML='';
-  document.getElementById('placementQuestions').innerHTML=placementPrompts.map((question,index)=>`
-    <div class="test-question">
-      <strong>${index+1}. ${question}</strong>
-      <button class="test-option" id="answer-${index}-0" onclick="selectPlacementAnswer(${index},0)">Пока не умею</button>
-      <button class="test-option" id="answer-${index}-1" onclick="selectPlacementAnswer(${index},1)">Получается частично</button>
-      <button class="test-option" id="answer-${index}-2" onclick="selectPlacementAnswer(${index},2)">Да, умею уверенно</button>
-    </div>`).join('');
-  showPage('placement');
+ placementAnswers=new Array(placementPrompts.length).fill(null);
+ const lang=getLanguage(currentLanguage);
+ document.getElementById('placementTitle').textContent='Тест: '+lang.name;
+ document.getElementById('placementResult').innerHTML='';
+ document.getElementById('placementFinish').style.display='block';
+ document.getElementById('placementQuestions').innerHTML=placementPrompts.map((question,index)=>`<div class="test-question"><strong>${index+1}. ${question}</strong><button class="test-option" id="answer-${index}-0" onclick="selectPlacementAnswer(${index},0)">Пока не умею</button><button class="test-option" id="answer-${index}-1" onclick="selectPlacementAnswer(${index},1)">Получается частично</button><button class="test-option" id="answer-${index}-2" onclick="selectPlacementAnswer(${index},2)">Да, умею уверенно</button></div>`).join('');
+ showPage('placement');
 }
 
 function selectPlacementAnswer(question,value){
-  placementAnswers[question]=value;
-  for(let i=0;i<3;i++){
-    document.getElementById(`answer-${question}-${i}`).classList.toggle('selected',i===value);
-  }
+ placementAnswers[question]=value;
+ for(let i=0;i<3;i++)document.getElementById(`answer-${question}-${i}`).classList.toggle('selected',i===value);
 }
 
 function finishPlacement(){
-  if(placementAnswers.some(answer=>answer===null)){
-    alert('Ответь на все шесть вопросов, чтобы определить уровень.');
-    return;
-  }
-
-  const score=placementAnswers.reduce((sum,value)=>sum+value,0);
-  const lang=getLanguage(currentLanguage);
-  let index;
-
-  if(lang.system==='HSK'){
-    if(score===0)index=0;
-    else if(score<=2)index=1;
-    else if(score===3)index=2;
-    else if(score<=5)index=3;
-    else if(score<=7)index=4;
-    else if(score===8)index=5;
-    else if(score===9)index=6;
-    else if(score===10)index=7;
-    else index=8;
-  }else{
-    if(score<=2)index=0;
-    else if(score<=4)index=1;
-    else if(score<=6)index=2;
-    else if(score<=8)index=3;
-    else if(score<=10)index=4;
-    else index=5;
-  }
-
-  const level=lang.levels[index];
-  selectedLevels[currentLanguage]=level;
-  localStorage.setItem('edu_language_levels',JSON.stringify(selectedLevels));
-
-  document.getElementById('placementResult').innerHTML=`
-    <div class="card" style="border-color:#6688a1;margin-top:18px">
-      <div class="eyebrow">ТВОЙ ПРЕДВАРИТЕЛЬНЫЙ РЕЗУЛЬТАТ</div>
-      <h2 style="font-size:30px;margin:10px 0">${level}</h2>
-      <p>${escapeHTML(levelDescriptions[level])}</p>
-      <p class="muted">Это ориентировочная оценка по самооценке навыков. Для точного определения уровня позже добавим полноценные задания по грамматике, чтению, аудированию и речи.</p>
-      <button class="primary" style="width:100%" onclick="openLanguageLevel('${currentLanguage}','${level}')">Начать с ${level} →</button>
-    </div>`;
-  document.getElementById('placementFinish').style.display='none';
+ if(placementAnswers.some(answer=>answer===null)){alert('Ответь на все шесть вопросов, чтобы определить уровень.');return;}
+ const score=placementAnswers.reduce((sum,value)=>sum+value,0),lang=getLanguage(currentLanguage);
+ let index;
+ if(lang.system==='HSK'){
+  if(score===0)index=0;else if(score<=2)index=1;else if(score===3)index=2;else if(score<=5)index=3;else if(score<=7)index=4;else if(score===8)index=5;else if(score===9)index=6;else if(score===10)index=7;else index=8;
+ }else{
+  if(score<=2)index=0;else if(score<=4)index=1;else if(score<=6)index=2;else if(score<=8)index=3;else if(score<=10)index=4;else index=5;
+ }
+ const level=lang.levels[index];
+ selectedLevels[currentLanguage]=level;localStorage.setItem('edu_language_levels',JSON.stringify(selectedLevels));
+ document.getElementById('placementResult').innerHTML=`<div class="card" style="border-color:#6688a1;margin-top:18px"><div class="eyebrow">ТВОЙ ПРЕДВАРИТЕЛЬНЫЙ РЕЗУЛЬТАТ</div><h2 style="font-size:30px;margin:10px 0">${level}</h2><p>${escapeHTML(levelDescriptions[level])}</p><p class="muted">Это ориентировочная оценка по самооценке навыков. Для точного определения позже добавим задания по грамматике, чтению, аудированию и речи.</p><button class="primary" style="width:100%" onclick="openLanguageLevel('${currentLanguage}','${level}')">Начать с ${level} →</button></div>`;
+ document.getElementById('placementFinish').style.display='none';
 }
 
-/* LANGUAGE LEVEL PAGE */
+/* LANGUAGE LEVEL AND WORKING STARTER LESSON */
 function openLanguageLevel(id,level){
-  currentLanguage=id;
-  currentLanguageLevel=level;
-  const lang=getLanguage(id);
-  selectedLevels[id]=level;
-  localStorage.setItem('edu_language_levels',JSON.stringify(selectedLevels));
+ currentLanguage=id;currentLanguageLevel=level;
+ selectedLevels[id]=level;localStorage.setItem('edu_language_levels',JSON.stringify(selectedLevels));
+ const lang=getLanguage(id),done=languageLessonDone(id,level);
+ document.getElementById('languageLevelContent').innerHTML=`
+ <div class="eyebrow">${lang.flag} ${lang.name.toUpperCase()}</div><h1>${level}</h1><p>${escapeHTML(levelDescriptions[level])}</p>
+ <div class="card"><div class="cardrow"><strong>Твой выбранный уровень</strong><span class="tag">${level}</span></div><p class="muted">${done?'Первый урок пройден. Можешь повторить его или продолжить программу по мере добавления материалов.':'Начни с первого урока. Он уже доступен.'}</p><div class="progress"><i style="width:${done?20:0}%"></i></div><span class="muted">${done?'1 из 5 модулей завершён':'0 из 5 модулей завершено'}</span></div>
+ <h2>Программа уровня</h2><div class="lesson-list">
+ <button class="lesson-item ${done?'done':''}" onclick="openStarterLanguageLesson()"><div class="lesson-num">${done?'✓':'1'}</div><div class="lesson-info"><strong>Знакомство: первые фразы</strong><small>${done?'Урок завершён · Можно повторить':'Доступен сейчас · 5 минут'}</small></div><span>→</span></button>
+ <div class="lesson-item"><div class="lesson-num">2</div><div class="lesson-info"><strong>Словарный запас</strong><small>Следующий модуль программы</small></div><span>В разработке</span></div>
+ <div class="lesson-item"><div class="lesson-num">3</div><div class="lesson-info"><strong>Грамматика</strong><small>Правила и примеры</small></div><span>В разработке</span></div>
+ <div class="lesson-item"><div class="lesson-num">4</div><div class="lesson-info"><strong>Практика общения</strong><small>Диалоги и применение знаний</small></div><span>В разработке</span></div>
+ <div class="lesson-item"><div class="lesson-num">5</div><div class="lesson-info"><strong>Проверка знаний</strong><small>Итоговое задание уровня</small></div><span>В разработке</span></div>
+ </div><div class="notice">Первый урок уже работает. Остальные модули будут добавляться по мере разработки курса.</div>
+ <button class="secondary" style="width:100%;margin-top:14px" onclick="openLanguage('${id}')">Вернуться к уровням</button>`;
+ renderLanguageCourses();renderStats();showPage('languageLevel');
+}
 
-  document.getElementById('languageLevelContent').innerHTML=`
-    <div class="eyebrow">${lang.flag} ${lang.name.toUpperCase()}</div>
-    <h1>${level}</h1>
-    <p>${escapeHTML(levelDescriptions[level])}</p>
-    <div class="card">
-      <div class="cardrow"><strong>Твой выбранный уровень</strong><span class="tag">${level}</span></div>
-      <p class="muted">Прогресс появится здесь после добавления уроков.</p>
-      <div class="progress"><i style="width:0%"></i></div>
-    </div>
-    <h2>Программа уровня</h2>
-    <div class="lesson-list">
-      <div class="lesson-item"><div class="lesson-num">1</div><div class="lesson-info"><strong>Основы и знакомство</strong><small>Первый учебный модуль</small></div><span>🔒</span></div>
-      <div class="lesson-item"><div class="lesson-num">2</div><div class="lesson-info"><strong>Словарный запас</strong><small>Новые слова и выражения</small></div><span>🔒</span></div>
-      <div class="lesson-item"><div class="lesson-num">3</div><div class="lesson-info"><strong>Грамматика</strong><small>Правила и примеры</small></div><span>🔒</span></div>
-      <div class="lesson-item"><div class="lesson-num">4</div><div class="lesson-info"><strong>Практика общения</strong><small>Диалоги и применение знаний</small></div><span>🔒</span></div>
-      <div class="lesson-item"><div class="lesson-num">5</div><div class="lesson-info"><strong>Проверка знаний</strong><small>Итоговое задание уровня</small></div><span>🔒</span></div>
-    </div>
-    <div class="notice">Структура уровня уже подготовлена. Следующим этапом добавим полноценные уроки, упражнения и сохранение прогресса в аккаунте.</div>
-    <button class="secondary" style="width:100%;margin-top:14px" onclick="openLanguage('${id}')">Вернуться к уровням</button>
-  `;
-  renderLanguageCourses();
-  showPage('languageLevel');
+function openStarterLanguageLesson(){
+ const lang=getLanguage(currentLanguage),lesson=starterLessons[currentLanguage];
+ if(!lesson)return;
+ langAnswer=null;langAnswerChecked=false;
+ const done=languageLessonDone(currentLanguage,currentLanguageLevel);
+ document.getElementById('languageLessonContent').innerHTML=`
+ <div class="eyebrow">${lang.flag} ${lang.name.toUpperCase()} · ${currentLanguageLevel}</div>
+ <h1>${lesson.title}</h1>
+ <p>Урок 1 · Первые слова и знакомство</p>
+ <div class="word-card"><div class="muted">НОВОЕ ВЫРАЖЕНИЕ</div><div class="foreign">${lesson.word}</div><div class="muted">Произношение: ${lesson.pronunciation}</div><div class="translation">${lesson.translation}</div></div>
+ <div class="card"><strong>Пример использования</strong><p style="color:#e1e9ee;font-size:17px">${lesson.extra}</p><p>Прочитай выражение несколько раз и попробуй произнести его вслух.</p></div>
+ <h2>Проверь себя</h2><p>${lesson.question}</p>
+ <div id="languageQuizOptions">${lesson.options.map((option,i)=>`<button class="quiz-option" onclick="selectLanguageAnswer(${i})">${String.fromCharCode(65+i)}. ${escapeHTML(option)}</button>`).join('')}</div>
+ <div id="languageQuizFeedback"></div>
+ <button class="primary" id="languageCheckButton" style="width:100%;margin-top:12px" onclick="checkLanguageAnswer()">Проверить ответ</button>
+ <button class="secondary" id="languageFinishButton" style="width:100%;margin-top:9px;display:none" onclick="finishLanguageLesson()">Завершить урок →</button>
+ ${done?'<p class="muted">Ты уже получал XP за этот урок. Повторное прохождение не начисляет опыт.</p>':''}`;
+ showPage('languageLesson');
+}
+
+function selectLanguageAnswer(index){
+ if(langAnswerChecked)return;
+ langAnswer=index;
+ document.querySelectorAll('#languageQuizOptions .quiz-option').forEach((button,i)=>button.classList.toggle('selected',i===index));
+}
+
+function checkLanguageAnswer(){
+ if(langAnswer===null){alert('Сначала выбери ответ.');return;}
+ const lesson=starterLessons[currentLanguage],correct=langAnswer===lesson.correct;
+ document.querySelectorAll('#languageQuizOptions .quiz-option').forEach((button,i)=>{
+  if(i===lesson.correct)button.classList.add('correct');
+  else if(i===langAnswer)button.classList.add('wrong');
+ });
+ langAnswerChecked=true;
+ document.getElementById('languageQuizFeedback').innerHTML=`<div class="feedback ${correct?'good':'bad'}"><strong>${correct?'Отлично! Ответ верный.':'Пока неверно. Попробуй ещё раз.'}</strong><p>${escapeHTML(lesson.explanation)}</p>${correct?'<p>'+escapeHTML(lesson.next)+'</p>':''}</div>`;
+ document.getElementById('languageCheckButton').style.display='none';
+ document.getElementById('languageFinishButton').style.display='block';
+ document.getElementById('languageFinishButton').textContent=correct?'Завершить урок и получить 10 XP':'Повторить вопрос';
+}
+
+function finishLanguageLesson(){
+ const lesson=starterLessons[currentLanguage];
+ if(!langAnswerChecked)return;
+ if(langAnswer!==lesson.correct){openStarterLanguageLesson();return;}
+ const key='edu_lang_done_'+currentLanguage+'_'+currentLanguageLevel;
+ if(localStorage.getItem(key)!=='1'){
+  localStorage.setItem(key,'1');
+  xp+=10;localStorage.setItem('edu_xp',String(xp));
+  const completedId='language_'+currentLanguage+'_'+currentLanguageLevel+'_lesson1';
+  if(!completedLessons.includes(completedId)){
+   completedLessons.push(completedId);
+   localStorage.setItem('edu_completed',JSON.stringify(completedLessons));
+  }
+ }
+ renderStats();openLanguageLevel(currentLanguage,currentLanguageLevel);
 }
 
 /* PROFILE */
 function saveProfile(){
-  const value=document.getElementById('studentName').value.trim();
-  if(!value){alert('Введи имя.');return;}
-  studentName=value;
-  localStorage.setItem('edu_name',studentName);
-  updateProfile();
+ const value=document.getElementById('studentName').value.trim();
+ if(!value){alert('Введи имя.');return;}
+ studentName=value;localStorage.setItem('edu_name',studentName);updateProfile();
 }
-
 function updateProfile(){
-  document.getElementById('profileName').textContent=studentName;
-  document.getElementById('studentName').value=studentName;
+ document.getElementById('profileName').textContent=studentName;
+ document.getElementById('studentName').value=studentName;
 }
 
 /* PREMIUM PLANS */
-const premiumPlans={
-  week:{title:'EDU Premium — 7 дней',price:60},
-  month:{title:'EDU Premium — 30 дней',price:300},
-  year:{title:'EDU Premium — 365 дней',price:3000}
-};
+const premiumPlans={week:{title:'EDU Premium — 7 дней',price:60},month:{title:'EDU Premium — 30 дней',price:300},year:{title:'EDU Premium — 365 дней',price:3000}};
 
-/* PREMIUM TRIAL */
 async function activatePremiumTrial(){
-  const button=document.getElementById('trialButton');
-  const message=document.getElementById('trialMessage');
-  if(!tg||!tg.initData){message.textContent='Открой приложение через Telegram, чтобы активировать пробный период.';return;}
-  if(!supabaseClient){message.textContent='Не удалось подключиться к серверу.';return;}
-  button.disabled=true;button.textContent='Активируем...';message.textContent='Проверяем возможность активации...';
-  try{
-    const {data,error}=await supabaseClient.functions.invoke('smart-handler',{body:{action:'trial',initData:tg.initData}});
-    if(error)throw error;
-    if(!data?.success)throw new Error(data?.error||'Не удалось активировать пробный период');
-    message.textContent='Пробный Premium активирован на 7 дней!';
-    button.textContent='Premium активирован';
-    await checkPremiumStatus();
-  }catch(error){
-    console.error('Trial activation error:',error);
-    message.textContent=error.message||'Ошибка активации. Попробуй позже.';
-    button.disabled=false;button.textContent='Попробовать ещё раз';
-  }
+ const button=document.getElementById('trialButton'),message=document.getElementById('trialMessage');
+ if(!tg||!tg.initData){message.textContent='Открой приложение через Telegram, чтобы активировать пробный период.';return;}
+ if(!supabaseClient){message.textContent='Не удалось подключиться к серверу.';return;}
+ button.disabled=true;button.textContent='Активируем...';message.textContent='Проверяем возможность активации...';
+ try{
+  const {data,error}=await supabaseClient.functions.invoke('smart-handler',{body:{action:'trial',initData:tg.initData}});
+  if(error)throw error;if(!data?.success)throw new Error(data?.error||'Не удалось активировать пробный период');
+  message.textContent='Пробный Premium активирован на 7 дней!';button.textContent='Premium активирован';await checkPremiumStatus();
+ }catch(error){console.error('Trial activation error:',error);message.textContent=error.message||'Ошибка активации. Попробуй позже.';button.disabled=false;button.textContent='Попробовать ещё раз';}
 }
 
-/* PREMIUM STATUS */
 async function checkPremiumStatus(){
-  const status=document.getElementById('premiumStatus');
-  const message=document.getElementById('premiumMessage');
-  const trialMessage=document.getElementById('trialMessage');
-  const button=document.getElementById('trialButton');
-
-  if(!tg||!tg.initData||!supabaseClient){
-    if(message)message.textContent='Открой приложение через Telegram для проверки Premium.';
-    return false;
+ const status=document.getElementById('premiumStatus'),message=document.getElementById('premiumMessage'),trialMessage=document.getElementById('trialMessage'),button=document.getElementById('trialButton');
+ if(!tg||!tg.initData||!supabaseClient){if(message)message.textContent='Открой приложение через Telegram для проверки Premium.';return false;}
+ try{
+  const {data,error}=await supabaseClient.functions.invoke('smart-handler',{body:{action:'status',initData:tg.initData}});
+  if(error)throw error;if(!data?.success)throw new Error('Не удалось получить статус');
+  if(data.active){
+   if(status)status.textContent='Статус: Premium активен';
+   if(message)message.textContent='Доступ действует до '+new Date(data.expires_at).toLocaleString('ru-RU');
+   if(button){button.disabled=true;button.textContent='Premium уже активен';}return true;
+  }else{
+   if(status)status.textContent='Статус: бесплатный аккаунт';
+   if(message)message.textContent='Активной подписки нет.';
+   if(data.trial_used){if(trialMessage)trialMessage.textContent='Ты уже использовал бесплатный период.';if(button){button.disabled=true;button.textContent='Пробный период использован';}}
+   else if(button){button.disabled=false;button.textContent='Активировать бесплатно →';}
+   return false;
   }
-  try{
-    const {data,error}=await supabaseClient.functions.invoke('smart-handler',{body:{action:'status',initData:tg.initData}});
-    if(error)throw error;
-    if(!data?.success)throw new Error('Не удалось получить статус');
-
-    if(data.active){
-      if(status)status.textContent='Статус: Premium активен';
-      if(message)message.textContent='Доступ действует до '+new Date(data.expires_at).toLocaleString('ru-RU');
-      if(button){button.disabled=true;button.textContent='Premium уже активен';}
-      return true;
-    }else{
-      if(status)status.textContent='Статус: бесплатный аккаунт';
-      if(message)message.textContent='Активной подписки нет.';
-      if(data.trial_used){
-        if(trialMessage)trialMessage.textContent='Ты уже использовал бесплатный период.';
-        if(button){button.disabled=true;button.textContent='Пробный период использован';}
-      }else if(button){
-        button.disabled=false;button.textContent='Активировать бесплатно →';
-      }
-      return false;
-    }
-  }catch(error){
-    console.error('Premium status error:',error);
-    if(message)message.textContent='Не удалось проверить статус Premium.';
-    return false;
-  }
+ }catch(error){console.error('Premium status error:',error);if(message)message.textContent='Не удалось проверить статус Premium.';return false;}
 }
 
-/* PREMIUM PAYMENT */
 async function buyPremium(plan){
-  const message=document.getElementById('premiumMessage');
-  const buttons=document.querySelectorAll('.premium-buy');
-  if(!premiumPlans[plan]){message.textContent='Неизвестный тариф.';return;}
-  if(!tg||!tg.initData){message.textContent='Открой EDU Academy через Telegram.';return;}
-  if(!supabaseClient){message.textContent='Нет подключения к серверу.';return;}
-  if(typeof tg.openInvoice!=='function'){message.textContent='Текущая версия Telegram не поддерживает открытие счёта.';return;}
-
-  buttons.forEach(button=>button.disabled=true);
-  message.textContent='Создаём счёт Telegram Stars...';
-  try{
-    const {data,error}=await supabaseClient.functions.invoke('telegram-payment',{
-      body:{action:'create_invoice',plan:plan,initData:tg.initData}
-    });
-    if(error)throw error;
-    if(!data?.success||!data?.invoice_link)throw new Error(data?.error||'Сервер не вернул ссылку на оплату.');
-    message.textContent='Открываем оплату Telegram Stars...';
-    tg.openInvoice(data.invoice_link,async(status)=>{
-      if(status==='paid'){
-        message.textContent='Оплата прошла! Проверяем активацию Premium...';
-        let activated=false;
-        for(let attempt=0;attempt<5;attempt++){
-          await new Promise(resolve=>setTimeout(resolve,2000));
-          activated=await checkPremiumStatus();
-          if(activated)break;
-        }
-        message.textContent=activated?'Premium успешно активирован!':'Оплата получена. Сервер обрабатывает активацию. Обнови статус чуть позже.';
-      }else if(status==='cancelled'){
-        message.textContent='Оплата отменена. Можешь попробовать снова.';
-      }else if(status==='failed'){
-        message.textContent='Платёж не прошёл. Попробуй ещё раз.';
-      }else{
-        message.textContent='Платёж обрабатывается. Проверим Premium чуть позже.';
-        setTimeout(checkPremiumStatus,3000);
-      }
-      buttons.forEach(button=>button.disabled=false);
-    });
-  }catch(error){
-    console.error('Payment error:',error);
-    message.textContent=error.message||'Ошибка создания платежа.';
-    buttons.forEach(button=>button.disabled=false);
-  }
+ const message=document.getElementById('premiumMessage'),buttons=document.querySelectorAll('.premium-buy');
+ if(!premiumPlans[plan]){message.textContent='Неизвестный тариф.';return;}
+ if(!tg||!tg.initData){message.textContent='Открой EDU Academy через Telegram.';return;}
+ if(!supabaseClient){message.textContent='Нет подключения к серверу.';return;}
+ if(typeof tg.openInvoice!=='function'){message.textContent='Текущая версия Telegram не поддерживает открытие счёта.';return;}
+ buttons.forEach(button=>button.disabled=true);message.textContent='Создаём счёт Telegram Stars...';
+ try{
+  const {data,error}=await supabaseClient.functions.invoke('telegram-payment',{body:{action:'create_invoice',plan:plan,initData:tg.initData}});
+  if(error)throw error;if(!data?.success||!data?.invoice_link)throw new Error(data?.error||'Сервер не вернул ссылку на оплату.');
+  message.textContent='Открываем оплату Telegram Stars...';
+  tg.openInvoice(data.invoice_link,async(status)=>{
+   if(status==='paid'){
+    message.textContent='Оплата прошла! Проверяем активацию Premium...';let activated=false;
+    for(let attempt=0;attempt<5;attempt++){await new Promise(resolve=>setTimeout(resolve,2000));activated=await checkPremiumStatus();if(activated)break;}
+    message.textContent=activated?'Premium успешно активирован!':'Оплата получена. Сервер обрабатывает активацию. Обнови статус чуть позже.';
+   }else if(status==='cancelled')message.textContent='Оплата отменена. Можешь попробовать снова.';
+   else if(status==='failed')message.textContent='Платёж не прошёл. Попробуй ещё раз.';
+   else{message.textContent='Платёж обрабатывается. Проверим Premium чуть позже.';setTimeout(checkPremiumStatus,3000);}
+   buttons.forEach(button=>button.disabled=false);
+  });
+ }catch(error){console.error('Payment error:',error);message.textContent=error.message||'Ошибка создания платежа.';buttons.forEach(button=>button.disabled=false);}
 }
 
-/* PREMIUM BUTTON EVENTS */
 document.addEventListener('click',function(event){
-  const button=event.target.closest('.premium-buy');
-  if(!button)return;
-  event.preventDefault();event.stopPropagation();
-  buyPremium(button.dataset.premiumPlan);
+ const button=event.target.closest('.premium-buy');if(!button)return;
+ event.preventDefault();event.stopPropagation();buyPremium(button.dataset.premiumPlan);
 },true);
 
-/* CANCEL MONTHLY SUBSCRIPTION */
 document.getElementById('cancelPremiumButton').addEventListener('click',async function(){
-  const button=this;
-  const message=document.getElementById('cancelPremiumMessage');
-  if(!tg||!tg.initData){message.textContent='Открой приложение через Telegram.';return;}
-  if(!supabaseClient){message.textContent='Нет подключения к серверу.';return;}
-  const confirmed=window.confirm('Отключить автопродление месячной подписки? Уже оплаченный Premium останется активным до конца периода.');
-  if(!confirmed)return;
-  button.disabled=true;button.textContent='Отменяем...';message.textContent='Отправляем запрос в Telegram...';
-  try{
-    const {data,error}=await supabaseClient.functions.invoke('telegram-cancel',{body:{initData:tg.initData}});
-    if(error)throw error;
-    if(!data?.success)throw new Error(data?.error||'Не удалось отменить автопродление.');
-    button.textContent='Автопродление отключено';
-    message.textContent='Premium действует до '+new Date(data.expires_at).toLocaleString('ru-RU')+'. Следующее списание отключено.';
-  }catch(error){
-    console.error('Cancellation error:',error);
-    button.disabled=false;button.textContent='Отменить автопродление';
-    message.textContent=error.message||'Ошибка отмены. Попробуй позже.';
-  }
+ const button=this,message=document.getElementById('cancelPremiumMessage');
+ if(!tg||!tg.initData){message.textContent='Открой приложение через Telegram.';return;}
+ if(!supabaseClient){message.textContent='Нет подключения к серверу.';return;}
+ const confirmed=window.confirm('Отключить автопродление месячной подписки? Уже оплаченный Premium останется активным до конца периода.');
+ if(!confirmed)return;
+ button.disabled=true;button.textContent='Отменяем...';message.textContent='Отправляем запрос в Telegram...';
+ try{
+  const {data,error}=await supabaseClient.functions.invoke('telegram-cancel',{body:{initData:tg.initData}});
+  if(error)throw error;if(!data?.success)throw new Error(data?.error||'Не удалось отменить автопродление.');
+  button.textContent='Автопродление отключено';message.textContent='Premium действует до '+new Date(data.expires_at).toLocaleString('ru-RU')+'. Следующее списание отключено.';
+ }catch(error){console.error('Cancellation error:',error);button.disabled=false;button.textContent='Отменить автопродление';message.textContent=error.message||'Ошибка отмены. Попробуй позже.';}
 });
 
-/* HELPERS */
 function escapeHTML(value){
-  return String(value??'').replace(/[&<>"']/g,char=>({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  })[char]);
+ return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 }
 
-/* START */
 async function initApp(){
-  updateStreak();
-  updateProfile();
-  renderStats();
-  renderLanguageCourses();
-  await loadCourses();
-  await checkPremiumStatus();
+ updateStreak();updateProfile();renderStats();renderLanguageCourses();await loadCourses();await checkPremiumStatus();
 }
 initApp();
 </script>
