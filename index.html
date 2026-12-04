@@ -302,6 +302,8 @@ button:active{filter:brightness(1.12)}
 
 <section id="languageLesson" class="page"><button class="back" onclick="openLanguageLevel(currentLanguage,currentLanguageLevel)">← К программе уровня</button><div id="languageLessonContent"></div></section>
 
+<section id="review" class="page"><div class="eyebrow">ЛИЧНАЯ ПРАКТИКА</div><h1>Повторение</h1><p>Возвращайся к словам, которые уже изучал. Повторение помогает закрепить их в памяти.</p><div class="card"><div class="cardrow"><strong>Английский A1</strong><span class="tag" id="reviewDueCount">0 карточек</span></div><p class="muted">Карточки из открытых тем и пройденных этапов.</p></div><div id="eduReviewTabContent"></div></section>
+
 <section id="profile" class="page profile-page">
 <div class="eyebrow">ПРОФИЛЬ</div><h1>Мой профиль</h1>
 <div class="profile-premium"><div><strong>EDU Premium</strong><p class="muted" id="premiumStatus">Статус: бесплатный аккаунт</p></div><button class="secondary" onclick="showPage('premium')">Тарифы</button></div>
@@ -329,6 +331,7 @@ button:active{filter:brightness(1.12)}
 <nav class="nav"><div class="navinner">
 <button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>Главная</button>
 <button data-page="learn" onclick="showPage('learn')"><b>▦</b>Учёба</button>
+<button data-page="review" onclick="showPage('review')"><b>↻</b>Повторение</button>
 <button data-page="ai" onclick="showPage('ai')"><b>✧</b>EDU AI</button>
 <button data-page="profile" onclick="showPage('profile')"><b>◉</b>Профиль</button>
 </div></nav>
@@ -394,6 +397,17 @@ function showPage(page){
  document.querySelectorAll('.nav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.page===navPage));
  window.scrollTo({top:0,behavior:'smooth'});renderStats();
  if(page==='premium')checkPremiumStatus();
+ if(page==='review')openReviewTab();
+}
+
+function openReviewTab(){
+ const container=document.getElementById('eduReviewTabContent');
+ const due=document.getElementById('reviewDueCount');
+ if(!container)return;
+ const api=window.EDU?.reviewPractice;
+ if(!api?.open){container.innerHTML='<div class="notice">Модуль повторения загружается. Закрой и снова открой приложение.</div>';return;}
+ if(due)due.textContent=(api.dueCount?.()||0)+' к повторению';
+ api.open(container,'A1',()=>showPage('home'));
 }
 
 function updateStreak(){

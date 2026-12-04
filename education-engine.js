@@ -4318,10 +4318,10 @@ EDU.getCurriculum = getCurriculum;
   }
 
   function install() {
+    // Register the lesson launcher independently from optional gamification setup.
+    EDU.onOpenStage = openEngineStage;
     if (!EDU.gamification || window.__eduLegacyBridgeInstalled) return;
     window.__eduLegacyBridgeInstalled = true;
-
-    EDU.onOpenStage = openEngineStage;
     if (typeof window.openLanguageLevel === 'function' && !window.__eduLanguageLevelWrapped) {
       const originalOpenLanguageLevel = window.openLanguageLevel;
       window.openLanguageLevel = function () {
@@ -4413,8 +4413,12 @@ EDU.getCurriculum = getCurriculum;
     return read().filter(card => Number(card.dueAt) <= now).sort((a,b) => a.dueAt - b.dueAt);
   }
   function dueCount() { return dueCards().length; }
-  function open(container, level) {
+  function open(container, level, onBack) {
     if (!container) return;
+    const backToCaller = () => {
+      if (typeof onBack === 'function') onBack();
+      else EDU.courseUI.renderOverview(container, level);
+    };
     if (String(level).toUpperCase() !== 'A1') {
       container.innerHTML = '<p>Повторение пока доступно для английского A1.</p>';
       return;
@@ -4427,7 +4431,7 @@ EDU.getCurriculum = getCurriculum;
       if (!card) {
         const remaining = read().filter(item => item.dueAt > Date.now()).length;
         container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-review-back>← К маршруту</button><div class="edu-review-empty"><div class="edu-review-star">✦</div><h2>' + (queue.length ? 'Отличная работа!' : 'Пока нечего повторять') + '</h2><p>' + (queue.length ? 'Карточки на сегодня закончились. Следующий повтор появится по расписанию.' : 'Сначала пройди этап «Изучение» — новые слова появятся здесь.') + '</p><small>Карточек ожидают следующего повтора: ' + remaining + '</small></div></section>';
-        container.querySelector('[data-review-back]')?.addEventListener('click', () => EDU.courseUI.renderOverview(container, level));
+        container.querySelector('[data-review-back]')?.addEventListener('click', backToCaller);
         return;
       }
       container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-review-back>← К маршруту</button><div class="edu-review-top"><span>ПОВТОРЕНИЕ СЛОВ</span><b>' + (index + 1) + ' / ' + queue.length + '</b></div><div class="edu-review-meter"><i style="width:' + (index / queue.length * 100) + '%"></i></div><article class="edu-review-card"><small>ПЕРЕВЕДИ НА АНГЛИЙСКИЙ</small><h2>' + escape(card.prompt) + '</h2>' + (revealed ? '<div class="edu-review-answer">' + escape(card.answer) + '</div>' : '<button type="button" class="edu-review-reveal" data-review-reveal>Показать ответ</button>') + '</article>' + (revealed ? '<div class="edu-review-ratings"><button data-grade="again"><b>Снова</b><small>10 минут</small></button><button data-grade="good"><b>Знаю</b><small>По графику</small></button><button data-grade="easy"><b>Легко</b><small>Дольше</small></button></div>' : '') + '</section>';
