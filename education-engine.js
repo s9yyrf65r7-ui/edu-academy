@@ -3988,6 +3988,8 @@ EDU.getCurriculum = getCurriculum;
   function applyServerLearningStats(data) {
     if (!data) return;
     const profile = data.profile || data;
+    const hasServerProgress = Number(profile.xp || 0) > 0 || (Array.isArray(data.attempts) && data.attempts.length > 0);
+    if (data.attempts && !hasServerProgress) return;
     if (profile.xp != null) localStorage.setItem('edu_xp', String(Number(profile.xp) || 0));
     if (profile.current_streak != null) localStorage.setItem('edu_streak', String(Number(profile.current_streak) || 0));
     if (profile.last_activity_date) localStorage.setItem('edu_last_visit', String(profile.last_activity_date));
@@ -4048,7 +4050,6 @@ EDU.getCurriculum = getCurriculum;
     });
     if (error) return { success: false, error: error.message || 'Не удалось сохранить результат на сервере.' };
     if (!data?.success) return { success: false, error: data?.error || 'Сервер не подтвердил результат.' };
-    applyServerLearningStats({ profile: { xp: data.total_xp, current_streak: data.current_streak } });
     return data;
   }
 
