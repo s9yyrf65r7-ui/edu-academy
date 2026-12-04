@@ -37,12 +37,16 @@ const expectedCourses = [
   { language: 'en', level: 'C2', units: 6, exercises: 8, minWords: 10 },
   { language: 'de', level: 'A1', units: 8, exercises: 8, minWords: 10 },
   { language: 'de', level: 'A2', units: 6, exercises: 8, minWords: 10 },
+  { language: 'de', level: 'B1', units: 5, exercises: 8, minWords: 10 },
   { language: 'es', level: 'A1', units: 8, exercises: 8, minWords: 10 },
   { language: 'es', level: 'A2', units: 6, exercises: 8, minWords: 10 },
+  { language: 'es', level: 'B1', units: 5, exercises: 8, minWords: 10 },
   { language: 'fr', level: 'A1', units: 8, exercises: 8, minWords: 10 },
   { language: 'fr', level: 'A2', units: 6, exercises: 8, minWords: 10 },
+  { language: 'fr', level: 'B1', units: 5, exercises: 8, minWords: 10 },
   { language: 'zh', level: 'HSK 1', units: 8, exercises: 8, minWords: 10 },
-  { language: 'zh', level: 'HSK 2', units: 6, exercises: 8, minWords: 10 }
+  { language: 'zh', level: 'HSK 2', units: 6, exercises: 8, minWords: 10 },
+  { language: 'zh', level: 'HSK 3', units: 5, exercises: 8, minWords: 10 }
 ];
 
 for (const expected of expectedCourses) {
