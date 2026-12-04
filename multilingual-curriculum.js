@@ -837,7 +837,7 @@
         fill('Antes ___ vivir en un pueblo. (я обычно)','solía','Solía + infinitivo описывает прошлую привычку.','Нужно сказать «раньше обычно».','Используй solía перед vivir.'),
         translate('Переведите: Раньше я часто ездил к бабушке.','Antes iba a menudo a casa de mi abuela.',['Antes iba a menudo a casa de mi abuela.'],'Imperfecto для повторяющейся привычки.','Начни с Antes iba a menudo.','Заверши a casa de mi abuela.'),
         order('Составьте: Когда я был ребёнком, я жил в Севилье.','Cuando era niño, vivía en Sevilla.',['Cuando','era','niño','vivía','en','Sevilla'],'Imperfecto описывает возраст и место проживания в прошлом.','Начни с Cuando era niño.','Затем vivía en Sevilla.'),
-        speak('Скажи: «Раньше мы каждый verano?','Antes viajábamos cada verano.',['Antes viajábamos cada verano.'],'Imperfecto от viajar для nosotros — viajábamos.','Используй Antes и imperfecto.','Заверши cada verano.')
+        speak('Скажи: «Раньше мы каждое лето путешествовали.','Antes viajábamos cada verano.',['Antes viajábamos cada verano.'],'Imperfecto от viajar для nosotros — viajábamos.','Используй Antes и imperfecto.','Заверши cada verano.')
       ]}
     ],
     fr: [
