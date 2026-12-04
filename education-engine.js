@@ -2357,13 +2357,21 @@ EDU.getCurriculum = getCurriculum;
     }));
   }
 
-  function importLegacyState(legacyXP, legacyLessons) {
+  function importLegacyState(legacyXP, legacyLessons, legacyIds = []) {
     const state = getState();
     if (state.legacyImported) return { success: true, alreadyImported: true };
     const xpValue = Math.max(0, Math.floor(Number(legacyXP) || 0));
     const lessonValue = Math.max(0, Math.floor(Number(legacyLessons) || 0));
     state.xp = Math.max(state.xp || 0, xpValue);
     state.totalLessons = Math.max(state.totalLessons || 0, lessonValue);
+    if (!state.awarded || typeof state.awarded !== 'object') state.awarded = {};
+    (Array.isArray(legacyIds) ? legacyIds : []).forEach(rawId => {
+      const id = String(rawId || '');
+      if (!id) return;
+      const normalized = id.startsWith('language_') ? id : 'course_' + id;
+      state.awarded['lesson:' + normalized] = state.awarded['lesson:' + normalized] || Date.now();
+      state.awarded['lesson-xp:' + normalized] = state.awarded['lesson-xp:' + normalized] || Date.now();
+    });
     state.level = calculateLevel(state.xp).level;
     state.legacyImported = true;
     write(GAME_KEY, state);
@@ -3776,12 +3784,12 @@ EDU.getCurriculum = getCurriculum;
     return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
   }
 
-  function readLegacyLessons() {
+  function readLegacyCompleted() {
     try {
       const value = JSON.parse(localStorage.getItem(STORAGE.completed) || '[]');
-      return Array.isArray(value) ? value.length : 0;
+      return Array.isArray(value) ? value.map(String) : [];
     } catch (_) {
-      return 0;
+      return [];
     }
   }
 
@@ -3827,7 +3835,8 @@ EDU.getCurriculum = getCurriculum;
     if (!EDU.gamification || window.__eduLegacyBridgeInstalled) return;
     window.__eduLegacyBridgeInstalled = true;
 
-    EDU.gamification.importLegacyState(readLegacyXP(), readLegacyLessons());
+    const legacyCompleted = readLegacyCompleted();
+    EDU.gamification.importLegacyState(readLegacyXP(), legacyCompleted.length, legacyCompleted);
 
     if (typeof window.completeLesson === 'function') {
       const originalCompleteLesson = window.completeLesson;
