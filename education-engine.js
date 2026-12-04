@@ -1845,6 +1845,11 @@ EDU.getCurriculum = getCurriculum;
               <span><strong>Аудирование</strong><small>Слушай и выбирай услышанное</small></span>
               <b>▶</b>
             </button>
+            <button class="edu-review-entry edu-vocab-entry" type="button" data-open-vocabulary>
+              <span class="edu-review-entry-icon">Aa</span>
+              <span><strong>Мой словарь</strong><small>Все слова по темам курса</small></span>
+              <b>⌕</b>
+            </button>
           </div>
         </header>
         <div class="edu-unit-list">${unitsHTML}</div>
@@ -1860,6 +1865,9 @@ EDU.getCurriculum = getCurriculum;
     }
     container.querySelector('[data-open-listening]')?.addEventListener('click', () => {
       EDU.listeningPractice?.open(container, level);
+    });
+    container.querySelector('[data-open-vocabulary]')?.addEventListener('click', () => {
+      EDU.vocabularyLibrary?.open(container, level);
     });
 
     container.querySelectorAll('[data-stage]').forEach(button => {
@@ -4546,4 +4554,56 @@ EDU.getCurriculum = getCurriculum;
     draw();
   }
   EDU.listeningPractice = { open };
+})();
+
+
+/* EDU ACADEMY — searchable vocabulary library */
+(function () {
+  'use strict';
+  const EDU = window.EDU = window.EDU || {};
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  function parse(value) {
+    const parts = String(value || '').split(/\s+[—–-]\s+/);
+    if (parts.length < 2) return null;
+    const english = parts.shift().trim(), russian = parts.join(' — ').trim();
+    return english && russian ? {english,russian} : null;
+  }
+  function open(container, level) {
+    if (!container) return;
+    if (String(level).toUpperCase() !== 'A1' || !EDU.authoredCurriculum?.getLesson) {
+      container.innerHTML = '<p>Словарь пока доступен для английского A1.</p>';
+      return;
+    }
+    const overview = EDU.learningProgress?.getFullCourseOverview(level);
+    const units = (overview?.units || []).filter(unit => unit.unlocked).map(unit => {
+      const lesson = EDU.authoredCurriculum.getLesson('en','A1',unit.unitIndex);
+      return {index:unit.unitIndex,title:unit.title,words:(lesson?.vocab || []).map(parse).filter(Boolean)};
+    }).filter(unit => unit.words.length);
+    const all = units.flatMap(unit => unit.words.map(word => ({...word,unitIndex:unit.index,unitTitle:unit.title})));
+    function draw(query='') {
+      const q = query.trim().toLowerCase();
+      const matches = all.filter(word => !q || (word.english+' '+word.russian+' '+word.unitTitle).toLowerCase().includes(q));
+      container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-vocab-back>← К маршруту</button><div class="edu-review-top"><span>МОЙ СЛОВАРЬ · ENGLISH A1</span><b>'+all.length+' слов</b></div><input class="edu-answer-input edu-vocab-search" type="search" placeholder="Найти слово или перевод…" value="'+escape(query)+'"><div class="edu-vocab-list">'+(matches.length?matches.map((word,i)=>'<article class="edu-vocab-row"><div><strong>'+escape(word.english)+'</strong><span>'+escape(word.russian)+'</span><small>'+escape(word.unitTitle)+'</small></div><button type="button" data-vocab-speak="'+i+'" aria-label="Прослушать">♫</button></article>').join(''):'<p class="edu-vocab-empty">Ничего не найдено. Попробуй другое слово.</p>')+'</div><button type="button" class="edu-review-reveal edu-vocab-add" data-vocab-add>Добавить лексику открытых тем в повторение</button></section>';
+      container.querySelector('[data-vocab-back]')?.addEventListener('click',()=>EDU.courseUI.renderOverview(container,level));
+      const search=container.querySelector('.edu-vocab-search');
+      search?.addEventListener('input',()=>{const value=search.value;const cursor=value.length;draw(value);const next=container.querySelector('.edu-vocab-search');next?.focus();next?.setSelectionRange(cursor,cursor);});
+      container.querySelectorAll('[data-vocab-speak]').forEach(button=>button.addEventListener('click',()=>{
+        const word=matches[Number(button.dataset.vocabSpeak)];
+        if(!word||!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance)return;
+        window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(word.english);utterance.lang='en-US';utterance.rate=.88;window.speechSynthesis.speak(utterance);
+      }));
+      container.querySelector('[data-vocab-add]')?.addEventListener('click',()=>{
+        units.forEach(unit=>EDU.reviewPractice?.seed(unit.index, EDU.authoredCurriculum.getLesson('en','A1',unit.index)?.vocab||[]));
+        const button=container.querySelector('[data-vocab-add]');
+        if(button){button.textContent='Лексика добавлена в повторение';button.disabled=true;}
+      });
+    }
+    if(!document.getElementById('edu-vocabulary-styles')){
+      const style=document.createElement('style');style.id='edu-vocabulary-styles';
+      style.textContent='.edu-vocab-entry .edu-review-entry-icon{background:linear-gradient(145deg,#d9bd82,#9a7540);box-shadow:0 3px 0 #74552e;color:#fff}.edu-vocab-search{margin:12px 0 14px}.edu-vocab-list{display:grid;gap:8px;max-height:55vh;overflow:auto}.edu-vocab-row{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(255,255,255,.045)}.edu-vocab-row>div{display:grid;gap:3px;flex:1;min-width:0}.edu-vocab-row strong{font-size:15px}.edu-vocab-row span{font-size:13px;opacity:.85}.edu-vocab-row small{font-size:10px;opacity:.55}.edu-vocab-row button{width:38px;height:38px;border:0;border-radius:12px;background:rgba(120,184,136,.16);color:inherit;font-size:20px}.edu-vocab-empty{padding:24px;text-align:center;opacity:.65}.edu-vocab-add{width:100%;margin-top:14px}';
+      document.head.appendChild(style);
+    }
+    draw();
+  }
+  EDU.vocabularyLibrary={open};
 })();
