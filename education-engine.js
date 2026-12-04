@@ -3833,6 +3833,42 @@ EDU.getCurriculum = getCurriculum;
     syncLegacyDisplay();
   }
 
+  function renderProgressHub() {
+    const root = document.getElementById('eduProgressHub');
+    if (!root || !EDU.gamification) return;
+    const stats = EDU.gamification.getStats();
+    const goal = EDU.gamification.getDailyGoal();
+    const tasks = EDU.gamification.getTaskProgress();
+    const calendar = EDU.gamification.getActivityCalendar(28);
+    const achievements = EDU.achievements ? EDU.achievements.getAchievements() : [];
+    const safe = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    root.innerHTML =
+      '<h2>Цель на сегодня</h2><div class="card"><div class="cardrow"><strong>' + goal.earned + ' / ' + goal.goal + ' XP</strong><strong>' + goal.percent + '%</strong></div><div class="progress"><i style="width:' + goal.percent + '%"></i></div></div>' +
+      '<h2>Ежедневные задания</h2>' + tasks.map(task =>
+        '<div class="card"><div class="cardrow"><strong>' + safe(task.title) + '</strong><span class="tag">' + task.progress + '/' + task.target + '</span></div><p class="muted">' + safe(task.description) + '</p>' +
+        '<div class="progress"><i style="width:' + Math.round(task.progress / task.target * 100) + '%"></i></div>' +
+        (task.completed && !task.claimed ? '<button class="secondary" onclick="EDU.claimDailyTask(\'' + safe(task.id) + '\')">Забрать ' + task.reward + ' XP</button>' : (task.claimed ? '<span class="muted">Награда получена</span>' : '')) + '</div>'
+      ).join('') +
+      '<h2>Активность за 28 дней</h2><div class="card" style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px">' +
+      calendar.map(day => '<div title="' + day.date + ': ' + day.count + '" style="height:25px;border-radius:5px;background:' + (day.active ? '#58cc02' : '#354452') + ';opacity:' + (day.active ? '1' : '.55') + '"></div>').join('') +
+      '</div><p class="muted">Текущая серия: ' + stats.streak + ' дней · Рекорд: ' + stats.bestStreak + ' дней</p>' +
+      '<h2>Коллекция достижений</h2>' + achievements.map(item =>
+        '<div class="card"><div class="cardrow"><strong>' + safe(item.title || item.name || item.id) + '</strong><span class="tag">' + (item.unlocked ? 'Получено' : item.percent + '%') + '</span></div>' +
+        '<p class="muted">' + safe(item.description || '') + '</p><div class="progress"><i style="width:' + item.percent + '%"></i></div></div>'
+      ).join('');
+  }
+
+  window.EDU = EDU;
+  EDU.claimDailyTask = function (id) {
+    const result = EDU.gamification.claimTask(id);
+    if (result && result.success) {
+      syncLegacyDisplay();
+      renderProgressHub();
+    } else {
+      window.alert(result && result.error ? result.error : 'Не удалось получить награду.');
+    }
+  };
+
   function install() {
     if (!EDU.gamification || window.__eduLegacyBridgeInstalled) return;
     window.__eduLegacyBridgeInstalled = true;
@@ -3872,6 +3908,7 @@ EDU.getCurriculum = getCurriculum;
 
     syncLegacyDisplay();
     if (EDU.quests && EDU.quests.refresh) EDU.quests.refresh();
+    renderProgressHub();
   }
 
   if (document.readyState === 'loading') {
