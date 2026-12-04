@@ -260,6 +260,18 @@ button:active{filter:brightness(1.12)}
 .language-course-summary{margin:16px 0;padding:14px}
 .language-course-facts{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
 .language-course-facts span{font-size:10px;padding:6px 9px;border-radius:8px;background:#ffffff0b;border:1px solid #ffffff16;color:var(--muted)}
+
+/* Compact practice shortcuts below the learning route */
+.edu-practice-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 8px}
+.edu-practice-shortcuts .edu-review-entry{min-width:0;min-height:84px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:7px;padding:10px 9px;border:1px solid #40558a;border-radius:14px;background:linear-gradient(145deg,#25365e,#192746);color:#eef1ff;text-align:left;box-shadow:inset 0 1px #ffffff18,0 4px 0 #111b35}
+.edu-practice-shortcuts .edu-review-entry-icon{font-size:18px;line-height:1;color:#b9adff}
+.edu-practice-shortcuts .edu-review-entry span:nth-child(2){min-width:0}
+.edu-practice-shortcuts .edu-review-entry strong{display:block;font-size:11px;line-height:1.2;overflow-wrap:anywhere}
+.edu-practice-shortcuts .edu-review-entry small{display:none}
+.edu-practice-shortcuts .edu-review-entry>b{font-size:10px;color:#aab8dc;align-self:flex-end}
+.edu-practice-shortcuts .edu-review-entry:disabled{opacity:.48;filter:saturate(.55)}
+.edu-practice-lock-note{margin:5px 2px 0;font-size:11px;color:#aab8dc;line-height:1.4}
+@media(max-width:360px){.edu-practice-shortcuts{gap:6px}.edu-practice-shortcuts .edu-review-entry{padding:9px 7px}.edu-practice-shortcuts .edu-review-entry strong{font-size:10px}}
 </style>
 </head>
 <body>
@@ -331,7 +343,6 @@ button:active{filter:brightness(1.12)}
 <nav class="nav"><div class="navinner">
 <button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>Главная</button>
 <button data-page="learn" onclick="showPage('learn')"><b>▦</b>Учёба</button>
-<button data-page="review" onclick="showPage('review')"><b>↻</b>Повторение</button>
 <button data-page="ai" onclick="showPage('ai')"><b>✧</b>EDU AI</button>
 <button data-page="profile" onclick="showPage('profile')"><b>◉</b>Профиль</button>
 </div></nav>
