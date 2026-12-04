@@ -3801,8 +3801,10 @@ EDU.getCurriculum = getCurriculum;
     if (!stats) return;
     try {
       if (typeof xp !== 'undefined') xp = stats.xp;
+      if (typeof streak !== 'undefined') streak = stats.streak;
     } catch (_) {}
     localStorage.setItem(STORAGE.xp, String(stats.xp));
+    localStorage.setItem('edu_streak', String(stats.streak));
     if (typeof renderStats === 'function') renderStats();
     if (EDU.achievements && EDU.achievements.updateMetrics) {
       EDU.achievements.updateMetrics({
