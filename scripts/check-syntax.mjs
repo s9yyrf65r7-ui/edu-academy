@@ -30,10 +30,10 @@ if (!authored) throw new Error('Authored curriculum did not initialize');
 
 const expectedCourses = [
   { language: 'en', level: 'A1', units: 13, exercises: 8, minWords: 10 },
-  { language: 'de', level: 'A1', units: 8, exercises: 6, minWords: 10 },
-  { language: 'es', level: 'A1', units: 8, exercises: 6, minWords: 10 },
-  { language: 'fr', level: 'A1', units: 8, exercises: 6, minWords: 10 },
-  { language: 'zh', level: 'HSK 1', units: 8, exercises: 6, minWords: 10 }
+  { language: 'de', level: 'A1', units: 8, exercises: 8, minWords: 10 },
+  { language: 'es', level: 'A1', units: 8, exercises: 8, minWords: 10 },
+  { language: 'fr', level: 'A1', units: 8, exercises: 8, minWords: 10 },
+  { language: 'zh', level: 'HSK 1', units: 8, exercises: 8, minWords: 10 }
 ];
 
 for (const expected of expectedCourses) {
