@@ -365,7 +365,8 @@
     'A: What’s the matter? — Что случилось?\nB: I have a headache and I feel tired. — У меня болит голова, и я устал.\nA: You should get some rest. — Тебе стоит отдохнуть.\nB: Thank you. — Спасибо.',
     'A: What did you do yesterday? — Что ты делал вчера?\nB: I visited my friend and watched a film. — Я навестил друга и посмотрел фильм.\nA: Did you enjoy it? — Тебе понравилось?\nB: Yes, it was great. — Да, было здорово.',
     'A: What are you going to do tomorrow? — Что ты собираешься делать завтра?\nB: I’m going to visit my family. — Я собираюсь навестить семью.\nA: Are you going by train? — Ты поедешь на поезде?\nB: Yes, I am. — Да.',
-    'A: Can you tell me about your day? — Можешь рассказать о своём дне?\nB: First, I went to work. Then I met a friend. — Сначала я пошёл на работу. Затем встретил друга.\nA: That sounds nice! — Звучит здорово!\nB: It was a good day. — Это был хороший день.'
+    'A: Can you tell me about your day? — Можешь рассказать о своём дне?\nB: First, I went to work. Then I met a friend. — Сначала я пошёл на работу. Затем встретил друга.\nA: That sounds nice! — Звучит здорово!\nB: It was a good day. — Это был хороший день.',
+    'A: What did you learn this week? — Чему ты научился на этой неделе?\nB: I learned new words and practised speaking. — Я выучил новые слова и практиковал разговорную речь.\nA: Can you understand more now? — Ты теперь больше понимаешь?\nB: Yes, I can! — Да!'
   ];
   const englishReadings = [
     'My name is Alex. I am twenty-two years old. I live in Moscow and I study English. I want to travel and meet new people.',
@@ -379,7 +380,8 @@
     'Tom does not feel well today. He has a headache and a sore throat. He drinks water and rests at home.',
     'Yesterday, Anna went to the city centre. She met her friend, bought a book and had lunch in a café. They came home at six.',
     'Next weekend, Alex is going to visit his parents. He is going to travel by train and stay for two days.',
-    'My day was busy but good. First, I got up early. Then I went to work. After that, I met a friend. Finally, I came home and read a book.'
+    'My day was busy but good. First, I got up early. Then I went to work. After that, I met a friend. Finally, I came home and read a book.',
+    'This week I studied English every day. I learned new words, practised speaking and read short stories. I can understand more now.'
   ];
   english.forEach((unit,index)=>{
     if(!unit) return;
