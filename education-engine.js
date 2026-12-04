@@ -303,3 +303,365 @@ EDU.lessonKey = lessonKey;
 EDU.getCurriculum = getCurriculum;
 
 })();
+(function () {
+  'use strict';
+
+  const EDU = window.EDU = window.EDU || {};
+
+  const REVIEW_KEY = 'edu_spaced_review_v2';
+
+  function normalize(value) {
+    return String(value ?? '')
+      .toLowerCase()
+      .trim()
+      .replace(/[’‘]/g, "'")
+      .replace(/[.,!?;:()[\]"]/g, '')
+      .replace(/\s+/g, ' ');
+  }
+
+  function shuffle(items) {
+    const result = [...items];
+
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+
+    return result;
+  }
+
+  function readReview() {
+    try {
+      return JSON.parse(localStorage.getItem(REVIEW_KEY) || '[]');
+    } catch {
+      return [];
+    }
+  }
+
+  function saveReview(items) {
+    localStorage.setItem(REVIEW_KEY, JSON.stringify(items));
+  }
+
+  function addToReview(question, answer, explanation) {
+    const items = readReview();
+    const id = question.id || normalize(question.prompt || answer);
+
+    const existing = items.find(item => item.id === id);
+
+    if (existing) {
+      existing.interval = 1;
+      existing.due = Date.now() + 10 * 60 * 1000;
+      existing.mistakes = (existing.mistakes || 0) + 1;
+    } else {
+      items.push({
+        id,
+        question,
+        answer,
+        explanation: explanation || '',
+        interval: 1,
+        mistakes: 1,
+        due: Date.now() + 10 * 60 * 1000
+      });
+    }
+
+    saveReview(items);
+  }
+
+  function getReviewQueue(limit = 10) {
+    const now = Date.now();
+
+    return readReview()
+      .filter(item => item.due <= now)
+      .sort((a, b) => a.due - b.due)
+      .slice(0, limit);
+  }
+
+  function updateReview(id, correct) {
+    const items = readReview();
+    const item = items.find(entry => entry.id === id);
+
+    if (!item) return;
+
+    if (correct) {
+      item.interval = Math.min((item.interval || 1) * 2, 30);
+      item.due = Date.now() + item.interval * 24 * 60 * 60 * 1000;
+      item.mistakes = Math.max(0, (item.mistakes || 0) - 1);
+    } else {
+      item.interval = 1;
+      item.due = Date.now() + 10 * 60 * 1000;
+      item.mistakes = (item.mistakes || 0) + 1;
+    }
+
+    saveReview(items);
+  }
+
+  function checkExercise(exercise, response) {
+    const type = exercise.type;
+    let correct = false;
+    let expected = exercise.answer;
+
+    if (type === 'choice' || type === 'listening') {
+      correct = normalize(response) === normalize(exercise.answer);
+    }
+
+    if (type === 'translate' || type === 'fill' || type === 'writing') {
+      const answers = Array.isArray(exercise.accept)
+        ? exercise.accept
+        : [exercise.answer];
+
+      correct = answers.some(answer =>
+        normalize(response) === normalize(answer)
+      );
+
+      expected = answers[0];
+    }
+
+    if (type === 'word_order') {
+      const actual = Array.isArray(response)
+        ? response.join(' ')
+        : response;
+
+      correct = normalize(actual) === normalize(exercise.answer);
+    }
+
+    if (type === 'matching') {
+      const expectedPairs = exercise.pairs || [];
+      const actualPairs = response || {};
+
+      correct = expectedPairs.length > 0 &&
+        expectedPairs.every(pair =>
+          normalize(actualPairs[pair.left]) === normalize(pair.right)
+        );
+    }
+
+    if (type === 'speaking') {
+      const accepted = exercise.accept || [exercise.answer];
+
+      correct = accepted.some(answer =>
+        normalize(response) === normalize(answer)
+      );
+    }
+
+    return {
+      correct,
+      expected,
+      explanation: exercise.explanation || '',
+      translation: exercise.translation || '',
+      hint: exercise.hint || ''
+    };
+  }
+
+  function createSession(lesson) {
+    if (!lesson || !Array.isArray(lesson.exercises)) {
+      throw new Error('Урок должен содержать массив exercises.');
+    }
+
+    const exercises = lesson.exercises.map((exercise, index) => ({
+      ...exercise,
+      id: exercise.id || `${lesson.id || 'lesson'}_${index + 1}`
+    }));
+
+    let currentIndex = 0;
+    let correctCount = 0;
+    let mistakeCount = 0;
+    let finished = false;
+    let answered = false;
+
+    function current() {
+      return exercises[currentIndex] || null;
+    }
+
+    function progress() {
+      return {
+        current: Math.min(currentIndex + 1, exercises.length),
+        total: exercises.length,
+        percent: exercises.length
+          ? Math.round((currentIndex / exercises.length) * 100)
+          : 100
+      };
+    }
+
+    function submit(response) {
+      if (finished || answered) {
+        return { error: 'На это задание уже ответили.' };
+      }
+
+      const exercise = current();
+
+      if (!exercise) {
+        return { error: 'В уроке больше нет заданий.' };
+      }
+
+      const result = checkExercise(exercise, response);
+      answered = true;
+
+      if (result.correct) {
+        correctCount++;
+
+        if (typeof EDU.addXP === 'function') {
+          EDU.addXP(exercise.xp || 5);
+        }
+      } else {
+        mistakeCount++;
+
+        addToReview(
+          exercise,
+          result.expected,
+          result.explanation
+        );
+      }
+
+      return {
+        ...result,
+        progress: progress(),
+        correctCount,
+        mistakeCount
+      };
+    }
+
+    function next() {
+      if (!answered) {
+        return { error: 'Сначала ответьте на задание.' };
+      }
+
+      currentIndex++;
+      answered = false;
+
+      if (currentIndex >= exercises.length) {
+        finished = true;
+
+        const percent = exercises.length
+          ? Math.round((correctCount / exercises.length) * 100)
+          : 0;
+
+        return {
+          finished: true,
+          correctCount,
+          mistakeCount,
+          total: exercises.length,
+          percent,
+          passed: percent >= (lesson.passPercent || 70)
+        };
+      }
+
+      return {
+        finished: false,
+        exercise: current(),
+        progress: progress()
+      };
+    }
+
+    return {
+      lesson,
+      current,
+      submit,
+      next,
+      progress,
+      get finished() {
+        return finished;
+      }
+    };
+  }
+
+  function speak(text, lang = 'en-US') {
+    if (!('speechSynthesis' in window)) {
+      return false;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = lang;
+    utterance.rate = 0.9;
+
+    window.speechSynthesis.speak(utterance);
+    return true;
+  }
+
+  function recognizeSpeech(lang = 'en-US') {
+    const SpeechRecognition =
+      window.SpeechRecognition ||
+      window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      return Promise.reject(
+        new Error('Распознавание речи не поддерживается этим браузером.')
+      );
+    }
+
+    return new Promise((resolve, reject) => {
+      const recognition = new SpeechRecognition();
+
+      recognition.lang = lang;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 3;
+
+      recognition.onresult = event => {
+        const alternatives = [];
+
+        for (const result of event.results[0]) {
+          alternatives.push(result.transcript);
+        }
+
+        resolve(alternatives);
+      };
+
+      recognition.onerror = event => {
+        reject(new Error(event.error || 'Ошибка распознавания речи.'));
+      };
+
+      recognition.start();
+    });
+  }
+
+  function buildChoiceExercise(data) {
+    return {
+      type: 'choice',
+      prompt: data.prompt,
+      options: shuffle(data.options || []),
+      answer: data.answer,
+      explanation: data.explanation || '',
+      hint: data.hint || '',
+      xp: data.xp || 5
+    };
+  }
+
+  function buildWordOrderExercise(data) {
+    return {
+      type: 'word_order',
+      prompt: data.prompt,
+      words: shuffle(data.words || []),
+      answer: data.answer,
+      translation: data.translation || '',
+      explanation: data.explanation || '',
+      xp: data.xp || 5
+    };
+  }
+
+  function buildFillExercise(data) {
+    return {
+      type: 'fill',
+      prompt: data.prompt,
+      answer: data.answer,
+      accept: data.accept || [data.answer],
+      explanation: data.explanation || '',
+      hint: data.hint || '',
+      xp: data.xp || 5
+    };
+  }
+
+  EDU.lessonEngine = {
+    createSession,
+    checkExercise,
+    buildChoiceExercise,
+    buildWordOrderExercise,
+    buildFillExercise,
+    addToReview,
+    getReviewQueue,
+    updateReview,
+    speak,
+    recognizeSpeech,
+    normalize
+  };
+
+})();
