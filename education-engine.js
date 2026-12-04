@@ -3903,7 +3903,7 @@ EDU.getCurriculum = getCurriculum;
     const calendarRoot = document.getElementById('homeActivityCalendar');
     if (!calendarRoot || !EDU.gamification) return;
     const stats = EDU.gamification.getStats();
-    const calendar = EDU.gamification.getActivityCalendar(28) || [];
+    const calendar = EDU.gamification.getActivityCalendar(30) || [];
     const streakNode = document.getElementById('streak');
     if (streakNode) streakNode.textContent = Number(stats.streak || 0);
     calendarRoot.innerHTML = calendar.map(day =>
