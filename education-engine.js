@@ -1834,25 +1834,20 @@ EDU.getCurriculum = getCurriculum;
             <span>Твой прогресс</span>
             <strong>${progress.completedUnits} из ${progress.totalUnits} тем · ${progress.percent}%</strong>
           </div>
-          <div class="edu-practice-shortcuts">
-            <button class="edu-review-entry" type="button" data-open-review>
-              <span class="edu-review-entry-icon">↻</span>
-              <span><strong>Повторение слов</strong><small>Закрепляй изученную лексику</small></span>
-              <b data-review-due>0</b>
-            </button>
-            <button class="edu-review-entry edu-listen-entry" type="button" data-open-listening>
-              <span class="edu-review-entry-icon">♫</span>
-              <span><strong>Аудирование</strong><small>Слушай и выбирай услышанное</small></span>
-              <b>▶</b>
-            </button>
-            <button class="edu-review-entry edu-vocab-entry" type="button" data-open-vocabulary>
-              <span class="edu-review-entry-icon">Aa</span>
-              <span><strong>Мой словарь</strong><small>Все слова по темам курса</small></span>
-              <b>⌕</b>
-            </button>
-          </div>
         </header>
         <div class="edu-unit-list">${unitsHTML}</div>
+        <div class="edu-practice-shortcuts" aria-label="Дополнительная практика">
+          <button class="edu-review-entry" type="button" data-open-review ${overview.units[0]?.stages?.some(stage => stage.id === 'learn' && stage.completed) || localStorage.getItem('edu_lang_done_en_A1') === '1' ? '' : 'disabled'}>
+            <span class="edu-review-entry-icon">↻</span><span><strong>Повторение</strong><small>Закрепляй лексику</small></span><b data-review-due>0</b>
+          </button>
+          <button class="edu-review-entry" type="button" data-open-listening ${overview.units[0]?.stages?.some(stage => stage.id === 'learn' && stage.completed) || localStorage.getItem('edu_lang_done_en_A1') === '1' ? '' : 'disabled'}>
+            <span class="edu-review-entry-icon">♫</span><span><strong>Аудирование</strong><small>Слушай и выбирай</small></span><b>▶</b>
+          </button>
+          <button class="edu-review-entry" type="button" data-open-vocabulary ${overview.units[0]?.stages?.some(stage => stage.id === 'learn' && stage.completed) || localStorage.getItem('edu_lang_done_en_A1') === '1' ? '' : 'disabled'}>
+            <span class="edu-review-entry-icon">Aa</span><span><strong>Мой словарь</strong><small>Слова по темам</small></span><b>⌕</b>
+          </button>
+        </div>
+        ${overview.units[0]?.stages?.some(stage => stage.id === 'learn' && stage.completed) || localStorage.getItem('edu_lang_done_en_A1') === '1' ? '' : '<p class="edu-practice-lock-note">Откроется после первого урока «Знакомство»</p>'}
       </section>
     `;
 
@@ -1861,13 +1856,13 @@ EDU.getCurriculum = getCurriculum;
       const due = EDU.reviewPractice?.dueCount?.() || 0;
       const dueLabel = reviewEntry.querySelector('[data-review-due]');
       if (dueLabel) dueLabel.textContent = String(due);
-      reviewEntry.addEventListener('click', () => EDU.reviewPractice?.open(container, level));
+      reviewEntry.addEventListener('click', () => { if (!reviewEntry.disabled) EDU.reviewPractice?.open(container, level); });
     }
     container.querySelector('[data-open-listening]')?.addEventListener('click', () => {
-      EDU.listeningPractice?.open(container, level);
+      if (!container.querySelector('[data-open-listening]')?.disabled) EDU.listeningPractice?.open(container, level);
     });
     container.querySelector('[data-open-vocabulary]')?.addEventListener('click', () => {
-      EDU.vocabularyLibrary?.open(container, level);
+      if (!container.querySelector('[data-open-vocabulary]')?.disabled) EDU.vocabularyLibrary?.open(container, level);
     });
 
     container.querySelectorAll('[data-stage]').forEach(button => {
@@ -4270,26 +4265,27 @@ EDU.getCurriculum = getCurriculum;
       title: sample.title + ' — ' + (stage.stageId === 'learn' ? 'Изучение' : stage.stageId === 'practice' ? 'Практика' : 'Закрепление'),
       exercises
     };
+    const page = document.getElementById('languageLesson');
     const container = document.getElementById('languageLessonContent');
-    if (!container) return;
-    document.getElementById('languageLesson').querySelector('.back').onclick = function () {
-      renderEngineCourseMap();
-      showPage('languageLevel');
-    };
-    document.getElementById('languageLesson').querySelector('.eyebrow').textContent =
-      stage.level + ' · РАЗДЕЛ ' + (stage.unitIndex + 1) + ' · ' + lesson.title;
-    document.getElementById('languageLesson').querySelector('h1').textContent = lesson.title;
-    document.getElementById('languageLesson').querySelector('.progress').innerHTML = '<i style="width:0%"></i>';
+    if (!page || !container) return;
     const escapeLessonText = value => String(value || '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
     const vocabularyHTML = Array.isArray(sample.vocab)
       ? '<h3>Новые слова</h3><ul>' + sample.vocab.map(item => '<li>' + escapeLessonText(item) + '</li>').join('') + '</ul>'
       : '';
-    document.getElementById('languageLesson').querySelector('.card.lesson-body').innerHTML =
-      '<p>' + escapeLessonText(sample.theory) + '</p>' + vocabularyHTML;
-    container.innerHTML = '';
+    container.innerHTML =
+      '<button class="back" type="button" data-engine-back>← К учебному маршруту</button>' +
+      '<div class="eyebrow">АНГЛИЙСКИЙ A1 · ТЕМА ' + (stage.unitIndex + 1) + '</div>' +
+      '<h1>' + escapeLessonText(lesson.title) + '</h1>' +
+      '<article class="card lesson-body"><p>' + escapeLessonText(sample.theory) + '</p>' + vocabularyHTML + '</article>' +
+      '<div id="eduEngineStageExercise"></div>';
+    container.querySelector('[data-engine-back]')?.addEventListener('click', () => {
+      renderEngineCourseMap();
+      showPage('languageLevel');
+    });
+    const exerciseContainer = document.getElementById('eduEngineStageExercise');
     showPage('languageLesson');
     const session = EDU.lessonEngine.createSession(lesson);
-    EDU.courseUI.renderExercise(session.current(), session, container, {
+    EDU.courseUI.renderExercise(session.current(), session, exerciseContainer, {
       language: 'en-US',
       onFinish: async result => {
         if (result) {
