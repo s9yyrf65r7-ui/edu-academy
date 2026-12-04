@@ -466,6 +466,7 @@ EDU.getCurriculum = getCurriculum;
     let mistakeCount = 0;
     let finished = false;
     let answered = false;
+    const answerLog = [];
 
     function current() {
       return exercises[currentIndex] || null;
@@ -493,12 +494,13 @@ EDU.getCurriculum = getCurriculum;
       }
 
       const result = checkExercise(exercise, response);
+      answerLog.push(response);
       answered = true;
 
       if (result.correct) {
         correctCount++;
 
-        if (typeof EDU.addXP === 'function') {
+        if (!lesson.serverAuthoritative && typeof EDU.addXP === 'function') {
           EDU.addXP(exercise.xp || 5);
         }
       } else {
@@ -540,7 +542,8 @@ EDU.getCurriculum = getCurriculum;
           mistakeCount,
           total: exercises.length,
           percent,
-          passed: percent >= (lesson.passPercent || 70)
+          passed: percent >= (lesson.passPercent || 70),
+          answers: answerLog.slice()
         };
       }
 
@@ -1413,11 +1416,42 @@ EDU.getCurriculum = getCurriculum;
     };
   }
 
+  function importServerAttempts(attempts) {
+    const data = getProgressData();
+    const levelData = getLevelData(data, 'A1');
+    (Array.isArray(attempts) ? attempts : []).forEach(attempt => {
+      if (!attempt || attempt.completed !== true) return;
+      const match = String(attempt.lesson_key || '').match(/^en:A1:unit-(\d+):(learn|practice|challenge)$/);
+      if (!match) return;
+      const unitIndex = Number(match[1]) - 1;
+      const stageId = match[2];
+      if (unitIndex < 0 || unitIndex >= getUnitCount('A1')) return;
+      const unitData = getUnitData(data, 'A1', unitIndex);
+      const previous = unitData.lessons[stageId] || {};
+      unitData.lessons[stageId] = {
+        completed: true,
+        bestScore: Math.max(Number(previous.bestScore || 0), Number(attempt.score || 0)),
+        lastScore: Number(attempt.score || 0),
+        attempts: Math.max(Number(previous.attempts || 0), Number(attempt.attempt_number || 1)),
+        completedAt: attempt.completed_at ? new Date(attempt.completed_at).getTime() : Date.now()
+      };
+      const allDone = LESSON_STAGES.every(stage => unitData.lessons[stage.id]?.completed);
+      unitData.completed = allDone;
+      if (allDone) {
+        unitData.bestScore = Math.round(LESSON_STAGES.reduce((sum, stage) =>
+          sum + (unitData.lessons[stage.id]?.bestScore || 0), 0) / LESSON_STAGES.length);
+      }
+    });
+    writeStorage(PROGRESS_KEY, data);
+    return getLevelProgress('A1');
+  }
+
   EDU.learningProgress = {
     getUnitPath,
     completeStage,
     getLevelProgress,
     getFullCourseOverview,
+    importServerAttempts,
     registerExam,
     getExam,
     submitExam,
@@ -2362,7 +2396,6 @@ EDU.getCurriculum = getCurriculum;
 
   function importLegacyState(legacyXP, legacyLessons, legacyIds = []) {
     const state = getState();
-    if (state.legacyImported) return { success: true, alreadyImported: true };
     const xpValue = Math.max(0, Math.floor(Number(legacyXP) || 0));
     const lessonValue = Math.max(0, Math.floor(Number(legacyLessons) || 0));
     state.xp = Math.max(state.xp || 0, xpValue);
@@ -2381,9 +2414,28 @@ EDU.getCurriculum = getCurriculum;
     return { success: true, xp: state.xp, totalLessons: state.totalLessons };
   }
 
+  function applyServerState(server = {}) {
+    const state = getState();
+    if (server.xp != null) state.xp = Math.max(0, Math.floor(Number(server.xp) || 0));
+    if (server.totalLessons != null) state.totalLessons = Math.max(0, Math.floor(Number(server.totalLessons) || 0));
+    if (server.streak != null) state.streak = Math.max(0, Math.floor(Number(server.streak) || 0));
+    if (server.bestStreak != null) state.bestStreak = Math.max(0, Math.floor(Number(server.bestStreak) || 0));
+    if (server.lastActiveDate) state.lastActiveDate = String(server.lastActiveDate);
+    if (Array.isArray(server.activity)) {
+      state.activity = {};
+      server.activity.forEach(day => {
+        if (day?.activity_date) state.activity[String(day.activity_date)] = Number(day.lessons_completed) || 0;
+      });
+    }
+    state.level = calculateLevel(state.xp).level;
+    write(GAME_KEY, state);
+    return getStats();
+  }
+
   EDU.gamification = {
     addXP,
     importLegacyState,
+    applyServerState,
     getStats,
     calculateLevel,
     getDailyGoal,
@@ -3951,8 +4003,103 @@ EDU.getCurriculum = getCurriculum;
     EDU.courseUI.renderOverview(root, currentLanguageLevel);
   }
 
+  function applyServerLearningStats(data) {
+    if (!data) return;
+    const profile = data.profile || data;
+    const hasServerProgress = Number(profile.xp || 0) > 0 || (Array.isArray(data.attempts) && data.attempts.length > 0);
+    if (data.attempts && !hasServerProgress) return;
+    if (profile.xp != null) localStorage.setItem('edu_xp', String(Number(profile.xp) || 0));
+    if (profile.current_streak != null) localStorage.setItem('edu_streak', String(Number(profile.current_streak) || 0));
+    if (profile.last_activity_date) localStorage.setItem('edu_last_visit', String(profile.last_activity_date));
+    try {
+      if (typeof xp !== 'undefined' && profile.xp != null) xp = Number(profile.xp) || 0;
+      if (typeof streak !== 'undefined' && profile.current_streak != null) streak = Number(profile.current_streak) || 0;
+    } catch (_) {}
+    let completedIds = [];
+    if (data.attempts) {
+      completedIds = data.attempts.filter(item => item.completed).map(item => {
+        const match = String(item.lesson_key || '').match(/^en:A1:unit-(\d+):(learn|practice|challenge)$/);
+        return match ? 'engine_A1_unit' + (Number(match[1]) - 1) + '_' + match[2] : null;
+      }).filter(Boolean);
+      const uniqueIds = [...new Set(completedIds)];
+      localStorage.setItem('edu_completed', JSON.stringify(uniqueIds));
+      if (EDU.gamification && EDU.gamification.importLegacyState) {
+        EDU.gamification.importLegacyState(Number(profile.xp) || 0, uniqueIds.length, uniqueIds);
+      }
+    }
+    if (EDU.gamification && EDU.gamification.applyServerState) {
+      const uniqueCount = [...new Set(completedIds)].length;
+      EDU.gamification.applyServerState({
+        xp: profile.xp,
+        totalLessons: data.completed_stages != null ? data.completed_stages : (data.attempts ? uniqueCount : null),
+        streak: profile.current_streak,
+        bestStreak: profile.longest_streak,
+        lastActiveDate: profile.last_activity_date,
+        activity: data.activity
+      });
+    }
+    if (EDU.learningProgress && EDU.learningProgress.importServerAttempts && data.attempts) {
+      EDU.learningProgress.importServerAttempts(data.attempts);
+    }
+    if (typeof syncLegacyDisplay === 'function') syncLegacyDisplay();
+    if (typeof renderStats === 'function') renderStats();
+    if (typeof renderProgressHub === 'function') renderProgressHub();
+    if (typeof renderHomeActivity === 'function') renderHomeActivity();
+  }
+
+  async function syncLearningState() {
+    try {
+      const app = window.Telegram?.WebApp;
+      if (!app?.initData || typeof supabaseClient === 'undefined' || !supabaseClient) return;
+      const { data, error } = await supabaseClient.functions.invoke('learning-sync', {
+        body: { action: 'state', initData: app.initData, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }
+      });
+      if (error || !data?.success) {
+        console.warn('EDU learning state sync unavailable', error || data?.error);
+        return;
+      }
+      applyServerLearningStats(data);
+    } catch (error) {
+      console.warn('EDU learning state sync failed', error);
+    }
+  }
+
+  async function syncLearningStage(stage, result) {
+    if (String(stage?.level || '').toUpperCase() !== 'A1') {
+      return { success: false, error: 'Сейчас доступен только полноценный курс английского A1.' };
+    }
+    const app = window.Telegram?.WebApp;
+    if (!app?.initData || typeof supabaseClient === 'undefined' || !supabaseClient) {
+      return { success: false, error: 'Открой EDU Academy через Telegram, чтобы сохранить результат.' };
+    }
+    const { data, error } = await supabaseClient.functions.invoke('learning-sync', {
+      body: {
+        action: 'complete_stage',
+        initData: app.initData,
+        courseKey: 'en:A1',
+        unitIndex: stage.unitIndex,
+        stageId: stage.stageId,
+        answers: result.answers || [],
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+      }
+    });
+    if (error) return { success: false, error: error.message || 'Не удалось сохранить результат на сервере.' };
+    if (!data?.success) return { success: false, error: data?.error || 'Сервер не подтвердил результат.' };
+    return data;
+  }
+
   function openEngineStage(stage) {
     if (!stage || stage.level == null) return;
+    if (String(stage.level).toUpperCase() !== 'A1') {
+      const root = document.getElementById('eduEngineCourseMap');
+      if (root) {
+        const note = document.createElement('div');
+        note.className = 'notice';
+        note.textContent = 'Полноценные материалы этого уровня ещё готовятся. Сейчас доступны авторские уроки английского A1.';
+        root.prepend(note);
+      }
+      return;
+    }
     const authoredLesson = EDU.authoredCurriculum?.getLesson('en', stage.level, stage.unitIndex);
     const sample = authoredLesson || (stage.unitIndex === 0 ? EDU.courseCatalog.getSampleLesson(stage.level) : null);
     if (!sample || !Array.isArray(sample.exercises) || !sample.exercises.length) {
@@ -3975,6 +4122,7 @@ EDU.getCurriculum = getCurriculum;
     const exercises = sample.exercises.slice(start, Math.max(start + 1, end));
     const lesson = {
       ...sample,
+      serverAuthoritative: true,
       id: sample.id + '_unit' + stage.unitIndex + '_' + stage.stageId,
       title: sample.title + ' — ' + (stage.stageId === 'learn' ? 'Изучение' : stage.stageId === 'practice' ? 'Практика' : 'Закрепление'),
       exercises
@@ -4000,13 +4148,21 @@ EDU.getCurriculum = getCurriculum;
     const session = EDU.lessonEngine.createSession(lesson);
     EDU.courseUI.renderExercise(session.current(), session, container, {
       language: 'en-US',
-      onFinish: result => {
-        if (result && result.passed) {
-          const saved = EDU.learningProgress.completeStage(stage.level, stage.unitIndex, stage.stageId, result.percent);
-          if (saved.success) {
-            trackLesson('engine_' + stage.level + '_unit' + stage.unitIndex + '_' + stage.stageId, result.percent);
-          } else {
-            window.alert(saved.error || 'Не удалось сохранить прогресс.');
+      onFinish: async result => {
+        if (result) {
+          const serverResult = await syncLearningStage(stage, result);
+          if (!serverResult.success) {
+            window.alert(serverResult.error || 'Не удалось сохранить результат.');
+            return;
+          }
+          if (result.passed && serverResult.passed) {
+            const saved = EDU.learningProgress.completeStage(stage.level, stage.unitIndex, stage.stageId, serverResult.score);
+            if (saved.success) {
+              trackLesson('engine_' + stage.level + '_unit' + stage.unitIndex + '_' + stage.stageId, serverResult.score);
+              applyServerLearningStats({ profile: { xp: serverResult.total_xp, current_streak: serverResult.current_streak } });
+            } else {
+              window.alert(saved.error || 'Не удалось сохранить прогресс.');
+            }
           }
         }
         renderEngineCourseMap();
@@ -4067,6 +4223,7 @@ EDU.getCurriculum = getCurriculum;
     if (EDU.quests && EDU.quests.refresh) EDU.quests.refresh();
     renderProgressHub();
     renderHomeActivity();
+    syncLearningState();
   }
 
   if (document.readyState === 'loading') {

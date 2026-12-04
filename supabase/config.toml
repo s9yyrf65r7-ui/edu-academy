@@ -1,0 +1,2 @@
+[functions.learning-sync]
+verify_jwt = false
