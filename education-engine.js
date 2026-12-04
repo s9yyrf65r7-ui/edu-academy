@@ -1067,4 +1067,361 @@ EDU.getCurriculum = getCurriculum;
   EDU.courseCatalogData = COURSE;
 
 })();
+(function () {
+  'use strict';
+
+  const EDU = window.EDU = window.EDU || {};
+
+  const PROGRESS_KEY = 'edu_learning_progress_v1';
+  const EXAMS_KEY = 'edu_level_exams_v1';
+
+  const LESSON_STAGES = [
+    {
+      id: 'learn',
+      title: 'Изучение',
+      description: 'Новая лексика, грамматика и примеры'
+    },
+    {
+      id: 'practice',
+      title: 'Практика',
+      description: 'Закрепление материала в упражнениях'
+    },
+    {
+      id: 'challenge',
+      title: 'Закрепление',
+      description: 'Применение знаний в новых ситуациях'
+    }
+  ];
+
+  function readStorage(key, fallback) {
+    try {
+      const value = JSON.parse(localStorage.getItem(key));
+      return value ?? fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function writeStorage(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+  }
+
+  function getProgressData() {
+    return readStorage(PROGRESS_KEY, {});
+  }
+
+  function getLevelData(data, level) {
+    const normalized = String(level).toUpperCase();
+
+    if (!data[normalized]) {
+      data[normalized] = {
+        units: {},
+        exam: null
+      };
+    }
+
+    return data[normalized];
+  }
+
+  function getUnitData(data, level, unitIndex) {
+    const levelData = getLevelData(data, level);
+    const key = String(unitIndex);
+
+    if (!levelData.units[key]) {
+      levelData.units[key] = {
+        lessons: {},
+        completed: false,
+        bestScore: 0
+      };
+    }
+
+    return levelData.units[key];
+  }
+
+  function getUnitCount(level) {
+    const catalog = EDU.courseCatalog;
+
+    if (!catalog) return 0;
+
+    const course = catalog.getCourse(level);
+
+    return course && Array.isArray(course.units)
+      ? course.units.length
+      : 0;
+  }
+
+  function getUnitPath(level, unitIndex) {
+    const unit = EDU.courseCatalog?.getUnit(level, unitIndex);
+
+    if (!unit) return null;
+
+    const data = getProgressData();
+    const levelData = getLevelData(data, level);
+    const unitData = getUnitData(data, level, unitIndex);
+
+    const previousCompleted =
+      unitIndex === 0 ||
+      Boolean(
+        levelData.units[String(unitIndex - 1)]?.completed
+      );
+
+    return {
+      level: String(level).toUpperCase(),
+      unitIndex,
+      title: unit.title,
+      englishTitle: unit.englishTitle,
+      grammar: unit.grammar,
+      unlocked: previousCompleted,
+      completed: unitData.completed,
+      bestScore: unitData.bestScore,
+      stages: LESSON_STAGES.map((stage, index) => {
+        const saved = unitData.lessons[stage.id];
+
+        const previousStageCompleted =
+          index === 0 ||
+          Boolean(unitData.lessons[LESSON_STAGES[index - 1].id]?.completed);
+
+        return {
+          ...stage,
+          unlocked: previousCompleted && previousStageCompleted,
+          completed: Boolean(saved?.completed),
+          bestScore: saved?.bestScore || 0
+        };
+      })
+    };
+  }
+
+  function completeStage(level, unitIndex, stageId, score) {
+    const stageIndex = LESSON_STAGES.findIndex(
+      stage => stage.id === stageId
+    );
+
+    if (stageIndex === -1) {
+      return {
+        success: false,
+        error: 'Неизвестный этап урока.'
+      };
+    }
+
+    const numericScore = Number(score);
+
+    if (
+      !Number.isFinite(numericScore) ||
+      numericScore < 0 ||
+      numericScore > 100
+    ) {
+      return {
+        success: false,
+        error: 'Результат должен быть от 0 до 100.'
+      };
+    }
+
+    const data = getProgressData();
+    const levelData = getLevelData(data, level);
+    const unitData = getUnitData(data, level, unitIndex);
+
+    const previousUnitCompleted =
+      unitIndex === 0 ||
+      Boolean(
+        levelData.units[String(unitIndex - 1)]?.completed
+      );
+
+    if (!previousUnitCompleted) {
+      return {
+        success: false,
+        error: 'Сначала завершите предыдущий раздел.'
+      };
+    }
+
+    if (stageIndex > 0) {
+      const previousStage =
+        LESSON_STAGES[stageIndex - 1].id;
+
+      if (!unitData.lessons[previousStage]?.completed) {
+        return {
+          success: false,
+          error: 'Сначала завершите предыдущий этап.'
+        };
+      }
+    }
+
+    const previous = unitData.lessons[stageId] || {};
+
+    unitData.lessons[stageId] = {
+      completed: numericScore >= 70 || previous.completed === true,
+      bestScore: Math.max(previous.bestScore || 0, numericScore),
+      lastScore: numericScore,
+      attempts: (previous.attempts || 0) + 1,
+      completedAt: Date.now()
+    };
+
+    const allStagesCompleted = LESSON_STAGES.every(
+      stage => unitData.lessons[stage.id]?.completed
+    );
+
+    if (allStagesCompleted) {
+      unitData.completed = true;
+
+      unitData.bestScore = Math.round(
+        LESSON_STAGES.reduce(
+          (sum, stage) =>
+            sum + (unitData.lessons[stage.id]?.bestScore || 0),
+          0
+        ) / LESSON_STAGES.length
+      );
+    }
+
+    writeStorage(PROGRESS_KEY, data);
+
+    return {
+      success: true,
+      stageCompleted: unitData.lessons[stageId].completed,
+      unitCompleted: unitData.completed,
+      bestScore: unitData.bestScore || 0
+    };
+  }
+
+  function getLevelProgress(level) {
+    const count = getUnitCount(level);
+
+    if (!count) return null;
+
+    const data = getProgressData();
+    const levelData = getLevelData(data, level);
+
+    const completed = Object.values(levelData.units)
+      .filter(unit => unit.completed).length;
+
+    return {
+      level: String(level).toUpperCase(),
+      totalUnits: count,
+      completedUnits: completed,
+      percent: Math.round(completed / count * 100),
+      examPassed: Boolean(levelData.exam?.passed)
+    };
+  }
+
+  function registerExam(level, exam) {
+    const normalized = String(level).toUpperCase();
+
+    if (!EDU.courseCatalog?.getCourse(normalized)) {
+      throw new Error('Неизвестный уровень курса.');
+    }
+
+    if (!exam || !Array.isArray(exam.exercises) || !exam.exercises.length) {
+      throw new Error('Экзамен должен содержать задания.');
+    }
+
+    const exams = readStorage(EXAMS_KEY, {});
+    exams[normalized] = {
+      ...exam,
+      level: normalized,
+      registeredAt: Date.now()
+    };
+
+    writeStorage(EXAMS_KEY, exams);
+
+    return true;
+  }
+
+  function getExam(level) {
+    const exams = readStorage(EXAMS_KEY, {});
+    return exams[String(level).toUpperCase()] || null;
+  }
+
+  function submitExam(level, answers) {
+    const normalized = String(level).toUpperCase();
+    const exam = getExam(normalized);
+
+    if (!exam) {
+      return {
+        success: false,
+        error: 'Для этого уровня экзамен ещё не добавлен.'
+      };
+    }
+
+    const data = getProgressData();
+    const levelData = getLevelData(data, normalized);
+
+    const totalUnits = getUnitCount(normalized);
+    const completedUnits = Object.values(levelData.units)
+      .filter(unit => unit.completed).length;
+
+    if (completedUnits < totalUnits) {
+      return {
+        success: false,
+        error: 'Для допуска к экзамену завершите все разделы уровня.'
+      };
+    }
+
+    const results = exam.exercises.map((exercise, index) => {
+      const response = answers?.[index];
+
+      const result = EDU.lessonEngine
+        ? EDU.lessonEngine.checkExercise(exercise, response)
+        : { correct: false };
+
+      return {
+        question: index + 1,
+        correct: result.correct,
+        expected: result.expected,
+        explanation: result.explanation
+      };
+    });
+
+    const correct = results.filter(result => result.correct).length;
+    const percent = Math.round(correct / results.length * 100);
+    const passed = percent >= (exam.passPercent || 80);
+
+    levelData.exam = {
+      passed: passed || Boolean(levelData.exam?.passed),
+      lastScore: percent,
+      bestScore: Math.max(levelData.exam?.bestScore || 0, percent),
+      attempts: (levelData.exam?.attempts || 0) + 1,
+      completedAt: Date.now()
+    };
+
+    writeStorage(PROGRESS_KEY, data);
+
+    return {
+      success: true,
+      level: normalized,
+      correct,
+      total: results.length,
+      percent,
+      passed,
+      results
+    };
+  }
+
+  function getFullCourseOverview(level) {
+    const count = getUnitCount(level);
+
+    if (!count) return null;
+
+    const units = [];
+
+    for (let i = 0; i < count; i++) {
+      units.push(getUnitPath(level, i));
+    }
+
+    return {
+      level: String(level).toUpperCase(),
+      units,
+      progress: getLevelProgress(level)
+    };
+  }
+
+  EDU.learningProgress = {
+    getUnitPath,
+    completeStage,
+    getLevelProgress,
+    getFullCourseOverview,
+    registerExam,
+    getExam,
+    submitExam,
+    lessonStages: LESSON_STAGES
+  };
+
+})();
 
