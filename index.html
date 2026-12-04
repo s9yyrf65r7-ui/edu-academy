@@ -561,7 +561,7 @@ function renderLanguageCourses(){
  container.innerHTML=languagePrograms.map(l=>{
   const saved=selectedLevels[l.id];
   const available=['en','de','es','fr','zh'].includes(l.id);
-  const subtitle=l.id==='en'?'Английский A1–B2 · 33 темы · 264 упражнения':l.id==='zh'?'Китайский HSK 1 · 8 тем · 64 упражнения':l.name+' A1 · 8 тем · 64 упражнения';
+  const subtitle=l.id==='en'?'Английский A1–C2 · 45 тем · 360 упражнений':l.id==='zh'?'Китайский HSK 1 · 8 тем · 64 упражнения':l.name+' A1 · 8 тем · 64 упражнения';
   const status=available?'ДОСТУПЕН':'СКОРО';
   return `<button class="language-card ${available?'is-available':'is-coming'}" onclick="openLanguage('${l.id}')" aria-label="${l.name}. ${status}">
    <span class="language-flag">${l.flag}</span>
