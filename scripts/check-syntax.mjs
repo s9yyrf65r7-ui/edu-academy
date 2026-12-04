@@ -20,4 +20,46 @@ inlineScripts.forEach(([, , code], index) => {
   new vm.Script(code, { filename: `index.html:inline-script-${index + 1}` });
 });
 
-console.log(`JavaScript syntax OK: ${sourceFiles.join(', ')} + ${inlineScripts.length} inline script(s) in index.html`);
+const sandbox = { window: {}, console };
+sourceFiles.slice(0, 2).forEach((path) => {
+  vm.runInNewContext(fs.readFileSync(path, 'utf8'), sandbox, { filename: path });
+});
+
+const authored = sandbox.window.EDU?.authoredCurriculum;
+if (!authored) throw new Error('Authored curriculum did not initialize');
+
+const expectedCourses = [
+  { language: 'en', level: 'A1', units: 13, exercises: 8, minWords: 10 },
+  { language: 'de', level: 'A1', units: 8, exercises: 6, minWords: 10 },
+  { language: 'es', level: 'A1', units: 8, exercises: 6, minWords: 10 },
+  { language: 'fr', level: 'A1', units: 8, exercises: 6, minWords: 10 },
+  { language: 'zh', level: 'HSK 1', units: 8, exercises: 6, minWords: 10 }
+];
+
+for (const expected of expectedCourses) {
+  const units = authored.getCourse(expected.language, expected.level);
+  if (!Array.isArray(units) || units.length !== expected.units) {
+    throw new Error(`${expected.language} ${expected.level}: expected ${expected.units} units`);
+  }
+  units.forEach((unit, index) => {
+    if ((unit.exercises || []).length !== expected.exercises) {
+      throw new Error(`${expected.language} unit ${index + 1}: expected ${expected.exercises} exercises`);
+    }
+    if ((unit.vocab || []).length < expected.minWords) {
+      throw new Error(`${expected.language} unit ${index + 1}: vocabulary below ${expected.minWords} items`);
+    }
+    if (!unit.theory || !unit.dialogue || !unit.reading) {
+      throw new Error(`${expected.language} unit ${index + 1}: missing theory, dialogue or reading`);
+    }
+    unit.exercises.forEach((exercise, exerciseIndex) => {
+      if (!exercise.prompt || !exercise.answer || !exercise.explanation || !exercise.hint || !exercise.hint2) {
+        throw new Error(`${expected.language} unit ${index + 1}, exercise ${exerciseIndex + 1}: incomplete learning content`);
+      }
+      if (['choice', 'listening'].includes(exercise.type) && !(exercise.options || []).includes(exercise.answer)) {
+        throw new Error(`${expected.language} unit ${index + 1}, exercise ${exerciseIndex + 1}: answer missing from options`);
+      }
+    });
+  });
+}
+
+console.log(`JavaScript syntax OK: ${sourceFiles.join(', ')} + ${inlineScripts.length} inline script(s); curriculum content OK for ${expectedCourses.length} courses`);
