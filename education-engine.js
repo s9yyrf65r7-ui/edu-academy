@@ -4016,19 +4016,22 @@ EDU.getCurriculum = getCurriculum;
       if (typeof streak !== 'undefined' && profile.current_streak != null) streak = Number(profile.current_streak) || 0;
     } catch (_) {}
     let completedIds = [];
-    if (EDU.gamification && EDU.gamification.importLegacyState && data.attempts) {
+    if (data.attempts) {
       completedIds = data.attempts.filter(item => item.completed).map(item => {
         const match = String(item.lesson_key || '').match(/^en:A1:unit-(\d+):(learn|practice|challenge)$/);
         return match ? 'engine_A1_unit' + (Number(match[1]) - 1) + '_' + match[2] : null;
       }).filter(Boolean);
       const uniqueIds = [...new Set(completedIds)];
       localStorage.setItem('edu_completed', JSON.stringify(uniqueIds));
-      EDU.gamification.importLegacyState(Number(profile.xp) || 0, uniqueIds.length, uniqueIds);
+      if (EDU.gamification && EDU.gamification.importLegacyState) {
+        EDU.gamification.importLegacyState(Number(profile.xp) || 0, uniqueIds.length, uniqueIds);
+      }
     }
     if (EDU.gamification && EDU.gamification.applyServerState) {
+      const uniqueCount = [...new Set(completedIds)].length;
       EDU.gamification.applyServerState({
         xp: profile.xp,
-        totalLessons: data.completed_stages != null ? data.completed_stages : [...new Set(completedIds)].length,
+        totalLessons: data.completed_stages != null ? data.completed_stages : (data.attempts ? uniqueCount : null),
         streak: profile.current_streak,
         bestStreak: profile.longest_streak,
         lastActiveDate: profile.last_activity_date,
