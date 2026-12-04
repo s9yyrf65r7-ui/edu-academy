@@ -6,8 +6,8 @@ const engine = fs.readFileSync('education-engine.js', 'utf8');
 
 new vm.Script(engine, { filename: 'education-engine.js' });
 
-const inlineScripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-  .filter(([, attrs]) => !/\\bsrc\\s*=/.test(attrs));
+const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+  .filter(([, attrs]) => !/\bsrc\s*=/.test(attrs));
 
 if (inlineScripts.length === 0) {
   throw new Error('No inline JavaScript blocks found in index.html');
