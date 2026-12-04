@@ -251,21 +251,21 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <div><span class="tag">7 ДНЕЙ</span><h2 style="margin:12px 0 4px">Неделя</h2><span class="muted">Разовая покупка</span></div>
 <strong class="premium-price">60 ⭐</strong>
 </div>
-<button class="secondary" style="width:100%;margin-top:15px" onclick="buyPremium('week')">Купить на 7 дней</button>
+<button type="button" class="secondary premium-buy" data-premium-plan="week" style="width:100%;margin-top:15px">Купить на 7 дней</button>
 </div>
 <div class="card premium-card">
 <div class="cardrow">
 <div><span class="tag">30 ДНЕЙ</span><h2 style="margin:12px 0 4px">Месяц</h2><span class="muted">Автоматическое продление каждые 30 дней</span></div>
 <strong class="premium-price">300 ⭐</strong>
 </div>
-<button class="primary" style="width:100%;margin-top:15px" onclick="buyPremium('month')">Подключить Premium</button>
+<button type="button" class="primary premium-buy" data-premium-plan="month" style="width:100%;margin-top:15px">Подключить Premium</button>
 </div>
 <div class="card">
 <div class="cardrow">
 <div><span class="tag">365 ДНЕЙ</span><h2 style="margin:12px 0 4px">Год</h2><span class="muted">Разовая покупка</span></div>
 <strong class="premium-price">3 000 ⭐</strong>
 </div>
-<button class="secondary" style="width:100%;margin-top:15px" onclick="buyPremium('year')">Купить на год</button>
+<button type="button" class="secondary premium-buy" data-premium-plan="year" style="width:100%;margin-top:15px">Купить на год</button>
 </div>
 <div class="notice">
 Оплата проводится через Telegram Stars. Недельный и годовой тарифы — разовая покупка. Месячный тариф — подписка с автоматическим продлением на 30 дней. Управление подпиской доступно через Telegram.
@@ -653,10 +653,7 @@ async function activatePremiumTrial(){
 
   try{
     const {data,error}=await supabaseClient.functions.invoke('smart-handler',{
-      body:{
-        action:'trial',
-        initData:tg.initData
-      }
+      body:{action:'trial',initData:tg.initData}
     });
 
     if(error)throw error;
@@ -664,7 +661,6 @@ async function activatePremiumTrial(){
 
     message.textContent='Пробный Premium активирован на 7 дней!';
     button.textContent='Premium активирован';
-
     await checkPremiumStatus();
 
   }catch(error){
@@ -689,10 +685,7 @@ async function checkPremiumStatus(){
 
   try{
     const {data,error}=await supabaseClient.functions.invoke('smart-handler',{
-      body:{
-        action:'status',
-        initData:tg.initData
-      }
+      body:{action:'status',initData:tg.initData}
     });
 
     if(error)throw error;
@@ -700,16 +693,12 @@ async function checkPremiumStatus(){
 
     if(data.active){
       if(status)status.textContent='Статус: Premium активен';
-
-      if(message){
-        message.textContent='Доступ действует до '+new Date(data.expires_at).toLocaleString('ru-RU');
-      }
+      if(message)message.textContent='Доступ действует до '+new Date(data.expires_at).toLocaleString('ru-RU');
 
       if(button){
         button.disabled=true;
         button.textContent='Premium уже активен';
       }
-
       return true;
     }else{
       if(status)status.textContent='Статус: бесплатный аккаунт';
@@ -725,10 +714,8 @@ async function checkPremiumStatus(){
         button.disabled=false;
         button.textContent='Активировать бесплатно →';
       }
-
       return false;
     }
-
   }catch(error){
     console.error('Premium status error:',error);
     if(message)message.textContent='Не удалось проверить статус Premium.';
@@ -739,7 +726,7 @@ async function checkPremiumStatus(){
 /* PREMIUM PAYMENT */
 async function buyPremium(plan){
   const message=document.getElementById('premiumMessage');
-  const buttons=document.querySelectorAll('#premium button[onclick^="buyPremium"]');
+  const buttons=document.querySelectorAll('.premium-buy');
 
   if(!premiumPlans[plan]){
     message.textContent='Неизвестный тариф.';
@@ -756,25 +743,26 @@ async function buyPremium(plan){
     return;
   }
 
+  if(typeof tg.openInvoice!=='function'){
+    message.textContent='Текущая версия Telegram не поддерживает открытие счёта.';
+    return;
+  }
+
   buttons.forEach(button=>button.disabled=true);
   message.textContent='Создаём счёт Telegram Stars...';
 
   try{
-    const {data,error}=await supabaseClient.functions.invoke(
-      'telegram-payment',
-      {
-        body:{
-          action:'create_invoice',
-          plan:plan,
-          initData:tg.initData
-        }
+    const {data,error}=await supabaseClient.functions.invoke('telegram-payment',{
+      body:{
+        action:'create_invoice',
+        plan:plan,
+        initData:tg.initData
       }
-    );
+    });
 
     if(error)throw error;
-
     if(!data?.success || !data?.invoice_link){
-      throw new Error(data?.error||'Не удалось создать счёт.');
+      throw new Error(data?.error||'Сервер не вернул ссылку на оплату.');
     }
 
     message.textContent='Открываем оплату Telegram Stars...';
@@ -784,34 +772,26 @@ async function buyPremium(plan){
         message.textContent='Оплата прошла! Проверяем активацию Premium...';
 
         let activated=false;
-
         for(let attempt=0;attempt<5;attempt++){
           await new Promise(resolve=>setTimeout(resolve,2000));
           activated=await checkPremiumStatus();
           if(activated)break;
         }
 
-        if(activated){
-          message.textContent='Premium успешно активирован!';
-        }else{
-          message.textContent='Оплата получена. Сервер обрабатывает активацию. Обнови статус чуть позже.';
-        }
-
-        buttons.forEach(button=>button.disabled=false);
+        message.textContent=activated
+          ?'Premium успешно активирован!'
+          :'Оплата получена. Сервер обрабатывает активацию. Обнови статус чуть позже.';
 
       }else if(status==='cancelled'){
         message.textContent='Оплата отменена. Можешь попробовать снова.';
-        buttons.forEach(button=>button.disabled=false);
-
       }else if(status==='failed'){
         message.textContent='Платёж не прошёл. Попробуй ещё раз.';
-        buttons.forEach(button=>button.disabled=false);
-
       }else{
         message.textContent='Платёж обрабатывается. Проверим Premium чуть позже.';
-        buttons.forEach(button=>button.disabled=false);
         setTimeout(checkPremiumStatus,3000);
       }
+
+      buttons.forEach(button=>button.disabled=false);
     });
 
   }catch(error){
@@ -820,6 +800,18 @@ async function buyPremium(plan){
     buttons.forEach(button=>button.disabled=false);
   }
 }
+
+/* PREMIUM BUTTON EVENTS */
+document.addEventListener('click',function(event){
+  const button=event.target.closest('.premium-buy');
+  if(!button)return;
+
+  event.preventDefault();
+  event.stopPropagation();
+
+  const plan=button.dataset.premiumPlan;
+  buyPremium(plan);
+},true);
 
 /* HELPERS */
 function escapeHTML(value){
