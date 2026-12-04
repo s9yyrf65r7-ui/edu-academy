@@ -4519,10 +4519,17 @@ EDU.getCurriculum = getCurriculum;
     const now = Date.now();
     return read().filter(card => Number(card.dueAt) <= now).sort((a,b) => a.dueAt - b.dueAt);
   }
+  function normalizeCourseKey(level) {
+    const key=String(level).toUpperCase();
+    if(key==='A1') return 'en:A1';
+    const match=key.match(/^([A-Z]{2})_(A1|A2|B1|B2|HSK1)$/);
+    if(!match) return String(level);
+    return match[1].toLowerCase()+':'+(match[2]==='HSK1'?'HSK 1':match[2]);
+  }
   function dueCount(level) {
     const queue=dueCards();
     if(!level)return queue.length;
-    const courseKey=String(level).toUpperCase()==='A1'?'en:A1':String(level).replace('_',':').toLowerCase().replace('hsk1','HSK 1');
+    const courseKey=normalizeCourseKey(level);
     return queue.filter(card=>(card.courseKey||'en:A1')===courseKey).length;
   }
   function open(container, level, onBack) {
@@ -4531,7 +4538,7 @@ EDU.getCurriculum = getCurriculum;
       if (typeof onBack === 'function') onBack();
       else EDU.courseUI.renderOverview(container, level);
     };
-    const courseKey = String(level).toUpperCase() === 'A1' ? 'en:A1' : String(level).replace('_',':').toLowerCase().replace('hsk1','HSK 1');
+    const courseKey = normalizeCourseKey(level);
     const queue = dueCards().filter(card => (card.courseKey || 'en:A1') === courseKey);
     let index = 0;
     let revealed = false;
