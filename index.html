@@ -333,7 +333,8 @@ button:active{filter:brightness(1.12)}
 <div class="card premium-hero"><div class="eyebrow gold">ПОДАРОК НОВЫМ УЧЕНИКАМ</div><h2 style="margin:12px 0">2 дня Premium бесплатно</h2><p>Попробуй все возможности EDU Academy без оплаты.</p><button class="primary" id="trialButton" style="width:100%" onclick="activatePremiumTrial()">Активировать бесплатно →</button><p class="muted" id="trialMessage">Доступ предоставляется один раз.</p></div>
 <div class="card"><div class="cardrow"><div><span class="tag">7 ДНЕЙ</span><h2 style="margin:12px 0 4px">Неделя</h2><span class="muted">Разовая покупка</span></div><strong class="premium-price">99 ⭐</strong></div><button type="button" class="secondary premium-buy" data-premium-plan="week_v2" style="width:100%;margin-top:15px">Купить на 7 дней</button></div>
 <div class="card premium-card"><div class="cardrow"><div><span class="tag">30 ДНЕЙ</span><h2 style="margin:12px 0 4px">Месяц</h2><span class="muted">Автоматическое продление каждые 30 дней</span></div><strong class="premium-price">399 ⭐</strong></div><button type="button" class="primary premium-buy" data-premium-plan="month_v2" style="width:100%;margin-top:15px">Подключить Premium</button></div>
-<div class="notice">Оплата проводится через Telegram Stars. Недельный тариф — разовая покупка. Месячный тариф — подписка с автоматическим продлением каждые 30 дней. Автопродление можно отключить в профиле; оплаченный период сохранится.</div><p class="muted" id="premiumMessage">После подтверждения оплаты сервер активирует Premium.</p>
+<div class="card"><div class="cardrow"><div><span class="tag">365 ДНЕЙ</span><h2 style="margin:12px 0 4px">Год</h2><span class="muted">Разовая покупка</span></div><strong class="premium-price">3 000 ⭐</strong></div><button type="button" class="secondary premium-buy" data-premium-plan="year" style="width:100%;margin-top:15px">Купить на год</button></div>
+<div class="notice">Оплата проводится через Telegram Stars. Недельный и годовой тарифы — разовая покупка. Месячный тариф — подписка с автоматическим продлением каждые 30 дней. Автопродление можно отключить в профиле; оплаченный период сохранится.</div><p class="muted" id="premiumMessage">После подтверждения оплаты сервер активирует Premium.</p>
 <div class="card" id="subscriptionManagement"><div class="eyebrow gold">УПРАВЛЕНИЕ ПОДПИСКОЙ</div><h2 style="margin:12px 0">Автопродление</h2><p>Отключение остановит следующее списание. Уже оплаченный Premium останется активным до конца периода.</p><button class="secondary" id="cancelPremiumButton" style="width:100%">Отменить автопродление</button><p class="muted" id="cancelPremiumMessage">Доступно для активной месячной подписки.</p></div></section>
 
 <section id="ai" class="page"><button class="back" onclick="showPage('home')">← Главная</button><div class="eyebrow">EDU AI</div><h1>Помощник по учёбе</h1><p>ИИ-репетитор сможет объяснять темы, разбирать ошибки и подбирать задания под твой уровень.</p><div class="notice">Подключение ИИ-модели ещё предстоит выполнить через сервер.</div><div class="card"><strong>Примеры вопросов</strong><p>«Объясни грамматику на простом примере»</p><p>«Помоги разобраться с ошибками»</p><p>«Дай ещё три задания по этой теме»</p></div></section>
@@ -722,7 +723,7 @@ function updateProfile(){
 }
 
 /* PREMIUM PLANS */
-const premiumPlans={week_v2:{title:'EDU Premium — 7 дней',price:99},month_v2:{title:'EDU Premium — 30 дней',price:399}};
+const premiumPlans={week_v2:{title:'EDU Premium — 7 дней',price:99},month_v2:{title:'EDU Premium — 30 дней',price:399},year:{title:'EDU Premium — 365 дней',price:3000}};
 
 async function activatePremiumTrial(){
  const button=document.getElementById('trialButton'),message=document.getElementById('trialMessage');
