@@ -501,7 +501,7 @@ EDU.getCurriculum = getCurriculum;
       if (result.correct) {
         correctCount++;
 
-        if (!lesson.serverAuthoritative && typeof EDU.addXP === 'function') {
+        if (!lesson.serverAuthoritative && !lesson.deferXP && typeof EDU.addXP === 'function') {
           EDU.addXP(exercise.xp || 5);
         }
       } else {
@@ -4366,6 +4366,7 @@ EDU.getCurriculum = getCurriculum;
     const lesson = {
       ...sample,
       serverAuthoritative,
+      deferXP: !serverAuthoritative,
       id: sample.id + '_unit' + stage.unitIndex + '_' + stage.stageId,
       title: sample.title + ' — ' + (stage.stageId === 'learn' ? 'Изучение' : stage.stageId === 'practice' ? 'Практика' : 'Закрепление'),
       exercises
