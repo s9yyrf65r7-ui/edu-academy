@@ -665,3 +665,406 @@ EDU.getCurriculum = getCurriculum;
   };
 
 })();
+
+(function () {
+  'use strict';
+
+  const EDU = window.EDU = window.EDU || {};
+
+  const COURSE = {
+    A1: {
+      title: 'Beginner',
+      description: 'Базовое общение в повседневных ситуациях',
+      units: [
+        ['Personal information', 'Знакомство и личная информация', 'to be, местоимения, вопросы'],
+        ['Daily routine', 'Повседневная жизнь', 'Present Simple, наречия частотности'],
+        ['Home and family', 'Дом и семья', 'притяжательные формы, there is/are'],
+        ['Food and shopping', 'Еда и покупки', 'исчисляемые существительные, some/any'],
+        ['Time and dates', 'Время и даты', 'предлоги времени, порядковые числительные'],
+        ['City and transport', 'Город и транспорт', 'повелительное наклонение, предлоги места'],
+        ['Work and study', 'Работа и учёба', 'Present Simple, can/can’t'],
+        ['Free time', 'Свободное время', 'like/love/hate + ing'],
+        ['Clothes and weather', 'Одежда и погода', 'Present Continuous'],
+        ['Health', 'Здоровье и самочувствие', 'have got, should'],
+        ['Past events', 'События в прошлом', 'Past Simple: was/were, regular verbs'],
+        ['Future plans', 'Планы на будущее', 'be going to, базовые конструкции будущего']
+      ]
+    },
+
+    A2: {
+      title: 'Elementary',
+      description: 'Самостоятельное общение в знакомых ситуациях',
+      units: [
+        ['Life experiences', 'Жизненный опыт', 'Present Perfect: ever, never, just'],
+        ['Travel situations', 'Путешествия', 'Past Simple vs Present Perfect'],
+        ['Work and careers', 'Работа и карьера', 'сравнительные формы, наречия'],
+        ['Relationships', 'Отношения', 'объектные местоимения, too/enough'],
+        ['Technology', 'Технологии', 'инфинитив и герундий: базовые случаи'],
+        ['Money and services', 'Деньги и услуги', 'модальные глаголы, просьбы'],
+        ['Nature and environment', 'Природа и окружающая среда', 'will, might, first conditional'],
+        ['Stories and memories', 'Истории и воспоминания', 'Past Continuous'],
+        ['Food culture', 'Культура питания', 'quantifiers, much/many/a lot of'],
+        ['Rules and advice', 'Правила и советы', 'must, have to, should'],
+        ['Plans and arrangements', 'Планы и договорённости', 'Present Continuous for future'],
+        ['Problem solving', 'Решение проблем', 'условные предложения первого типа']
+      ]
+    },
+
+    B1: {
+      title: 'Intermediate',
+      description: 'Уверенное общение и самостоятельное изложение мыслей',
+      units: [
+        ['Personal development', 'Личное развитие', 'Present Perfect Continuous, used to'],
+        ['Education systems', 'Системы образования', 'reported speech: statements'],
+        ['Media and communication', 'Медиа и коммуникация', 'passive voice: основные времена'],
+        ['Society and culture', 'Общество и культура', 'relative clauses'],
+        ['Science and innovation', 'Наука и инновации', 'модальные глаголы вероятности'],
+        ['Business and employment', 'Бизнес и занятость', 'gerund vs infinitive'],
+        ['Travel challenges', 'Сложности путешествий', 'Past Perfect'],
+        ['Psychology and behaviour', 'Психология и поведение', 'second conditional'],
+        ['Environment and climate', 'Экология и климат', 'future forms, прогнозирование'],
+        ['Crime and law', 'Преступность и право', 'passive voice, reporting verbs'],
+        ['Art and literature', 'Искусство и литература', 'сложные связки и описание'],
+        ['Debate and argumentation', 'Дискуссия и аргументация', 'сложные условные конструкции']
+      ]
+    },
+
+    B2: {
+      title: 'Upper-Intermediate',
+      description: 'Свободное обсуждение сложных тем и аргументация',
+      units: [
+        ['Globalisation', 'Глобализация', 'mixed conditionals'],
+        ['Economics', 'Экономика', 'сложные пассивные конструкции'],
+        ['Politics and institutions', 'Политика и институты', 'inversion, emphasis'],
+        ['Advanced psychology', 'Психология', 'cleft sentences'],
+        ['Technology and ethics', 'Технологии и этика', 'modal perfect forms'],
+        ['Professional communication', 'Деловая коммуникация', 'formal and informal register'],
+        ['Research and evidence', 'Исследования и доказательства', 'hedging language'],
+        ['Cultural identity', 'Культурная идентичность', 'advanced relative clauses'],
+        ['Environmental policy', 'Экологическая политика', 'complex noun phrases'],
+        ['Literary analysis', 'Анализ литературы', 'subjunctive and stylistic devices'],
+        ['Negotiation', 'Переговоры', 'discourse markers and persuasion'],
+        ['Critical thinking', 'Критическое мышление', 'advanced argument structures']
+      ]
+    },
+
+    C1: {
+      title: 'Advanced',
+      description: 'Гибкое владение сложным языком в академической и профессиональной среде',
+      units: [
+        ['Academic discourse', 'Академический дискурс', 'nominalisation, complex clauses'],
+        ['Rhetoric and persuasion', 'Риторика и убеждение', 'rhetorical devices'],
+        ['Political discourse', 'Политический дискурс', 'framing, stance and register'],
+        ['Advanced linguistics', 'Продвинутая лингвистика', 'pragmatics and ambiguity'],
+        ['Corporate strategy', 'Корпоративная стратегия', 'executive vocabulary'],
+        ['Scientific argument', 'Научная аргументация', 'evidence qualification'],
+        ['Philosophy and ethics', 'Философия и этика', 'abstract reasoning'],
+        ['Media criticism', 'Критика медиа', 'bias, implication, connotation'],
+        ['Legal language', 'Юридический язык', 'complex passive and formal syntax'],
+        ['Literary interpretation', 'Интерпретация литературы', 'tone, symbolism, subtext'],
+        ['Negotiation and diplomacy', 'Переговоры и дипломатия', 'nuanced disagreement'],
+        ['Research presentation', 'Научная презентация', 'synthesis and evaluation']
+      ]
+    },
+
+    C2: {
+      title: 'Proficiency',
+      description: 'Точное, естественное и стилистически гибкое владение языком',
+      units: [
+        ['Nuance and ambiguity', 'Нюансы и неоднозначность', 'implicit meaning and ambiguity'],
+        ['Advanced rhetoric', 'Высшая риторика', 'irony, satire, rhetorical control'],
+        ['Literary translation', 'Художественный перевод', 'idiomatic equivalence'],
+        ['Historical language change', 'Историческое развитие языка', 'register and semantic shifts'],
+        ['Specialist discourse', 'Специализированный дискурс', 'domain-specific terminology'],
+        ['Philosophical argument', 'Философская аргументация', 'complex logical structures'],
+        ['Diplomatic communication', 'Дипломатическая коммуникация', 'subtle negotiation language'],
+        ['Stylistic transformation', 'Стилистическая трансформация', 'register adaptation'],
+        ['Critical interpretation', 'Критическая интерпретация', 'intertextuality and subtext'],
+        ['Academic synthesis', 'Академический синтез', 'multi-source synthesis'],
+        ['Idiomatic mastery', 'Мастерство идиом', 'idioms, collocations, phrasal nuance'],
+        ['Mastery assessment', 'Итоговая проверка C2', 'integrated language mastery']
+      ]
+    }
+  };
+
+  const SAMPLE_LESSONS = {
+    A1: {
+      title: 'A typical weekday',
+      theory: 'Present Simple описывает привычки, регулярные действия и факты. В третьем лице единственного числа к глаголу обычно добавляется -s или -es.',
+      exercises: [
+        {
+          type: 'choice',
+          prompt: 'She ___ to work by bus every morning.',
+          options: ['go', 'goes', 'going', 'gone'],
+          answer: 'goes',
+          explanation: 'С he, she, it в Present Simple используется форма глагола с окончанием -s или -es.'
+        },
+        {
+          type: 'fill',
+          prompt: 'I ___ breakfast at seven every day.',
+          answer: 'have',
+          explanation: 'Для регулярного действия используется Present Simple.'
+        },
+        {
+          type: 'translate',
+          prompt: 'Переведите: Обычно я возвращаюсь домой после шести.',
+          answer: 'I usually come home after six.',
+          accept: [
+            'I usually come home after six.',
+            'I usually get home after six.'
+          ],
+          explanation: 'Usually показывает регулярность действия.'
+        },
+        {
+          type: 'word_order',
+          prompt: 'Составьте предложение: Она никогда не опаздывает.',
+          words: ['She', 'is', 'never', 'late'],
+          answer: 'She is never late.',
+          explanation: 'Наречие never обычно стоит после формы to be.'
+        }
+      ]
+    },
+
+    A2: {
+      title: 'Talking about experiences',
+      theory: 'Present Perfect используется, когда важен опыт или результат к настоящему моменту. Вопросы об опыте часто строятся с ever, отрицания — с never.',
+      exercises: [
+        {
+          type: 'choice',
+          prompt: 'Have you ever ___ to Portugal?',
+          options: ['been', 'went', 'go', 'being'],
+          answer: 'been',
+          explanation: 'После have/has используется третья форма глагола. Been обозначает посещение места.'
+        },
+        {
+          type: 'fill',
+          prompt: 'I have never ___ sushi.',
+          answer: 'tried',
+          explanation: 'Present Perfect: have + past participle.'
+        },
+        {
+          type: 'translate',
+          prompt: 'Переведите: Я уже отправил письмо.',
+          answer: 'I have already sent the email.',
+          accept: [
+            'I have already sent the email.',
+            'I have already sent the letter.'
+          ],
+          explanation: 'Already часто используется в утвердительных предложениях Present Perfect.'
+        },
+        {
+          type: 'choice',
+          prompt: 'We ___ the museum last Saturday.',
+          options: ['have visited', 'visited', 'visit', 'have visit'],
+          answer: 'visited',
+          explanation: 'Last Saturday указывает на завершённое время в прошлом, поэтому нужен Past Simple.'
+        }
+      ]
+    },
+
+    B1: {
+      title: 'Explaining decisions and consequences',
+      theory: 'Second Conditional используется для гипотетических или маловероятных ситуаций. Типичная структура: If + Past Simple, would + infinitive.',
+      exercises: [
+        {
+          type: 'choice',
+          prompt: 'If I ___ more time, I would learn another language.',
+          options: ['have', 'had', 'will have', 'would have'],
+          answer: 'had',
+          explanation: 'Во второй условной конструкции после if используется Past Simple.'
+        },
+        {
+          type: 'fill',
+          prompt: 'If she studied harder, she ___ pass the exam.',
+          answer: 'would',
+          explanation: 'Would используется в главной части Second Conditional.'
+        },
+        {
+          type: 'translate',
+          prompt: 'Переведите: Если бы у меня была возможность, я бы переехал за границу.',
+          answer: 'If I had the opportunity, I would move abroad.',
+          accept: [
+            'If I had the opportunity, I would move abroad.',
+            'If I had a chance, I would move abroad.'
+          ],
+          explanation: 'Гипотетическая ситуация: If + Past Simple, would + infinitive.'
+        },
+        {
+          type: 'choice',
+          prompt: 'Choose the correct reported speech: “I am exhausted,” he said.',
+          options: [
+            'He said he is exhausted.',
+            'He said he was exhausted.',
+            'He said he has exhausted.',
+            'He said he exhausted.'
+          ],
+          answer: 'He said he was exhausted.',
+          explanation: 'При стандартном согласовании времён Present Simple обычно смещается в Past Simple.'
+        }
+      ]
+    },
+
+    B2: {
+      title: 'Evaluating arguments',
+      theory: 'В академической и профессиональной речи важно отделять доказанные факты от предположений. Hedging language помогает выражать осторожную оценку: appears to, is likely to, may suggest.',
+      exercises: [
+        {
+          type: 'choice',
+          prompt: 'Choose the most appropriately cautious academic statement.',
+          options: [
+            'This proves that the policy always works.',
+            'This may suggest that the policy is effective under certain conditions.',
+            'Everyone knows the policy is effective.',
+            'The policy is definitely perfect.'
+          ],
+          answer: 'This may suggest that the policy is effective under certain conditions.',
+          explanation: 'May suggest выражает осторожную интерпретацию, не преувеличивая силу доказательств.'
+        },
+        {
+          type: 'fill',
+          prompt: 'Had the company acted earlier, it ___ have avoided the losses.',
+          answer: 'might',
+          accept: ['might', 'could', 'would'],
+          explanation: 'Инверсия Had the company... заменяет if в условной конструкции третьего типа.'
+        },
+        {
+          type: 'choice',
+          prompt: 'Which phrase best introduces a counterargument?',
+          options: [
+            'Having said that,',
+            'For no reason,',
+            'At the same time yesterday,',
+            'In the first place only'
+          ],
+          answer: 'Having said that,',
+          explanation: 'Having said that вводит ограничение или противоположный аргумент.'
+        }
+      ]
+    },
+
+    C1: {
+      title: 'Qualifying complex claims',
+      theory: 'На уровне C1 необходимо точно обозначать степень уверенности, ограничения и причинно-следственные связи. Используйте конструкции вроде insofar as, notwithstanding, arguably, to a certain extent.',
+      exercises: [
+        {
+          type: 'choice',
+          prompt: 'Choose the sentence with the most precise academic qualification.',
+          options: [
+            'The findings prove the theory completely.',
+            'The findings lend qualified support to the theory, insofar as the sample is representative.',
+            'The theory is obviously right.',
+            'The findings are good and useful.'
+          ],
+          answer: 'The findings lend qualified support to the theory, insofar as the sample is representative.',
+          explanation: 'Qualified support и insofar as ограничивают утверждение и обозначают условия его применимости.'
+        },
+        {
+          type: 'choice',
+          prompt: 'Choose the closest meaning of “notwithstanding”.',
+          options: ['Despite', 'Because of', 'In addition to', 'As a result of'],
+          answer: 'Despite',
+          explanation: 'Notwithstanding означает «несмотря на» и часто встречается в формальном стиле.'
+        },
+        {
+          type: 'fill',
+          prompt: 'The proposal is compelling, ___ its implementation costs remain substantial.',
+          answer: 'although',
+          accept: ['although', 'though'],
+          explanation: 'Although вводит уступительное придаточное и помогает сбалансировать аргумент.'
+        }
+      ]
+    },
+
+    C2: {
+      title: 'Interpreting implication and subtext',
+      theory: 'На уровне C2 важно понимать не только буквальный смысл, но и импликацию, иронию, регистр, культурные отсылки и намерения говорящего. Одна и та же мысль может выражаться разными способами в зависимости от контекста.',
+      exercises: [
+        {
+          type: 'choice',
+          prompt: 'A speaker says: “That is certainly one way of looking at it.” In a tense debate, what might this imply?',
+          options: [
+            'Unreserved agreement',
+            'Polite or indirect disagreement',
+            'A request for clarification',
+            'A literal description of visual perspective'
+          ],
+          answer: 'Polite or indirect disagreement',
+          explanation: 'В зависимости от интонации и контекста фраза может быть дипломатичным способом дистанцироваться от чужой позиции.'
+        },
+        {
+          type: 'choice',
+          prompt: 'Which revision best preserves a formal, restrained tone?',
+          options: [
+            'The argument is totally ridiculous.',
+            'The argument is difficult to sustain in light of the available evidence.',
+            'The argument makes no sense whatsoever.',
+            'The argument is just bad.'
+          ],
+          answer: 'The argument is difficult to sustain in light of the available evidence.',
+          explanation: 'Формулировка выражает критическую оценку без разговорной экспрессии.'
+        },
+        {
+          type: 'translate',
+          prompt: 'Переведите с сохранением смысла: Его замечание было формально нейтральным, но явно содержало скрытую критику.',
+          answer: 'His remark was ostensibly neutral, but clearly contained an implicit criticism.',
+          accept: [
+            'His remark was ostensibly neutral, but clearly contained an implicit criticism.',
+            'His comment was ostensibly neutral, but clearly contained an implicit criticism.'
+          ],
+          explanation: 'Ostensibly передаёт внешнюю видимость, а implicit criticism — скрытую критику.'
+        }
+      ]
+    }
+  };
+
+  function getCourse(level) {
+    return COURSE[String(level).toUpperCase()] || null;
+  }
+
+  function getUnit(level, unitIndex) {
+    const course = getCourse(level);
+
+    if (!course || !Number.isInteger(unitIndex)) {
+      return null;
+    }
+
+    const unit = course.units[unitIndex];
+
+    if (!unit) return null;
+
+    return {
+      level: String(level).toUpperCase(),
+      index: unitIndex,
+      title: unit[1],
+      englishTitle: unit[0],
+      grammar: unit[2]
+    };
+  }
+
+  function getSampleLesson(level) {
+    const lesson = SAMPLE_LESSONS[String(level).toUpperCase()];
+
+    if (!lesson) return null;
+
+    return {
+      ...lesson,
+      id: `${String(level).toLowerCase()}_sample`,
+      level: String(level).toUpperCase(),
+      exercises: lesson.exercises.map((exercise, index) => ({
+        ...exercise,
+        id: `${String(level).toLowerCase()}_sample_${index + 1}`
+      }))
+    };
+  }
+
+  EDU.courseCatalog = {
+    getCourse,
+    getUnit,
+    getSampleLesson,
+    levels: Object.keys(COURSE)
+  };
+
+  EDU.courseCatalogData = COURSE;
+
+})();
+
