@@ -318,7 +318,7 @@ button:active{filter:brightness(1.12)}
 
 <section id="languageLesson" class="page"><button class="back" onclick="openLanguageLevel(currentLanguage,currentLanguageLevel)">← К программе уровня</button><div id="languageLessonContent"></div></section>
 
-<section id="review" class="page"><div class="eyebrow">ЛИЧНАЯ ПРАКТИКА</div><h1>Повторение</h1><p>Возвращайся к словам, которые уже изучал. Повторение помогает закрепить их в памяти.</p><div class="card"><div class="cardrow"><strong>Английский A1</strong><span class="tag" id="reviewDueCount">0 карточек</span></div><p class="muted">Карточки из открытых тем и пройденных этапов.</p></div><div id="eduReviewTabContent"></div></section>
+<section id="review" class="page"><div class="eyebrow">ЛИЧНАЯ ПРАКТИКА</div><h1>Повторение</h1><p>Возвращайся к словам, которые уже изучал. Повторение помогает закрепить их в памяти.</p><div class="card"><div class="cardrow"><strong>Английский · твой уровень</strong><span class="tag" id="reviewDueCount">0 карточек</span></div><p class="muted">Карточки из открытых тем и пройденных этапов.</p></div><div id="eduReviewTabContent"></div></section>
 
 <section id="profile" class="page profile-page">
 <div class="eyebrow">ПРОФИЛЬ</div><h1>Мой профиль</h1>
@@ -561,7 +561,7 @@ function renderLanguageCourses(){
  container.innerHTML=languagePrograms.map(l=>{
   const saved=selectedLevels[l.id];
   const available=['en','de','es','fr','zh'].includes(l.id);
-  const subtitle=l.id==='en'?'Английский A1–A2 · 21 тема · 168 упражнений':l.id==='zh'?'Китайский HSK 1 · 8 тем · 64 упражнения':l.name+' A1 · 8 тем · 64 упражнения';
+  const subtitle=l.id==='en'?'Английский A1–B2 · 33 темы · 264 упражнения':l.id==='zh'?'Китайский HSK 1 · 8 тем · 64 упражнения':l.name+' A1 · 8 тем · 64 упражнения';
   const status=available?'ДОСТУПЕН':'СКОРО';
   return `<button class="language-card ${available?'is-available':'is-coming'}" onclick="openLanguage('${l.id}')" aria-label="${l.name}. ${status}">
    <span class="language-flag">${l.flag}</span>

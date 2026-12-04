@@ -31,6 +31,8 @@ if (!authored) throw new Error('Authored curriculum did not initialize');
 const expectedCourses = [
   { language: 'en', level: 'A1', units: 13, exercises: 8, minWords: 10 },
   { language: 'en', level: 'A2', units: 8, exercises: 8, minWords: 10 },
+  { language: 'en', level: 'B1', units: 6, exercises: 8, minWords: 10 },
+  { language: 'en', level: 'B2', units: 6, exercises: 8, minWords: 10 },
   { language: 'de', level: 'A1', units: 8, exercises: 8, minWords: 10 },
   { language: 'es', level: 'A1', units: 8, exercises: 8, minWords: 10 },
   { language: 'fr', level: 'A1', units: 8, exercises: 8, minWords: 10 },
@@ -40,7 +42,7 @@ const expectedCourses = [
 for (const expected of expectedCourses) {
   const units = authored.getCourse(expected.language, expected.level);
   if (!Array.isArray(units) || units.length !== expected.units) {
-    throw new Error(`${expected.language} ${expected.level}: expected ${expected.units} units`);
+    throw new Error(`${expected.language} ${expected.level}: expected ${expected.units} units, got ${Array.isArray(units) ? units.length : typeof units}; available: ${Object.keys(authored[expected.language] || {}).join(', ')}`);
   }
   units.forEach((unit, index) => {
     if ((unit.exercises || []).length !== expected.exercises) {
