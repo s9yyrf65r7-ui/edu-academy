@@ -4501,15 +4501,16 @@ EDU.getCurriculum = getCurriculum;
     const russian = parts.join(' — ').trim();
     return english && russian ? { english, russian } : null;
   }
-  function seed(unitIndex, vocabulary) {
+  function seed(unitIndex, vocabulary, namespace='en:A1') {
     const cards = read();
     const known = new Set(cards.map(card => card.id));
+    const prefix = String(namespace).toLowerCase().replace(/[^a-z0-9]+/g,'-');
     (vocabulary || []).forEach((line, index) => {
       const pair = parsePair(line);
       if (!pair) return;
-      const id = 'en-a1-u' + unitIndex + '-' + index;
+      const id = prefix + '-u' + unitIndex + '-' + index;
       if (known.has(id)) return;
-      cards.push({ id, unitIndex, prompt: pair.russian, answer: pair.english, dueAt: Date.now(), interval: 0, ease: 2.5, reps: 0, lapses: 0 });
+      cards.push({ id, courseKey:namespace, unitIndex, prompt: pair.russian, answer: pair.english, dueAt: Date.now(), interval: 0, ease: 2.5, reps: 0, lapses: 0 });
     });
     write(cards);
   }
@@ -4524,11 +4525,8 @@ EDU.getCurriculum = getCurriculum;
       if (typeof onBack === 'function') onBack();
       else EDU.courseUI.renderOverview(container, level);
     };
-    if (String(level).toUpperCase() !== 'A1') {
-      container.innerHTML = '<p>Повторение пока доступно для английского A1.</p>';
-      return;
-    }
-    const queue = dueCards();
+    const courseKey = String(level).toUpperCase() === 'A1' ? 'en:A1' : String(level).replace('_',':').toLowerCase().replace('hsk1','HSK 1');
+    const queue = dueCards().filter(card => (card.courseKey || 'en:A1') === courseKey);
     let index = 0;
     let revealed = false;
     function draw() {
@@ -4539,7 +4537,7 @@ EDU.getCurriculum = getCurriculum;
         container.querySelector('[data-review-back]')?.addEventListener('click', backToCaller);
         return;
       }
-      container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-review-back>← К маршруту</button><div class="edu-review-top"><span>ПОВТОРЕНИЕ СЛОВ</span><b>' + (index + 1) + ' / ' + queue.length + '</b></div><div class="edu-review-meter"><i style="width:' + (index / queue.length * 100) + '%"></i></div><article class="edu-review-card"><small>ПЕРЕВЕДИ НА АНГЛИЙСКИЙ</small><h2>' + escape(card.prompt) + '</h2>' + (revealed ? '<div class="edu-review-answer">' + escape(card.answer) + '</div>' : '<button type="button" class="edu-review-reveal" data-review-reveal>Показать ответ</button>') + '</article>' + (revealed ? '<div class="edu-review-ratings"><button data-grade="again"><b>Снова</b><small>10 минут</small></button><button data-grade="good"><b>Знаю</b><small>По графику</small></button><button data-grade="easy"><b>Легко</b><small>Дольше</small></button></div>' : '') + '</section>';
+      container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-review-back>← К маршруту</button><div class="edu-review-top"><span>ПОВТОРЕНИЕ СЛОВ</span><b>' + (index + 1) + ' / ' + queue.length + '</b></div><div class="edu-review-meter"><i style="width:' + (index / queue.length * 100) + '%"></i></div><article class="edu-review-card"><small>ПЕРЕВЕДИ НА ИЗУЧАЕМЫЙ ЯЗЫК</small><h2>' + escape(card.prompt) + '</h2> + (revealed ? '<div class="edu-review-answer">' + escape(card.answer) + '</div>' : '<button type="button" class="edu-review-reveal" data-review-reveal>Показать ответ</button>') + '</article>' + (revealed ? '<div class="edu-review-ratings"><button data-grade="again"><b>Снова</b><small>10 минут</small></button><button data-grade="good"><b>Знаю</b><small>По графику</small></button><button data-grade="easy"><b>Легко</b><small>Дольше</small></button></div>' : '') + '</section>';
       container.querySelector('[data-review-back]')?.addEventListener('click', () => EDU.courseUI.renderOverview(container, level));
       container.querySelector('[data-review-reveal]')?.addEventListener('click', () => { revealed = true; draw(); });
       container.querySelectorAll('[data-grade]').forEach(button => button.addEventListener('click', () => {
@@ -4588,16 +4586,18 @@ EDU.getCurriculum = getCurriculum;
     return english && russian ? { english, russian } : null;
   }
   function open(container, level) {
-    if (!container) return;
-    if (String(level).toUpperCase() !== 'A1' || !EDU.authoredCurriculum?.getLesson) {
-      container.innerHTML = '<p>Аудирование пока доступно для английского A1.</p>';
-      return;
-    }
+    if (!container || !EDU.authoredCurriculum?.getLesson) return;
+    const key=String(level).toUpperCase();
+    const match=key.match(/^([A-Z]{2})_(A1|HSK1)$/);
+    const language=match?match[1].toLowerCase():'en';
+    const courseLevel=match?(match[2]==='HSK1'?'HSK 1':match[2]):key;
+    const locale=({en:'en-US',de:'de-DE',es:'es-ES',fr:'fr-FR',zh:'zh-CN'})[language]||'en-US';
+    if(!EDU.authoredCurriculum.hasCourse(language,courseLevel)){container.innerHTML='<p>Аудирование для этого курса пока недоступно.</p>';return;}
     const overview = EDU.learningProgress?.getFullCourseOverview(level);
     const unlocked = new Set((overview?.units || []).filter(unit => unit.unlocked).map(unit => unit.unitIndex));
     const pool = [];
     unlocked.forEach(unitIndex => {
-      const lesson = EDU.authoredCurriculum.getLesson('en', 'A1', unitIndex);
+      const lesson = EDU.authoredCurriculum.getLesson(language, courseLevel, unitIndex);
       (lesson?.vocab || []).forEach(value => {
         const pair = parseVocab(value);
         if (pair && !pool.some(item => item.english.toLowerCase() === pair.english.toLowerCase())) pool.push({...pair, unitIndex});
@@ -4617,7 +4617,7 @@ EDU.getCurriculum = getCurriculum;
       if (!('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) return false;
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(word);
-      utterance.lang = 'en-US';
+      utterance.lang = locale;
       utterance.rate = 0.88;
       window.speechSynthesis.speak(utterance);
       return true;
@@ -4625,13 +4625,13 @@ EDU.getCurriculum = getCurriculum;
     function draw() {
       if (index >= questions.length) {
         window.speechSynthesis?.cancel?.();
-        container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-listen-back>← К маршруту</button><div class="edu-review-empty"><div class="edu-review-star">♫</div><h2>Тренировка завершена!</h2><p>Правильных ответов: ' + correct + ' из ' + questions.length + '</p><small>Повторяй аудирование регулярно — слух привыкает к английской речи.</small></div></section>';
+        container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-listen-back>← К маршруту</button><div class="edu-review-empty"><div class="edu-review-star">♫</div><h2>Тренировка завершена!</h2><p>Правильных ответов: ' + correct + ' из ' + questions.length + '</p><small>Регулярное аудирование помогает быстрее узнавать слова на слух.</small></div></section>';
         container.querySelector('[data-listen-back]')?.addEventListener('click', () => EDU.courseUI.renderOverview(container, level));
         return;
       }
       const q = questions[index];
       selected = null; answered = false;
-      container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-listen-back>← К маршруту</button><div class="edu-review-top"><span>АУДИРОВАНИЕ · A1</span><b>' + (index + 1) + ' / ' + questions.length + '</b></div><div class="edu-review-meter"><i style="width:' + (index / questions.length * 100) + '%"></i></div><article class="edu-review-card"><div class="edu-listen-orb">♫</div><h2>Что ты услышал?</h2><p>Нажми на кнопку и выбери перевод.</p><button class="edu-review-reveal" type="button" data-play-audio>▶ Прослушать слово</button><small class="edu-listen-repeat">Можно прослушать несколько раз</small></article><div class="edu-listen-options">' + q.options.map((option,i) => '<button type="button" data-listen-choice="' + i + '">' + escape(option) + '</button>').join('') + '</div><div data-listen-feedback></div><button class="edu-review-reveal edu-listen-check" type="button" data-listen-check disabled>Проверить</button></section>';
+      container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-listen-back>← К маршруту</button><div class="edu-review-top"><span>АУДИРОВАНИЕ · ' + escape(courseLevel) + '</span><b>' + (index + 1) + ' / ' + questions.length + '</b></div><div class="edu-review-meter"><i style="width:' + (index / questions.length * 100) + '%"></i></div><article class="edu-review-card"><div class="edu-listen-orb">♫</div><h2>Что ты услышал?</h2><p>Нажми на кнопку и выбери перевод.</p><button class="edu-review-reveal" type="button" data-play-audio>▶ Прослушать слово</button><small class="edu-listen-repeat">Можно прослушать несколько раз</small></article><div class="edu-listen-options">' + q.options.map((option,i) => '<button type="button" data-listen-choice="' + i + '">' + escape(option) + '</button>').join('') + '</div><div data-listen-feedback></div><button class="edu-review-reveal edu-listen-check" type="button" data-listen-check disabled>Проверить</button></section>';
       container.querySelector('[data-listen-back]')?.addEventListener('click', () => { window.speechSynthesis?.cancel?.(); EDU.courseUI.renderOverview(container, level); });
       container.querySelector('[data-play-audio]')?.addEventListener('click', () => {
         if (!speak(q.english)) container.querySelector('[data-listen-feedback]').textContent = 'На этом устройстве озвучивание не поддерживается.';
@@ -4679,30 +4679,33 @@ EDU.getCurriculum = getCurriculum;
   }
   function open(container, level) {
     if (!container) return;
-    if (String(level).toUpperCase() !== 'A1' || !EDU.authoredCurriculum?.getLesson) {
-      container.innerHTML = '<p>Словарь пока доступен для английского A1.</p>';
-      return;
-    }
+    if (!EDU.authoredCurriculum?.getLesson) return;
+    const key=String(level).toUpperCase();
+    const match=key.match(/^([A-Z]{2})_(A1|HSK1)$/);
+    const language=match?match[1].toLowerCase():'en';
+    const courseLevel=match?(match[2]==='HSK1'?'HSK 1':match[2]):key;
+    const locale=({en:'en-US',de:'de-DE',es:'es-ES',fr:'fr-FR',zh:'zh-CN'})[language]||'en-US';
+    if(!EDU.authoredCurriculum.hasCourse(language,courseLevel)){container.innerHTML='<p>Словарь для этого курса пока недоступен.</p>';return;}
     const overview = EDU.learningProgress?.getFullCourseOverview(level);
     const units = (overview?.units || []).filter(unit => unit.unlocked).map(unit => {
-      const lesson = EDU.authoredCurriculum.getLesson('en','A1',unit.unitIndex);
+      const lesson = EDU.authoredCurriculum.getLesson(language,courseLevel,unit.unitIndex);
       return {index:unit.unitIndex,title:unit.title,words:(lesson?.vocab || []).map(parse).filter(Boolean)};
     }).filter(unit => unit.words.length);
     const all = units.flatMap(unit => unit.words.map(word => ({...word,unitIndex:unit.index,unitTitle:unit.title})));
     function draw(query='') {
       const q = query.trim().toLowerCase();
       const matches = all.filter(word => !q || (word.english+' '+word.russian+' '+word.unitTitle).toLowerCase().includes(q));
-      container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-vocab-back>← К маршруту</button><div class="edu-review-top"><span>МОЙ СЛОВАРЬ · ENGLISH A1</span><b>'+all.length+' слов</b></div><input class="edu-answer-input edu-vocab-search" type="search" placeholder="Найти слово или перевод…" value="'+escape(query)+'"><div class="edu-vocab-list">'+(matches.length?matches.map((word,i)=>'<article class="edu-vocab-row"><div><strong>'+escape(word.english)+'</strong><span>'+escape(word.russian)+'</span><small>'+escape(word.unitTitle)+'</small></div><button type="button" data-vocab-speak="'+i+'" aria-label="Прослушать">♫</button></article>').join(''):'<p class="edu-vocab-empty">Ничего не найдено. Попробуй другое слово.</p>')+'</div><button type="button" class="edu-review-reveal edu-vocab-add" data-vocab-add>Добавить лексику открытых тем в повторение</button></section>';
+      container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-vocab-back>← К маршруту</button><div class="edu-review-top"><span>МОЙ СЛОВАРЬ · '+escape(courseLevel)+'</span><b>'+all.length+' слов</b></div><input class="edu-answer-input edu-vocab-search" type="search" placeholder="Найти слово или перевод…" value="'+escape(query)+'"><div class="edu-vocab-list">'+(matches.length?matches.map((word,i)=>'<article class="edu-vocab-row"><div><strong>'+escape(word.english)+'</strong><span>'+escape(word.russian)+'</span><small>'+escape(word.unitTitle)+'</small></div><button type="button" data-vocab-speak="'+i+'" aria-label="Прослушать">♫</button></article>').join(''):'<p class="edu-vocab-empty">Ничего не найдено. Попробуй другое слово.</p>')+'</div><button type="button" class="edu-review-reveal edu-vocab-add" data-vocab-add>Добавить лексику открытых тем в повторение</button></section>';
       container.querySelector('[data-vocab-back]')?.addEventListener('click',()=>EDU.courseUI.renderOverview(container,level));
       const search=container.querySelector('.edu-vocab-search');
       search?.addEventListener('input',()=>{const value=search.value;const cursor=value.length;draw(value);const next=container.querySelector('.edu-vocab-search');next?.focus();next?.setSelectionRange(cursor,cursor);});
       container.querySelectorAll('[data-vocab-speak]').forEach(button=>button.addEventListener('click',()=>{
         const word=matches[Number(button.dataset.vocabSpeak)];
         if(!word||!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance)return;
-        window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(word.english);utterance.lang='en-US';utterance.rate=.88;window.speechSynthesis.speak(utterance);
+        window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(word.english);utterance.lang=locale;utterance.rate=.88;window.speechSynthesis.speak(utterance);
       }));
       container.querySelector('[data-vocab-add]')?.addEventListener('click',()=>{
-        units.forEach(unit=>EDU.reviewPractice?.seed(unit.index, EDU.authoredCurriculum.getLesson('en','A1',unit.index)?.vocab||[]));
+        units.forEach(unit=>EDU.reviewPractice?.seed(unit.index, EDU.authoredCurriculum.getLesson(language,courseLevel,unit.index)?.vocab||[], language+':'+courseLevel));
         const button=container.querySelector('[data-vocab-add]');
         if(button){button.textContent='Лексика добавлена в повторение';button.disabled=true;}
       });
