@@ -4033,6 +4033,9 @@ EDU.getCurriculum = getCurriculum;
   }
 
   async function syncLearningStage(stage, result) {
+    if (String(stage?.level || '').toUpperCase() !== 'A1') {
+      return { success: false, error: 'Сейчас доступен только полноценный курс английского A1.' };
+    }
     const app = window.Telegram?.WebApp;
     if (!app?.initData || typeof supabaseClient === 'undefined' || !supabaseClient) {
       return { success: false, error: 'Открой EDU Academy через Telegram, чтобы сохранить результат.' };
@@ -4055,6 +4058,16 @@ EDU.getCurriculum = getCurriculum;
 
   function openEngineStage(stage) {
     if (!stage || stage.level == null) return;
+    if (String(stage.level).toUpperCase() !== 'A1') {
+      const root = document.getElementById('eduEngineCourseMap');
+      if (root) {
+        const note = document.createElement('div');
+        note.className = 'notice';
+        note.textContent = 'Полноценные материалы этого уровня ещё готовятся. Сейчас доступны авторские уроки английского A1.';
+        root.prepend(note);
+      }
+      return;
+    }
     const authoredLesson = EDU.authoredCurriculum?.getLesson('en', stage.level, stage.unitIndex);
     const sample = authoredLesson || (stage.unitIndex === 0 ? EDU.courseCatalog.getSampleLesson(stage.level) : null);
     if (!sample || !Array.isArray(sample.exercises) || !sample.exercises.length) {
