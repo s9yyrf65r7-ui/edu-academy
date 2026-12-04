@@ -214,7 +214,7 @@ h2{font-weight:650;letter-spacing:-.2px}
 
 <section id="profile" class="page profile-page">
 <div class="eyebrow">ПРОФИЛЬ</div><h1>Мой профиль</h1>
-<div class="profile-premium"><div><strong>EDU Premium</strong><p class="muted" id="premiumStatus">Статус: бесплатный аккаунт</p></div>
+<div class="profile-premium"><div><strong>EDU Premium</strong><p class="muted" id="premiumStatus">Статус: бесплатный аккаунт</p></div><button class="secondary" onclick="showPage('premium')">Тарифы</button></div>
 <div class="profile-identity">
   <div class="profile-initial" aria-hidden="true">У</div>
   <div class="profile-name-wrap"><strong id="profileName">Ученик EDU</strong><span class="muted" id="level">Уровень 1</span></div>
@@ -222,7 +222,6 @@ h2{font-weight:650;letter-spacing:-.2px}
 </div>
 <div class="profile-edit" id="profileEdit" hidden><label class="muted" for="studentName">Имя</label><input id="studentName" maxlength="24" placeholder="Как тебя называть?"><button class="secondary" style="margin-top:8px" onclick="saveProfile()">Сохранить</button></div>
 <div id="eduProgressHub"></div>
-<button class="secondary" onclick="showPage('premium')">Тарифы</button></div>
 <div id="achievements" hidden></div>
 </section>
 
