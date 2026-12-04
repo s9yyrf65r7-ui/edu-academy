@@ -1505,61 +1505,165 @@ EDU.getCurriculum = getCurriculum;
       transition: width .25s;
     }
 
+    .edu-unit-list {
+      display: grid;
+      gap: 10px;
+      position: relative;
+      padding: 2px 0 8px;
+    }
+
     .edu-unit-card {
-      background: var(--card-bg, #19232d);
-      border: 1px solid rgba(255,255,255,.08);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 12px;
+      position: relative;
+      display: grid;
+      grid-template-columns: 42px minmax(0,1fr);
+      gap: 11px;
+      align-items: start;
+      padding: 12px;
+      margin: 0;
+      border-radius: 19px;
+      border: 1px solid rgba(255,255,255,.09);
+      background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.025));
+      box-shadow: 0 7px 18px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.055);
     }
 
+    .edu-unit-card.is-locked { opacity: .58; }
+    .edu-unit-card.is-current {
+      border-color: rgba(130,205,92,.48);
+      background: linear-gradient(145deg, rgba(112,190,75,.16), rgba(255,255,255,.035));
+      box-shadow: 0 8px 22px rgba(70,140,45,.12), inset 0 1px 0 rgba(255,255,255,.08);
+    }
+
+    .edu-unit-mascot {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      font-size: 19px;
+      background: linear-gradient(145deg, #f8d77b, #d99a42);
+      color: #493016;
+      box-shadow: 0 4px 0 rgba(105,65,20,.32), 0 7px 14px rgba(0,0,0,.15);
+    }
+    .edu-unit-card.is-locked .edu-unit-mascot {
+      background: linear-gradient(145deg, #aeb8c2, #74818e);
+      color: #26313b;
+      box-shadow: 0 4px 0 rgba(0,0,0,.2);
+    }
+    .edu-unit-card.is-complete .edu-unit-mascot {
+      background: linear-gradient(145deg, #a8e978, #56b82c);
+      color: #17310d;
+      box-shadow: 0 4px 0 rgba(34,105,19,.4);
+    }
+
+    .edu-unit-main { min-width: 0; }
+    .edu-unit-topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 22px;
+    }
     .edu-unit-card h3 {
-      font-size: 17px;
-      margin: 0 0 6px;
+      font-size: 14px;
+      line-height: 1.25;
+      margin: 0;
+      font-weight: 800;
     }
-
     .edu-unit-card p {
-      opacity: .7;
-      font-size: 13px;
-      line-height: 1.5;
+      margin: 3px 0 0;
+      opacity: .62;
+      font-size: 11px;
+      line-height: 1.35;
+    }
+    .edu-unit-state {
+      flex: 0 0 auto;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .045em;
+      padding: 4px 7px;
+      border-radius: 20px;
+      color: var(--text-primary, #f5f5f5);
+      background: rgba(255,255,255,.09);
+    }
+    .edu-unit-card.is-current .edu-unit-state {
+      color: #c8f4ad;
+      background: rgba(105,190,67,.18);
+    }
+    .edu-unit-card.is-complete .edu-unit-state {
+      color: #baf18e;
+      background: rgba(105,190,67,.18);
     }
 
     .edu-stage-list {
       display: grid;
-      gap: 8px;
-      margin-top: 14px;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 6px;
+      margin-top: 10px;
     }
-
-    .edu-stage-button,
-    .edu-answer-button,
-    .edu-primary-button {
-      width: 100%;
-      border: 0;
-      border-radius: 12px;
-      padding: 14px;
-      font: inherit;
-      font-weight: 600;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .edu-stage-button,
-    .edu-answer-button {
-      background: rgba(255,255,255,.07);
-      color: inherit;
-      border: 1px solid rgba(255,255,255,.08);
-    }
-
-    .edu-stage-button:disabled {
-      opacity: .4;
-      cursor: not-allowed;
-    }
-
-    .edu-primary-button {
-      background: #58cc02;
-      color: #102000;
+    .edu-stage-button {
+      min-width: 0;
+      min-height: 39px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 5px;
+      border-radius: 11px;
       text-align: center;
-      margin-top: 16px;
+      font-size: 10px;
+      line-height: 1.15;
+      font-weight: 800;
+      background: rgba(255,255,255,.065);
+      border: 1px solid rgba(255,255,255,.08);
+      color: inherit;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.10);
+    }
+    .edu-stage-button .edu-stage-icon { font-size: 13px; }
+    .edu-stage-button.is-done {
+      background: rgba(105,190,67,.17);
+      border-color: rgba(105,190,67,.26);
+      color: #c6f3a9;
+    }
+    .edu-stage-button.is-next {
+      background: linear-gradient(145deg, #b8ef87, #7dce4e);
+      border-color: rgba(255,255,255,.18);
+      color: #203b12;
+      box-shadow: 0 3px 0 rgba(49,112,25,.5), 0 5px 12px rgba(65,145,35,.16);
+    }
+    .edu-stage-button:disabled {
+      opacity: .35;
+      box-shadow: none;
+    }
+    .edu-course-header { margin-bottom: 12px; }
+    .edu-course-header h2 { font-size: 19px; margin: 0 0 4px; }
+    .edu-course-header p { font-size: 12px; line-height: 1.4; }
+    .edu-course-progress {
+      height: 7px;
+      margin: 10px 0 6px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.11);
+      overflow: hidden;
+    }
+    .edu-course-progress div {
+      height: 100%;
+      background: linear-gradient(90deg, #79ca4d, #c0ef82);
+      border-radius: inherit;
+      transition: width .3s ease;
+    }
+    .edu-route-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 7px;
+      font-size: 11px;
+      opacity: .72;
+    }
+    .edu-route-summary strong { color: var(--text-primary, #f5f5f5); opacity: 1; }
+    @media (max-width: 360px) {
+      .edu-unit-card { grid-template-columns: 34px minmax(0,1fr); gap: 8px; padding: 10px; }
+      .edu-unit-mascot { width: 34px; height: 34px; border-radius: 12px; font-size: 16px; }
+      .edu-stage-button { font-size: 9px; padding: 6px 3px; }
     }
 
     .edu-lesson-card {
@@ -1669,61 +1773,69 @@ EDU.getCurriculum = getCurriculum;
   }
 
   function renderOverview(container, level) {
-    if (typeof container === 'string') {
-      container = document.querySelector(container);
-    }
-
-    if (!container) {
-      throw new Error('Контейнер учебного интерфейса не найден.');
-    }
+    if (typeof container === 'string') container = document.querySelector(container);
+    if (!container) throw new Error('Контейнер учебного интерфейса не найден.');
 
     const overview = EDU.learningProgress?.getFullCourseOverview(level);
-
     if (!overview) {
       container.innerHTML = '<p>Курс не найден.</p>';
       return;
     }
 
     installStyles();
-
     const course = EDU.courseCatalog.getCourse(level);
     const progress = overview.progress;
+    let nextStageFound = false;
+
+    const unitsHTML = overview.units.map(unit => {
+      const completedStages = unit.stages.filter(stage => stage.completed).length;
+      const isComplete = unit.completed;
+      const isCurrent = !isComplete && unit.unlocked && !nextStageFound;
+      if (isCurrent) nextStageFound = true;
+
+      const stateLabel = isComplete ? 'ГОТОВО' : isCurrent ? 'ТВОЙ ШАГ' : unit.unlocked ? 'ОТКРЫТО' : 'ЗАКРЫТО';
+      const mascot = isComplete ? '★' : isCurrent ? '🚀' : unit.unlocked ? '✦' : '🔒';
+
+      return `
+        <article class="edu-unit-card ${isComplete ? 'is-complete' : ''} ${isCurrent ? 'is-current' : ''} ${unit.unlocked ? '' : 'is-locked'}">
+          <div class="edu-unit-mascot" aria-hidden="true">${mascot}</div>
+          <div class="edu-unit-main">
+            <div class="edu-unit-topline">
+              <h3>${escapeHTML(unit.title)}</h3>
+              <span class="edu-unit-state">${stateLabel}</span>
+            </div>
+            <p>${escapeHTML(unit.englishTitle)} · ${completedStages}/3 этапа</p>
+            <div class="edu-stage-list">
+              ${unit.stages.map((stage, index) => {
+                const stageIcon = stage.completed ? '✓' : index === 0 ? '📘' : index === 1 ? '🧩' : '🏆';
+                const next = !stage.completed && stage.unlocked && isCurrent && !unit.stages.slice(0,index).some(item => !item.completed);
+                return `
+                  <button class="edu-stage-button ${stage.completed ? 'is-done' : ''} ${next ? 'is-next' : ''}"
+                    data-unit="${unit.unitIndex}" data-stage="${escapeHTML(stage.id)}"
+                    ${stage.unlocked ? '' : 'disabled'}>
+                    <span class="edu-stage-icon">${stageIcon}</span>
+                    <span>${escapeHTML(stage.title)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </article>
+      `;
+    }).join('');
 
     container.innerHTML = `
       <section class="edu-learning">
         <header class="edu-course-header">
           <h2>${escapeHTML(level)} — ${escapeHTML(course.title)}</h2>
           <p>${escapeHTML(course.description)}</p>
-          <div class="edu-course-progress">
-            <div style="width:${progress.percent}%"></div>
+          <div class="edu-course-progress"><div style="width:${progress.percent}%"></div></div>
+          <div class="edu-route-summary">
+            <span>Твой прогресс</span>
+            <strong>${progress.completedUnits} из ${progress.totalUnits} тем · ${progress.percent}%</strong>
           </div>
-          <p>Пройдено разделов: ${progress.completedUnits} из ${progress.totalUnits}</p>
         </header>
-
-        <div class="edu-unit-list">
-          ${overview.units.map(unit => `
-            <article class="edu-unit-card">
-              <h3>${unit.completed ? '✓ ' : ''}${escapeHTML(unit.title)}</h3>
-              <p>${escapeHTML(unit.englishTitle)}</p>
-              <p>Грамматика: ${escapeHTML(unit.grammar)}</p>
-
-              <div class="edu-stage-list">
-                ${unit.stages.map(stage => `
-                  <button
-                    class="edu-stage-button"
-                    data-unit="${unit.unitIndex}"
-                    data-stage="${escapeHTML(stage.id)}"
-                    ${stage.unlocked ? '' : 'disabled'}
-                  >
-                    ${stage.completed ? '✓ ' : ''}
-                    ${escapeHTML(stage.title)}
-                    ${stage.unlocked ? '' : ' — закрыто'}
-                  </button>
-                `).join('')}
-              </div>
-            </article>
-          `).join('')}
-        </div>
+        <div class="edu-unit-list">${unitsHTML}</div>
       </section>
     `;
 
