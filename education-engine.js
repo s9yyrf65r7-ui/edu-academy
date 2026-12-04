@@ -3896,7 +3896,7 @@ EDU.getCurriculum = getCurriculum;
         '</div>' +
       '</div>' +
       '<details class="edu-profile-section"><summary><span>Задания</span><span class="section-meta">' + (pending ? pending + ' наград' : allTasks.length + ' всего') + '</span></summary><div class="edu-profile-content">' + taskMarkup + '</div></details>' +
-      '<details class="edu-profile-section"><summary><span>Достижения</span><span class="section-meta">' + statCount + ' из ' + achievements.length + '</span></summary><div class="edu-profile-content">' + achievementMarkup + '</div></details>' +
+      '<details class="edu-profile-section"><summary><span>Достижения</span><span class="section-meta">' + statCount + ' из ' + achievements.length + '</span></summary><div class="edu-profile-content">' + achievementMarkup + '</div></details>';
   }
 
   function renderHomeActivity() {
