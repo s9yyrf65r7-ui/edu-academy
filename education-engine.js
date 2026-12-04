@@ -1424,4 +1424,1790 @@ EDU.getCurriculum = getCurriculum;
   };
 
 })();
+(function () {
+  'use strict';
 
+  const EDU = window.EDU = window.EDU || {};
+
+  const STYLES = `
+    .edu-learning {
+      width: 100%;
+      color: var(--text-primary, #f5f5f5);
+      font-family: inherit;
+    }
+
+    .edu-learning * {
+      box-sizing: border-box;
+    }
+
+    .edu-course-header {
+      margin-bottom: 20px;
+    }
+
+    .edu-course-header h2 {
+      font-size: 24px;
+      margin: 0 0 8px;
+    }
+
+    .edu-course-header p {
+      opacity: .7;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .edu-course-progress {
+      height: 9px;
+      background: rgba(255,255,255,.12);
+      border-radius: 20px;
+      overflow: hidden;
+      margin: 16px 0;
+    }
+
+    .edu-course-progress div {
+      height: 100%;
+      background: #58cc02;
+      border-radius: inherit;
+      transition: width .25s;
+    }
+
+    .edu-unit-card {
+      background: var(--card-bg, #19232d);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .edu-unit-card h3 {
+      font-size: 17px;
+      margin: 0 0 6px;
+    }
+
+    .edu-unit-card p {
+      opacity: .7;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .edu-stage-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .edu-stage-button,
+    .edu-answer-button,
+    .edu-primary-button {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 14px;
+      font: inherit;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .edu-stage-button,
+    .edu-answer-button {
+      background: rgba(255,255,255,.07);
+      color: inherit;
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .edu-stage-button:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
+
+    .edu-primary-button {
+      background: #58cc02;
+      color: #102000;
+      text-align: center;
+      margin-top: 16px;
+    }
+
+    .edu-lesson-card {
+      background: var(--card-bg, #19232d);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .edu-lesson-question {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.45;
+      margin: 20px 0;
+    }
+
+    .edu-lesson-theory {
+      background: rgba(88,204,2,.10);
+      border-left: 4px solid #58cc02;
+      border-radius: 8px;
+      padding: 13px;
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .edu-answer-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .edu-answer-button.selected {
+      border: 2px solid #58cc02;
+      background: rgba(88,204,2,.12);
+    }
+
+    .edu-answer-button:disabled {
+      opacity: .8;
+    }
+
+    .edu-answer-input {
+      width: 100%;
+      padding: 15px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.2);
+      background: rgba(255,255,255,.07);
+      color: inherit;
+      font: inherit;
+      font-size: 16px;
+    }
+
+    .edu-feedback {
+      padding: 14px;
+      border-radius: 12px;
+      margin-top: 16px;
+      line-height: 1.5;
+    }
+
+    .edu-feedback.correct {
+      background: rgba(88,204,2,.15);
+    }
+
+    .edu-feedback.incorrect {
+      background: rgba(255,90,90,.13);
+    }
+
+    .edu-lesson-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      opacity: .7;
+    }
+
+    .edu-word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .edu-word-bank button {
+      border-radius: 10px;
+      padding: 9px 12px;
+      border: 1px solid rgba(255,255,255,.15);
+      background: rgba(255,255,255,.08);
+      color: inherit;
+      font: inherit;
+    }
+  `;
+
+  function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]);
+  }
+
+  function installStyles() {
+    if (document.getElementById('edu-learning-styles')) return;
+
+    const style = document.createElement('style');
+    style.id = 'edu-learning-styles';
+    style.textContent = STYLES;
+    document.head.appendChild(style);
+  }
+
+  function renderOverview(container, level) {
+    if (typeof container === 'string') {
+      container = document.querySelector(container);
+    }
+
+    if (!container) {
+      throw new Error('Контейнер учебного интерфейса не найден.');
+    }
+
+    const overview = EDU.learningProgress?.getFullCourseOverview(level);
+
+    if (!overview) {
+      container.innerHTML = '<p>Курс не найден.</p>';
+      return;
+    }
+
+    installStyles();
+
+    const course = EDU.courseCatalog.getCourse(level);
+    const progress = overview.progress;
+
+    container.innerHTML = `
+      <section class="edu-learning">
+        <header class="edu-course-header">
+          <h2>${escapeHTML(level)} — ${escapeHTML(course.title)}</h2>
+          <p>${escapeHTML(course.description)}</p>
+          <div class="edu-course-progress">
+            <div style="width:${progress.percent}%"></div>
+          </div>
+          <p>Пройдено разделов: ${progress.completedUnits} из ${progress.totalUnits}</p>
+        </header>
+
+        <div class="edu-unit-list">
+          ${overview.units.map(unit => `
+            <article class="edu-unit-card">
+              <h3>${unit.completed ? '✓ ' : ''}${escapeHTML(unit.title)}</h3>
+              <p>${escapeHTML(unit.englishTitle)}</p>
+              <p>Грамматика: ${escapeHTML(unit.grammar)}</p>
+
+              <div class="edu-stage-list">
+                ${unit.stages.map(stage => `
+                  <button
+                    class="edu-stage-button"
+                    data-unit="${unit.unitIndex}"
+                    data-stage="${escapeHTML(stage.id)}"
+                    ${stage.unlocked ? '' : 'disabled'}
+                  >
+                    ${stage.completed ? '✓ ' : ''}
+                    ${escapeHTML(stage.title)}
+                    ${stage.unlocked ? '' : ' — закрыто'}
+                  </button>
+                `).join('')}
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      </section>
+    `;
+
+    container.querySelectorAll('[data-stage]').forEach(button => {
+      button.addEventListener('click', () => {
+        if (typeof EDU.onOpenStage === 'function') {
+          EDU.onOpenStage({
+            level: String(level).toUpperCase(),
+            unitIndex: Number(button.dataset.unit),
+            stageId: button.dataset.stage
+          });
+        }
+      });
+    });
+  }
+
+  function renderExercise(exercise, session, container, options = {}) {
+    installStyles();
+
+    let selected = null;
+    let selectedWords = [];
+    let answered = false;
+
+    const lang = options.language || 'en-US';
+
+    function draw() {
+      const progress = session.progress();
+
+      let inputHTML = '';
+
+      if (exercise.type === 'choice' || exercise.type === 'listening') {
+        inputHTML = `
+          <div class="edu-answer-list">
+            ${(exercise.options || []).map((option, index) => `
+              <button
+                class="edu-answer-button"
+                data-choice="${index}"
+              >${escapeHTML(option)}</button>
+            `).join('')}
+          </div>
+        `;
+      } else if (exercise.type === 'word_order') {
+        inputHTML = `
+          <div class="edu-word-bank">
+            ${(exercise.words || []).map((word, index) => `
+              <button data-word="${index}">${escapeHTML(word)}</button>
+            `).join('')}
+          </div>
+          <p class="edu-selected-words" aria-live="polite"></p>
+          <button class="edu-stage-button" data-clear-words>Очистить</button>
+        `;
+      } else if (exercise.type === 'speaking') {
+        inputHTML = `
+          <button class="edu-answer-button" data-speak>
+            Начать распознавание речи
+          </button>
+          <p data-speech-result></p>
+          <input class="edu-answer-input" data-answer
+            placeholder="Или введите ответ вручную">
+        `;
+      } else {
+        inputHTML = `
+          <input class="edu-answer-input" data-answer
+            placeholder="Введите ваш ответ">
+        `;
+      }
+
+      container.innerHTML = `
+        <section class="edu-learning">
+          <div class="edu-lesson-card">
+            <div class="edu-lesson-meta">
+              <span>Задание ${progress.current} из ${progress.total}</span>
+              <span>${progress.percent}%</span>
+            </div>
+
+            <div class="edu-course-progress">
+              <div style="width:${progress.percent}%"></div>
+            </div>
+
+            ${exercise.theory ? `
+              <div class="edu-lesson-theory">
+                ${escapeHTML(exercise.theory)}
+              </div>
+            ` : ''}
+
+            <div class="edu-lesson-question">
+              ${escapeHTML(exercise.prompt)}
+            </div>
+
+            ${inputHTML}
+
+            ${exercise.hint ? `
+              <button class="edu-stage-button" data-hint>
+                Показать подсказку
+              </button>
+            ` : ''}
+
+            <div data-feedback></div>
+
+            <button class="edu-primary-button" data-submit>
+              Проверить
+            </button>
+          </div>
+        </section>
+      `;
+
+      bind();
+    }
+
+    function bind() {
+      const submitButton = container.querySelector('[data-submit]');
+      const feedback = container.querySelector('[data-feedback]');
+
+      container.querySelectorAll('[data-choice]').forEach(button => {
+        button.addEventListener('click', () => {
+          if (answered) return;
+
+          selected = exercise.options[Number(button.dataset.choice)];
+
+          container.querySelectorAll('[data-choice]').forEach(item => {
+            item.classList.toggle('selected', item === button);
+          });
+        });
+      });
+
+      container.querySelectorAll('[data-word]').forEach(button => {
+        button.addEventListener('click', () => {
+          if (answered) return;
+
+          const index = Number(button.dataset.word);
+
+          if (selectedWords.includes(index)) return;
+
+          selectedWords.push(index);
+          button.disabled = true;
+
+          container.querySelector('.edu-selected-words').textContent =
+            selectedWords.map(i => exercise.words[i]).join(' ');
+        });
+      });
+
+      container.querySelector('[data-clear-words]')?.addEventListener('click', () => {
+        if (answered) return;
+
+        selectedWords = [];
+        draw();
+      });
+
+      container.querySelector('[data-hint]')?.addEventListener('click', () => {
+        feedback.innerHTML = `
+          <div class="edu-feedback">
+            Подсказка: ${escapeHTML(exercise.hint)}
+          </div>
+        `;
+      });
+
+      container.querySelector('[data-speak]')?.addEventListener('click', async () => {
+        try {
+          const alternatives = await EDU.lessonEngine.recognizeSpeech(lang);
+          const input = container.querySelector('[data-answer]');
+
+          if (input && alternatives.length) {
+            input.value = alternatives[0];
+          }
+
+          container.querySelector('[data-speech-result]').textContent =
+            alternatives.join(' / ');
+        } catch (error) {
+          feedback.innerHTML = `
+            <div class="edu-feedback incorrect">
+              ${escapeHTML(error.message)}
+            </div>
+          `;
+        }
+      });
+
+      submitButton.addEventListener('click', () => {
+        if (answered) return;
+
+        let response;
+
+        if (exercise.type === 'choice' || exercise.type === 'listening') {
+          response = selected;
+        } else if (exercise.type === 'word_order') {
+          response = selectedWords.map(index => exercise.words[index]);
+        } else {
+          response = container.querySelector('[data-answer]')?.value || '';
+        }
+
+        if (
+          response === null ||
+          response === undefined ||
+          response === '' ||
+          (Array.isArray(response) && !response.length)
+        ) {
+          feedback.innerHTML = `
+            <div class="edu-feedback incorrect">
+              Сначала выберите или введите ответ.
+            </div>
+          `;
+          return;
+        }
+
+        const result = session.submit(response);
+
+        if (result.error) {
+          feedback.textContent = result.error;
+          return;
+        }
+
+        answered = true;
+
+        feedback.innerHTML = `
+          <div class="edu-feedback ${result.correct ? 'correct' : 'incorrect'}">
+            <strong>${result.correct ? 'Правильно!' : 'Неверно.'}</strong>
+            ${result.correct ? '' : `
+              <p>Правильный ответ: ${escapeHTML(
+                Array.isArray(result.expected)
+                  ? result.expected.join(', ')
+                  : result.expected
+              )}</p>
+            `}
+            ${result.explanation ? `
+              <p>${escapeHTML(result.explanation)}</p>
+            ` : ''}
+            ${result.translation ? `
+              <p>${escapeHTML(result.translation)}</p>
+            ` : ''}
+          </div>
+        `;
+
+        submitButton.textContent = 'Продолжить';
+        submitButton.onclick = () => {
+          const next = session.next();
+
+          if (next.finished) {
+            renderResult(container, next, options);
+          } else {
+            renderExercise(next.exercise, session, container, options);
+          }
+        };
+      });
+    }
+
+    draw();
+  }
+
+  function renderResult(container, result, options = {}) {
+    const passed = result.passed;
+
+    container.innerHTML = `
+      <section class="edu-learning">
+        <div class="edu-lesson-card">
+          <h2>${passed ? 'Урок завершён!' : 'Попробуйте ещё раз'}</h2>
+          <p>Правильных ответов: ${result.correctCount} из ${result.total}</p>
+          <p>Ошибок: ${result.mistakeCount}</p>
+          <div class="edu-course-progress">
+            <div style="width:${result.percent}%"></div>
+          </div>
+          <h3>${result.percent}%</h3>
+          <button class="edu-primary-button" data-result-action>
+            ${passed ? 'Вернуться к курсу' : 'Повторить урок'}
+          </button>
+        </div>
+      </section>
+    `;
+
+    container.querySelector('[data-result-action]').addEventListener('click', () => {
+      if (typeof options.onFinish === 'function') {
+        options.onFinish(result);
+      }
+    });
+  }
+
+  EDU.courseUI = {
+    renderOverview,
+    renderExercise,
+    renderResult,
+    installStyles
+  };
+
+})();
+
+
+(function () {
+  'use strict';
+
+  const EDU = window.EDU = window.EDU || {};
+
+  const GAME_KEY = 'edu_gamification_v2';
+  const DAILY_KEY = 'edu_daily_tasks_v2';
+
+  const DEFAULT_GOAL = 20;
+
+  function today() {
+    const date = new Date();
+    return [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, '0'),
+      String(date.getDate()).padStart(2, '0')
+    ].join('-');
+  }
+
+  function yesterday() {
+    const date = new Date();
+    date.setDate(date.getDate() - 1);
+
+    return [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, '0'),
+      String(date.getDate()).padStart(2, '0')
+    ].join('-');
+  }
+
+  function read(key, fallback) {
+    try {
+      return JSON.parse(localStorage.getItem(key)) ?? fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function write(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+  }
+
+  function getState() {
+    return read(GAME_KEY, {
+      xp: 0,
+      totalLessons: 0,
+      streak: 0,
+      bestStreak: 0,
+      lastActiveDate: null,
+      goal: DEFAULT_GOAL,
+      activity: {},
+      awarded: {},
+      level: 1
+    });
+  }
+
+  function getXPForLevel(level) {
+    return 100 + (Math.max(1, level) - 1) * 50;
+  }
+
+  function calculateLevel(xp) {
+    let level = 1;
+    let remaining = Math.max(0, xp);
+
+    while (remaining >= getXPForLevel(level)) {
+      remaining -= getXPForLevel(level);
+      level++;
+    }
+
+    return {
+      level,
+      currentXP: remaining,
+      nextLevelXP: getXPForLevel(level),
+      percent: Math.round(
+        remaining / getXPForLevel(level) * 100
+      )
+    };
+  }
+
+  function updateActivity(state) {
+    const date = today();
+
+    state.activity[date] = (state.activity[date] || 0) + 1;
+
+    if (state.lastActiveDate === date) {
+      return;
+    }
+
+    if (state.lastActiveDate === yesterday()) {
+      state.streak++;
+    } else {
+      state.streak = 1;
+    }
+
+    state.bestStreak = Math.max(
+      state.bestStreak,
+      state.streak
+    );
+
+    state.lastActiveDate = date;
+  }
+
+  function addXP(amount, sourceId) {
+    const state = getState();
+    const numericAmount = Number(amount);
+
+    if (
+      !Number.isFinite(numericAmount) ||
+      numericAmount <= 0 ||
+      numericAmount > 1000
+    ) {
+      return {
+        success: false,
+        error: 'Некорректное количество XP.'
+      };
+    }
+
+    if (sourceId) {
+      if (state.awarded[sourceId]) {
+        return {
+          success: false,
+          duplicate: true,
+          xp: state.xp
+        };
+      }
+
+      state.awarded[sourceId] = Date.now();
+    }
+
+    const oldLevel = calculateLevel(state.xp).level;
+
+    state.xp += Math.floor(numericAmount);
+
+    updateActivity(state);
+
+    const newLevel = calculateLevel(state.xp).level;
+
+    state.level = newLevel;
+
+    write(GAME_KEY, state);
+
+    return {
+      success: true,
+      gained: Math.floor(numericAmount),
+      totalXP: state.xp,
+      level: newLevel,
+      levelUp: newLevel > oldLevel,
+      streak: state.streak
+    };
+  }
+
+  function getDailyGoal() {
+    const state = getState();
+    const earned = state.activity[today()] || 0;
+
+    return {
+      goal: state.goal,
+      earned,
+      completed: earned >= state.goal,
+      percent: Math.min(
+        100,
+        Math.round(earned / state.goal * 100)
+      )
+    };
+  }
+
+  function setDailyGoal(goal) {
+    const value = Number(goal);
+
+    if (!Number.isInteger(value) || value < 5 || value > 200) {
+      return false;
+    }
+
+    const state = getState();
+    state.goal = value;
+
+    write(GAME_KEY, state);
+
+    return true;
+  }
+
+  function getStats() {
+    const state = getState();
+    const level = calculateLevel(state.xp);
+
+    return {
+      xp: state.xp,
+      level: level.level,
+      currentLevelXP: level.currentXP,
+      nextLevelXP: level.nextLevelXP,
+      levelPercent: level.percent,
+      streak: state.streak,
+      bestStreak: state.bestStreak,
+      totalLessons: state.totalLessons,
+      dailyGoal: getDailyGoal()
+    };
+  }
+
+  function recordLessonCompletion(lessonId, score) {
+    const state = getState();
+
+    const id = String(lessonId || '');
+
+    if (!id) {
+      return {
+        success: false,
+        error: 'Не указан идентификатор урока.'
+      };
+    }
+
+    const completedKey = 'lesson:' + id;
+
+    if (state.awarded[completedKey]) {
+      return {
+        success: false,
+        duplicate: true
+      };
+    }
+
+    state.awarded[completedKey] = Date.now();
+    state.totalLessons++;
+
+    write(GAME_KEY, state);
+
+    const points = Math.max(
+      5,
+      Math.min(30, Math.round(Number(score) / 5) || 5)
+    );
+
+    return addXP(points, 'lesson-xp:' + id);
+  }
+
+  const TASKS = [
+    {
+      id: 'one_lesson',
+      title: 'Первый урок',
+      description: 'Завершите один урок',
+      target: 1,
+      reward: 10,
+      metric: 'lessons'
+    },
+    {
+      id: 'three_lessons',
+      title: 'Учебный ритм',
+      description: 'Завершите три урока',
+      target: 3,
+      reward: 20,
+      metric: 'lessons'
+    },
+    {
+      id: 'earn_xp',
+      title: 'Наберите опыт',
+      description: 'Получите 20 XP',
+      target: 20,
+      reward: 10,
+      metric: 'xp'
+    }
+  ];
+
+  function getDailyTasks() {
+    const saved = read(DAILY_KEY, {});
+
+    if (saved.date !== today()) {
+      const fresh = {
+        date: today(),
+        progress: {},
+        claimed: {}
+      };
+
+      write(DAILY_KEY, fresh);
+
+      return fresh;
+    }
+
+    return saved;
+  }
+
+  function getTaskProgress() {
+    const daily = getDailyTasks();
+    const stats = getStats();
+
+    return TASKS.map(task => {
+      let value = daily.progress[task.id] || 0;
+
+      return {
+        ...task,
+        progress: Math.min(task.target, value),
+        completed: value >= task.target,
+        claimed: Boolean(daily.claimed[task.id])
+      };
+    });
+  }
+
+  function updateTaskProgress(metric, amount) {
+    const daily = getDailyTasks();
+
+    TASKS.filter(task => task.metric === metric)
+      .forEach(task => {
+        daily.progress[task.id] =
+          (daily.progress[task.id] || 0) + amount;
+      });
+
+    write(DAILY_KEY, daily);
+  }
+
+  function claimTask(taskId) {
+    const daily = getDailyTasks();
+
+    const task = TASKS.find(item => item.id === taskId);
+
+    if (!task) {
+      return {
+        success: false,
+        error: 'Задание не найдено.'
+      };
+    }
+
+    if ((daily.progress[taskId] || 0) < task.target) {
+      return {
+        success: false,
+        error: 'Задание ещё не выполнено.'
+      };
+    }
+
+    if (daily.claimed[taskId]) {
+      return {
+        success: false,
+        error: 'Награда уже получена.'
+      };
+    }
+
+    daily.claimed[taskId] = true;
+
+    write(DAILY_KEY, daily);
+
+    const reward = addXP(task.reward, 'daily-task:' + today() + ':' + taskId);
+
+    return {
+      success: reward.success,
+      reward: task.reward
+    };
+  }
+
+  function getActivityCalendar(days = 30) {
+    const state = getState();
+    const result = [];
+
+    for (let i = days - 1; i >= 0; i--) {
+      const date = new Date();
+      date.setDate(date.getDate() - i);
+
+      const key = [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, '0'),
+        String(date.getDate()).padStart(2, '0')
+      ].join('-');
+
+      result.push({
+        date: key,
+        active: Boolean(state.activity[key]),
+        count: state.activity[key] || 0
+      });
+    }
+
+    return result;
+  }
+
+  function getStreakMilestones() {
+    const streak = getState().streak;
+
+    return [
+      { days: 2, title: 'Первый огонёк' },
+      { days: 7, title: 'Неделя знаний' },
+      { days: 30, title: 'Железная воля' },
+      { days: 100, title: 'Несгибаемый' },
+      { days: 180, title: 'Полгода в деле' },
+      { days: 365, title: 'Год знаний' }
+    ].map(item => ({
+      ...item,
+      unlocked: streak >= item.days,
+      remaining: Math.max(0, item.days - streak)
+    }));
+  }
+
+  EDU.gamification = {
+    addXP,
+    getStats,
+    calculateLevel,
+    getDailyGoal,
+    setDailyGoal,
+    recordLessonCompletion,
+    getTaskProgress,
+    claimTask,
+    getActivityCalendar,
+    getStreakMilestones
+  };
+
+})();
+
+(function () {
+  'use strict';
+
+  const EDU = window.EDU = window.EDU || {};
+
+  const ACHIEVEMENTS_KEY = 'edu_achievements_v1';
+
+  const ACHIEVEMENTS = [
+    // ОБУЧЕНИЕ
+    { id: 'first_lesson', title: 'Первый шаг', description: 'Завершить первый урок', category: 'learning', rarity: 'common', target: 1, metric: 'lessons' },
+    { id: 'ten_lessons', title: 'Книжный червь', description: 'Завершить 10 уроков', category: 'learning', rarity: 'common', target: 10, metric: 'lessons' },
+    { id: 'hundred_lessons', title: 'Ученик года', description: 'Завершить 100 уроков', category: 'learning', rarity: 'rare', target: 100, metric: 'lessons' },
+    { id: 'five_hundred_lessons', title: 'Мастер знаний', description: 'Завершить 500 уроков', category: 'learning', rarity: 'epic', target: 500, metric: 'lessons' },
+    { id: 'thousand_lessons', title: 'Легенда EDU', description: 'Завершить 1000 уроков', category: 'learning', rarity: 'legendary', target: 1000, metric: 'lessons' },
+
+    // СЕРИИ
+    { id: 'streak_two', title: 'Первый огонёк', description: 'Заниматься 2 дня подряд', category: 'streak', rarity: 'common', target: 2, metric: 'streak' },
+    { id: 'streak_seven', title: 'Не сбавляй обороты', description: 'Заниматься 7 дней подряд', category: 'streak', rarity: 'rare', target: 7, metric: 'streak' },
+    { id: 'streak_thirty', title: 'Железная воля', description: 'Заниматься 30 дней подряд', category: 'streak', rarity: 'epic', target: 30, metric: 'streak' },
+    { id: 'streak_hundred', title: 'Несгибаемый', description: 'Заниматься 100 дней подряд', category: 'streak', rarity: 'legendary', target: 100, metric: 'streak' },
+    { id: 'streak_180', title: 'Полгода в деле', description: 'Заниматься 180 дней подряд', category: 'streak', rarity: 'legendary', target: 180, metric: 'streak' },
+    { id: 'streak_365', title: 'Год знаний', description: 'Заниматься 365 дней подряд', category: 'streak', rarity: 'legendary', target: 365, metric: 'streak' },
+
+    // XP
+    { id: 'xp_100', title: 'Первые 100', description: 'Набрать 100 XP', category: 'xp', rarity: 'common', target: 100, metric: 'xp' },
+    { id: 'xp_1000', title: 'Разгон', description: 'Набрать 1000 XP', category: 'xp', rarity: 'common', target: 1000, metric: 'xp' },
+    { id: 'xp_5000', title: 'Тысяча за спиной', description: 'Набрать 5000 XP', category: 'xp', rarity: 'rare', target: 5000, metric: 'xp' },
+    { id: 'xp_10000', title: 'Опытный ученик', description: 'Набрать 10000 XP', category: 'xp', rarity: 'epic', target: 10000, metric: 'xp' },
+    { id: 'xp_50000', title: 'Неудержимый', description: 'Набрать 50000 XP', category: 'xp', rarity: 'epic', target: 50000, metric: 'xp' },
+    { id: 'xp_100000', title: 'Миллионер знаний', description: 'Набрать 100000 XP', category: 'xp', rarity: 'legendary', target: 100000, metric: 'xp' },
+
+    // ЯЗЫКИ И НАВЫКИ
+    { id: 'two_languages', title: 'Полиглот', description: 'Начать изучать 2 языка', category: 'languages', rarity: 'rare', target: 2, metric: 'languages' },
+    { id: 'three_languages', title: 'Три языка', description: 'Начать изучать 3 языка', category: 'languages', rarity: 'epic', target: 3, metric: 'languages' },
+    { id: 'five_languages', title: 'Без границ', description: 'Начать изучать все 5 языков', category: 'languages', rarity: 'legendary', target: 5, metric: 'languages' },
+    { id: 'words_100', title: 'Первые слова', description: 'Изучить 100 слов', category: 'languages', rarity: 'common', target: 100, metric: 'words' },
+    { id: 'words_500', title: 'Словарный запас', description: 'Изучить 500 слов', category: 'languages', rarity: 'rare', target: 500, metric: 'words' },
+    { id: 'words_1000', title: 'Ходячий словарь', description: 'Изучить 1000 слов', category: 'languages', rarity: 'epic', target: 1000, metric: 'words' },
+    { id: 'grammar_50', title: 'Грамматический гений', description: 'Выполнить 50 грамматических заданий', category: 'languages', rarity: 'rare', target: 50, metric: 'grammar' },
+    { id: 'pronunciation_30', title: 'Идеальное произношение', description: 'Выполнить 30 заданий на произношение', category: 'languages', rarity: 'epic', target: 30, metric: 'pronunciation' },
+
+    // СОЦИАЛЬНЫЕ
+    { id: 'friend_one', title: 'Не один', description: 'Добавить первого друга', category: 'social', rarity: 'common', target: 1, metric: 'friends' },
+    { id: 'friends_five', title: 'Своя компания', description: 'Добавить 5 друзей', category: 'social', rarity: 'rare', target: 5, metric: 'friends' },
+    { id: 'friends_twenty', title: 'Популярный', description: 'Добавить 20 друзей', category: 'social', rarity: 'epic', target: 20, metric: 'friends' },
+    { id: 'team_task', title: 'Командный игрок', description: 'Выполнить совместное задание', category: 'social', rarity: 'rare', target: 1, metric: 'teamTasks' },
+    { id: 'competition_win', title: 'Соперник', description: 'Победить в первом соревновании', category: 'social', rarity: 'epic', target: 1, metric: 'competitionWins' },
+    { id: 'weekly_champion', title: 'Чемпион недели', description: 'Занять первое место в недельной лиге', category: 'social', rarity: 'legendary', target: 1, metric: 'weeklyWins' },
+
+    // ОСОБЫЕ
+    { id: 'perfect_test', title: 'Без ошибок', description: 'Пройти тест без ошибок', category: 'special', rarity: 'rare', target: 1, metric: 'perfectTests' },
+    { id: 'ten_perfect_tests', title: 'Перфекционист', description: 'Пройти 10 тестов на 100%', category: 'special', rarity: 'epic', target: 10, metric: 'perfectTests' },
+    { id: 'return_student', title: 'Возвращение', description: 'Вернуться после 14 дней отсутствия', category: 'special', rarity: 'rare', target: 1, metric: 'returns' },
+    { id: 'all_languages', title: 'Исследователь', description: 'Завершить первый курс каждого языка', category: 'special', rarity: 'legendary', target: 5, metric: 'finishedLanguages' },
+    { id: 'first_voice', title: 'Голос ученика', description: 'Выполнить первое голосовое задание', category: 'special', rarity: 'common', target: 1, metric: 'voiceTasks' }
+  ];
+
+  function readProgress() {
+    try {
+      return JSON.parse(
+        localStorage.getItem(ACHIEVEMENTS_KEY) || '{}'
+      );
+    } catch {
+      return {};
+    }
+  }
+
+  function saveProgress(data) {
+    localStorage.setItem(
+      ACHIEVEMENTS_KEY,
+      JSON.stringify(data)
+    );
+  }
+
+  function getMetrics() {
+    const stats = EDU.gamification?.getStats?.() || {};
+
+    return {
+      lessons: stats.totalLessons || 0,
+      streak: stats.streak || 0,
+      xp: stats.xp || 0
+    };
+  }
+
+  function updateMetrics(metrics) {
+    const progress = readProgress();
+
+    Object.entries(metrics || {}).forEach(([key, value]) => {
+      const number = Number(value);
+
+      if (Number.isFinite(number) && number >= 0) {
+        progress[key] = number;
+      }
+    });
+
+    saveProgress(progress);
+
+    return checkAchievements();
+  }
+
+  function checkAchievements() {
+    const progress = readProgress();
+    const metrics = getMetrics();
+
+    const unlocked = [];
+
+    ACHIEVEMENTS.forEach(achievement => {
+      if (progress['unlocked:' + achievement.id]) {
+        return;
+      }
+
+      const current = Math.max(
+        metrics[achievement.metric] || 0,
+        progress[achievement.metric] || 0
+      );
+
+      if (current >= achievement.target) {
+        progress['unlocked:' + achievement.id] = {
+          unlockedAt: Date.now()
+        };
+
+        unlocked.push(achievement);
+      }
+    });
+
+    saveProgress(progress);
+
+    return unlocked;
+  }
+
+  function getAchievements() {
+    const progress = readProgress();
+    const metrics = getMetrics();
+
+    return ACHIEVEMENTS.map(achievement => {
+      const unlocked = Boolean(
+        progress['unlocked:' + achievement.id]
+      );
+
+      const current = Math.min(
+        achievement.target,
+        Math.max(
+          metrics[achievement.metric] || 0,
+          progress[achievement.metric] || 0
+        )
+      );
+
+      return {
+        ...achievement,
+        unlocked,
+        progress: current,
+        percent: Math.round(
+          current / achievement.target * 100
+        ),
+        unlockedAt:
+          progress['unlocked:' + achievement.id]?.unlockedAt || null
+      };
+    });
+  }
+
+  function getAchievementStats() {
+    const achievements = getAchievements();
+
+    return {
+      total: achievements.length,
+      unlocked: achievements.filter(item => item.unlocked).length,
+      remaining: achievements.filter(item => !item.unlocked).length,
+      percent: Math.round(
+        achievements.filter(item => item.unlocked).length /
+        achievements.length * 100
+      )
+    };
+  }
+
+  function getRecentAchievements(limit = 5) {
+    return getAchievements()
+      .filter(item => item.unlocked)
+      .sort((a, b) => b.unlockedAt - a.unlockedAt)
+      .slice(0, limit);
+  }
+
+  function getRarityLabel(rarity) {
+    return {
+      common: 'Обычное',
+      rare: 'Редкое',
+      epic: 'Эпическое',
+      legendary: 'Легендарное'
+    }[rarity] || 'Обычное';
+  }
+
+  EDU.achievements = {
+    catalog: ACHIEVEMENTS,
+    updateMetrics,
+    checkAchievements,
+    getAchievements,
+    getAchievementStats,
+    getRecentAchievements,
+    getRarityLabel
+  };
+
+})();
+(function () {
+  'use strict';
+
+  const EDU = window.EDU = window.EDU || {};
+
+  const PROFILE_KEY = 'edu_user_profile_v1';
+
+  const DEFAULT_PROFILE = {
+    nickname: 'Ученик EDU',
+    avatar: '',
+    bio: '',
+    country: '',
+    joinedAt: Date.now(),
+    selectedLanguages: ['en'],
+    isPublic: true
+  };
+
+  function readProfile() {
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem(PROFILE_KEY) || 'null'
+      );
+
+      return {
+        ...DEFAULT_PROFILE,
+        ...(saved && typeof saved === 'object' ? saved : {})
+      };
+    } catch {
+      return { ...DEFAULT_PROFILE };
+    }
+  }
+
+  function saveProfile(profile) {
+    localStorage.setItem(
+      PROFILE_KEY,
+      JSON.stringify(profile)
+    );
+
+    return profile;
+  }
+
+  function updateProfile(changes) {
+    const current = readProfile();
+
+    const updated = {
+      ...current,
+      ...changes
+    };
+
+    if (typeof updated.nickname !== 'string') {
+      throw new Error('Некорректный никнейм');
+    }
+
+    updated.nickname = updated.nickname
+      .trim()
+      .slice(0, 24);
+
+    if (!updated.nickname) {
+      throw new Error('Никнейм не может быть пустым');
+    }
+
+    if (!Array.isArray(updated.selectedLanguages)) {
+      updated.selectedLanguages = [];
+    }
+
+    updated.selectedLanguages = [
+      ...new Set(
+        updated.selectedLanguages.filter(
+          language => typeof language === 'string'
+        )
+      )
+    ];
+
+    return saveProfile(updated);
+  }
+
+  function getStats() {
+    const game = EDU.gamification?.getStats?.() || {};
+    const achievements =
+      EDU.achievements?.getAchievementStats?.() || {};
+
+    const xp =
+      Number(game.xp || EDU.getXP?.() || 0);
+
+    const lessons =
+      Number(game.totalLessons || 0);
+
+    const streak =
+      Number(game.streak || 0);
+
+    return {
+      xp,
+      lessons,
+      streak,
+      achievementsUnlocked: achievements.unlocked || 0,
+      achievementsTotal: achievements.total || 0,
+      achievementPercent: achievements.percent || 0
+    };
+  }
+
+  function getLevelFromXP(xp) {
+    let level = 1;
+    let remaining = Math.max(0, Number(xp) || 0);
+    let required = 100;
+
+    while (remaining >= required) {
+      remaining -= required;
+      level++;
+      required = Math.floor(100 * Math.pow(level, 1.35));
+    }
+
+    return {
+      level,
+      currentXP: remaining,
+      nextLevelXP: required,
+      progress: Math.min(
+        100,
+        Math.floor(remaining / required * 100)
+      )
+    };
+  }
+
+  function getLanguageInfo() {
+    const profile = readProfile();
+
+    const languages = {
+      en: { name: 'Английский', flag: '🇬🇧' },
+      de: { name: 'Немецкий', flag: '🇩🇪' },
+      es: { name: 'Испанский', flag: '🇪🇸' },
+      fr: { name: 'Французский', flag: '🇫🇷' },
+      zh: { name: 'Китайский', flag: '🇨🇳' }
+    };
+
+    return profile.selectedLanguages.map(code => ({
+      code,
+      ...(languages[code] || {
+        name: code.toUpperCase(),
+        flag: '🌐'
+      })
+    }));
+  }
+
+  function getPublicProfile() {
+    const profile = readProfile();
+
+    if (!profile.isPublic) {
+      return {
+        available: false,
+        message: 'Этот профиль закрыт'
+      };
+    }
+
+    const stats = getStats();
+    const level = getLevelFromXP(stats.xp);
+
+    return {
+      available: true,
+      nickname: profile.nickname,
+      avatar: profile.avatar,
+      bio: profile.bio,
+      country: profile.country,
+      joinedAt: profile.joinedAt,
+      languages: getLanguageInfo(),
+      stats,
+      level,
+      achievements:
+        EDU.achievements?.getRecentAchievements?.(5) || []
+    };
+  }
+
+  function renderProfile(container) {
+    if (!container) return;
+
+    const profile = readProfile();
+    const stats = getStats();
+    const level = getLevelFromXP(stats.xp);
+    const languages = getLanguageInfo();
+
+    const escape = value =>
+      String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[char]));
+
+    const avatar = profile.avatar
+      ? `<img src="${escape(profile.avatar)}" alt="Аватар" class="edu-profile-avatar">`
+      : `<div class="edu-profile-avatar edu-profile-placeholder">👤</div>`;
+
+    container.innerHTML = `
+      <section class="edu-profile">
+        <div class="edu-profile-header">
+          ${avatar}
+
+          <div class="edu-profile-identity">
+            <h2>${escape(profile.nickname)}</h2>
+            <p>Уровень ${level.level}</p>
+          </div>
+        </div>
+
+        <div class="edu-profile-xp">
+          <div class="edu-profile-xp-label">
+            <span>Прогресс уровня</span>
+            <span>${level.currentXP} / ${level.nextLevelXP} XP</span>
+          </div>
+
+          <div class="edu-profile-progress">
+            <div style="width:${level.progress}%"></div>
+          </div>
+        </div>
+
+        <div class="edu-profile-stats">
+          <div>
+            <strong>${stats.xp.toLocaleString('ru-RU')}</strong>
+            <span>Всего XP</span>
+          </div>
+
+          <div>
+            <strong>${stats.lessons}</strong>
+            <span>Уроков</span>
+          </div>
+
+          <div>
+            <strong>${stats.streak}</strong>
+            <span>Дней подряд</span>
+          </div>
+        </div>
+
+        <div class="edu-profile-section">
+          <h3>Мои языки</h3>
+
+          <div class="edu-profile-languages">
+            ${languages.length
+              ? languages.map(language => `
+                <span>
+                  ${language.flag}
+                  ${escape(language.name)}
+                </span>
+              `).join('')
+              : '<p>Пока нет выбранных языков</p>'
+            }
+          </div>
+        </div>
+
+        <div class="edu-profile-section">
+          <h3>Достижения</h3>
+
+          <p>
+            ${stats.achievementsUnlocked}
+            из
+            ${stats.achievementsTotal}
+            получено
+          </p>
+
+          <div class="edu-profile-progress">
+            <div style="width:${stats.achievementPercent}%"></div>
+          </div>
+        </div>
+
+        <button type="button" class="edu-profile-edit">
+          Редактировать профиль
+        </button>
+      </section>
+    `;
+
+    const editButton = container.querySelector(
+      '.edu-profile-edit'
+    );
+
+    editButton.addEventListener('click', () => {
+      renderProfileEditor(container);
+    });
+  }
+
+  function renderProfileEditor(container) {
+    if (!container) return;
+
+    const profile = readProfile();
+
+    const escape = value =>
+      String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[char]));
+
+    const availableLanguages = [
+      ['en', '🇬🇧 Английский'],
+      ['de', '🇩🇪 Немецкий'],
+      ['es', '🇪🇸 Испанский'],
+      ['fr', '🇫🇷 Французский'],
+      ['zh', '🇨🇳 Китайский']
+    ];
+
+    container.innerHTML = `
+      <section class="edu-profile-editor">
+        <h2>Настройки профиля</h2>
+
+        <label>
+          Никнейм
+          <input
+            id="edu-profile-nickname"
+            maxlength="24"
+            value="${escape(profile.nickname)}"
+          >
+        </label>
+
+        <label>
+          Ссылка на аватар
+          <input
+            id="edu-profile-avatar"
+            type="url"
+            value="${escape(profile.avatar)}"
+            placeholder="https://..."
+          >
+        </label>
+
+        <label>
+          О себе
+          <textarea
+            id="edu-profile-bio"
+            maxlength="120"
+          >${escape(profile.bio)}</textarea>
+        </label>
+
+        <label>
+          Страна
+          <input
+            id="edu-profile-country"
+            maxlength="40"
+            value="${escape(profile.country)}"
+          >
+        </label>
+
+        <h3>Изучаемые языки</h3>
+
+        <div class="edu-profile-language-options">
+          ${availableLanguages.map(([code, title]) => `
+            <label>
+              <input
+                type="checkbox"
+                value="${code}"
+                ${profile.selectedLanguages.includes(code)
+                  ? 'checked'
+                  : ''}
+              >
+              ${title}
+            </label>
+          `).join('')}
+        </div>
+
+        <label class="edu-profile-public">
+          <input
+            id="edu-profile-public"
+            type="checkbox"
+            ${profile.isPublic ? 'checked' : ''}
+          >
+          Показывать мой профиль другим ученикам
+        </label>
+
+        <div class="edu-profile-editor-actions">
+          <button type="button" id="edu-profile-save">
+            Сохранить
+          </button>
+
+          <button type="button" id="edu-profile-cancel">
+            Отмена
+          </button>
+        </div>
+
+        <p id="edu-profile-error"></p>
+      </section>
+    `;
+
+    container.querySelector('#edu-profile-cancel')
+      .addEventListener('click', () => {
+        renderProfile(container);
+      });
+
+    container.querySelector('#edu-profile-save')
+      .addEventListener('click', () => {
+        const nickname = container.querySelector(
+          '#edu-profile-nickname'
+        ).value;
+
+        const avatar = container.querySelector(
+          '#edu-profile-avatar'
+        ).value.trim();
+
+        const bio = container.querySelector(
+          '#edu-profile-bio'
+        ).value;
+
+        const country = container.querySelector(
+          '#edu-profile-country'
+        ).value;
+
+        const selectedLanguages = [
+          ...container.querySelectorAll(
+            '.edu-profile-language-options input:checked'
+          )
+        ].map(input => input.value);
+
+        const isPublic = container.querySelector(
+          '#edu-profile-public'
+        ).checked;
+
+        try {
+          if (
+            avatar &&
+            !/^https?:\/\//i.test(avatar)
+          ) {
+            throw new Error(
+              'Укажи корректную ссылку на изображение'
+            );
+          }
+
+          updateProfile({
+            nickname,
+            avatar,
+            bio,
+            country,
+            selectedLanguages,
+            isPublic
+          });
+
+          renderProfile(container);
+        } catch (error) {
+          container.querySelector(
+            '#edu-profile-error'
+          ).textContent = error.message;
+        }
+      });
+  }
+
+  function installStyles() {
+    if (document.getElementById('edu-profile-styles')) {
+      return;
+    }
+
+    const style = document.createElement('style');
+    style.id = 'edu-profile-styles';
+
+    style.textContent = `
+      .edu-profile,
+      .edu-profile-editor {
+        color: var(--text-color, #fff);
+        padding: 18px;
+        border-radius: 18px;
+        background: var(--card-bg, #17212b);
+      }
+
+      .edu-profile-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 22px;
+      }
+
+      .edu-profile-avatar {
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #263746;
+        flex-shrink: 0;
+      }
+
+      .edu-profile-placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 34px;
+      }
+
+      .edu-profile-identity h2 {
+        margin: 0 0 5px;
+      }
+
+      .edu-profile-identity p {
+        margin: 0;
+        opacity: .7;
+      }
+
+      .edu-profile-xp {
+        margin-bottom: 22px;
+      }
+
+      .edu-profile-xp-label {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 13px;
+        margin-bottom: 8px;
+      }
+
+      .edu-profile-progress {
+        height: 9px;
+        border-radius: 20px;
+        overflow: hidden;
+        background: #344452;
+      }
+
+      .edu-profile-progress div {
+        height: 100%;
+        background: #58cc02;
+        border-radius: inherit;
+      }
+
+      .edu-profile-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 24px;
+      }
+
+      .edu-profile-stats div {
+        padding: 13px 7px;
+        text-align: center;
+        border-radius: 13px;
+        background: rgba(255,255,255,.05);
+      }
+
+      .edu-profile-stats strong,
+      .edu-profile-stats span {
+        display: block;
+      }
+
+      .edu-profile-stats strong {
+        font-size: 19px;
+      }
+
+      .edu-profile-stats span {
+        font-size: 11px;
+        opacity: .7;
+        margin-top: 5px;
+      }
+
+      .edu-profile-section {
+        margin: 20px 0;
+      }
+
+      .edu-profile-languages {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .edu-profile-languages span {
+        padding: 9px 12px;
+        background: rgba(255,255,255,.07);
+        border-radius: 10px;
+      }
+
+      .edu-profile-edit,
+      .edu-profile-editor button {
+        width: 100%;
+        padding: 13px;
+        border: 0;
+        border-radius: 12px;
+        background: #58cc02;
+        color: #14210c;
+        font-weight: 700;
+        margin-top: 12px;
+      }
+
+      .edu-profile-editor label {
+        display: block;
+        margin: 15px 0;
+      }
+
+      .edu-profile-editor input:not([type="checkbox"]),
+      .edu-profile-editor textarea {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        margin-top: 7px;
+        padding: 12px;
+        border: 1px solid #405363;
+        border-radius: 10px;
+        color: inherit;
+        background: #101a23;
+      }
+
+      .edu-profile-editor textarea {
+        min-height: 75px;
+        resize: vertical;
+      }
+
+      .edu-profile-language-options label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .edu-profile-public {
+        display: flex !important;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .edu-profile-editor-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .edu-profile-editor-actions button:last-child {
+        background: #405363;
+        color: white;
+      }
+
+      #edu-profile-error {
+        color: #ff7777;
+      }
+    `;
+
+    document.head.appendChild(style);
+  }
+
+  installStyles();
+
+  EDU.profile = {
+    get: readProfile,
+    update: updateProfile,
+    getStats,
+    getLevelFromXP,
+    getLanguages: getLanguageInfo,
+    getPublicProfile,
+    render: renderProfile,
+    renderEditor: renderProfileEditor
+  };
+
+})();
