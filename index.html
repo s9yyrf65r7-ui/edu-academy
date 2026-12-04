@@ -561,7 +561,7 @@ function renderLanguageCourses(){
  container.innerHTML=languagePrograms.map(l=>{
   const saved=selectedLevels[l.id];
   const available=['en','de','es','fr','zh'].includes(l.id);
-  const subtitle=l.id==='en'?'Английский A1 · 13 тем · 104 упражнения':l.id==='zh'?'Китайский HSK 1 · 8 тем · 64 упражнения':l.name+' A1 · 8 тем · 64 упражнения';
+  const subtitle=l.id==='en'?'Английский A1–A2 · 21 тема · 168 упражнений':l.id==='zh'?'Китайский HSK 1 · 8 тем · 64 упражнения':l.name+' A1 · 8 тем · 64 упражнения';
   const status=available?'ДОСТУПЕН':'СКОРО';
   return `<button class="language-card ${available?'is-available':'is-coming'}" onclick="openLanguage('${l.id}')" aria-label="${l.name}. ${status}">
    <span class="language-flag">${l.flag}</span>
@@ -639,7 +639,7 @@ function openLanguageLevel(id,level){
   <div class="card language-course-summary">
    <div class="cardrow"><strong>Учебная программа</strong><span class="tag">${EDU.authoredCurriculum.getCourse(id,level).reduce((sum,unit)=>sum+unit.exercises.length,0)} упражнений</span></div>
    <p class="muted">${EDU.authoredCurriculum.getCourse(id,level).length} тематических разделов · изучение, практика и закрепление</p>
-   <div class="language-course-facts"><span>${EDU.authoredCurriculum.getCourse(id,level).length} тем</span><span>3 этапа на тему</span><span>${id==='zh'?'HSK 1':'CEFR A1'}</span></div>
+   <div class="language-course-facts"><span>${EDU.authoredCurriculum.getCourse(id,level).length} тем</span><span>3 этапа на тему</span><span>${id==='zh'?'HSK 1':level}</span></div>
   </div>
   <h2>Твой учебный маршрут</h2><div id="eduEngineCourseMap"></div>
   <button class="secondary" style="width:100%;margin-top:14px" onclick="openLanguage('en')">Вернуться к языкам</button>`;
