@@ -158,7 +158,7 @@ Deno.serve(async (req) => {
     const correctCount = results.filter((item: any) => item.correct).length;
     const score = Math.round(correctCount / expected.length * 100);
     const passed = score >= 70;
-    const xp = passed ? correctCount * 5 + 10 : 0;
+    const xp = passed ? 10 : 0;
 
     const rpc = await db("rpc/record_learning_stage", {
       method: "POST",
