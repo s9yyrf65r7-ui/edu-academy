@@ -285,6 +285,10 @@ if (!battleWatcher.includes('battleInviteCheckBusy') || !battleWatcher.includes(
 }
 
 const friendsSource = fs.readFileSync('supabase/functions/friends/index.ts', 'utf8');
+if (!learningSyncSource.includes('user.photo_url') || !learningSyncSource.includes('&avatar_url=is.null')
+  || !friendsSource.includes('user.photo_url') || !friendsSource.includes('&avatar_url=is.null')) {
+  throw new Error('Telegram profile photos must sync to empty avatar slots without overwriting custom avatars');
+}
 if (!friendsSource.includes('"battle_cancel"') || !friendsSource.includes('status: "cancelled"')
   || !friendsSource.includes('opponent_id.eq." + userId')
   || !friendsSource.includes('&status=in.(pending,active)')) {
