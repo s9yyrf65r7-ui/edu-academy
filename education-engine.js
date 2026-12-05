@@ -4273,12 +4273,15 @@ EDU.getCurriculum = getCurriculum;
     if (!data) return;
     const profile = data.profile || data;
     const legacyXp = Number(localStorage.getItem('edu_xp') || 0);
+    const legacyStreak = Math.max(0, Number(localStorage.getItem('edu_streak') || 0));
+    const legacyDate = localStorage.getItem('edu_last_visit') || '';
     const mergedXp = Math.max(legacyXp, Number(profile.xp) || 0);
-    const mergedStreak = Number(profile.current_streak || 0);
+    const mergedStreak = Math.max(0, Number(profile.current_streak ?? legacyStreak) || 0);
     const serverDate = String(profile.last_activity_date || '');
+    const mergedDate = serverDate || legacyDate;
     localStorage.setItem('edu_xp', String(mergedXp));
     localStorage.setItem('edu_streak', String(mergedStreak));
-    if (serverDate) localStorage.setItem('edu_last_visit', serverDate);
+    if (mergedDate) localStorage.setItem('edu_last_visit', mergedDate);
     else localStorage.removeItem('edu_last_visit');
     try {
       if (typeof xp !== 'undefined') xp = mergedXp;
