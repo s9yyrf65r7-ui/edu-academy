@@ -1003,7 +1003,7 @@ const placementOpenQuestions={
  {l:1,q:'Поставь глагол в прошедшее время: «Ayer yo ___ al cine». (ir)',accept:['fui']},
  {l:2,q:'Закончи: «Si tuviera dinero, ___ una casa». (comprar)',accept:['compraría']},
  {l:3,q:'Поставь глагол в subjuntivo: «Espero que tú ___ pronto». (venir)',accept:['vengas']},
- {l:4,q:'Закончи условное предложение: «Si lo hubiera sabido, te lo ___ dicho».',accept:['habría','hubiera']}
+ {l:4,q:'Закончи условное предложение: «Si lo hubiera sabido, te lo ___ dicho».',accept:['habría dicho','hubiera dicho']}
  ],
  fr:[
  {l:0,q:'Переведи на французский: «Я живу в Париже».',accept:['J’habite à Paris.','J habite a Paris.','Je vis à Paris.']},
@@ -1025,7 +1025,7 @@ function getShortPlacementQuestions(){
  const open=placementOpenQuestions[currentLanguage]||placementOpenQuestions.en;
  const mcqLevels=[0,1,2,4,5];
  const chosenMcq=mcqLevels.map(level=>source.find(q=>q.l===level&&!q.t)).filter(Boolean);
- const chosenOpen=[...open];
+ const chosenOpen=open.map(q=>({...q,t:1}));
  return [...chosenOpen,...chosenMcq].map(q=>({...q}));
 }
 
