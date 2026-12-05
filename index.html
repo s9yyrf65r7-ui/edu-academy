@@ -395,6 +395,19 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 .edu-answer-button.correct,.edu-listen-options button.correct{border-color:#83b79e!important}
 .edu-answer-button.wrong,.edu-listen-options button.wrong{border-color:#c98588!important}
 </style>
+<style id="edu-battle-styles">
+.battle-hero{position:relative;overflow:hidden;padding:22px;background:linear-gradient(145deg,#272b59,#171e3c);border-color:#5b5794}
+.battle-emblem{width:58px;height:58px;display:grid;place-items:center;border-radius:19px;background:linear-gradient(145deg,#bcb2ff,#7566d4);color:#17152d;font-size:30px;margin-bottom:17px;box-shadow:0 5px 0 #51479d}
+.battle-hero h2{margin:8px 0}.battle-hero p{color:#c3c8e2;line-height:1.55}
+.battle-status{display:flex;align-items:center;gap:9px;margin-top:18px;padding:11px 12px;border:1px solid #625a9e;border-radius:12px;background:#1a2345;color:#d9d7ff;font-size:12px}
+.battle-status-dot{width:8px;height:8px;border-radius:50%;background:#a99aff;box-shadow:0 0 0 4px #a99aff22}
+.battle-rules{margin:22px 0}.battle-rules h2{margin-bottom:13px}
+.battle-rule{display:flex;gap:13px;align-items:flex-start;padding:13px 0;border-bottom:1px solid #30385f}
+.battle-rule>span{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:#30365f;color:#c5bdff;font-weight:800;font-size:11px}
+.battle-rule div{display:grid;gap:4px}.battle-rule small{color:#aab3d2;line-height:1.45}
+.battle-home-card{border-color:#514b89;background:linear-gradient(145deg,#20284a,#171f38)}
+.battle-home-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:#37366b;color:#d8d1ff;font-size:23px}
+</style>
 </head>
 <body>
 <div class="app">
@@ -415,16 +428,40 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 <button class="tile lang" onclick="openLanguage('fr')"><span class="symbol">🇫🇷</span><strong>Французский</strong><small>A1–C2 · 34 темы · 272 упражнения</small></button>
 <button class="tile lang" onclick="openLanguage('zh')"><span class="symbol">🇨🇳</span><strong>Китайский</strong><small>HSK 1–6 · 34 темы · 272 упражнения</small></button>
 </div>
+<div class="card battle-home-card"><div class="cardrow"><div><div class="eyebrow">EDU ACADEMY · DUELS</div><strong>Батлы с друзьями</strong><p class="muted" style="margin:4px 0 0">Скоро: языковые дуэли и таблица побед</p></div><div class="battle-home-icon">⚔</div></div><button class="secondary" style="width:100%;margin-top:12px" onclick="showPage('learn')">Открыть батлы →</button></div>
 <div class="card"><div class="eyebrow">EDU AI</div><h2 style="margin:10px 0">Твой личный преподаватель</h2><p>Разбирай ошибки, задавай вопросы и тренируй разговорный язык.</p><button class="secondary" onclick="showPage('ai')">Открыть EDU AI →</button></div>
 </section>
 
-<section id="learn" class="page"><button class="back" onclick="showPage('home')">← Главная</button><div class="eyebrow">ЭКЗАМЕНАЦИОННАЯ ПОДГОТОВКА</div><h1>Выбери цель</h1><p>Подготовка к государственным экзаменам.</p><div class="exam-choice"><button class="exam-btn" onclick="openExam('ОГЭ')"><strong>ОГЭ</strong><small>Подготовка за 9 класс</small></button><button class="exam-btn" onclick="openExam('ЕГЭ')"><strong>ЕГЭ</strong><small>Подготовка за 11 класс</small></button></div></section>
-
-<section id="exam" class="page"><button class="back" onclick="showPage('learn')">← К экзаменам</button><div class="eyebrow" id="examEyebrow">ЭКЗАМЕН</div><h1 id="examTitle">Подготовка</h1><p id="examDescription">Выбери предмет.</p><div id="examCourses"></div></section>
-
-<section id="course" class="page"><button class="back" onclick="showPage('exam')">← К предметам</button><div class="eyebrow" id="courseEyebrow">ПРОГРАММА</div><h1 id="courseTitle">Курс</h1><p id="courseDescription"></p><div class="card"><div class="cardrow"><strong>Прогресс программы</strong><strong id="courseProgress">0%</strong></div><div class="progress"><i id="courseBar" style="width:0%"></i></div><span class="muted" id="courseCount"></span></div><h2>Учебный план</h2><div class="lesson-list" id="lessonList"></div></section>
-
-<section id="lesson" class="page"><button class="back" onclick="showPage('course')">← Учебный план</button><div class="eyebrow" id="lessonEyebrow">МОДУЛЬ 1</div><h1 id="lessonTitle"></h1><div class="progress"><i id="lessonBar" style="width:100%"></i></div><div class="card lesson-body" id="lessonTheory"></div><h2>Проверь себя</h2><p id="quizQuestion"></p><div id="quizOptions"></div><div id="quizFeedback"></div><button class="primary" id="checkButton" onclick="checkAnswer()" style="width:100%">Проверить ответ</button><button class="secondary" id="nextButton" onclick="completeLesson()" style="width:100%;margin-top:9px;display:none">Завершить урок →</button></section>
+<section id="learn" class="page">
+<button class="back" onclick="showPage('home')">← Главная</button>
+<div class="eyebrow">EDU ACADEMY · DUELS</div>
+<h1>Батлы с друзьями</h1>
+<p>Проверяйте знания языков друг против друга. Быстрые раунды, одинаковые задания и честный результат.</p>
+<div class="card battle-hero">
+ <div class="battle-emblem">⚔</div>
+ <div class="eyebrow">СОРЕВНОВАТЕЛЬНЫЙ РЕЖИМ</div>
+ <h2>Кто знает язык лучше?</h2>
+ <p>Выбери язык, пригласи друга и пройди один и тот же раунд. За правильные ответы начисляются очки, скорость станет дополнительным преимуществом.</p>
+ <div class="battle-status"><span class="battle-status-dot"></span><strong>Готовим первый режим батлов</strong></div>
+</div>
+<div class="battle-rules">
+ <h2>Как будут проходить батлы</h2>
+ <div class="battle-rule"><span>01</span><div><strong>Пригласи друга</strong><small>Соревнуйся только с теми, кто есть в твоём списке друзей EDU.</small></div></div>
+ <div class="battle-rule"><span>02</span><div><strong>Выбери язык и уровень</strong><small>Одинаковая сложность и одинаковый набор вопросов для обоих игроков.</small></div></div>
+ <div class="battle-rule"><span>03</span><div><strong>Отвечай и набирай очки</strong><small>Учитываем правильность, серию ответов и время — без преимущества случайного подбора заданий.</small></div></div>
+ <div class="battle-rule"><span>04</span><div><strong>Смотри результат</strong><small>Победы, статистика и личная история дуэлей появятся в профиле.</small></div></div>
+</div>
+<div class="card">
+ <strong>Сначала собери свою команду</strong>
+ <p class="muted">Добавь друзей, чтобы потом бросать им вызовы.</p>
+ <button class="primary" style="width:100%" onclick="openFriends()">Найти друзей →</button>
+</div>
+<div class="card">
+ <strong>Продолжай прокачивать язык</strong>
+ <p class="muted">Батлы будут использовать темы и задания из твоих языковых курсов.</p>
+ <button class="secondary" style="width:100%" onclick="showPage('languages')">Открыть языки →</button>
+</div>
+</section>
 
 <section id="languages" class="page"><button class="back" onclick="showPage('home')">← Главная</button><div class="eyebrow">ЯЗЫКОВАЯ ЛАБОРАТОРИЯ</div><h1>Выбери язык</h1><p>Открой курс, выбери уровень или пройди входной тест.</p><div id="languageCourses"></div><div class="notice">У каждого языка собственная программа и отдельный учебный путь.</div></section>
 
@@ -503,7 +540,7 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 
 <nav class="nav"><div class="navinner">
 <button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>Главная</button>
-<button data-page="learn" onclick="showPage('learn')"><b>▦</b>Учёба</button>
+<button data-page="learn" onclick="showPage('learn')"><b>⚔</b>Батлы</button>
 <button data-page="ai" onclick="showPage('ai')"><b>✧</b>EDU AI</button>
 <button data-page="profile" onclick="showPage('profile')"><b>◉</b>Профиль</button>
 </div></nav>
