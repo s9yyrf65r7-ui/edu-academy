@@ -232,6 +232,38 @@ Deno.serve(async (req) => {
       return reply(result);
     }
 
+    if (body.action === "reminder_settings") {
+      const patch: Record<string, unknown> = {};
+      if (typeof body.enabled === "boolean") patch.reminders_enabled = body.enabled;
+      if (body.hour !== undefined) {
+        const hour = Number(body.hour);
+        if (!Number.isInteger(hour) || hour < 7 || hour > 23) {
+          return reply({ success: false, error: "Выбери время от 07:00 до 23:00." }, 400);
+        }
+        patch.reminder_hour = hour;
+      }
+      if (Object.keys(patch).length) {
+        patch.updated_at = new Date().toISOString();
+        await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId), {
+          method: "PATCH",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify(patch),
+        });
+      }
+      const rows = await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId) +
+        "&select=reminders_enabled,reminder_hour&limit=1");
+      const settings = rows?.[0] || { reminders_enabled: false, reminder_hour: 19 };
+      return reply({ success: true, enabled: settings.reminders_enabled === true, hour: Number(settings.reminder_hour) || 19 });
+    }
+
+    if (body.action === "streak_freeze_state") {
+      const result = await db("rpc/get_edu_streak_freeze_state", {
+        method: "POST",
+        body: JSON.stringify({ p_telegram_id: telegramId }),
+      });
+      return reply(result);
+    }
+
     if (body.action === "claim_quest_reward") {
       const questType = String(body.questType || "");
       const questId = String(body.questId || "");
