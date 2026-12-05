@@ -1,0 +1,33 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+
+const engine = fs.readFileSync('education-engine.js', 'utf8');
+const sync = fs.readFileSync('supabase/functions/learning-sync/index.ts', 'utf8');
+const migration = fs.readFileSync('supabase/migrations/20261205260000_learning_quest_rewards_server_authority_v1.sql', 'utf8');
+
+assert.ok(sync.includes('body.action === "claim_quest_reward"'), 'Learning sync must expose the authenticated quest claim action');
+assert.ok(sync.includes('rpc/claim_edu_quest_reward'), 'Learning sync must call the server reward RPC');
+assert.ok(sync.includes('store_xp_balance'), 'Server state must include spendable XP balance');
+assert.ok(migration.includes('security definer') && migration.includes('for update'), 'Quest reward RPC must lock the user profile');
+assert.ok(migration.includes('unique (telegram_id, quest_type, quest_id, period)'), 'Quest claims must be idempotent per period');
+assert.ok(migration.includes('revoke all on function public.claim_edu_quest_reward') && migration.includes('to service_role'), 'Only the server role may execute the reward RPC');
+assert.ok(migration.includes("source = 'lesson_stage'"), 'Quest completion must be verified from server-recorded lesson XP');
+assert.ok(migration.includes('learning_lesson_attempts') && migration.includes('learning_activity_days'), 'Lesson and active-day metrics must be checked on the server');
+assert.ok(engine.includes('EDU.claimLearningReward(type, quest.id, quest.period)'), 'Quest claims must use the authenticated server action');
+assert.ok(engine.includes("EDU.claimLearningReward('task', taskId, daily.date)"), 'Legacy daily tasks must use the authenticated server action');
+
+const claimStart = engine.indexOf('async function claimQuest(type, questId)');
+const claimEnd = engine.indexOf('function getQuestStats()', claimStart);
+assert.ok(claimStart >= 0 && claimEnd > claimStart, 'Async quest claim handler missing');
+const claimSource = engine.slice(claimStart, claimEnd);
+assert.ok(!claimSource.includes('EDU.gamification.addXP') && !claimSource.includes('EDU.addXP'), 'Quest claim must not award XP in local storage');
+
+const taskStart = engine.indexOf('async function claimTask(taskId)');
+const taskEnd = engine.indexOf('function getActivityCalendar', taskStart);
+assert.ok(taskStart >= 0 && taskEnd > taskStart, 'Async daily task claim handler missing');
+const taskSource = engine.slice(taskStart, taskEnd);
+assert.ok(!taskSource.includes('addXP('), 'Daily task claim must not award XP in local storage');
+
+assert.ok(!engine.includes("id: 'daily_words'") && !engine.includes("id: 'daily_speaking'") && !engine.includes("id: 'weekly_words'"), 'Unverified local-only quest types must not be rewardable');
+assert.ok(engine.includes('supportedDaily') && engine.includes('supportedWeekly'), 'Old unsupported local quest states must be reset');
+console.log('Quest rewards OK: server-verified progress, idempotent claims, and XP credited to the spendable wallet.');
