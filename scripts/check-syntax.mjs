@@ -297,8 +297,12 @@ if (!educationSource.includes('const seenAudio = new Set()') || !educationSource
   throw new Error('Listening must deduplicate prompts and stop stale audio between questions');
 }
 const speechSource = educationSource.slice(educationSource.indexOf('function speak(text'), educationSource.indexOf('function recognizeSpeech'));
-if (!speechSource.includes('synth.cancel()') || !speechSource.includes('speechStartTimer = window.setTimeout') || !speechSource.includes('utterance.text = phrase')) {
-  throw new Error('Speech playback must cancel stale queue and speak the exact current phrase');
+if (!speechSource.includes('synth.cancel()') || !speechSource.includes('speechStartTimer = window.setTimeout')
+  || !speechSource.includes('utterance.text = phrase') || speechSource.includes('synth.resume()')) {
+  throw new Error('Speech playback must cancel stale queue, speak the exact current phrase and avoid reviving old iOS utterances');
+}
+if (!educationSource.includes('for (let i = result.length - 1; i > 0; i--)')) {
+  throw new Error('Listening questions must use unbiased Fisher-Yates shuffling');
 }
 
 console.log(`JavaScript syntax OK: ${sourceFiles.join(', ')} + ${inlineScripts.length} inline script(s); curriculum content OK for ${expectedCourses.length} courses with varied, typed exercises`);
