@@ -36,7 +36,7 @@ for (const language of languages) {
 assert.match(html, /data-action="start-placement"/, 'Placement button must expose delegated action');
 assert.ok(html.includes('placementButton.onclick=()=>startPlacement()'), 'Placement button must have a direct click handler after rendering');
 assert.ok(html.includes('window.startPlacement=startPlacement;'), 'Placement start function must be exposed to the page');
-assert.ok(html.includes('const chosenOpen=open.map(q=>({...q,t:1}))'), 'Open-answer questions must render text inputs');
+assert.ok(html.includes('const additionalOpen=open.map(q=>({...q,t:1}))') && html.includes('const authoredOpen=source.filter(q=>q.t)'), 'All authored open-answer questions must be included as text inputs');
 
 const scoringSource = html.slice(html.indexOf('function getPlacementLevelIndex('), html.indexOf('function finishPlacement()', html.indexOf('function getPlacementLevelIndex(')));
 assert.ok(scoringSource.includes('const requiredRate=block.total===1?1:0.5'), 'Placement scoring must account for the small number of questions per band');
