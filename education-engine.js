@@ -452,6 +452,21 @@ EDU.getCurriculum = getCurriculum;
     };
   }
 
+  function shuffleWordBank(items) {
+    const source = Array.isArray(items) ? [...items] : [];
+    if (source.length < 2) return source;
+
+    const shuffled = shuffle(source);
+    if (shuffled.some((word, index) => word !== source[index])) return shuffled;
+
+    // Не допускаем случай, когда случайная сортировка оставила исходный порядок.
+    const differentIndex = source.findIndex((word, index) => index > 0 && word !== source[0]);
+    if (differentIndex > 0) {
+      [shuffled[0], shuffled[differentIndex]] = [shuffled[differentIndex], shuffled[0]];
+    }
+    return shuffled;
+  }
+
   function createSession(lesson) {
     if (!lesson || !Array.isArray(lesson.exercises)) {
       throw new Error('Урок должен содержать массив exercises.');
@@ -459,6 +474,7 @@ EDU.getCurriculum = getCurriculum;
 
     const exercises = lesson.exercises.map((exercise, index) => ({
       ...exercise,
+      ...(exercise.type === 'word_order' ? { words: shuffleWordBank(exercise.words) } : {}),
       id: exercise.id || `${lesson.id || 'lesson'}_${index + 1}`
     }));
 
@@ -671,7 +687,7 @@ EDU.getCurriculum = getCurriculum;
     return {
       type: 'word_order',
       prompt: data.prompt,
-      words: shuffle(data.words || []),
+      words: shuffleWordBank(data.words || []),
       answer: data.answer,
       translation: data.translation || '',
       explanation: data.explanation || '',
