@@ -220,7 +220,7 @@ Deno.serve(async (req: Request) => {
     const userId = String(user.id);
     const action = String(body.action || "");
     const battleActions = ["battle_create", "battle_accept", "battle_decline", "battle_state", "battle_answer", "battle_list"];
-    if (!["list", "search", "send", "respond", "remove", "profile", ...battleActions].includes(action)) return reply({ success: false, error: "Unknown action" }, 400);
+    if (!["list", "search", "send", "respond", "remove", "profile", "leaderboard", ...battleActions].includes(action)) return reply({ success: false, error: "Unknown action" }, 400);
     if (!await consumeFriendsQuota(userId, action)) return reply({ success: false, error: "Слишком много действий. Попробуй немного позже." }, 429);
     await ensureProfile(user);
 
@@ -246,6 +246,14 @@ Deno.serve(async (req: Request) => {
       current.incoming.forEach((x: any) => { if (x.user?.telegram_id) relationById.set(x.user.telegram_id, "incoming"); });
       current.outgoing.forEach((x: any) => { if (x.user?.telegram_id) relationById.set(x.user.telegram_id, "outgoing"); });
       return reply({ success: true, users: profiles.map((profile: any) => ({ ...profile, relation: relationById.get(profile.telegram_id) || "none" })) });
+    }
+
+    if (body.action === "leaderboard") {
+      const users = await db("learning_profiles?select=telegram_id,public_id,display_name,username,avatar_url,xp,current_streak&order=xp.desc,created_at.asc&limit=50");
+      return reply({
+        success: true,
+        users: (users || []).map((user: any, index: number) => ({ ...user, rank: index + 1 })),
+      });
     }
 
     if (body.action === "profile") {
