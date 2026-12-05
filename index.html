@@ -888,7 +888,11 @@ async function eduAiSend(raw){
  try{
   const context=eduAiContext();
   const {data,error}=await supabaseClient.functions.invoke('ai-tutor',{body:{initData:window.Telegram.WebApp.initData,message,history:eduAiHistory.slice(-10),context}});
-  if(error)throw new Error(error.message||'Не удалось связаться с репетитором.');
+  if(error){
+   let detail='';
+   try{if(error.context?.json){const payload=await error.context.json();detail=payload?.error||'';}}catch(_){}
+   throw new Error(detail||error.message||'Не удалось связаться с репетитором.');
+  }
   if(!data?.success)throw new Error(data?.error||'Репетитор временно недоступен.');
   const answer=String(data.reply||'Не получилось сформировать ответ.');
   eduAiHistory.push({role:'assistant',content:answer});eduAiAddMessage('assistant',answer);
