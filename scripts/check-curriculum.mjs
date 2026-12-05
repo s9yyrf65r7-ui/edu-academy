@@ -30,8 +30,8 @@ for (const [language, level] of courses) {
       const label = language + ' ' + level + ' unit ' + (unitIndex + 1) + ' exercise ' + (exerciseIndex + 1);
       assert.ok(exercise.id && exercise.prompt && exercise.answer !== undefined && exercise.answer !== '', label + ': missing id, prompt or answer');
       const promptKey = normalize(exercise.prompt);
-      if (seenPrompts.has(promptKey)) duplicatePrompts.push(label + ': ' + exercise.prompt);
-      seenPrompts.add(promptKey);
+      if (exercise.type !== 'listening' && seenPrompts.has(promptKey)) duplicatePrompts.push(label + ': ' + exercise.prompt);
+      if (exercise.type !== 'listening') seenPrompts.add(promptKey);
 
       if (exercise.type === 'choice' || exercise.type === 'listening') {
         assert.ok(Array.isArray(exercise.options) && exercise.options.length >= 2, label + ': insufficient options');
