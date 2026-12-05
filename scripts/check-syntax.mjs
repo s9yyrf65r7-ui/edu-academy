@@ -112,4 +112,25 @@ for (const expected of expectedCourses) {
   });
 }
 
+// Verify the exact curriculum module imported by the server-side battle function.
+const battleModuleSource = fs.readFileSync('supabase/functions/friends/battle-curriculum.ts', 'utf8')
+  .replace('const root = globalThis as typeof globalThis & { EDU?: any };', 'const root = globalThis;')
+  .replace(/export const authoredCurriculum = [\\s\\S]*?;\\s*$/, '');
+const battleSandbox = {};
+vm.runInNewContext(battleModuleSource, battleSandbox, { filename: 'battle-curriculum.ts' });
+const battleCurriculum = battleSandbox.EDU?.authoredCurriculum;
+if (!battleCurriculum?.getCourse) throw new Error('Server battle curriculum did not initialize');
+for (const expected of expectedCourses) {
+  const units = battleCurriculum.getCourse(expected.language, expected.level);
+  const battleQuestions = (units || []).flatMap(unit => unit.exercises || []).filter(exercise => {
+    if (!['choice', 'listening'].includes(exercise.type)) return false;
+    if (exercise.type === 'listening' && !String(exercise.audioText || '').trim()) return false;
+    return Array.isArray(exercise.options) && exercise.options.length >= 3
+      && exercise.options.includes(exercise.answer);
+  });
+  if (battleQuestions.length < 10) {
+    throw new Error(`Battle question bank too small for ${expected.language} ${expected.level}: ${battleQuestions.length} usable questions`);
+  }
+}
+
 console.log(`JavaScript syntax OK: ${sourceFiles.join(', ')} + ${inlineScripts.length} inline script(s); curriculum content OK for ${expectedCourses.length} courses with varied, typed exercises`);
