@@ -95,9 +95,9 @@ Deno.serve(async (req: Request) => {
 
   try {
     const contentLength = Number(req.headers.get("content-length") || 0);
-    if (contentLength > 20000) return reply({ success: false, error: "Запрос слишком большой." }, 413);
+    if (contentLength > 2200000) return reply({ success: false, error: "Запрос слишком большой." }, 413);
     const raw = await req.text();
-    if (raw.length > 20000) return reply({ success: false, error: "Request too large" }, 413);
+    if (raw.length > 2200000) return reply({ success: false, error: "Request too large" }, 413);
     const body = JSON.parse(raw);
     const botToken = Deno.env.get("TELEGRAM_BOT_TOKEN");
     if (!botToken) return reply({ success: false, error: "Сервис магазина временно недоступен." }, 503);
@@ -113,6 +113,43 @@ Deno.serve(async (req: Request) => {
 
     const action = String(body.action || "catalog");
     if (action === "catalog") return reply(await storeState(telegramId));
+
+    if (action === "avatar_upload") {
+      const image = String(body.image || "");
+      const match = image.match(/^data:image\\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
+      if (!match || match[1].length > 2100000) return reply({ success: false, error: "Некорректное или слишком большое изображение." }, 400);
+      let bytes: Uint8Array;
+      try {
+        const binary = atob(match[1]);
+        bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+      } catch {
+        return reply({ success: false, error: "Не удалось прочитать изображение." }, 400);
+      }
+      if (bytes.length < 4 || bytes.length > 1572864 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) {
+        return reply({ success: false, error: "Некорректное изображение или превышен лимит 1.5 МБ." }, 400);
+      }
+      const storageUrl = Deno.env.get("SUPABASE_URL");
+      const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+      if (!storageUrl || !serviceKey) return reply({ success: false, error: "Хранилище временно недоступно." }, 503);
+      const objectPath = encodeURIComponent(telegramId) + "/avatar.jpg";
+      const upload = await fetch(storageUrl + "/storage/v1/object/edu-avatars/" + objectPath, {
+        method: "POST",
+        headers: {
+          apikey: serviceKey,
+          Authorization: "Bearer " + serviceKey,
+          "Content-Type": "image/jpeg",
+          "Cache-Control": "public, max-age=3600",
+          "x-upsert": "true",
+        },
+        body: bytes,
+      });
+      if (!upload.ok) {
+        console.error("EDU avatar upload failed:", upload.status, await upload.text());
+        return reply({ success: false, error: "Не удалось сохранить изображение. Попробуй ещё раз." }, 502);
+      }
+      const avatarUrl = storageUrl + "/storage/v1/object/public/edu-avatars/" + objectPath + "?v=" + Date.now();
+      return reply({ success: true, avatarUrl });
+    }
 
     const itemId = String(body.itemId || "");
     if (!/^[a-z0-9_]{3,80}$/.test(itemId)) {
