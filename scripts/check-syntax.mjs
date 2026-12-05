@@ -81,11 +81,11 @@ for (const expected of expectedCourses) {
     }
     const vocabularyKeys = new Set();
     (unit.vocab || []).forEach((item, vocabIndex) => {
-      const parts = String(item || '').split(/\\s+[—–-]\\s+/);
+      const parts = String(item || '').split(/\s+[—–-]\s+/);
       if (parts.length < 2 || !parts[0].trim() || !parts.slice(1).join(' — ').trim()) {
         throw new Error(`${expected.language} ${expected.level} unit ${index + 1}: malformed vocabulary item ${vocabIndex + 1}`);
       }
-      const key = parts[0].toLocaleLowerCase().replace(/\\s+/g, ' ').trim();
+      const key = parts[0].toLocaleLowerCase().replace(/\s+/g, ' ').trim();
       if (vocabularyKeys.has(key)) {
         throw new Error(`${expected.language} ${expected.level} unit ${index + 1}: duplicate vocabulary headword "${parts[0]}"`);
       }
@@ -165,7 +165,7 @@ for (const expected of expectedCourses) {
 }
 
 const multilingualSource = fs.readFileSync('multilingual-curriculum.js', 'utf8');
-if (multilingualSource.includes('replace(/\\\\\\\s+/g')) {
+if (multilingualSource.includes('replace(/\\\\\\s+/g')) {
   throw new Error('Listening vocabulary normalization uses an escaped literal instead of whitespace matching');
 }
 
