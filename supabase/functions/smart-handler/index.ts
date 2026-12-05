@@ -209,28 +209,21 @@ Deno.serve(async (req) => {
     const now = new Date();
     const expires = new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000);
 
-    await supabaseRequest(
-      "premium_trial_claims",
+    const activated = await supabaseRequest(
+      "rpc/activate_premium_trial_once",
       "POST",
       {
-        telegram_id: telegramId,
-        started_at: now.toISOString(),
-        expires_at: expires.toISOString(),
+        p_telegram_id: telegramId,
+        p_expires_at: expires.toISOString(),
       },
-      "return=minimal",
     );
 
-    await supabaseRequest(
-      "premium_subscriptions?on_conflict=telegram_id",
-      "POST",
-      {
-        telegram_id: telegramId,
-        plan: "trial",
-        expires_at: expires.toISOString(),
-        updated_at: now.toISOString(),
-      },
-      "resolution=merge-duplicates,return=minimal",
-    );
+    if (activated !== true) {
+      return response({
+        success: false,
+        error: "Пробный период уже использован или Premium активен.",
+      }, 409);
+    }
 
     return response({
       success: true,
