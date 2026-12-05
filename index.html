@@ -368,6 +368,33 @@ button:active{filter:brightness(1.12)}
 .friend-status{font-size:12px;color:#aab7d2;min-height:18px;margin:8px 0}
 
 </style>
+<style id="edu-unified-controls">
+/* EDU unified interface tokens and controls */
+:root{--edu-control:#a99aff;--edu-control-dark:#7566d4;--edu-control-soft:#27305a;--edu-control-border:#625a9e}
+.primary,.friends-search button,.ai-send,.edu-primary-button,.edu-review-reveal,.edu-vocab-add{
+ background:linear-gradient(180deg,#bcb2ff,#9182ed)!important;color:#17152d!important;border:1px solid #d2caff!important;
+ box-shadow:inset 0 1px 0 #ffffff66,0 3px 0 #6255b5!important
+}
+.secondary,.ghost,.edu-stage-button,.edu-answer-button,.edu-listen-options button,.edu-review-ratings button,.edu-hint-button{
+ background:linear-gradient(180deg,#30365f,#242b4d)!important;color:#e9eaff!important;border:1px solid #615b9b!important;
+ box-shadow:inset 0 1px 0 #ffffff18,0 2px 0 #151b35!important
+}
+button.primary:active,button.secondary:active,button.ghost:active,.edu-review-reveal:active,.edu-stage-button:active,.edu-answer-button:active{
+ filter:brightness(1.12);transform:translateY(1px)
+}
+.friends-search input,input:focus,.friends-search input:focus{
+ border-color:var(--edu-control-border)!important;outline:2px solid #a99aff22!important;box-shadow:0 0 0 3px #a99aff18!important
+}
+.friends-search input::placeholder,input::placeholder{color:#9299b9!important}
+.ai-send{background:linear-gradient(180deg,#bcb2ff,#9182ed)!important}
+.ai-mic{background:#30365f!important;border-color:#615b9b!important}
+.ai-mic.listening{background:#6e527d!important}
+.edu-answer-button.selected,.edu-listen-options button.selected,.edu-stage-button.is-next{
+ background:linear-gradient(180deg,#514a86,#383664)!important;border-color:#b4aaff!important
+}
+.edu-answer-button.correct,.edu-listen-options button.correct{border-color:#83b79e!important}
+.edu-answer-button.wrong,.edu-listen-options button.wrong{border-color:#c98588!important}
+</style>
 </head>
 <body>
 <div class="app">
