@@ -407,7 +407,7 @@ if (!educationSource.includes('for (let i = result.length - 1; i > 0; i--)')) {
   throw new Error('Listening questions must use unbiased Fisher-Yates shuffling');
 }
 
-const achievementStatsSource = html.match(/function getAchievementStats\(\)\{[\\s\\S]*?\n\}/)?.[0];
+const achievementStatsSource = html.match(/function getAchievementStats\(\)\{[\s\S]*?\n\}/)?.[0];
 if (!achievementStatsSource) throw new Error('Achievement metrics function is missing');
 const achievementStatsFn = vm.runInNewContext('(()=>{' + achievementStatsSource + ';return getAchievementStats;})()', {
   window: { EDU: { gamification: { getStats: () => ({ totalLessons: 12, xp: 850, streak: 9 }) } } },
