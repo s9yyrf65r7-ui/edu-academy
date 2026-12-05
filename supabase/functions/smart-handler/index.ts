@@ -48,7 +48,7 @@ async function verifyTelegram(initData: string, botToken: string) {
   const params = new URLSearchParams(initData);
   const receivedHash = params.get("hash");
 
-  if (!receivedHash) throw new Error("Telegram authorization required");
+  if (!receivedHash) throw new Error("Открой EDU Academy через Telegram.");
 
   params.delete("hash");
 
@@ -156,7 +156,7 @@ Deno.serve(async (req) => {
   }
 
   if (req.method !== "POST") {
-    return response({ success: false, error: "Method not allowed" }, 405);
+    return response({ success: false, error: "Этот тип запроса не поддерживается." }, 405);
   }
 
   try {
@@ -186,7 +186,7 @@ Deno.serve(async (req) => {
     if (action !== "trial") {
       return response({
         success: false,
-        error: "Unknown action",
+        error: "Неизвестное действие.",
       }, 400);
     }
 
@@ -195,14 +195,14 @@ Deno.serve(async (req) => {
     if (currentStatus.active) {
       return response({
         success: false,
-        error: "Premium is already active",
+        error: "Premium уже активен.",
       });
     }
 
     if (currentStatus.trial_used) {
       return response({
         success: false,
-        error: "Trial already used",
+        error: "Ты уже использовал бесплатный период.",
       });
     }
 
@@ -247,12 +247,12 @@ Deno.serve(async (req) => {
       message.includes("Invalid Telegram") ||
       message.includes("session expired")
     ) {
-      return response({ success: false, error: message }, 401);
+      return response({ success: false, error: "Сессия Telegram истекла. Перезапусти приложение через Telegram." }, 401);
     }
 
     return response({
       success: false,
-      error: message,
+      error: "Не удалось обработать запрос Premium. Попробуй позже.",
     }, 500);
   }
 });
