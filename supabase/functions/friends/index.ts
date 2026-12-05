@@ -292,7 +292,7 @@ Deno.serve(async (req: Request) => {
       const targetId = String(body.targetId || "");
       const language = String(body.language || "").toLowerCase();
       const level = String(body.level || "").toUpperCase();
-      if (!/^\\d{3,22}$/.test(targetId) || targetId === userId) return reply({ success: false, error: "Некорректный друг." }, 400);
+      if (!/^\d{3,22}$/.test(targetId) || targetId === userId) return reply({ success: false, error: "Некорректный друг." }, 400);
       if (!["en", "de", "es", "fr", "zh"].includes(language)) return reply({ success: false, error: "Неизвестный язык." }, 400);
       const normalizedLevel = language === "zh" ? level.replace(/^HSK([1-6])$/, "HSK $1") : level;
       const questions = buildBattleQuestions(language, normalizedLevel);
