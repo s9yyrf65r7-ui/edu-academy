@@ -24,4 +24,5 @@ assert.deepEqual(mixed.map(item=>item.text),['Привет!','I am happy.','你�
 const german=segmenter(()=> 'de-DE')('Guten Morgen. Я изучаю Deutsch.');
 assert.deepEqual(german.map(item=>item.locale),['de-DE','ru-RU','de-DE']);
 assert.ok(html.includes('utterance.lang=segment.locale'),'Each speech segment must use its matching voice locale');
+assert.ok(html.includes('let eduAiSpeechRequestId=0') && html.includes('if(requestId!==eduAiSpeechRequestId)return') && html.includes('},80);'), 'AI speech must cancel stale queued speech and delay playback after cancellation on iOS');
 console.log('AI voice locale OK: Russian explanations and target-language speech use the appropriate locale.');
