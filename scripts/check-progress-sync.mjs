@@ -22,7 +22,7 @@ const sandbox = {
   },
   EDU: { gamification: { applyServerState: state => applied.push(state) } }
 };
-const applyServerLearningStats = vm.runInNewContext(syncSource + '\\napplyServerLearningStats;', sandbox);
+const applyServerLearningStats = vm.runInNewContext(syncSource + '\napplyServerLearningStats;', sandbox);
 applyServerLearningStats({ profile: { xp: 10, current_streak: 2 }, completed_stages: 1 });
 assert.equal(storage.get('edu_xp'), '10', 'Client-side XP must not override the authoritative server balance');
 assert.equal(storage.get('edu_streak'), '2', 'Server streak must replace stale local streak');
