@@ -614,7 +614,7 @@ EDU.getCurriculum = getCurriculum;
       if (requestId !== speechRequestId) return;
       synth.speak(utterance);
       if (typeof synth.resume === 'function') synth.resume();
-    }, 120);
+    }, 320);
     return true;
   }
 
@@ -1947,7 +1947,6 @@ EDU.getCurriculum = getCurriculum;
             <strong>${progress.completedUnits} из ${progress.totalUnits} тем · ${progress.percent}%</strong>
           </div>
         </header>
-        <div class="edu-unit-list">${unitsHTML}</div>
         <div class="edu-practice-shortcuts" aria-label="Дополнительная практика">
           <button class="edu-review-entry" type="button" data-open-review ${practiceUnlocked ? '' : 'disabled'}>
             <span class="edu-review-entry-icon">↻</span><span><strong>Повторение</strong><small>Закрепляй лексику</small></span><b data-review-due>0</b>
@@ -1959,6 +1958,7 @@ EDU.getCurriculum = getCurriculum;
             <span class="edu-review-entry-icon">Aa</span><span><strong>Мой словарь</strong><small>Слова по темам</small></span><b>⌕</b>
           </button>
         </div>
+        <div class="edu-unit-list">${unitsHTML}</div>
         ${practiceUnlocked ? '' : '<p class="edu-practice-lock-note">Откроется после первого урока «Знакомство»</p>'}
       </section>
     `;
@@ -4742,15 +4742,16 @@ EDU.getCurriculum = getCurriculum;
     };
     function draw() {
       if (index >= questions.length) {
-        window.speechSynthesis?.cancel?.();
+        EDU.lessonEngine?.stopSpeaking?.();
         container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-listen-back>← К маршруту</button><div class="edu-review-empty"><div class="edu-review-star">♫</div><h2>Тренировка завершена!</h2><p>Правильных ответов: ' + correct + ' из ' + questions.length + '</p><small>Регулярное аудирование помогает быстрее узнавать слова на слух.</small></div></section>';
-        container.querySelector('[data-listen-back]')?.addEventListener('click', () => EDU.courseUI.renderOverview(container, level));
+        container.querySelector('[data-listen-back]')?.addEventListener('click', () => { EDU.lessonEngine?.stopSpeaking?.(); EDU.courseUI.renderOverview(container, level); });
         return;
       }
+      EDU.lessonEngine?.stopSpeaking?.();
       const q = questions[index];
       selected = null; answered = false;
       container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-listen-back>← К маршруту</button><div class="edu-review-top"><span>АУДИРОВАНИЕ · ' + escape(courseLevel) + '</span><b>' + (index + 1) + ' / ' + questions.length + '</b></div><div class="edu-review-meter"><i style="width:' + (index / questions.length * 100) + '%"></i></div><article class="edu-review-card"><div class="edu-listen-orb">♫</div><h2>Что ты услышал?</h2><p>Нажми на кнопку и выбери перевод.</p><button class="edu-review-reveal" type="button" data-play-audio>▶ Прослушать слово</button><small class="edu-listen-repeat">Можно прослушать несколько раз</small></article><div class="edu-listen-options">' + q.options.map((option,i) => '<button type="button" data-listen-choice="' + i + '">' + escape(option) + '</button>').join('') + '</div><div data-listen-feedback></div><button class="edu-review-reveal edu-listen-check" type="button" data-listen-check disabled>Проверить</button></section>';
-      container.querySelector('[data-listen-back]')?.addEventListener('click', () => { window.speechSynthesis?.cancel?.(); EDU.courseUI.renderOverview(container, level); });
+      container.querySelector('[data-listen-back]')?.addEventListener('click', () => { EDU.lessonEngine?.stopSpeaking?.(); EDU.courseUI.renderOverview(container, level); });
       container.querySelector('[data-play-audio]')?.addEventListener('click', () => {
         if (!speak(q.audioText)) container.querySelector('[data-listen-feedback]').textContent = 'На этом устройстве озвучивание не поддерживается.';
       });
@@ -4769,7 +4770,7 @@ EDU.getCurriculum = getCurriculum;
         const button = container.querySelector('[data-listen-check]');
         button.disabled = false;
         button.textContent = 'Следующее слово';
-        button.onclick = () => { window.speechSynthesis?.cancel?.(); index++; draw(); };
+        button.onclick = () => { EDU.lessonEngine?.stopSpeaking?.(); index++; draw(); };
       });
     }
     if (!document.getElementById('edu-listening-styles')) {
@@ -4814,7 +4815,7 @@ EDU.getCurriculum = getCurriculum;
       const q = query.trim().toLowerCase();
       const matches = all.filter(word => !q || (word.english+' '+word.russian+' '+word.unitTitle).toLowerCase().includes(q));
       container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-vocab-back>← К маршруту</button><div class="edu-review-top"><span>МОЙ СЛОВАРЬ · '+escape(courseLevel)+'</span><b>'+all.length+' слов</b></div><input class="edu-answer-input edu-vocab-search" type="search" placeholder="Найти слово или перевод…" value="'+escape(query)+'"><div class="edu-vocab-list">'+(matches.length?matches.map((word,i)=>'<article class="edu-vocab-row"><div><strong>'+escape(word.english)+'</strong><span>'+escape(word.russian)+'</span><small>'+escape(word.unitTitle)+'</small></div><button type="button" data-vocab-speak="'+i+'" aria-label="Прослушать">♫</button></article>').join(''):'<p class="edu-vocab-empty">Ничего не найдено. Попробуй другое слово.</p>')+'</div><button type="button" class="edu-review-reveal edu-vocab-add" data-vocab-add>Добавить лексику открытых тем в повторение</button></section>';
-      container.querySelector('[data-vocab-back]')?.addEventListener('click',()=>EDU.courseUI.renderOverview(container,level));
+      container.querySelector('[data-vocab-back]')?.addEventListener('click',()=>{EDU.lessonEngine?.stopSpeaking?.();EDU.courseUI.renderOverview(container,level);});
       const search=container.querySelector('.edu-vocab-search');
       search?.addEventListener('input',()=>{const value=search.value;const cursor=value.length;draw(value);const next=container.querySelector('.edu-vocab-search');next?.focus();next?.setSelectionRange(cursor,cursor);});
       container.querySelectorAll('[data-vocab-speak]').forEach(button=>button.addEventListener('click',()=>{
