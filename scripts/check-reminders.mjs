@@ -20,6 +20,8 @@ for (const fragment of [
   'body.action === "streak_freeze_state"',
   'reminders_enabled',
   'reminder_hour',
+  'body.timezone',
+  'new Intl.DateTimeFormat',
   'get_edu_streak_freeze_state'
 ]) assert.ok(sync.includes(fragment), 'learning-sync is missing ' + fragment);
 
@@ -51,5 +53,7 @@ assert.ok(migration.includes('grant execute on function public.get_edu_streak_fr
 assert.ok(migration.includes('grant execute on function public.get_edu_reminder_cron_secret() to service_role'));
 assert.ok(reminders.includes('if (String(profile.last_activity_date || "") === parts.date)'));
 assert.ok(reminders.includes('if (String(profile.last_reminder_date || "") === parts.date)'));
+assert.ok(reminders.includes('offset += 20'), 'Reminder dispatch must use bounded concurrency');
+assert.ok(!reminders.includes('\\\\n'), 'Reminder text must not contain literal escaped slash-n sequences');
 
 console.log('EDU reminders and Premium streak freeze checks passed.');
