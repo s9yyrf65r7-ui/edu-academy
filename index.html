@@ -1067,6 +1067,7 @@ function startPlacement(){
   if(result)result.innerHTML='<div class="notice">'+escapeHTML(error.message||'Не удалось запустить тест. Попробуй ещё раз.')+'</div>';
   if(document.getElementById('placement'))showPage('placement');
  }
+}
 window.startPlacement=startPlacement;
 function selectPlacementAnswer(question,value){placementAnswers[question]=value;for(let i=0;i<placementQuestions[question].o.length;i++)document.getElementById('answer-'+question+'-'+i)?.classList.toggle('selected',i===value);}
 function isPlacementCorrect(q,response){return q.t?(q.accept||[]).some(a=>normalizePlacementAnswer(a)===normalizePlacementAnswer(response)):Number(response)===Number(q.a);}
