@@ -403,47 +403,44 @@ EDU.getCurriculum = getCurriculum;
     const type = exercise.type;
     let correct = false;
     let expected = exercise.answer;
+    const accepted = Array.isArray(exercise.accept) && exercise.accept.length
+      ? exercise.accept
+      : [exercise.answer];
+    const matchesAccepted = value => accepted.some(answer =>
+      normalize(value) === normalize(answer)
+    );
 
     if (type === 'choice' || type === 'listening') {
-      correct = normalize(response) === normalize(exercise.answer);
+      correct = matchesAccepted(response);
+      expected = accepted[0];
     }
 
     if (type === 'translate' || type === 'fill' || type === 'writing') {
-      const answers = Array.isArray(exercise.accept)
-        ? exercise.accept
-        : [exercise.answer];
-
-      correct = answers.some(answer =>
-        normalize(response) === normalize(answer)
-      );
-
-      expected = answers[0];
+      correct = matchesAccepted(response);
+      expected = accepted[0];
     }
 
     if (type === 'word_order') {
-      const actual = Array.isArray(response)
-        ? response.join(' ')
-        : response;
-
-      correct = normalize(actual) === normalize(exercise.answer);
+      const actual = Array.isArray(response) ? response.join(' ') : response;
+      correct = matchesAccepted(actual);
+      expected = accepted[0];
     }
 
     if (type === 'matching') {
       const expectedPairs = exercise.pairs || [];
-      const actualPairs = response || {};
-
-      correct = expectedPairs.length > 0 &&
-        expectedPairs.every(pair =>
-          normalize(actualPairs[pair.left]) === normalize(pair.right)
-        );
+      const actualPairs = response && typeof response === 'object' ? response : {};
+      const expectedKeys = expectedPairs.map(pair => String(pair.left));
+      const actualKeys = Object.keys(actualPairs);
+      correct = expectedPairs.length > 0
+        && actualKeys.length === expectedKeys.length
+        && expectedKeys.every(key => Object.prototype.hasOwnProperty.call(actualPairs, key))
+        && expectedPairs.every(pair => normalize(actualPairs[pair.left]) === normalize(pair.right));
+      expected = expectedPairs.map(pair => ({ left: pair.left, right: pair.right }));
     }
 
     if (type === 'speaking') {
-      const accepted = exercise.accept || [exercise.answer];
-
-      correct = accepted.some(answer =>
-        normalize(response) === normalize(answer)
-      );
+      correct = matchesAccepted(response);
+      expected = accepted[0];
     }
 
     return {
