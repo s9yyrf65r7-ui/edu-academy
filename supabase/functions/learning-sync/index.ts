@@ -117,6 +117,7 @@ async function ensureProfile(user: any, timezone: string) {
     body: JSON.stringify({
       telegram_id: String(user.id),
       display_name: [user.first_name, user.last_name].filter(Boolean).join(" ").slice(0, 100),
+      username: user.username || null,
       timezone,
     }),
   });
@@ -195,6 +196,27 @@ Deno.serve(async (req) => {
 
     if (body.action === "claim_creator") {
       const result = await db("rpc/claim_edu_creator", {
+        method: "POST",
+        body: JSON.stringify({ p_telegram_id: telegramId }),
+      });
+      return reply(result);
+    }
+
+    if (body.action === "track_session") {
+      const sessionId = String(body.sessionId || "");
+      const event = String(body.event || "");
+      if (!/^[0-9a-f-]{36}$/i.test(sessionId) || !["start","heartbeat","pause","resume","end"].includes(event)) {
+        return reply({ success: false, error: "Некорректное событие активности." }, 400);
+      }
+      const result = await db("rpc/track_edu_user_session", {
+        method: "POST",
+        body: JSON.stringify({ p_telegram_id: telegramId, p_session_id: sessionId, p_event: event }),
+      });
+      return reply(result);
+    }
+
+    if (body.action === "admin_users") {
+      const result = await db("rpc/get_edu_admin_users", {
         method: "POST",
         body: JSON.stringify({ p_telegram_id: telegramId }),
       });
