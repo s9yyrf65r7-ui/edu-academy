@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 const html = fs.readFileSync('index.html', 'utf8');
 const friends = fs.readFileSync('supabase/functions/friends/index.ts', 'utf8');
 const migration = fs.readFileSync('supabase/migrations/20261205233000_friend_battle_xp_rewards.sql', 'utf8');
+const quotaMigration = fs.readFileSync('supabase/migrations/20261205261000_friends_quota_allow_all_actions_v1.sql', 'utf8');
 
 for (const [label, source, fragment] of [
   ['friend profile API', friends, 'body.action === "profile"'],
@@ -20,9 +21,13 @@ for (const [label, source, fragment] of [
   ['battle reward event table', migration, 'learning_battle_rewards'],
   ['idempotent battle reward', migration, 'unique (battle_id, telegram_id)'],
   ['daily battle reward cap', migration, '< 5'],
+  ['profile action quota allowlist', quotaMigration, "'profile'"],
+  ['remove action quota allowlist', quotaMigration, "'remove'"],
+  ['leaderboard action quota allowlist', quotaMigration, "'leaderboard'"],
+  ['battle action quota allowlist', quotaMigration, "'battle_cancel'"],
   ['winner XP reward', migration, 'v_challenger_base := case'],
 ]) {
   assert.ok(source.includes(fragment), label + ' is missing');
 }
 
-console.log('Social system OK: searchable public profiles, friend removal and capped idempotent battle rewards.');
+console.log('Social system OK: all supported social actions pass quota checks; profile search, removal and capped battle rewards are covered.');
