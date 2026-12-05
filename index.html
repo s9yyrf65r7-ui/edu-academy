@@ -630,7 +630,7 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 <div class="profile-premium"><div><strong>EDU Premium</strong><p class="muted" id="premiumStatus">Статус: бесплатный аккаунт</p></div><button class="secondary" onclick="showPage('premium')">Тарифы</button></div>
 <div class="profile-identity">
   <div class="profile-initial" id="profileAvatar" aria-label="Аватар профиля">У</div>
-  <div class="profile-name-wrap"><strong id="profileName">Ученик EDU</strong><span class="muted profile-public-id" id="profilePublicId">ID · назначается…</span><span class="muted" id="level">Уровень 1</span><span class="edu-equipped-title" id="profileEquippedTitle" hidden></span><span class="muted" id="profileEquippedExtras" hidden></span></div>
+  <div class="profile-name-wrap"><strong id="profileName">Ученик EDU</strong><span class="muted profile-public-id" id="profilePublicId">ID · назначается…</span><span class="muted" id="profileRole" hidden></span><button class="secondary" id="claimCreatorButton" type="button" onclick="claimEduCreator()" hidden>Подтвердить аккаунт создателя</button><span class="muted" id="level">Уровень 1</span><span class="edu-equipped-title" id="profileEquippedTitle" hidden></span><span class="muted" id="profileEquippedExtras" hidden></span></div>
   <button class="text-button" type="button" onclick="document.getElementById('profileEdit').hidden=!document.getElementById('profileEdit').hidden">Изменить</button>
 </div>
 <div class="profile-avatar-tools"><input id="eduAvatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="uploadEduAvatar(this.files && this.files[0])"><button class="secondary" type="button" onclick="document.getElementById('eduAvatarFile').click()">Загрузить свой аватар</button><button class="ghost" id="eduAvatarRemove" type="button" onclick="removeEduAvatar()" hidden>Убрать фото</button></div><div class="muted">JPG, PNG или WebP · фото автоматически уменьшится до 512 px</div><div class="profile-edit" id="profileEdit" hidden><label class="muted" for="studentName">Имя</label><input id="studentName" maxlength="24" placeholder="Как тебя называть?"><button class="secondary" style="margin-top:8px" onclick="saveProfile()">Сохранить</button></div>
@@ -747,6 +747,7 @@ let completedLessons=JSON.parse(localStorage.getItem('edu_completed')||'[]');
 let xp=Number(localStorage.getItem('edu_xp')||0);
 let studentName=localStorage.getItem('edu_name')||'Ученик EDU';
 let publicStudentId=null;
+let publicStudentRole="student";
 let streak=Number(localStorage.getItem('edu_streak')||0);
 let lastVisit=localStorage.getItem('edu_last_visit')||'';
 let currentLanguage='en',currentLanguageLevel='',placementAnswers=[];
@@ -1128,6 +1129,28 @@ async function removeEduAvatar(){
  try{const result=await supabaseClient.functions.invoke('edu-store',{body:{action:'avatar_remove',initData:tg.initData}});if(result.error||!result.data?.success)throw new Error('Не удалось удалить аватар. Попробуй ещё раз.');localStorage.removeItem('edu_avatar_url');applyEduStoreCosmetics();}
  catch(error){alert(error.message||'Не удалось удалить аватар.');}
 }
+
+async function claimEduCreator(){
+ const button=document.getElementById('claimCreatorButton');
+ if(!tg?.initData){alert('Открой EDU Academy через Telegram, чтобы подтвердить аккаунт.');return;}
+ if(button){button.disabled=true;button.textContent='Проверяем Telegram…';}
+ try{
+  const {data,error}=await supabaseClient.functions.invoke('learning-sync',{body:{
+   action:'claim_creator',initData:tg.initData,
+   timezone:Intl.DateTimeFormat().resolvedOptions().timeZone
+  }});
+  if(error||!data?.success)throw new Error(data?.error||'Не удалось подтвердить аккаунт создателя.');
+  publicStudentRole='owner';
+  if(Number.isFinite(Number(data.xp)))localStorage.setItem('edu_xp',String(data.xp));
+  if(typeof xp!=='undefined')xp=Number(data.xp||xp);
+  updateProfile();renderStats();
+  if(typeof openEduStore==='function')await openEduStore();
+  if(tg?.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');
+  alert(data.already_claimed?'Статус создателя подтверждён. Награда уже была получена ранее.':'Статус создателя активирован. Начислено 50 000 XP на уровень и в баланс магазина.');
+ }catch(error){alert(error.message||'Ошибка подтверждения.');}
+ finally{if(button){button.disabled=false;button.textContent='Подтвердить аккаунт создателя';}}
+}
+
 function saveProfile(){
  const value=document.getElementById('studentName').value.trim();
  if(!value){alert('Введи имя.');return;}
@@ -1136,6 +1159,8 @@ function saveProfile(){
 function updateProfile(){
  document.getElementById('profileName').textContent=studentName;
  const publicIdEl=document.getElementById('profilePublicId');if(publicIdEl)publicIdEl.textContent=publicStudentId?'ID · '+String(publicStudentId).padStart(6,'0'):'ID · назначается…';
+ const roleEl=document.getElementById('profileRole');if(roleEl){roleEl.textContent=publicStudentRole==='owner'?'СОЗДАТЕЛЬ · ВЛАДЕЛЕЦ':publicStudentRole==='admin'?'АДМИНИСТРАТОР':'';roleEl.hidden=!['owner','admin'].includes(publicStudentRole);}
+ const claimBtn=document.getElementById('claimCreatorButton');if(claimBtn)claimBtn.hidden=publicStudentId!==3||publicStudentRole==='owner';
  document.getElementById('studentName').value=studentName;
  applyEduStoreCosmetics();
 }
@@ -1815,6 +1840,7 @@ async function syncPersistentEduState() {
   }});
   if(error||!data?.success)throw error||new Error(data?.error||'State sync failed');
   publicStudentId=Number(data.profile?.public_id)||null;
+  publicStudentRole=String(data.profile?.role||'student');
   const remote=data.state||{},local=collectEduState(),merged={};
   const keys=new Set([...Object.keys(remote),...Object.keys(local)]);
   keys.forEach(key=>{if(/^edu_[a-zA-Z0-9_]{1,90}$/.test(key)){
