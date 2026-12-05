@@ -3914,6 +3914,8 @@ function checkAchievementUnlocks(){
 async function initApp(){
  updateStreak();updateProfile();renderStats();renderLanguageCourses();await checkPremiumStatus();
  try{if(window.eduStateReady)await window.eduStateReady;}catch(_){}
+ // Re-evaluate milestones only after account state has been restored.
+ if(typeof refreshAchievements==='function')refreshAchievements();
  updateProfile();startEduPresenceTracking();
  await Promise.all([loadEduReminderSettings(),loadEduStreakFreezeState()]);
  startBattleInviteWatcher();
@@ -4114,7 +4116,7 @@ async function syncPersistentEduState() {
 
 window.eduStateReady=syncPersistentEduState();
 initApp();
-window.addEventListener('load',renderStats,{once:true});
+window.addEventListener('load',()=>{renderStats();if(typeof refreshAchievements==='function')refreshAchievements();},{once:true});
 </script>
  <script src="english-a1-curriculum.js?v=20261205-topic-alignment-2"></script>
  <script src="multilingual-curriculum.js?v=20261205-topic-alignment-2"></script>
