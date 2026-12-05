@@ -94,37 +94,73 @@ Deno.serve(async(req:Request)=>{
   if(req.method!=="POST")return reply({success:false,error:"POST required"},405);
   try{
     const contentLength=Number(req.headers.get("content-length")||0);
-    if(contentLength>24000)return reply({success:false,error:"Запрос слишком большой."},413);
-    const rawBody=await req.text();
-    if(rawBody.length>24000)return reply({success:false,error:"Запрос слишком большой."},413);
-    const body=JSON.parse(rawBody);
+    const isMultipart=(req.headers.get("content-type")||"").toLowerCase().includes("multipart/form-data");
+    const maxBody=isMultipart?8*1024*1024:24000;
+    if(contentLength>maxBody)return reply({success:false,error:"Запрос слишком большой."},413);
+    let body:any={};
+    let audioFile:File|null=null;
+    if(isMultipart){
+      const form=await req.formData();
+      body.initData=String(form.get("initData")||"");
+      try{body.context=JSON.parse(String(form.get("context")||"{}"));}catch{body.context={};}
+      try{body.history=JSON.parse(String(form.get("history")||"[]"));}catch{body.history=[];}
+      const candidate=form.get("audio");
+      if(candidate instanceof File)audioFile=candidate;
+      if(!audioFile||!audioFile.size)return reply({success:false,error:"Аудиозапись не получена."},400);
+      if(audioFile.size>7*1024*1024)return reply({success:false,error:"Аудиозапись слишком большая. Запиши сообщение короче."},413);
+    }else{
+      const rawBody=await req.text();
+      if(rawBody.length>24000)return reply({success:false,error:"Запрос слишком большой."},413);
+      body=JSON.parse(rawBody);
+    }
     const botToken=Deno.env.get("TELEGRAM_BOT_TOKEN");
     if(!botToken)return reply({success:false,error:"Telegram bot is not configured"},503);
     const user=await verifyTelegram(String(body?.initData||""),botToken);
     if(!user?.id)return reply({success:false,error:"Telegram session is invalid or expired"},401);
     const telegramId=String(user.id);
     if(!allowed(telegramId))return reply({success:false,error:"Слишком много сообщений. Подожди минуту и попробуй снова."},429);
-    const message=typeof body?.message==="string"?body.message.trim():"";
-    if(!message||message.length>1600)return reply({success:false,error:"Сообщение должно содержать от 1 до 1600 символов."},400);
+    let message=typeof body?.message==="string"?body.message.trim():"";
+    if(!audioFile&&(!message||message.length>1600))return reply({success:false,error:"Сообщение должно содержать от 1 до 1600 символов."},400);
     const apiKey=Deno.env.get("OPENAI_API_KEY");
     if(!apiKey)return reply({success:false,error:"OPENAI_API_KEY is not configured"},503);
     const quotaAllowed=await consumePersistentQuota(telegramId);
     if(!quotaAllowed)return reply({success:false,error:"Достигнут лимит AI: не более 60 сообщений в день и 12 в минуту. Попробуй позже."},429);
-    const model=Deno.env.get("OPENAI_MODEL")||"gpt-6-luna";
+    if(audioFile){
+      const audioForm=new FormData();
+      audioForm.append("file",audioFile,audioFile.name||"voice-message.webm");
+      audioForm.append("model",Deno.env.get("OPENAI_TRANSCRIPTION_MODEL")||"gpt-4o-mini-transcribe");
+      audioForm.append("prompt","Transcribe the speech faithfully in the language actually spoken. The speaker may use Russian, English, German, Spanish, French, or Chinese. Do not translate, summarize, correct grammar, or invent words. Preserve the speaker's intended wording and punctuation.");
+      const audioResponse=await fetch("https://api.openai.com/v1/audio/transcriptions",{
+        method:"POST",headers:{Authorization:"Bearer "+apiKey},body:audioForm,
+        signal:AbortSignal.timeout(45_000)
+      });
+      if(!audioResponse.ok){
+        const detail=await audioResponse.text();
+        console.error("OpenAI transcription error",audioResponse.status,detail.slice(0,400));
+        return reply({success:false,error:"Не удалось распознать голос. Попробуй записать сообщение ещё раз."},502);
+      }
+      const transcription=await audioResponse.json();
+      message=String(transcription?.text||"").trim();
+      if(!message)return reply({success:false,error:"В записи не удалось разобрать речь. Попробуй говорить чуть медленнее и ближе к микрофону."},422);
+      if(message.length>1600)message=message.slice(0,1600);
+    }
+    const model=Deno.env.get("OPENAI_MODEL")||"gpt-6.2-astra";
     const context=body?.context&&typeof body.context==="object"?body.context:{};
     const language=String(context.language||"en").slice(0,8);
     const level=String(context.level||"A1").slice(0,20);
     const langNames:Record<string,string>={en:"английский",de:"немецкий",es:"испанский",fr:"французский",zh:"китайский"};
     const instructions=[
-      "Ты — EDU AI, внимательный и методически сильный персональный преподаватель иностранных языков в приложении EDU Academy.",
+      "Ты — EDU AI, живой, умный и внимательный собеседник и персональный преподаватель языков. Общайся естественно, как хороший человеческий собеседник: понимай намерение, отвечай по существу и поддерживай нить разговора.",
+      "Не начинай каждый ответ с приветствия. Не повторяй вопрос пользователя. Не используй шаблонные вступления, канцелярит, чрезмерные заголовки и длинные списки там, где достаточно пары предложений.",
+      "Главное правило: сначала ответь на то, о чём человек действительно спросил. Не превращай каждую реплику в урок и не исправляй язык без повода. Если пользователь просто общается, общайся с ним нормально.",
       "Основной язык объяснений — русский. Изучаемый язык: "+(langNames[language]||"английский")+". Уровень ученика: "+level+".",
-      "Объясняй доступно, последовательно и без снисходительности. Для новичка используй короткие фразы, простые слова и конкретные примеры.",
-      "При исправлении ошибки: сначала покажи корректный вариант, затем кратко объясни причину, затем предложи одно короткое упражнение.",
-      "Не выдавай ответ к учебному заданию без объяснения, если ученик просит помощи; сначала дай наводящий вопрос или подсказку.",
-      "В разговорной практике общайся на изучаемом языке на уровне ученика, а сложные пояснения давай по-русски.",
-      "Не придумывай правила и исключения. Если контекста недостаточно, задай уточняющий вопрос.",
-      "Не утверждай, что видишь точную историю курса или личные данные: тебе доступны только переданные контекстные сведения.",
-      "Отвечай структурированно, но кратко. Не перегружай ученика."
+      "Если пользователь просит практику, переходи на изучаемый язык и держись уровня ученика. Если он задаёт вопрос на русском — отвечай по-русски, если только он явно не попросил иначе.",
+      "При проверке фразы покажи естественный вариант, затем коротко объясни важную ошибку и приведи один понятный пример. Различай грамматически правильную, но неестественную фразу и действительно ошибочную.",
+      "Когда пользователь не понимает, объясняй проще другими словами, а не повторяй тот же текст. Используй бытовые примеры и короткие упражнения только когда они действительно полезны.",
+      "Учитывай историю диалога и местоимения, не теряй тему. Если сообщение неоднозначно, задай один короткий уточняющий вопрос вместо догадок.",
+      "Не выдумывай слова пользователя, правила, факты, результаты уроков или данные профиля. Тебе доступны только переданные сообщения и контекст.",
+      "Для голосового ввода текст уже распознан отдельной моделью. Если фраза выглядит странно или противоречит контексту, не делай уверенных выводов: мягко уточни, что именно пользователь имел в виду.",
+      "Пиши живо и понятно, без роботизированных фраз. Обычно 1–5 предложений достаточно; разворачивай ответ, только если вопрос сложный или пользователь просит подробностей."
     ].join("\n");
     const history=cleanHistory(body?.history);
     if(history.length===0||history[history.length-1].role!=="user"||history[history.length-1].content!==message){
@@ -149,7 +185,7 @@ Deno.serve(async(req:Request)=>{
     const data=await response.json();
     const text=extractText(data);
     if(!text)return reply({success:false,error:"Не удалось получить текстовый ответ. Попробуй переформулировать вопрос."},502);
-    return reply({success:true,reply:text,model});
+    return reply({success:true,reply:text,model,...(audioFile?{transcript:message}:{})});
   }catch(error){
     console.error("ai-tutor error",error);
     return reply({success:false,error:error instanceof DOMException&&error.name==="AbortError"?"Репетитор отвечает слишком долго. Попробуй ещё раз.":"Внутренняя ошибка репетитора."},500);
