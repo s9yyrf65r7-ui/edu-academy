@@ -45,7 +45,7 @@ const trackStart = source.indexOf('function trackLesson(id, accuracy, serverResu
 const trackEnd = source.indexOf('function renderProgressHub()', trackStart);
 assert.ok(trackStart >= 0 && trackEnd > trackStart, 'Server-aware lesson tracker missing');
 const trackSource = source.slice(trackStart, trackEnd);
-assert.match(trackSource, /serverResult\\s*\\?\\s*\\{/);
+assert.ok(trackSource.includes('const result = serverResult') && trackSource.includes('recordLessonCompletion'), 'Server result must bypass client-side lesson XP');
 assert.match(trackSource, /recordLessonCompletion/);
 const stageHandler = source.slice(source.indexOf('function openEngineStage'), source.indexOf('function install()', source.indexOf('function openEngineStage')));
 assert.ok(stageHandler.includes('serverResult.xp_awarded'), 'Server-awarded XP must drive quest rewards');
