@@ -416,6 +416,14 @@ const achievementStatsFn = vm.runInNewContext('(()=>{' + achievementStatsSource 
   },
   Object, Math, Number, JSON
 });
+const serverCourseMetricsSource = educationSource.slice(
+  educationSource.indexOf('function applyServerLearningStats'),
+  educationSource.indexOf('async function syncLearningState')
+);
+if (!serverCourseMetricsSource.includes('languages: languages.size')
+  || !serverCourseMetricsSource.includes('finishedLanguages: finishedLanguages.size')) {
+  throw new Error('Language and completed-course achievements must use server course progress');
+}
 const socialSyncSource = educationSource.slice(educationSource.indexOf('async function syncLearningState()'), educationSource.indexOf('async function syncLearningStage'));
 for (const required of [
   "action: 'list'",
