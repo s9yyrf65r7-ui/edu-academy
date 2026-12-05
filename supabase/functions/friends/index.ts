@@ -126,12 +126,11 @@ Deno.serve(async (req: Request) => {
       });
       const profiles = await db("learning_profiles?" + query.toString()) || [];
       const current = await listSocial(userId);
-      const known = new Set([
-        ...current.friends.map((x: any) => x.user?.telegram_id),
-        ...current.incoming.map((x: any) => x.user?.telegram_id),
-        ...current.outgoing.map((x: any) => x.user?.telegram_id),
-      ]);
-      return reply({ success: true, users: profiles.map((profile: any) => ({ ...profile, relation: known.has(profile.telegram_id) ? "known" : "none" })) });
+      const relationById = new Map<string, string>();
+      current.friends.forEach((x: any) => { if (x.user?.telegram_id) relationById.set(x.user.telegram_id, "friend"); });
+      current.incoming.forEach((x: any) => { if (x.user?.telegram_id) relationById.set(x.user.telegram_id, "incoming"); });
+      current.outgoing.forEach((x: any) => { if (x.user?.telegram_id) relationById.set(x.user.telegram_id, "outgoing"); });
+      return reply({ success: true, users: profiles.map((profile: any) => ({ ...profile, relation: relationById.get(profile.telegram_id) || "none" })) });
     }
 
     if (body.action === "send") {
