@@ -11,6 +11,7 @@ const languages = ['en', 'de', 'es', 'fr', 'zh'];
 assert.ok(!banks.placementQuestionBank.es.some(q => /\\b(?:je|il|elle|nous|vous|j['’])/i.test(q.q)), 'Spanish placement bank contains French questions');
 assert.ok(!banks.placementQuestionBank.fr.some(q => /\\b(?:yo|nosotros|ella|usted|tuviera|de ahí que|no bien)/i.test(q.q)), 'French placement bank contains Spanish questions');
 const mcqLevels = [0, 1, 2, 4, 5];
+const openLevels = [0, 1, 2, 3, 4];
 for (const language of languages) {
   const open = banks.placementOpenQuestions[language];
   const bank = banks.placementQuestionBank[language];
@@ -20,29 +21,34 @@ for (const language of languages) {
   const mcq = bank.filter(q => !q.t);
   const embeddedOpen = bank.filter(q => q.t);
   const allOpen = [...embeddedOpen, ...open.map(q => ({ ...q, t: 1 }))];
-  const expectedOpen = language === 'en' ? 18 : 5;
-  assert.equal(mcq.length, 30, language + ': expected 30 multiple-choice questions');
-  assert.equal(allOpen.length, expectedOpen, language + ': unexpected open-answer question count');
-  const all = [...allOpen, ...mcq];
-  assert.equal(all.length, 30 + expectedOpen, language + ': incorrect total placement question count');
+  assert.ok(allOpen.length >= 5, language + ': insufficient open-answer candidates');
+  assert.equal(mcq.length, 30, language + ': expected 30 multiple-choice candidates');
+  const selectedOpen = openLevels.map(level => allOpen.find(q => q.l === level)).filter(Boolean);
+  const selectedMcq = mcqLevels.map(level => mcq.find(q => q.l === level)).filter(Boolean);
+  const all = [...selectedOpen, ...selectedMcq];
+  assert.equal(selectedOpen.length, 5, language + ': expected five open questions across levels 0–4');
+  assert.equal(selectedMcq.length, 5, language + ': expected five MCQs across levels 0, 1, 2, 4 and 5');
+  assert.equal(all.length, 10, language + ': placement test must contain exactly ten questions');
   assert.ok(all.every(q => typeof q.q === 'string' && q.q.trim()), language + ': empty question');
   assert.ok(allOpen.every(q => Array.isArray(q.accept) && q.accept.length), language + ': open question without accepted answer');
   assert.ok(mcq.every(q => Array.isArray(q.o) && q.o.length >= 3 && Number.isInteger(q.a) && q.a >= 0 && q.a < q.o.length), language + ': invalid multiple choice');
   for (let level = 0; level < 6; level++) {
-    assert.equal(mcq.filter(q => q.l === level).length, 5, language + ': each difficulty band must have 5 MCQs');
-    assert.ok(all.some(q => q.l === level), language + ': difficulty band ' + level + ' is not covered');
+    assert.equal(mcq.filter(q => q.l === level).length, 5, language + ': each difficulty band must have 5 MCQ candidates');
+    assert.ok(all.some(q => q.l === level), language + ': difficulty band ' + level + ' is not covered by the ten selected questions');
   }
 }
 assert.match(html, /data-action="start-placement"/, 'Placement button must expose delegated action');
 assert.ok(html.includes('placementButton.onclick=()=>startPlacement()'), 'Placement button must have a direct click handler after rendering');
 assert.ok(html.includes('window.startPlacement=startPlacement;'), 'Placement start function must be exposed to the page');
-assert.ok(html.includes('const additionalOpen=open.map(q=>({...q,t:1}))') && html.includes('const authoredOpen=source.filter(q=>q.t)'), 'All authored open-answer questions must be included as text inputs');
+assert.ok(html.includes('const additionalOpen=open.map(q=>({...q,t:1}))') && html.includes('const authoredOpen=source.filter(q=>q.t)'), 'Open-answer candidate pool must include authored and supplemental questions');
+assert.ok(html.includes('const balancedMultipleChoice=[0,1,2,4,5]') && html.includes('const balancedOpen=Array.from({length:5}'), 'Placement sampler must select five open and five multiple-choice questions');
+assert.ok(html.includes('multipleChoiceCount!==5') && html.includes('source.length!==10'), 'Runtime must reject a placement test that is not exactly ten questions');
 
 const scoringSource = html.slice(html.indexOf('function getPlacementLevelIndex('), html.indexOf('function finishPlacement()', html.indexOf('function getPlacementLevelIndex(')));
-assert.ok(scoringSource.includes('const requiredRate=0.7'), 'Placement scoring must require at least 70% in every difficulty band');
+assert.ok(scoringSource.includes('const requiredRate=0.7') && scoringSource.includes('correct/answered'), 'Placement scoring must use cumulative 70% accuracy across difficulty bands');
 const getIndex = new Function(scoringSource + '; return getPlacementLevelIndex;')();
-assert.equal(getIndex([{total:6,rate:5/6},{total:8,rate:6/8},{total:8,rate:6/8},{total:8,rate:6/8},{total:8,rate:6/8},{total:5,rate:4/5}]), 5, 'A learner who reaches 70% in every band should reach the highest level');
-assert.equal(getIndex([{total:6,rate:5/6},{total:8,rate:5/8},{total:8,rate:8/8},{total:8,rate:8/8},{total:8,rate:8/8},{total:5,rate:5/5}]), 0, 'A failed band must stop progression');
-assert.equal(getIndex([{total:6,rate:4/6},{total:8,rate:8/8},{total:8,rate:8/8},{total:8,rate:8/8},{total:8,rate:8/8},{total:5,rate:5/5}]), 0, 'A learner below 70% in the first band must remain at the entry level');
+assert.equal(getIndex([{total:2,correct:2},{total:2,correct:1},{total:2,correct:2},{total:1,correct:1},{total:2,correct:2},{total:1,correct:1}]), 5, 'A learner who reaches 70% cumulative accuracy should reach the highest level');
+assert.equal(getIndex([{total:2,correct:2},{total:2,correct:0},{total:2,correct:2}]), 0, 'Cumulative accuracy below 70% must stop progression');
+assert.equal(getIndex([{total:2,correct:1}]), 0, 'A learner below 70% in the first band must remain at the entry level');
 
-console.log('Placement test OK: 5 languages, 35–48 questions each, all six difficulty bands, 30 MCQs and open answers.');
+console.log('Placement test OK: 5 languages, exactly 10 selected questions each (5 open + 5 MCQ), all six difficulty bands, cumulative 70% scoring.');
