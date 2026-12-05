@@ -236,7 +236,7 @@ async function handlePaymentSupportMessage(message: any) {
   const isAdmin = ["owner","admin"].includes(String(profileRows[0]?.role || ""));
 
   if (isAdmin) {
-    const replyMatch = text.match(/^\\/support_reply\\s+([0-9a-f-]{36})\\s+([\\s\\S]{1,3500})$/i);
+    const replyMatch = text.match(/^\/support_reply\s+([0-9a-f-]{36})\s+([\s\S]{1,3500})$/i);
     if (replyMatch) {
       const ticketId = replyMatch[1];
       const ticketRows = await db("premium_support_tickets?id=eq." + ticketId + "&status=eq.open&select=id,telegram_id&limit=1") || [];
@@ -258,7 +258,7 @@ async function handlePaymentSupportMessage(message: any) {
       return;
     }
 
-    const closeMatch = text.match(/^\\/support_close\\s+([0-9a-f-]{36})$/i);
+    const closeMatch = text.match(/^\/support_close\s+([0-9a-f-]{36})$/i);
     if (closeMatch) {
       const ticketId = closeMatch[1];
       const ticketRows = await db("premium_support_tickets?id=eq." + ticketId + "&status=eq.open&select=id,telegram_id&limit=1") || [];
@@ -277,7 +277,7 @@ async function handlePaymentSupportMessage(message: any) {
     }
   }
 
-  if (/^\\/paysupport(?:@\\w+)?(?:\\s|$)/i.test(text)) {
+  if (/^\/paysupport(?:@\w+)?(?:\s|$)/i.test(text)) {
     let tickets = await db("premium_support_tickets?telegram_id=eq." + encodeURIComponent(userId) + "&status=eq.open&select=id&order=updated_at.desc&limit=1") || [];
     if (!tickets.length) {
       tickets = await db("premium_support_tickets", {
@@ -290,7 +290,7 @@ async function handlePaymentSupportMessage(message: any) {
       await telegram("sendMessage", { chat_id: userId, text: "Не удалось создать обращение. Попробуй позже." });
       return;
     }
-    const details = text.replace(/^\\/paysupport(?:@\\w+)?/i, "").trim();
+    const details = text.replace(/^\/paysupport(?:@\w+)?/i, "").trim();
     if (details) {
       await db("premium_support_messages", {
         method: "POST", headers: { Prefer: "return=minimal" },
