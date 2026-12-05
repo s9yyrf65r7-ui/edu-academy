@@ -124,6 +124,21 @@ async function supabaseRequest(
 
 async function getPremiumStatus(telegramId: string) {
   const id = encodeURIComponent(telegramId);
+  const profiles = await supabaseRequest(
+    `learning_profiles?select=role&telegram_id=eq.${id}&limit=1`,
+  );
+  const isOwner = profiles?.[0]?.role === "owner";
+  if (isOwner) {
+    return {
+      success: true,
+      active: true,
+      owner: true,
+      plan: "owner",
+      expires_at: null,
+      trial_used: true,
+      trial_expired: false,
+    };
+  }
 
   const subscriptions = await supabaseRequest(
     `premium_subscriptions?select=plan,expires_at&telegram_id=eq.${id}&limit=1`,
