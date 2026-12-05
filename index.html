@@ -884,7 +884,7 @@ async function searchFriends(){
  try{
   const data=await friendsApi('search',{username});
   results.innerHTML=data.users.length?data.users.map(user=>{
-   const action=user.relation==='known'?'<span class="tag">Уже есть связь</span>':'<button class="secondary" onclick="sendFriendRequest(\''+user.telegram_id+'\')">＋ Добавить</button>';
+      const action=user.relation==='friend'?'<span class="tag">Вы друзья</span>':user.relation==='incoming'?'<span class="tag">Есть входящая заявка</span>':user.relation==='outgoing'?'<span class="tag">Заявка отправлена</span>':'<button class="secondary" onclick="sendFriendRequest(\\''+user.telegram_id+'\\')">＋ Добавить</button>';
    return friendUserLine(user,action);
   }).join(''):'<div class="friend-empty">Никого не нашли. Проверь username или попроси человека сначала открыть EDU Academy.</div>';
   status.textContent='Найдено: '+data.users.length;
