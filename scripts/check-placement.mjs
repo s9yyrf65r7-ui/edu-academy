@@ -39,10 +39,10 @@ assert.ok(html.includes('window.startPlacement=startPlacement;'), 'Placement sta
 assert.ok(html.includes('const additionalOpen=open.map(q=>({...q,t:1}))') && html.includes('const authoredOpen=source.filter(q=>q.t)'), 'All authored open-answer questions must be included as text inputs');
 
 const scoringSource = html.slice(html.indexOf('function getPlacementLevelIndex('), html.indexOf('function finishPlacement()', html.indexOf('function getPlacementLevelIndex(')));
-assert.ok(scoringSource.includes('const requiredRate=block.total===1?1:0.5'), 'Placement scoring must account for the small number of questions per band');
+assert.ok(scoringSource.includes('const requiredRate=0.7'), 'Placement scoring must require at least 70% in every difficulty band');
 const getIndex = new Function(scoringSource + '; return getPlacementLevelIndex;')();
 assert.equal(getIndex([{total:6,rate:5/6},{total:8,rate:6/8},{total:8,rate:6/8},{total:8,rate:6/8},{total:8,rate:6/8},{total:5,rate:4/5}]), 5, 'A learner who reaches 70% in every band should reach the highest level');
 assert.equal(getIndex([{total:6,rate:5/6},{total:8,rate:5/8},{total:8,rate:8/8},{total:8,rate:8/8},{total:8,rate:8/8},{total:5,rate:5/5}]), 0, 'A failed band must stop progression');
 assert.equal(getIndex([{total:6,rate:4/6},{total:8,rate:8/8},{total:8,rate:8/8},{total:8,rate:8/8},{total:8,rate:8/8},{total:5,rate:5/5}]), 0, 'A learner below 70% in the first band must remain at the entry level');
 
-console.log('Placement test OK: 5 languages, 10 questions each, 5 open + 5 multiple-choice.');
+console.log('Placement test OK: 5 languages, 35–48 questions each, all six difficulty bands, 30 MCQs and open answers.');
