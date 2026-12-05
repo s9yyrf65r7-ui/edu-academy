@@ -56,4 +56,20 @@ for (const [label, source, fragment] of [
   assert.ok(source.includes(fragment), label + ' is missing');
 }
 
+const broadcast = fs.readFileSync('supabase/functions/edu-broadcast/index.ts', 'utf8');
+const broadcastMigration = fs.readFileSync('supabase/migrations/20261205270000_edu_telegram_broadcasts_v1.sql', 'utf8');
+const broadcastCountsMigration = fs.readFileSync('supabase/migrations/20261205271000_edu_broadcast_count_rpc.sql', 'utf8');
+for (const [label, source, fragment] of [
+  ['broadcast admin authorization', broadcast, 'requireAdmin(String(body.initData || ""))'],
+  ['broadcast Telegram delivery', broadcast, 'sendMessage'],
+  ['broadcast recipient snapshot', broadcast, 'learning_profiles?select=telegram_id'],
+  ['broadcast per-recipient delivery status', broadcastMigration, 'edu_broadcast_recipients'],
+  ['broadcast RLS protection', broadcastMigration, 'enable row level security'],
+  ['broadcast count RPC restricted to service role', broadcastCountsMigration, 'to service_role'],
+  ['broadcast admin UI', html, 'id="eduBroadcastMessage"'],
+  ['broadcast confirmation', html, 'confirm(\'Подготовить рассылку всем пользователям EDU Academy?'],
+  ['broadcast progress display', html, 'function renderEduBroadcastStatus(data)'],
+  ['broadcast resumable batches', html, 'function continueEduBroadcast()']
+]) assert.ok(source.includes(fragment), label + ' is missing');
+
 console.log('Social system OK: all supported social actions pass quota checks; profile search, removal and capped battle rewards are covered.');
