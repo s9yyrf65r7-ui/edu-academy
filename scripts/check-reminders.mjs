@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const html = fs.readFileSync('index.html', 'utf8');
 const sync = fs.readFileSync('supabase/functions/learning-sync/index.ts', 'utf8');
 const reminders = fs.readFileSync('supabase/functions/edu-reminders/index.ts', 'utf8');
-const migration = fs.readFileSync('supabase/migrations/20261205190000_edu_reminders_and_premium_streak_freeze.sql', 'utf8');
+const migration = fs.readFileSync('supabase/migrations/20261205125927_edu_reminders_and_premium_streak_freeze.sql', 'utf8');
 
 for (const [label, fragment] of [
   ['Telegram write-access permission', 'requestWriteAccess'],
