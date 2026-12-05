@@ -904,7 +904,7 @@ function renderHomeActivityCalendar(){
   const activeDays=days.filter(day=>day.active).length;
   const current=Number(window.EDU?.gamification?.getStats?.().streak)||0;
   const dayWord=value=>value%10===1&&value%100!==11?'день':value%10>=2&&value%10<=4&&(value%100<12||value%100>14)?'дня':'дней';
-  const activeWord=activeDays===1?'активный день':activeDays%10>=2&&activeDays%10<=4&&(activeDays%100<12||activeDays%100>14)?'активных дня':'активных дней';
+  const activeWord=activeDays%10===1&&activeDays%100!==11?'активный день':activeDays%10>=2&&activeDays%10<=4&&(activeDays%100<12||activeDays%100>14)?'активных дня':'активных дней';
   note.textContent=activeDays+' '+activeWord+' за 28 дней · текущая серия: '+current+' '+dayWord(current);
  }
 }
