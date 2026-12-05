@@ -301,6 +301,15 @@ button:active{filter:brightness(1.12)}
 .ai-send{width:44px;height:44px;flex-shrink:0;border:1px solid #c5baff;border-radius:13px;background:linear-gradient(180deg,#c1b4ff,#8b7ae8);color:#171333;font-size:20px;font-weight:900;box-shadow:inset 0 2px #ffffff70,0 4px 0 #51469e}
 .ai-send:disabled{opacity:.5}
 .ai-footnote{font-size:10px;color:#8798bd;text-align:center;margin:0}
+.ai-voice-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 0 8px}
+.ai-voice-toggle{display:flex;align-items:center;gap:7px;color:#c5d0ef;font-size:11px}
+.ai-voice-toggle input{width:16px;height:16px;accent-color:#a99aff}
+.ai-voice-status{font-size:10px;color:#9eadd1;min-height:15px;margin:0 2px 5px}
+.ai-mic{width:44px;height:44px;flex-shrink:0;border:1px solid #6b78b4;border-radius:13px;background:linear-gradient(145deg,#344879,#24345b);color:#e8eaff;font-size:18px;box-shadow:inset 0 1px #ffffff30,0 4px 0 #172443}
+.ai-mic.listening{background:linear-gradient(145deg,#a84f75,#6b315e);border-color:#e49ab5;animation:aiMicPulse 1.2s infinite}
+.ai-speak{border:1px solid #435786;border-radius:99px;background:#1a2948;color:#dce5ff;padding:7px 10px;font-size:10px;margin-top:7px}
+@keyframes aiMicPulse{50%{box-shadow:0 0 0 6px #d66b8b22}}
+
 
 </style>
 </head>
@@ -385,11 +394,17 @@ button:active{filter:brightness(1.12)}
  <div id="aiChat" class="ai-chat" role="log" aria-live="polite">
   <div class="ai-msg assistant"><div class="ai-msg-meta">EDU AI · репетитор</div>Привет! Я твой AI-репетитор. Можем разобрать тему из курса, потренировать разговор или начать с любого вопроса. С чего начнём?</div>
  </div>
+ <div class="ai-voice-tools">
+  <label class="ai-voice-toggle"><input id="aiSpeakEnabled" type="checkbox" checked> Озвучивать ответы репетитора</label>
+  <span class="muted">Голосовая практика · 5 языков</span>
+ </div>
+ <p class="ai-voice-status" id="aiVoiceStatus" aria-live="polite">Нажми на микрофон, чтобы надиктовать сообщение.</p>
  <form id="aiForm" class="ai-compose">
-  <textarea id="aiInput" rows="1" maxlength="1600" placeholder="Напиши вопрос или задание…" aria-label="Сообщение репетитору"></textarea>
+  <textarea id="aiInput" rows="1" maxlength="1600" placeholder="Напиши или произнеси вопрос…" aria-label="Сообщение репетитору"></textarea>
+  <button class="ai-mic" id="aiMic" type="button" aria-label="Начать голосовой ввод" title="Голосовой ввод">🎙</button>
   <button class="ai-send" id="aiSend" type="submit" aria-label="Отправить">↑</button>
  </form>
- <p class="ai-footnote">Репетитор может ошибаться — проверяй важные правила по материалам курса.</p>
+ <p class="ai-footnote">Голосовой ввод зависит от поддержки браузера и разрешения микрофона. Репетитор может ошибаться — проверяй важные правила по материалам курса.</p>
 </div>
 </section>
 </div>
@@ -857,8 +872,49 @@ document.getElementById('cancelPremiumButton').addEventListener('click',async fu
 });
 
 
-/* EDU AI tutor chat */
+/* EDU AI tutor chat + browser voice input/output */
 const eduAiHistory=[];
+let eduAiRecognition=null;
+let eduAiListening=false;
+let eduAiVoiceEnabled=true;
+const eduAiSpeechLocales={en:'en-US',de:'de-DE',es:'es-ES',fr:'fr-FR',zh:'zh-CN'};
+function eduAiLocale(){return eduAiSpeechLocales[currentLanguage]||'en-US';}
+function eduAiVoiceStatus(message){const el=document.getElementById('aiVoiceStatus');if(el)el.textContent=message;}
+function eduAiStopSpeaking(){if('speechSynthesis' in window)window.speechSynthesis.cancel();}
+function eduAiSpeak(text){
+ if(!eduAiVoiceEnabled||!('speechSynthesis' in window)||!text)return;
+ eduAiStopSpeaking();
+ const clean=String(text).replace(/\s+/g,' ').slice(0,1800);
+ const utterance=new SpeechSynthesisUtterance(clean);utterance.lang=eduAiLocale();utterance.rate=0.92;utterance.pitch=1;
+ const voices=window.speechSynthesis.getVoices();
+ const prefix=eduAiLocale().toLowerCase().split('-')[0];
+ const voice=voices.find(v=>v.lang.toLowerCase()===eduAiLocale().toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(prefix));
+ if(voice)utterance.voice=voice;
+ window.speechSynthesis.speak(utterance);
+}
+function eduAiStopListening(){
+ if(eduAiRecognition){try{eduAiRecognition.stop();}catch(_){}}
+ eduAiListening=false;
+ const mic=document.getElementById('aiMic');if(mic){mic.classList.remove('listening');mic.textContent='🎙';mic.setAttribute('aria-label','Начать голосовой ввод');}
+}
+function eduAiToggleMic(){
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Recognition){eduAiVoiceStatus('В этом браузере голосовой ввод не поддерживается. Можно пользоваться клавиатурой.');return;}
+ if(eduAiListening){eduAiStopListening();return;}
+ eduAiStopSpeaking();
+ const input=document.getElementById('aiInput');if(!input)return;
+ const recognition=new Recognition();eduAiRecognition=recognition;
+ recognition.lang=eduAiLocale();recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;
+ let finalText=input.value.trim();
+ recognition.onstart=()=>{eduAiListening=true;const mic=document.getElementById('aiMic');if(mic){mic.classList.add('listening');mic.textContent='■';mic.setAttribute('aria-label','Остановить запись');}eduAiVoiceStatus('Слушаю… Говори на '+({en:'английском',de:'немецком',es:'испанском',fr:'французском',zh:'китайском'}[currentLanguage]||'изучаемом языке')+'.');};
+ recognition.onresult=event=>{
+  let interim='';for(let i=event.resultIndex;i<event.results.length;i++){const value=event.results[i][0].transcript;if(event.results[i].isFinal)finalText+=(finalText?' ':'')+value;else interim+=value;}
+  input.value=(finalText+(interim?' '+interim:'')).slice(0,1600);
+ };
+ recognition.onerror=event=>{eduAiVoiceStatus(event.error==='not-allowed'?'Нет доступа к микрофону. Разреши его в настройках браузера.':'Не удалось распознать речь. Попробуй ещё раз.');};
+ recognition.onend=()=>{eduAiListening=false;const mic=document.getElementById('aiMic');if(mic){mic.classList.remove('listening');mic.textContent='🎙';mic.setAttribute('aria-label','Начать голосовой ввод');}if(input.value.trim())eduAiVoiceStatus('Речь распознана. Нажми «Отправить», чтобы продолжить.');};
+ try{recognition.start();}catch(error){eduAiVoiceStatus('Не удалось запустить микрофон. Попробуй ещё раз.');eduAiStopListening();}
+}
 let eduAiBusy=false;
 function eduAiContext(){
  const names={en:'Английский',de:'Немецкий',es:'Испанский',fr:'Французский',zh:'Китайский'};
@@ -895,7 +951,7 @@ async function eduAiSend(raw){
   }
   if(!data?.success)throw new Error(data?.error||'Репетитор временно недоступен.');
   const answer=String(data.reply||'Не получилось сформировать ответ.');
-  eduAiHistory.push({role:'assistant',content:answer});eduAiAddMessage('assistant',answer);
+  eduAiHistory.push({role:'assistant',content:answer});eduAiAddMessage('assistant',answer);if(eduAiVoiceEnabled)eduAiSpeak(answer);
  }catch(error){
   eduAiHistory.pop();
   const text=error?.message||'Произошла ошибка. Попробуй ещё раз.';
@@ -907,7 +963,7 @@ async function eduAiSend(raw){
 function initEduAi(){
  const form=document.getElementById('aiForm');if(!form||form.dataset.ready)return;form.dataset.ready='1';
  eduAiContext();
- form.addEventListener('submit',event=>{event.preventDefault();eduAiSend(document.getElementById('aiInput')?.value);});
+ form.addEventListener('submit',event=>{event.preventDefault();if(eduAiListening)eduAiStopListening();eduAiSend(document.getElementById('aiInput')?.value);});\n const mic=document.getElementById('aiMic');mic?.addEventListener('click',eduAiToggleMic);\n const speakToggle=document.getElementById('aiSpeakEnabled');if(speakToggle){speakToggle.addEventListener('change',()=>{eduAiVoiceEnabled=speakToggle.checked;if(!eduAiVoiceEnabled)eduAiStopSpeaking();eduAiVoiceStatus(eduAiVoiceEnabled?'Голосовые ответы включены.':'Голосовые ответы выключены.');});}\n if(!('speechSynthesis' in window))eduAiVoiceStatus('Озвучивание ответов не поддерживается этим браузером.');
  document.querySelectorAll('[data-ai-prompt]').forEach(button=>button.addEventListener('click',()=>eduAiSend(button.dataset.aiPrompt)));
 }
 
