@@ -1730,7 +1730,7 @@
       units.forEach(unit => {
         const vocabPairs = (unit.vocab || []).map(parseVocab).filter(Boolean);
         (unit.exercises || []).filter(exercise => exercise.type === 'listening').forEach(exercise => {
-          const normalizeAudio = value => String(value || '').toLocaleLowerCase().replace(/\\s+/g, ' ').trim();
+          const normalizeAudio = value => String(value || '').toLocaleLowerCase().replace(/\s+/g, ' ').trim();
           let key = normalizeAudio(exercise.audioText);
           if (seenAudio.has(key)) {
             const replacement = vocabPairs.find(pair => !seenAudio.has(normalizeAudio(pair.term)));
