@@ -374,7 +374,8 @@ if (!battleMigration.includes("'cancelled'")) {
 if (!html.includes('.profile-identity.store-theme-midnight')
   || !html.includes('.edu-battle-aura .battle-game-card')
   || !html.includes("profileIdentity.classList.toggle('store-theme-midnight',Boolean(theme))")
-  || !html.includes("classList.toggle('edu-battle-aura',Boolean(battleEffect))")) {
+  || !html.includes("classList.toggle('edu-battle-aura',Boolean(battleEffect))")
+  || !html.includes("if(page==='learn'){loadBattles();if(!eduStoreState)loadEduStore();}")) {
   throw new Error('Equipped profile theme and battle aura must have visible effects');
 }
 if (!html.includes('.profile-identity.store-theme-midnight')
