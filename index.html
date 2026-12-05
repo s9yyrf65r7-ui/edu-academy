@@ -476,6 +476,43 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 <style id="edu-achievement-toast-styles">
 .edu-achievement-toast{position:fixed;z-index:10060;left:14px;right:14px;bottom:calc(82px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:14px;background:rgba(24,31,58,.98);border:1px solid #665da9;border-radius:17px;box-shadow:0 14px 40px #03081799;opacity:0;transform:translateY(18px);pointer-events:none;transition:opacity .22s ease,transform .22s ease;backdrop-filter:blur(16px)}
 .edu-achievement-toast.visible{opacity:1;transform:translateY(0);pointer-events:auto}.edu-achievement-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:14px;background:#35366d;color:#d9d3ff;font-size:23px}.edu-achievement-copy{min-width:0;flex:1;display:grid;gap:3px}.edu-achievement-copy span{font-size:9px;letter-spacing:1.1px;font-weight:800;color:#a99aff}.edu-achievement-copy strong{font-size:14px;color:#f2f1ff}.edu-achievement-copy small{font-size:11px;color:#b9c1e0}.edu-achievement-close{align-self:flex-start;border:0;background:transparent;color:#aeb8d8;font-size:20px;line-height:1;padding:0 1px}
+
+/* EDU Store */
+.store-wallet{position:relative;overflow:hidden;padding:20px;border:1px solid #6255a9;border-radius:20px;background:linear-gradient(125deg,#282653,#1b2348 62%,#17334c);box-shadow:inset 0 1px #ffffff20,0 12px 28px #05091d55}
+.store-wallet:after{content:"";position:absolute;width:170px;height:170px;right:-65px;top:-75px;border-radius:50%;border:1px solid #b6a8ff35;box-shadow:0 0 0 17px #b6a8ff0b,0 0 0 36px #b6a8ff08}
+.store-wallet-label{font-size:10px;letter-spacing:1.4px;color:#c1b9ff;font-weight:800}
+.store-wallet-value{font-size:34px;font-weight:850;letter-spacing:-1px;margin:6px 0 2px;color:#fff}
+.store-wallet-value small{font-size:14px;color:#b8adff}
+.store-rank{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border:1px solid #384873;border-radius:15px;background:#172341;margin:12px 0}
+.store-rank strong{color:#d9d4ff}
+.store-filters{display:flex;gap:7px;overflow-x:auto;padding:3px 0 10px;scrollbar-width:none}
+.store-filters::-webkit-scrollbar{display:none}
+.store-filter{flex:0 0 auto;padding:8px 12px;border-radius:999px;border:1px solid #394b77;background:#172440;color:#aebcde;font-size:11px;font-weight:700}
+.store-filter.active{background:#6558b7;border-color:#a89cff;color:#fff}
+.store-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.store-item{min-width:0;padding:13px;border:1px solid #34466f;border-radius:17px;background:linear-gradient(145deg,#1b2b4d,#131d36);box-shadow:inset 0 1px #ffffff0d,0 7px 16px #050b1b44}
+.store-item-preview{height:88px;display:grid;place-items:center;border-radius:13px;margin-bottom:10px;background:radial-gradient(circle at 50% 30%,#5964a8 0,#293b69 48%,#1b2949 100%);border:1px solid #6273a8;color:#fff;font-size:38px;text-shadow:0 5px 16px #090e27}
+.store-item-preview.text-preview{font-size:11px;letter-spacing:1px;font-weight:900}
+.store-item-name{font-size:13px;font-weight:800;line-height:1.25;min-height:32px}
+.store-item-desc{font-size:10px;line-height:1.4;color:#aebbd7;min-height:30px;margin:5px 0 9px}
+.store-item-meta{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:9px}
+.store-rarity{font-size:9px;text-transform:uppercase;letter-spacing:.65px;font-weight:850}
+.store-rarity.common{color:#b6c4d9}.store-rarity.rare{color:#78d9e8}.store-rarity.epic{color:#b7a0ff}.store-rarity.legendary{color:#ffcb83}
+.store-price{font-size:11px;font-weight:850;color:#e6e1ff;white-space:nowrap}
+.store-action{width:100%;padding:9px 7px;border-radius:10px;border:1px solid #6f65b9;background:linear-gradient(180deg,#8c7ce5,#6659b7);color:white;font-size:11px;font-weight:850}
+.store-action.owned{background:#24365a;border-color:#425a89;color:#c7d7f4}
+.store-action:disabled{opacity:.72}
+.store-section-title{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px}
+.store-owned-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #2d3d60}
+.store-owned-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#293b66;border:1px solid #52699e;font-size:20px;flex-shrink:0}
+.store-owned-info{flex:1;min-width:0}.store-owned-info strong{display:block;font-size:12px}.store-owned-info small{color:#aab8d7;font-size:10px}
+.store-status{min-height:20px;margin:8px 0 10px;color:#bdb2ff;font-size:12px;line-height:1.45}
+.profile-initial.store-frame-rare{border:2px solid #78d9e8;box-shadow:0 0 0 3px #78d9e822,0 0 18px #78d9e844}
+.profile-initial.store-frame-epic{border:2px solid #b7a0ff;box-shadow:0 0 0 3px #b7a0ff22,0 0 20px #9b82ff55}
+.profile-initial.store-frame-legendary{border:2px solid #ffcb83;box-shadow:0 0 0 3px #ffcb8322,0 0 22px #ffcb8355}
+.edu-equipped-title{display:inline-block;color:#c5baff;font-size:10px;letter-spacing:.5px;margin-top:3px}
+@media(max-width:350px){.store-grid{gap:7px}.store-item{padding:10px}.store-item-preview{height:76px}}
+
 </style>
 </head>
 <body>
@@ -574,13 +611,40 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 <div class="profile-premium"><div><strong>EDU Premium</strong><p class="muted" id="premiumStatus">Статус: бесплатный аккаунт</p></div><button class="secondary" onclick="showPage('premium')">Тарифы</button></div>
 <div class="profile-identity">
   <div class="profile-initial" aria-hidden="true">У</div>
-  <div class="profile-name-wrap"><strong id="profileName">Ученик EDU</strong><span class="muted" id="level">Уровень 1</span></div>
+  <div class="profile-name-wrap"><strong id="profileName">Ученик EDU</strong><span class="muted" id="level">Уровень 1</span><span class="edu-equipped-title" id="profileEquippedTitle" hidden></span></div>
   <button class="text-button" type="button" onclick="document.getElementById('profileEdit').hidden=!document.getElementById('profileEdit').hidden">Изменить</button>
 </div>
 <div class="profile-edit" id="profileEdit" hidden><label class="muted" for="studentName">Имя</label><input id="studentName" maxlength="24" placeholder="Как тебя называть?"><button class="secondary" style="margin-top:8px" onclick="saveProfile()">Сохранить</button></div>
+<div class="card store-profile-entry" style="margin:14px 0"><div class="cardrow"><div><strong>EDU Store</strong><p class="muted" style="margin:4px 0 0">Трать XP на аватары, рамки и титулы</p></div><button class="secondary" onclick="openEduStore()">Открыть →</button></div></div>
 <div class="card" style="margin:15px 0"><div class="cardrow"><div><strong>Друзья</strong><p class="muted" style="margin:4px 0 0">Находи учеников EDU и учись вместе</p></div><button class="secondary" onclick="openFriends()">Открыть →</button></div></div>
 <div id="eduProgressHub"></div>
 <div id="achievements" hidden></div>
+</section>
+
+<section id="store" class="page">
+<button class="back" onclick="showPage('profile')">← Профиль</button>
+<div class="eyebrow">EDU ACADEMY · REWARDS</div>
+<h1>EDU Store</h1>
+<p>Трать заработанные XP на предметы для профиля и батлов. Всё купленное останется в твоей коллекции.</p>
+<div class="store-wallet">
+ <div class="store-wallet-label">ДОСТУПНО ДЛЯ ПОКУПОК</div>
+ <div class="store-wallet-value"><span id="storeBalance">—</span> <small>XP</small></div>
+ <div class="muted" style="color:#c3c4e6">Общий учебный опыт и уровень не уменьшаются при покупках.</div>
+</div>
+<div class="store-rank"><div><div class="muted">ТВОЙ РАНГ КОЛЛЕКЦИОНЕРА</div><strong id="storeCollectorRank">Новичок</strong></div><div style="text-align:right"><strong id="storeOwnedCount">0</strong><div class="muted">предметов</div></div></div>
+<div id="storeStatus" class="store-status" role="status">Загружаем магазин…</div>
+<div class="store-filters" id="storeFilters">
+ <button class="store-filter active" onclick="setEduStoreFilter('all')">Все</button>
+ <button class="store-filter" onclick="setEduStoreFilter('avatar')">Аватары</button>
+ <button class="store-filter" onclick="setEduStoreFilter('frame')">Рамки</button>
+ <button class="store-filter" onclick="setEduStoreFilter('title')">Титулы</button>
+ <button class="store-filter" onclick="setEduStoreFilter('theme')">Темы</button>
+ <button class="store-filter" onclick="setEduStoreFilter('battle_effect')">Батлы</button>
+ <button class="store-filter" onclick="setEduStoreFilter('collectible')">Коллекция</button>
+</div>
+<div class="store-grid" id="storeGrid"></div>
+<div class="store-section-title"><strong>Моя коллекция</strong><span class="tag" id="storeInventoryCount">0 / 12</span></div>
+<div class="card" id="storeInventory"><div class="muted">Пока нет предметов. Выбери первую награду в магазине.</div></div>
 </section>
 
 <section id="friends" class="page">
@@ -696,6 +760,7 @@ function showPage(page){
  let navPage=page;
  if(['languages','languageDetail','languageLevel','placement','languageLesson'].includes(page))navPage='home';
  if(page==='friends')navPage='profile';
+ if(page==='store')navPage='profile';
  if(page==='battleGame')navPage='learn';
  document.querySelectorAll('.nav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.page===navPage));
  window.scrollTo({top:0,behavior:'smooth'});renderStats();
@@ -703,6 +768,7 @@ function showPage(page){
  if(page==='learn')loadBattles();
  if(page==='ai')initEduAi();
  if(page==='review')openReviewTab();
+ if(page==='store')loadEduStore();
 }
 
 function openReviewTab(){
@@ -930,6 +996,120 @@ function saveProfile(){
 function updateProfile(){
  document.getElementById('profileName').textContent=studentName;
  document.getElementById('studentName').value=studentName;
+ applyEduStoreCosmetics();
+}
+
+/* EDU STORE — server-authoritative XP wallet and permanent inventory */
+let eduStoreState=null;
+let eduStoreFilter='all';
+let eduStoreBusy=false;
+const eduStoreCategoryNames={avatar:'Аватар',frame:'Рамка',title:'Титул',theme:'Тема профиля',battle_effect:'Эффект батла',collectible:'Коллекция'};
+const eduStoreRarityNames={common:'Обычный',rare:'Редкий',epic:'Эпический',legendary:'Легендарный'};
+async function eduStoreApi(action='catalog',itemId=''){
+ if(!tg?.initData)throw new Error('Открой EDU Academy через Telegram.');
+ if(!supabaseClient)throw new Error('Нет соединения с сервером.');
+ const {data,error}=await supabaseClient.functions.invoke('edu-store',{body:{action,itemId,initData:tg.initData}});
+ if(error){
+  let detail='';
+  try{if(error.context?.json){const payload=await error.context.json();detail=payload?.error||'';}}catch(_){}
+  throw new Error(detail||'Не удалось связаться с магазином. Проверь интернет.');
+ }
+ if(!data?.success)throw new Error(data?.error||'Не удалось выполнить действие.');
+ return data;
+}
+function openEduStore(){showPage('store');}
+async function loadEduStore(){
+ const grid=document.getElementById('storeGrid');
+ if(!grid)return;
+ grid.innerHTML='<div class="notice">Загружаем каталог и твой баланс…</div>';
+ try{
+  eduStoreState=await eduStoreApi('catalog');
+  renderEduStore();
+  applyEduStoreCosmetics();
+ }catch(error){
+  grid.innerHTML='<div class="notice">'+escapeHTML(error.message||'Магазин временно недоступен.')+'</div>';
+  const status=document.getElementById('storeStatus');if(status)status.textContent='Не удалось загрузить магазин.';
+ }
+}
+function getEduCollectorRank(count){
+ if(count>=12)return 'Легенда';
+ if(count>=9)return 'Мастер коллекции';
+ if(count>=5)return 'Эксперт';
+ if(count>=2)return 'Коллекционер';
+ return 'Новичок';
+}
+function setEduStoreFilter(filter){
+ eduStoreFilter=filter;
+ document.querySelectorAll('.store-filter').forEach(button=>button.classList.toggle('active',button.getAttribute('onclick')==="setEduStoreFilter('"+filter+"')"));
+ renderEduStore();
+}
+function renderEduStore(){
+ if(!eduStoreState)return;
+ const balance=document.getElementById('storeBalance');
+ const count=eduStoreState.inventory?.length||0;
+ if(balance)balance.textContent=Number(eduStoreState.balance||0).toLocaleString('ru-RU');
+ const rank=document.getElementById('storeCollectorRank');if(rank)rank.textContent=getEduCollectorRank(count);
+ const ownedCount=document.getElementById('storeOwnedCount');if(ownedCount)ownedCount.textContent=count;
+ const invCount=document.getElementById('storeInventoryCount');if(invCount)invCount.textContent=count+' / '+(eduStoreState.catalog?.length||0);
+ const owned=new Map((eduStoreState.inventory||[]).map(item=>[item.item_id,item]));
+ const catalog=(eduStoreState.catalog||[]).filter(item=>eduStoreFilter==='all'||item.category===eduStoreFilter);
+ const grid=document.getElementById('storeGrid');
+ if(grid)grid.innerHTML=catalog.map(item=>{
+  const inventory=owned.get(item.item_id);
+  const preview=String(item.preview||'✦');
+  const textPreview=preview.length>3;
+  let action='';
+  if(!inventory)action='<button class="store-action" '+(eduStoreBusy?'disabled':'')+' onclick="buyEduStoreItem(\''+escapeHTML(item.item_id)+'\')">Купить · '+Number(item.price_xp).toLocaleString('ru-RU')+' XP</button>';
+  else if(item.slot==='collectible')action='<button class="store-action owned" disabled>В коллекции</button>';
+  else if(inventory.equipped)action='<button class="store-action owned" disabled>Надето</button>';
+  else action='<button class="store-action owned" '+(eduStoreBusy?'disabled':'')+' onclick="equipEduStoreItem(\''+escapeHTML(item.item_id)+'\')">Применить</button>';
+  return '<article class="store-item"><div class="store-item-preview '+(textPreview?'text-preview':'')+'">'+escapeHTML(preview)+'</div><div class="store-item-name">'+escapeHTML(item.name)+'</div><div class="store-item-desc">'+escapeHTML(item.description)+'</div><div class="store-item-meta"><span class="store-rarity '+escapeHTML(item.rarity)+'">'+escapeHTML(eduStoreRarityNames[item.rarity]||'Предмет')+'</span><span class="store-price">'+Number(item.price_xp).toLocaleString('ru-RU')+' XP</span></div>'+action+'</article>';
+ }).join('')||'<div class="notice">В этой категории пока нет предметов.</div>';
+ const inventory=document.getElementById('storeInventory');
+ if(inventory)inventory.innerHTML=count?(eduStoreState.inventory||[]).map(entry=>{
+  const item=(eduStoreState.catalog||[]).find(x=>x.item_id===entry.item_id);
+  if(!item)return '';
+  return '<div class="store-owned-row"><div class="store-owned-icon">'+escapeHTML(item.preview)+'</div><div class="store-owned-info"><strong>'+escapeHTML(item.name)+'</strong><small>'+escapeHTML(eduStoreCategoryNames[item.category]||'Предмет')+' · '+escapeHTML(eduStoreRarityNames[item.rarity]||'')+'</small></div><span class="tag">'+(entry.equipped?'Надето':'Куплено')+'</span></div>';
+ }).join(''):'<div class="muted">Пока нет предметов. Выбери первую награду в магазине.</div>';
+}
+async function buyEduStoreItem(itemId){
+ if(eduStoreBusy)return;
+ const item=eduStoreState?.catalog?.find(x=>x.item_id===itemId);
+ if(!item)return;
+ if(Number(eduStoreState.balance||0)<Number(item.price_xp))return setEduStoreStatus('Пока не хватает XP. Продолжай учиться — баланс пополнится после уроков.');
+ if(!confirm('Купить «'+item.name+'» за '+Number(item.price_xp).toLocaleString('ru-RU')+' XP?'))return;
+ eduStoreBusy=true;setEduStoreStatus('Проводим покупку…');renderEduStore();
+ try{
+  const result=await eduStoreApi('buy',itemId);eduStoreState=result;renderEduStore();applyEduStoreCosmetics();
+  setEduStoreStatus('Предмет «'+item.name+'» добавлен в твою коллекцию.');
+  if(tg?.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');
+ }catch(error){setEduStoreStatus(error.message||'Покупка не выполнена.');}
+ finally{eduStoreBusy=false;renderEduStore();}
+}
+async function equipEduStoreItem(itemId){
+ if(eduStoreBusy)return;
+ eduStoreBusy=true;setEduStoreStatus('Применяем предмет…');renderEduStore();
+ try{
+  eduStoreState=await eduStoreApi('equip',itemId);renderEduStore();applyEduStoreCosmetics();
+  setEduStoreStatus('Предмет применён к профилю.');
+  if(tg?.HapticFeedback)tg.HapticFeedback.selectionChanged();
+ }catch(error){setEduStoreStatus(error.message||'Не удалось применить предмет.');}
+ finally{eduStoreBusy=false;renderEduStore();}
+}
+function setEduStoreStatus(message){
+ const el=document.getElementById('storeStatus');if(el)el.textContent=message;
+}
+function applyEduStoreCosmetics(){
+ if(!eduStoreState)return;
+ const owned=eduStoreState.inventory||[],catalog=eduStoreState.catalog||[];
+ const equipped=owned.filter(entry=>entry.equipped).map(entry=>catalog.find(item=>item.item_id===entry.item_id)).filter(Boolean);
+ const avatar=equipped.find(item=>item.slot==='avatar');
+ const frame=equipped.find(item=>item.slot==='frame');
+ const title=equipped.find(item=>item.slot==='title');
+ const avatarEl=document.querySelector('.profile-initial');
+ if(avatarEl){avatarEl.textContent=avatar?.preview||((studentName||'У').trim().slice(0,1).toUpperCase());avatarEl.className='profile-initial'+(frame?' store-frame-'+frame.rarity:'');}
+ const titleEl=document.getElementById('profileEquippedTitle');
+ if(titleEl){titleEl.textContent=title?title.name:'';titleEl.hidden=!title;}
 }
 
 /* FRIENDS — server-verified Telegram identity, private service-role data */
