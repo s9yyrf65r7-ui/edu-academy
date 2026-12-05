@@ -141,12 +141,18 @@ async function getPremiumStatus(telegramId: string) {
     expiresAt && new Date(expiresAt).getTime() > Date.now()
   );
 
+  const trialExpired = Boolean(
+    trialUsed && subscription?.plan === "trial" && expiresAt &&
+    new Date(expiresAt).getTime() <= Date.now()
+  );
+
   return {
     success: true,
     active,
     plan: active ? subscription.plan : null,
     expires_at: active ? expiresAt : null,
     trial_used: trialUsed,
+    trial_expired: trialExpired,
   };
 }
 
