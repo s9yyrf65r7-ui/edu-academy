@@ -179,7 +179,7 @@ const engineSource = fs.readFileSync('education-engine.js', 'utf8');
 if (!engineSource.includes('let speechStartTimer = null;') || !engineSource.includes('requestId !== speechRequestId')) {
   throw new Error('Speech playback must cancel stale requests before playing the latest exact phrase');
 }
-const audioKeySource = engineSource.match(/const normalizeAudioKey = value => [^\\n]+/)?.[0];
+const audioKeySource = engineSource.match(/const normalizeAudioKey = value => [^\n]+/)?.[0];
 if (!audioKeySource) throw new Error('Listening word deduplication normalizer is missing');
 const normalizeAudioKey = new Function(audioKeySource + '; return normalizeAudioKey;')();
 if (normalizeAudioKey('Hello!') !== normalizeAudioKey('hello')
