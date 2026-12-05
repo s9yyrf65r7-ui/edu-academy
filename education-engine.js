@@ -612,8 +612,9 @@ EDU.getCurriculum = getCurriculum;
         if (requestId === speechRequestId) console.warn('EDU speech synthesis:', event.error || 'unknown error');
       };
       if (requestId !== speechRequestId) return;
+      // Do not call resume() after speak(): on some iOS WebViews it can
+      // revive the previous queued utterance and repeat the last word.
       synth.speak(utterance);
-      if (typeof synth.resume === 'function') synth.resume();
     }, 320);
     return true;
   }
@@ -4727,7 +4728,14 @@ EDU.getCurriculum = getCurriculum;
       container.innerHTML = '<p>Открой первый урок, чтобы начать аудирование.</p>';
       return;
     }
-    const shuffle = values => values.slice().sort(() => Math.random() - .5);
+    const shuffle = values => {
+      const result = values.slice();
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+      return result;
+    };
     const questions = shuffle(pool).slice(0, Math.min(10, pool.length)).map(item => {
       const distractors = shuffle(pool.filter(other =>
         other.audioText.toLocaleLowerCase() !== item.audioText.toLocaleLowerCase()
