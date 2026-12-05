@@ -653,6 +653,19 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 <section id="profile" class="page profile-page">
 <div class="eyebrow">ПРОФИЛЬ</div><h1>Мой профиль</h1>
 <div class="profile-premium"><div><strong>EDU Premium</strong><p class="muted" id="premiumStatus">Статус: бесплатный аккаунт</p></div><button class="secondary" onclick="showPage('premium')">Тарифы</button></div>
+<div class="card" id="eduReminderCard" style="margin:14px 0">
+ <div class="cardrow"><div><strong>Напоминания об уроках</strong><p class="muted" style="margin:4px 0 0">Одно сообщение в Telegram в день, если сегодня ещё не было занятия</p></div></div>
+ <div style="display:flex;gap:9px;align-items:center;margin-top:12px">
+  <select id="eduReminderHour" aria-label="Время напоминания" onchange="saveEduReminderHour()" style="flex:1;min-width:0;background:#17213a;color:#f4f6ff;border:1px solid #40517a;border-radius:10px;padding:11px">
+   <option value="18">18:00</option><option value="19" selected>19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option>
+  </select>
+  <button class="secondary" id="eduReminderToggle" type="button" onclick="toggleEduReminders()">Включить</button>
+ </div>
+ <p class="muted" id="eduReminderStatus" role="status" style="margin:9px 0 0">Загружаем настройки…</p>
+</div>
+<div class="card" id="eduStreakFreezeCard" style="margin:14px 0">
+ <div class="cardrow"><div><strong>Защита серии Premium</strong><p class="muted" id="eduStreakFreezeStatus" style="margin:4px 0 0">Проверяем доступность…</p></div><span class="tag">1 / месяц</span></div>
+</div>
 <div class="profile-identity">
   <div class="profile-initial" id="profileAvatar" aria-label="Аватар профиля">У</div>
   <div class="profile-name-wrap"><strong id="profileName">Ученик EDU</strong><span class="muted profile-public-id" id="profilePublicId">ID · назначается…</span><span class="muted" id="profileRole" hidden></span><button class="secondary" id="claimCreatorButton" type="button" onclick="claimEduCreator()" hidden>Подтвердить аккаунт создателя</button><span class="muted" id="level">Уровень 1</span><span class="edu-equipped-title" id="profileEquippedTitle" hidden></span><span class="muted" id="profileEquippedExtras" hidden></span></div>
@@ -852,7 +865,10 @@ function showPage(page){
  if(page==='ai')initEduAi();
  if(page==='review')openReviewTab();
  if(page==='store')loadEduStore();
- if(page==='profile'&&['owner','admin'].includes(publicStudentRole))loadEduAdminUsers();
+ if(page==='profile'){
+  if(['owner','admin'].includes(publicStudentRole))loadEduAdminUsers();
+  loadEduReminderSettings();loadEduStreakFreezeState();
+ }
 }
 
 function openReviewTab(){
@@ -3011,6 +3027,81 @@ function updateProfile(){
  applyEduStoreCosmetics();
 }
 
+let eduReminderEnabled=false;
+let eduReminderHour=19;
+let eduReminderBusy=false;
+async function eduLearningSync(action,payload={}){
+ if(!tg?.initData||!supabaseClient)throw new Error('Открой EDU Academy через Telegram.');
+ const {data,error}=await supabaseClient.functions.invoke('learning-sync',{body:{action,initData:tg.initData,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,...payload}});
+ if(error)throw error;
+ if(!data?.success)throw new Error(data?.error||'Не удалось сохранить настройки.');
+ return data;
+}
+function renderEduReminderSettings(){
+ const select=document.getElementById('eduReminderHour'),button=document.getElementById('eduReminderToggle'),status=document.getElementById('eduReminderStatus');
+ if(select)select.value=String(eduReminderHour);
+ if(button){button.disabled=eduReminderBusy;button.textContent=eduReminderEnabled?'Выключить':'Включить';}
+ if(status)status.textContent=eduReminderEnabled?'Напоминания включены · '+String(eduReminderHour).padStart(2,'0')+':00 по твоему часовому поясу.':'Напоминания выключены.';
+}
+async function loadEduReminderSettings(){
+ try{
+  const data=await eduLearningSync('reminder_settings');
+  eduReminderEnabled=data.enabled===true;
+  eduReminderHour=Number(data.hour)||19;
+  renderEduReminderSettings();
+ }catch(error){
+  const status=document.getElementById('eduReminderStatus');
+  if(status)status.textContent=error.message||'Не удалось загрузить настройки напоминаний.';
+ }
+}
+async function saveEduReminderHour(){
+ const select=document.getElementById('eduReminderHour');
+ const hour=Number(select?.value||19);
+ if(!Number.isInteger(hour)||hour<7||hour>23)return;
+ eduReminderHour=hour;
+ if(!eduReminderEnabled){renderEduReminderSettings();return;}
+ try{
+  eduReminderBusy=true;renderEduReminderSettings();
+  const data=await eduLearningSync('reminder_settings',{hour});
+  eduReminderEnabled=data.enabled===true;eduReminderHour=Number(data.hour)||hour;
+  const status=document.getElementById('eduReminderStatus');
+  if(status)status.textContent='Время напоминания обновлено: '+String(eduReminderHour).padStart(2,'0')+':00.';
+ }catch(error){
+  const status=document.getElementById('eduReminderStatus');
+  if(status)status.textContent=error.message||'Не удалось изменить время.';
+ }finally{eduReminderBusy=false;renderEduReminderSettings();}
+}
+async function toggleEduReminders(){
+ if(eduReminderBusy)return;
+ const next=!eduReminderEnabled;
+ eduReminderBusy=true;renderEduReminderSettings();
+ try{
+  if(next){
+   if(typeof tg?.requestWriteAccess!=='function')throw new Error('Текущая версия Telegram не поддерживает разрешение на сообщения. Обнови Telegram и попробуй снова.');
+   const granted=await new Promise(resolve=>tg.requestWriteAccess(resolve));
+   if(!granted)throw new Error('Telegram не разрешил отправлять сообщения. Настройка осталась выключенной.');
+  }
+  const data=await eduLearningSync('reminder_settings',{enabled:next,hour:eduReminderHour});
+  eduReminderEnabled=data.enabled===true;eduReminderHour=Number(data.hour)||eduReminderHour;
+  const status=document.getElementById('eduReminderStatus');
+  if(status)status.textContent=eduReminderEnabled?'Напоминания включены. Сообщение придёт, только если сегодня не было урока.':'Напоминания выключены.';
+ }catch(error){
+  const status=document.getElementById('eduReminderStatus');
+  if(status)status.textContent=error.message||'Не удалось изменить настройки.';
+ }finally{eduReminderBusy=false;renderEduReminderSettings();}
+}
+async function loadEduStreakFreezeState(){
+ const status=document.getElementById('eduStreakFreezeStatus');
+ if(!status)return;
+ try{
+  const data=await eduLearningSync('streak_freeze_state');
+  if(data.premium_active){
+   const count=Number(data.available)||0;
+   status.textContent=count?'Доступна 1 защита серии в этом месяце. Если пропустить один день, EDU автоматически сохранит серию.':'Защита уже использована в этом месяце. Следующая появится в новом месяце при активном Premium.';
+  }else status.textContent='Доступно с Premium: одна автоматическая защита серии в месяц.';
+ }catch(error){status.textContent=error.message||'Не удалось проверить защиту серии.';}
+}
+
 /* EDU STORE — server-authoritative XP wallet and permanent inventory */
 let eduStoreState=null;
 let eduStoreFilter='all';
@@ -3767,6 +3858,7 @@ async function initApp(){
  updateStreak();updateProfile();renderStats();renderLanguageCourses();await checkPremiumStatus();
  try{if(window.eduStateReady)await window.eduStateReady;}catch(_){}
  updateProfile();startEduPresenceTracking();
+ await Promise.all([loadEduReminderSettings(),loadEduStreakFreezeState()]);
  startBattleInviteWatcher();
 }
 
