@@ -2762,7 +2762,10 @@ function getShortPlacementQuestions(){
  const allMultipleChoice=source.filter(q=>!q.t);
  const authoredOpen=source.filter(q=>q.t);
  const additionalOpen=open.map(q=>({...q,t:1}));
- return [...authoredOpen,...additionalOpen,...allMultipleChoice].map(q=>({...q}));
+ const balancedMultipleChoice=Array.from({length:6},(_,level)=>
+  shufflePlacement(allMultipleChoice.filter(q=>q.l===level)).slice(0,5)
+ ).flat();
+ return [...authoredOpen,...additionalOpen,...balancedMultipleChoice].map(q=>({...q}));
 }
 
 let placementQuestions=[];
