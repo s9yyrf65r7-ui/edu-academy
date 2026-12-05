@@ -679,6 +679,7 @@ function showPage(page){
  let navPage=page;
  if(['languages','languageDetail','languageLevel','placement','languageLesson'].includes(page))navPage='home';
  if(page==='friends')navPage='profile';
+ if(page==='battleGame')navPage='learn';
  document.querySelectorAll('.nav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.page===navPage));
  window.scrollTo({top:0,behavior:'smooth'});renderStats();
  if(page==='premium')checkPremiumStatus();
