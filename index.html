@@ -635,14 +635,14 @@ function openLanguageLevel(id,level){
   document.getElementById('languageLevelContent').innerHTML=`
   <div class="eyebrow">${lang.flag} ${lang.name.toUpperCase()} · ${level}</div>
   <h1>${lang.name} ${level}</h1>
-  <p>Последовательный учебный маршрут: от базовых фраз к самостоятельному общению в повседневных ситуациях.</p>
+  <p>${escapeHTML(levelDescriptions[level]||'Последовательный маршрут с практикой и закреплением материала.')} Программа включает лексику, грамматику, чтение, аудирование и применение языка.</p>
   <div class="card language-course-summary">
    <div class="cardrow"><strong>Учебная программа</strong><span class="tag">${EDU.authoredCurriculum.getCourse(id,level).reduce((sum,unit)=>sum+unit.exercises.length,0)} упражнений</span></div>
    <p class="muted">${EDU.authoredCurriculum.getCourse(id,level).length} тематических разделов · изучение, практика и закрепление</p>
-   <div class="language-course-facts"><span>${EDU.authoredCurriculum.getCourse(id,level).length} тем</span><span>3 этапа на тему</span><span>${id==='zh'?'HSK 1':level}</span></div>
+   <div class="language-course-facts"><span>${EDU.authoredCurriculum.getCourse(id,level).length} тем</span><span>3 этапа на тему</span><span>${escapeHTML(level)}</span></div>
   </div>
   <h2>Твой учебный маршрут</h2><div id="eduEngineCourseMap"></div>
-  <button class="secondary" style="width:100%;margin-top:14px" onclick="openLanguage('en')">Вернуться к языкам</button>`;
+  <button class="secondary" style="width:100%;margin-top:14px" onclick="openLanguage(id)">К уровням языка</button>`;
   renderLanguageCourses();renderStats();showPage('languageLevel');return;
  }
  const fallbackLevel=id==='zh'?'HSK 1':'A1';
