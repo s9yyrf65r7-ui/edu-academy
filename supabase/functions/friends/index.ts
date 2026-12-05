@@ -230,7 +230,7 @@ Deno.serve(async (req: Request) => {
       const username = safeUsername(body.username);
       if (username.length < 5) return reply({ success: false, error: "Введи полный Telegram username (не менее 5 символов)." }, 400);
       const query = new URLSearchParams({
-        select: "telegram_id,username,display_name,avatar_url",
+        select: "telegram_id,public_id,username,display_name,avatar_url,xp,current_streak,longest_streak",
         username: "ilike." + username,
         telegram_id: "neq." + userId,
         limit: "10",
