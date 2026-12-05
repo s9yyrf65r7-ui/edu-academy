@@ -882,7 +882,7 @@ zh:{title:'Знакомство: первые фразы',word:'你好',pronunci
 
 function showPage(page){
  if(eduPremiumRestrictedPages.has(page)&&!eduPremiumAccessActive){
-  checkPremiumStatus().then(active=>{if(active){showPage(page);}else{showPage('premium');showPremiumExpiredModal();}});
+  checkPremiumStatus().then(active=>{if(active){showPage(page);}else{showPremiumExpiredModal();}});
   return;
  }
  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
