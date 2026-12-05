@@ -199,7 +199,7 @@ if (normalizeAnswer('café') === normalizeAnswer('cafe')) {
   throw new Error('Answer normalization must preserve meaningful diacritics');
 }
 const checkExerciseSource = engineSource.slice(engineSource.indexOf('function checkExercise('), engineSource.indexOf('function shuffleWordBank('));
-if (!checkExerciseSource.includes('answers.some(answer =>') || !checkExerciseSource.includes('normalize(response) === normalize(answer)')) {
+if (!checkExerciseSource.includes('accepted.some(answer =>') || !checkExerciseSource.includes('normalize(value) === normalize(answer)')) {
   throw new Error('Free-text answers must compare against all explicitly accepted variants');
 }
 if (!checkExerciseSource.includes("if (type === 'word_order')") || !checkExerciseSource.includes("if (type === 'speaking')")) {
