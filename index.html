@@ -422,6 +422,11 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 #ai .ai-speak{background:#20294a!important;border:1px solid #414f7e!important;color:#dce1ff!important}
 #ai .ai-topbar{border-color:#293657!important}
 #ai .ai-context span{color:#cbd2f2!important;background:#20294a!important;border-color:#35436c!important}
+#ai .ai-topbar .ai-context{align-items:center;flex-wrap:wrap}
+#ai .ai-language-picker{display:flex;align-items:center;gap:6px;color:#aeb9d8;font-size:10px;white-space:nowrap}
+#ai .ai-language-picker select{max-width:145px;min-width:0;padding:7px 25px 7px 9px;border:1px solid #35436c;border-radius:10px;background:#20294a;color:#e8ebff;font:inherit;font-size:11px;outline:none}
+#ai .ai-language-picker select:focus{border-color:#a99aff}
+@media(max-width:390px){#ai .ai-topbar{align-items:flex-start}#ai .ai-topbar .ai-context{justify-content:flex-end;max-width:62%}#ai .ai-language-picker select{max-width:126px}}
 </style>
 <style id="edu-battle-live-styles">
 .battle-actions-card h2{margin:8px 0}.battle-setup{display:grid;gap:9px;margin-top:16px;padding-top:15px;border-top:1px solid #303d68}
@@ -597,7 +602,7 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 <section id="ai" class="page">
 <button class="back" onclick="showPage('home')">← Главная</button>
 <div class="ai-shell">
- <div class="ai-topbar"><div class="ai-topbrand"><div class="ai-orb">✧</div><div><strong>EDU AI</strong><span>Твой личный помощник</span></div></div><div class="ai-context"><span id="aiLanguageTag">Английский</span><span id="aiLevelTag">Начальный уровень</span></div></div>
+ <div class="ai-topbar"><div class="ai-topbrand"><div class="ai-orb">✧</div><div><strong>EDU AI</strong><span>Твой личный помощник</span></div></div><div class="ai-context"><label class="ai-language-picker" for="aiLanguageSelect">Изучаю<select id="aiLanguageSelect" aria-label="Язык для занятий с EDU AI"><option value="en">🇬🇧 Английский</option><option value="de">🇩🇪 Немецкий</option><option value="es">🇪🇸 Испанский</option><option value="fr">🇫🇷 Французский</option><option value="zh">🇨🇳 Китайский</option></select></label><span id="aiLevelTag">Уровень A1</span></div></div>
  <div class="ai-welcome"><div class="ai-welcome-mark">✳</div><h1>Чем займёмся?</h1><p>Спроси что угодно или продолжи учиться вместе со мной.</p></div>
  <div id="aiChat" class="ai-chat" role="log" aria-live="polite"><div class="ai-msg assistant"><div class="ai-msg-meta">EDU AI</div>Привет! Я на связи. Можем просто поговорить, разобрать сложную тему или потренировать язык. С чего начнём?</div></div>
  <div class="ai-prompts" aria-label="Идеи для разговора">
@@ -636,6 +641,7 @@ let streak=Number(localStorage.getItem('edu_streak')||0);
 let lastVisit=localStorage.getItem('edu_last_visit')||'';
 let currentLanguage='en',currentLanguageLevel='',placementAnswers=[];
 let selectedLevels=JSON.parse(localStorage.getItem('edu_language_levels')||'{}');
+let eduAiSelectedLanguage=(['en','de','es','fr','zh'].includes(localStorage.getItem('edu_ai_language'))?localStorage.getItem('edu_ai_language'):(['en','de','es','fr','zh'].includes(localStorage.getItem('edu_last_language'))?localStorage.getItem('edu_last_language'):'en'));
 let langAnswer=null,langAnswerChecked=false;
 
 const languagePrograms=[
@@ -1190,15 +1196,28 @@ async function eduAiToggleMic(){
 }
 let eduAiBusy=false;
 function eduAiContext(){
- const names={en:'Английский',de:'Немецкий',es:'Испанский',fr:'Французский',zh:'Китайский'};
- const level=(typeof selectedLevels!=='undefined'&&selectedLevels[currentLanguage])||((typeof currentLanguageLevel!=='undefined'&&currentLanguageLevel)||'A1');
- const lang=(typeof currentLanguage!=='undefined'&&currentLanguage)||'en';
+ const allowed=['en','de','es','fr','zh'];
+ const lang=allowed.includes(eduAiSelectedLanguage)?eduAiSelectedLanguage:'en';
+ const level=selectedLevels[lang]||(lang==='zh'?'HSK 1':'A1');
  const levelText=String(level||'A1');
- const languageEl=document.getElementById('aiLanguageTag');
+ const selector=document.getElementById('aiLanguageSelect');
  const levelEl=document.getElementById('aiLevelTag');
- if(languageEl)languageEl.textContent=names[lang]||'Английский';
+ if(selector&&selector.value!==lang)selector.value=lang;
  if(levelEl)levelEl.textContent='Уровень '+levelText;
  return {language:lang,level:levelText,completedLessons:Array.isArray(completedLessons)?completedLessons.length:0,xp:Number(xp)||0};
+}
+function eduAiChangeLanguage(language){
+ const allowed=['en','de','es','fr','zh'];
+ if(!allowed.includes(language))return;
+ if(language===eduAiSelectedLanguage)return;
+ eduAiSelectedLanguage=language;
+ localStorage.setItem('edu_ai_language',language);
+ eduAiHistory.length=0;
+ const chat=document.getElementById('aiChat');
+ if(chat)chat.innerHTML='';
+ const context=eduAiContext();
+ const names={en:'английский',de:'немецкий',es:'испанский',fr:'французский',zh:'китайский'};
+ eduAiAddMessage('assistant','Теперь занимаемся: '+names[language]+'. Мой уровень: '+context.level+'. Можем продолжить с простого диалога, разобрать тему или потренировать слова.');
 }
 function eduAiAddMessage(role,text,isError=false){
  const chat=document.getElementById('aiChat');if(!chat)return;
@@ -1264,6 +1283,8 @@ function eduAiSendAudio(blob){return eduAiSubmit({audioBlob:blob});}
 function initEduAi(){
  const form=document.getElementById('aiForm');if(!form||form.dataset.ready)return;form.dataset.ready='1';
  eduAiContext();
+ const languageSelect=document.getElementById('aiLanguageSelect');
+ if(languageSelect){languageSelect.value=eduAiSelectedLanguage;languageSelect.addEventListener('change',()=>eduAiChangeLanguage(languageSelect.value));}
  form.addEventListener('submit',event=>{event.preventDefault();if(eduAiListening&&eduAiRecorder?.state!=='inactive'){eduAiRecorder.stop();return;}eduAiSend(document.getElementById('aiInput')?.value);});
  const composer=document.getElementById('aiInput');
  composer?.addEventListener('input',()=>{composer.style.height='auto';composer.style.height=Math.min(composer.scrollHeight,130)+'px';});
