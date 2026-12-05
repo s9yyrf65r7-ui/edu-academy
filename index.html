@@ -2759,10 +2759,10 @@ const placementOpenQuestions={
 function getShortPlacementQuestions(){
  const source=placementQuestionBank[currentLanguage]||placementQuestionBank.en;
  const open=placementOpenQuestions[currentLanguage]||placementOpenQuestions.en;
- const mcqLevels=[0,1,2,4,5];
- const chosenMcq=mcqLevels.map(level=>source.find(q=>q.l===level&&!q.t)).filter(Boolean);
- const chosenOpen=open.map(q=>({...q,t:1}));
- return [...chosenOpen,...chosenMcq].map(q=>({...q}));
+ const allMultipleChoice=source.filter(q=>!q.t);
+ const authoredOpen=source.filter(q=>q.t);
+ const additionalOpen=open.map(q=>({...q,t:1}));
+ return [...authoredOpen,...additionalOpen,...allMultipleChoice].map(q=>({...q}));
 }
 
 let placementQuestions=[];
@@ -2773,7 +2773,10 @@ function startPlacement(){
   const placementScreen=document.getElementById('placement');
   if(!placementScreen)throw new Error('Экран теста не найден. Обнови приложение.');
   const lang=getLanguage(currentLanguage),source=getShortPlacementQuestions();
-  if(!Array.isArray(source)||source.length!==10)throw new Error('Для выбранного языка подготовлено '+(source?.length||0)+' из 10 вопросов. Обнови курс или выбери другой язык.');
+  const multipleChoiceCount=source.filter(q=>!q.t).length;
+  const openAnswerCount=source.filter(q=>q.t).length;
+  const hasAllDifficultyBands=Array.from({length:6},(_,level)=>source.filter(q=>!q.t&&q.l===level).length===5).every(Boolean);
+  if(!Array.isArray(source)||multipleChoiceCount!==30||openAnswerCount<5||!hasAllDifficultyBands)throw new Error('Для выбранного языка не удалось загрузить полный банк из 30 вопросов с вариантами и открытых заданий. Обнови приложение.');
   placementQuestions=shufflePlacement(source).map((q,i)=>({...q,id:i}));
   placementAnswers=new Array(placementQuestions.length).fill(null);
   const title=document.getElementById('placementTitle'),result=document.getElementById('placementResult'),finish=document.getElementById('placementFinish'),questions=document.getElementById('placementQuestions');
@@ -2786,7 +2789,7 @@ function startPlacement(){
     ?'<input id="placement-input-'+i+'" class="placement-answer-input" type="text" autocomplete="off" placeholder="Введи ответ" oninput="placementAnswers['+i+']=this.value">'
     :'<div class="placement-options">'+(q.o||[]).map((v,j)=>'<button type="button" class="test-option" id="answer-'+i+'-'+j+'" onclick="selectPlacementAnswer('+i+','+j+')">'+String.fromCharCode(65+j)+'. '+escapeHTML(v)+'</button>').join('')+'</div>';
    return '<div class="test-question"><strong>'+(i+1)+'. '+escapeHTML(q.q)+'</strong>'+answer+'</div>';
-  }).join('')+'<p class="muted">Всего 10 заданий: 5 заданий с вводом ответа и 5 с вариантами. Порядок вопросов меняется при каждом запуске.</p>';
+  }).join('')+'<p class="muted">Всего '+placementQuestions.length+' заданий: '+multipleChoiceCount+' с вариантами и '+openAnswerCount+' с вводом ответа. Проверяются все шесть уровней сложности; порядок вопросов меняется при каждом запуске.</p>';
   showPage('placement');
  }catch(error){
   console.error('EDU placement test failed:',error);
@@ -2803,20 +2806,20 @@ function getPlacementLevelIndex(stats){
  for(let level=0;level<6;level++){
   const block=stats[level];
   if(!block?.total)break;
-  const requiredRate=block.total===1?1:0.5;
+  const requiredRate=0.7;
   if(block.rate>=requiredRate)index=level;else break;
  }
  return index;
 }
 
 function finishPlacement(){
- if(placementAnswers.some(a=>a===null||String(a).trim()==='')){alert('Ответь на все 10 вопросов теста.');return;}
+ if(placementAnswers.length!==placementQuestions.length||placementAnswers.some(a=>a===null||String(a).trim()==='')){alert('Ответь на все '+placementQuestions.length+' вопросов теста.');return;}
  const lang=getLanguage(currentLanguage),stats=Array.from({length:6},(_,level)=>{const items=placementQuestions.filter(q=>q.l===level);const correct=items.filter(q=>isPlacementCorrect(q,placementAnswers[q.id])).length;return {total:items.length,correct,rate:items.length?correct/items.length:0};});
  const index=getPlacementLevelIndex(stats);
  const total=placementQuestions.length,correct=placementQuestions.filter(q=>isPlacementCorrect(q,placementAnswers[q.id])).length,level=lang.levels[index];
  selectedLevels[currentLanguage]=level;localStorage.setItem('edu_language_levels',JSON.stringify(selectedLevels));
  const breakdown=stats.map((s,i)=>s.total?'<div class="cardrow"><span>'+(currentLanguage==='zh'?'Блок '+(i+1):['A1','A2','B1','B2','C1','C2'][i])+'</span><strong>'+s.correct+'/'+s.total+'</strong></div>':'').join('');
- document.getElementById('placementResult').innerHTML='<div class="card" style="border-color:#6688a1;margin-top:18px"><div class="eyebrow">РЕЗУЛЬТАТ ТЕСТИРОВАНИЯ</div><h2 style="font-size:30px;margin:10px 0">'+level+'</h2><p>'+escapeHTML(levelDescriptions[level])+'</p><div class="cardrow"><span>Правильных ответов</span><strong>'+correct+' из '+total+'</strong></div><h3>Результаты по блокам</h3>'+breakdown+'<p class="muted">Уровень определяется последовательно по блокам сложности: в блоке из двух заданий достаточно одного правильного ответа, одиночный контрольный вопрос нужно выполнить верно. Это предварительная диагностика, не официальный сертификат.</p><button class="primary" style="width:100%" onclick="openLanguageLevel(\''+currentLanguage+'\',\''+level+'\')">Начать с '+level+' →</button></div>';
+ document.getElementById('placementResult').innerHTML='<div class="card" style="border-color:#6688a1;margin-top:18px"><div class="eyebrow">РЕЗУЛЬТАТ ТЕСТИРОВАНИЯ</div><h2 style="font-size:30px;margin:10px 0">'+level+'</h2><p>'+escapeHTML(levelDescriptions[level])+'</p><div class="cardrow"><span>Правильных ответов</span><strong>'+correct+' из '+total+'</strong></div><h3>Результаты по блокам</h3>'+breakdown+'<p class="muted">Уровень определяется последовательно по шести блокам сложности. Для перехода на следующий уровень нужно правильно выполнить не менее 70% заданий текущего блока. Это предварительная диагностика, не официальный сертификат.</p><button class="primary" style="width:100%" onclick="openLanguageLevel(\''+currentLanguage+'\',\''+level+'\')">Начать с '+level+' →</button></div>';
  document.getElementById('placementFinish').style.display='none';
 }
 
