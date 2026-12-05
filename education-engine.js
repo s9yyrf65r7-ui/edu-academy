@@ -1275,7 +1275,7 @@ EDU.getCurriculum = getCurriculum;
     if (!previousUnitCompleted) {
       return {
         success: false,
-        error: 'Сначала завершите предыдущий раздел.'
+        error: 'Сначала заверши предыдущий раздел.'
       };
     }
 
@@ -1286,7 +1286,7 @@ EDU.getCurriculum = getCurriculum;
       if (!unitData.lessons[previousStage]?.completed) {
         return {
           success: false,
-          error: 'Сначала завершите предыдущий этап.'
+          error: 'Сначала заверши предыдущий этап.'
         };
       }
     }
@@ -2036,7 +2036,7 @@ EDU.getCurriculum = getCurriculum;
       } else {
         inputHTML = `
           <input class="edu-answer-input" data-answer
-            placeholder="Введите ваш ответ">
+            placeholder="Введи ответ">
         `;
       }
 
@@ -2511,7 +2511,7 @@ EDU.getCurriculum = getCurriculum;
     {
       id: 'one_lesson',
       title: 'Первый урок',
-      description: 'Завершите один урок',
+      description: 'Заверши один урок',
       target: 1,
       reward: 10,
       metric: 'lessons'
@@ -2519,7 +2519,7 @@ EDU.getCurriculum = getCurriculum;
     {
       id: 'three_lessons',
       title: 'Учебный ритм',
-      description: 'Завершите три урока',
+      description: 'Заверши три урока',
       target: 3,
       reward: 20,
       metric: 'lessons'
