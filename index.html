@@ -1312,6 +1312,22 @@ function mergeEduStoredValue(key, remoteRaw, localRaw) {
  if (remoteRaw == null) return localRaw;
  if (key === 'edu_xp' || key === 'edu_streak') return String(Math.max(Number(remoteRaw)||0, Number(localRaw)||0));
  if (key === 'edu_last_visit') return remoteRaw > localRaw ? remoteRaw : localRaw;
+ if (key === 'edu_review_cards_v1' || key === 'edu_spaced_review_v2') {
+  try {
+   const remoteCards=JSON.parse(remoteRaw),localCards=JSON.parse(localRaw);
+   if(Array.isArray(remoteCards)&&Array.isArray(localCards)){
+    const byId=new Map();
+    [...remoteCards,...localCards].forEach(card=>{
+     if(!card||typeof card!=='object'||!card.id)return;
+     const id=String(card.id),previous=byId.get(id);
+     const time=Number(card.lastReviewedAt||card.updatedAt||card.dueAt||card.due||0);
+     const previousTime=Number(previous?.lastReviewedAt||previous?.updatedAt||previous?.dueAt||previous?.due||0);
+     if(!previous||time>=previousTime)byId.set(id,card);
+    });
+    return JSON.stringify([...byId.values()]);
+   }
+  } catch (_) {}
+ }
  let remote, local;
  try { remote=JSON.parse(remoteRaw); local=JSON.parse(localRaw); } catch (_) { return localRaw || remoteRaw; }
  const merge=(a,b)=>{
