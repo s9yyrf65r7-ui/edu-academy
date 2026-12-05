@@ -111,16 +111,25 @@ function getStageExercises(courseKey: string, unitIndex: number, stageId: string
 }
 
 async function ensureProfile(user: any, timezone: string) {
+  const telegramId = String(user.id);
   await db("learning_profiles?on_conflict=telegram_id", {
     method: "POST",
     headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
     body: JSON.stringify({
-      telegram_id: String(user.id),
+      telegram_id: telegramId,
       display_name: [user.first_name, user.last_name].filter(Boolean).join(" ").slice(0, 100),
       username: user.username || null,
       timezone,
     }),
   });
+  const photoUrl = typeof user.photo_url === "string" ? user.photo_url.trim() : "";
+  if (photoUrl.startsWith("https://") && photoUrl.length <= 2048) {
+    await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId) + "&avatar_url=is.null", {
+      method: "PATCH",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ avatar_url: photoUrl }),
+    });
+  }
 }
 
 async function getAppState(telegramId: string) {
