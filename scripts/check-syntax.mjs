@@ -180,6 +180,31 @@ const engineSource = fs.readFileSync('education-engine.js', 'utf8');
 if (!engineSource.includes('let speechStartTimer = null;') || !engineSource.includes('requestId !== speechRequestId')) {
   throw new Error('Speech playback must cancel stale requests before playing the latest exact phrase');
 }
+const normalizeSource = engineSource.match(/function normalize\(value\) \{[\s\S]*?\n  \}/)?.[0];
+if (!normalizeSource) throw new Error('Answer normalization function is missing');
+const normalizeAnswer = new Function(normalizeSource + '; return normalize;')();
+const equivalentAnswerPairs = [
+  ["I'm ready!", 'I’m ready'],
+  ['Ｈｅｌｌｏ， ｗｏｒｌｄ！', 'hello world'],
+  ['¿Cómo estás?', 'cómo estás'],
+  ['你好。', '你好'],
+  ['twenty-one', 'twenty one']
+];
+for (const [left, right] of equivalentAnswerPairs) {
+  if (normalizeAnswer(left) !== normalizeAnswer(right)) {
+    throw new Error('Answer normalization must handle Unicode width, punctuation and apostrophe variants: ' + left);
+  }
+}
+if (normalizeAnswer('café') === normalizeAnswer('cafe')) {
+  throw new Error('Answer normalization must preserve meaningful diacritics');
+}
+const checkExerciseSource = engineSource.slice(engineSource.indexOf('function checkExercise('), engineSource.indexOf('function shuffleWordBank('));
+if (!checkExerciseSource.includes('answers.some(answer =>') || !checkExerciseSource.includes('normalize(response) === normalize(answer)')) {
+  throw new Error('Free-text answers must compare against all explicitly accepted variants');
+}
+if (!checkExerciseSource.includes("if (type === 'word_order')") || !checkExerciseSource.includes("if (type === 'speaking')")) {
+  throw new Error('Answer validation must cover word-order and speaking exercises');
+}
 const recognitionSource = engineSource.slice(engineSource.indexOf('function recognizeSpeech('), engineSource.indexOf('function buildChoiceExercise('));
 for (const required of ['let settled = false;', 'recognition.onnomatch', 'recognition.onerror', 'recognition.onend', "'no-speech'", "'not-allowed'", 'recognition.start()']) {
   if (!recognitionSource.includes(required)) throw new Error('Speech recognition is missing reliable completion/error handling: ' + required);
