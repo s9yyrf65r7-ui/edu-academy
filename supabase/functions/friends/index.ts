@@ -227,11 +227,13 @@ Deno.serve(async (req: Request) => {
     }
 
     if (body.action === "search") {
-      const username = safeUsername(body.username);
-      if (username.length < 5) return reply({ success: false, error: "Введи полный Telegram username (не менее 5 символов)." }, 400);
+      const rawSearch = String(body.username || "").trim().replace(/^@/, "");
+      const isPublicId = /^\\d{5,8}$/.test(rawSearch);
+      const username = safeUsername(rawSearch);
+      if (!isPublicId && username.length < 5) return reply({ success: false, error: "Введи Telegram username или публичный ID из профиля." }, 400);
       const query = new URLSearchParams({
         select: "telegram_id,public_id,username,display_name,avatar_url,xp,current_streak,longest_streak",
-        username: "ilike." + username,
+        ...(isPublicId ? { public_id: "eq." + Number(rawSearch) } : { username: "ilike." + username }),
         telegram_id: "neq." + userId,
         limit: "10",
       });
