@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { authoredCurriculum } from "./battle-curriculum.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -65,6 +66,99 @@ function safeUsername(value: unknown) {
 }
 function pairFor(a: string, b: string) { return a < b ? [a, b] : [b, a]; }
 
+function shuffle<T>(values: T[]): T[] {
+  const result = values.slice();
+  for (let i = result.length - 1; i > 0; i--) {
+    const random = new Uint32Array(1);
+    crypto.getRandomValues(random);
+    const j = random[0] % (i + 1);
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function buildBattleQuestions(language: string, level: string) {
+  const units = authoredCurriculum.getCourse(language, level);
+  if (!Array.isArray(units)) return null;
+  const pool: any[] = [];
+  for (const unit of units) {
+    for (const exercise of unit.exercises || []) {
+      if (!["choice", "listening"].includes(exercise.type)) continue;
+      const answer = String(exercise.answer ?? "").trim();
+      const options = Array.isArray(exercise.options)
+        ? [...new Set(exercise.options.map((value: unknown) => String(value).trim()).filter(Boolean))]
+        : [];
+      if (!answer || options.length < 3 || !options.includes(answer)) continue;
+      pool.push({
+        type: exercise.type,
+        prompt: String(exercise.prompt || "").slice(0, 500),
+        audioText: exercise.type === "listening" ? String(exercise.audioText || "").slice(0, 300) : null,
+        options: shuffle(options).slice(0, 6),
+        answer,
+        explanation: String(exercise.explanation || "").slice(0, 700),
+      });
+    }
+  }
+  if (pool.length < 10) return null;
+  return shuffle(pool).slice(0, 10);
+}
+
+function normalizeBattleAnswer(value: unknown) {
+  return String(value ?? "").normalize("NFKC").trim().toLocaleLowerCase();
+}
+
+async function getBattle(id: string) {
+  const rows = await db("learning_battles?id=eq." + encodeURIComponent(id) + "&select=*&limit=1");
+  return rows?.[0] || null;
+}
+
+async function getBattleAnswers(id: string) {
+  return await db("learning_battle_answers?battle_id=eq." + encodeURIComponent(id) + "&select=telegram_id,question_index,is_correct,points,answered_at&order=question_index.asc") || [];
+}
+
+function battleView(battle: any, answers: any[], userId: string) {
+  const own = answers.filter((row: any) => row.telegram_id === userId);
+  const opponentId = battle.challenger_id === userId ? battle.opponent_id : battle.challenger_id;
+  const other = answers.filter((row: any) => row.telegram_id === opponentId);
+  const questions = battle.status === "active" || battle.status === "completed"
+    ? (battle.questions || []).map((question: any, index: number) => ({
+        index, type: question.type, prompt: question.prompt, audioText: question.audioText,
+        options: question.options,
+        ...(battle.status === "completed" ? { correctAnswer: question.answer, explanation: question.explanation } : {}),
+      }))
+    : [];
+  return {
+    id: battle.id, status: battle.status, language: battle.language, level: battle.level,
+    createdAt: battle.created_at, acceptedAt: battle.accepted_at, completedAt: battle.completed_at,
+    expiresAt: battle.expires_at, questionCount: (battle.questions || []).length,
+    questions,
+    myAnswers: own.map((row: any) => ({ index: row.question_index, correct: row.is_correct, points: row.points })),
+    myScore: own.reduce((sum: number, row: any) => sum + Number(row.points || 0), 0),
+    myAnsweredCount: own.length,
+    opponentAnsweredCount: other.length,
+    opponentScore: other.reduce((sum: number, row: any) => sum + Number(row.points || 0), 0),
+    winnerId: battle.winner_id || null,
+    isDraw: battle.status === "completed" && !battle.winner_id,
+    isChallenger: battle.challenger_id === userId,
+  };
+}
+
+async function listBattles(userId: string) {
+  const query = new URLSearchParams({
+    select: "id,challenger_id,opponent_id,language,level,status,created_at,expires_at,winner_id",
+    or: "(challenger_id.eq." + userId + ",opponent_id.eq." + userId + ")",
+    order: "created_at.desc", limit: "30",
+  });
+  const rows = await db("learning_battles?" + query.toString()) || [];
+  const otherIds = rows.map((row: any) => row.challenger_id === userId ? row.opponent_id : row.challenger_id);
+  const profiles = await getProfiles(otherIds);
+  const byId = new Map(profiles.map((profile: any) => [profile.telegram_id, profile]));
+  return rows.map((row: any) => ({
+    ...row,
+    opponent: byId.get(row.challenger_id === userId ? row.opponent_id : row.challenger_id) || null,
+  }));
+}
+
 async function ensureProfile(user: any) {
   const displayName = [user.first_name, user.last_name].filter(Boolean).join(" ").slice(0, 100) || "Ученик EDU";
   const record: Record<string, unknown> = { telegram_id: String(user.id), display_name: displayName };
@@ -122,7 +216,8 @@ Deno.serve(async (req: Request) => {
     if (!user?.id) return reply({ success: false, error: "Открой EDU Academy через Telegram и повтори." }, 401);
     const userId = String(user.id);
     const action = String(body.action || "");
-    if (!["list", "search", "send", "respond"].includes(action)) return reply({ success: false, error: "Unknown action" }, 400);
+    const battleActions = ["battle_create", "battle_accept", "battle_decline", "battle_state", "battle_answer", "battle_list"];
+    if (!["list", "search", "send", "respond", ...battleActions].includes(action)) return reply({ success: false, error: "Unknown action" }, 400);
     if (!await consumeFriendsQuota(userId, action)) return reply({ success: false, error: "Слишком много действий. Попробуй немного позже." }, 429);
     await ensureProfile(user);
 
@@ -190,6 +285,95 @@ Deno.serve(async (req: Request) => {
       });
       if (!changed?.length) return reply({ success: false, error: "Заявка уже обработана или недоступна." }, 409);
       return reply({ success: true, message: decision === "accepted" ? "Теперь вы друзья." : "Заявка отклонена." });
+    }
+
+    if (body.action === "battle_create") {
+      const targetId = String(body.targetId || "");
+      const language = String(body.language || "").toLowerCase();
+      const level = String(body.level || "").toUpperCase();
+      if (!/^\\d{3,22}$/.test(targetId) || targetId === userId) return reply({ success: false, error: "Некорректный друг." }, 400);
+      if (!["en", "de", "es", "fr", "zh"].includes(language)) return reply({ success: false, error: "Неизвестный язык." }, 400);
+      const normalizedLevel = language === "zh" ? level.replace(/^HSK([1-6])$/, "HSK $1") : level;
+      const questions = buildBattleQuestions(language, normalizedLevel);
+      if (!questions) return reply({ success: false, error: "Для этого уровня пока недостаточно заданий для честного батла." }, 400);
+      const [userA, userB] = pairFor(userId, targetId);
+      const friendship = await db("learning_friendships?user_a=eq." + userA + "&user_b=eq." + userB + "&status=eq.accepted&select=id&limit=1");
+      if (!friendship?.length) return reply({ success: false, error: "Батл можно начать только с подтверждённым другом." }, 403);
+      const created = await db("learning_battles", {
+        method: "POST", headers: { Prefer: "return=representation" },
+        body: JSON.stringify({ challenger_id: userId, opponent_id: targetId, language, level: normalizedLevel, status: "pending", questions }),
+      });
+      return reply({ success: true, battle: created?.[0] ? battleView(created[0], [], userId) : null, message: "Вызов отправлен." });
+    }
+
+    if (body.action === "battle_accept" || body.action === "battle_decline") {
+      const battleId = String(body.battleId || "");
+      if (!/^[0-9a-f-]{36}$/i.test(battleId)) return reply({ success: false, error: "Некорректный батл." }, 400);
+      const status = body.action === "battle_accept" ? "active" : "declined";
+      const changed = await db("learning_battles?id=eq." + battleId + "&opponent_id=eq." + userId + "&status=eq.pending&expires_at=gt." + encodeURIComponent(new Date().toISOString()), {
+        method: "PATCH", headers: { Prefer: "return=representation" },
+        body: JSON.stringify({ status, accepted_at: status === "active" ? new Date().toISOString() : null, updated_at: new Date().toISOString() }),
+      });
+      if (!changed?.length) return reply({ success: false, error: "Вызов уже обработан или истёк." }, 409);
+      const battle = changed[0];
+      return reply({ success: true, battle: battleView(battle, [], userId), message: status === "active" ? "Батл начался!" : "Вызов отклонён." });
+    }
+
+    if (body.action === "battle_list") {
+      return reply({ success: true, battles: await listBattles(userId) });
+    }
+
+    if (body.action === "battle_state") {
+      const battleId = String(body.battleId || "");
+      if (!/^[0-9a-f-]{36}$/i.test(battleId)) return reply({ success: false, error: "Некорректный батл." }, 400);
+      const battle = await getBattle(battleId);
+      if (!battle || (battle.challenger_id !== userId && battle.opponent_id !== userId)) return reply({ success: false, error: "Батл не найден." }, 404);
+      if (new Date(battle.expires_at).getTime() < Date.now() && ["pending", "active"].includes(battle.status)) {
+        await db("learning_battles?id=eq." + battleId + "&status=in.(pending,active)", {
+          method: "PATCH", headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ status: "expired", updated_at: new Date().toISOString() }),
+        });
+        battle.status = "expired";
+      }
+      return reply({ success: true, battle: battleView(battle, await getBattleAnswers(battleId), userId) });
+    }
+
+    if (body.action === "battle_answer") {
+      const battleId = String(body.battleId || "");
+      const questionIndex = Number(body.questionIndex);
+      const answer = String(body.answer ?? "").trim();
+      if (!/^[0-9a-f-]{36}$/i.test(battleId) || !Number.isInteger(questionIndex) || questionIndex < 0 || questionIndex >= 10 || !answer || answer.length > 500) {
+        return reply({ success: false, error: "Некорректный ответ." }, 400);
+      }
+      const battle = await getBattle(battleId);
+      if (!battle || (battle.challenger_id !== userId && battle.opponent_id !== userId)) return reply({ success: false, error: "Батл не найден." }, 404);
+      if (battle.status !== "active" || new Date(battle.expires_at).getTime() < Date.now()) return reply({ success: false, error: "Этот батл больше не принимает ответы." }, 409);
+      const question = battle.questions?.[questionIndex];
+      if (!question) return reply({ success: false, error: "Задание не найдено." }, 404);
+      const previous = await db("learning_battle_answers?battle_id=eq." + battleId + "&telegram_id=eq." + userId + "&question_index=eq." + questionIndex + "&select=id&limit=1");
+      if (previous?.length) return reply({ success: false, error: "На этот вопрос уже отвечали." }, 409);
+      const correct = normalizeBattleAnswer(answer) === normalizeBattleAnswer(question.answer);
+      await db("learning_battle_answers", {
+        method: "POST", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ battle_id: battleId, telegram_id: userId, question_index: questionIndex, answer, is_correct: correct, points: correct ? 100 : 0 }),
+      });
+      const answers = await getBattleAnswers(battleId);
+      const challengerAnswers = answers.filter((row: any) => row.telegram_id === battle.challenger_id);
+      const opponentAnswers = answers.filter((row: any) => row.telegram_id === battle.opponent_id);
+      let completed = false;
+      if (challengerAnswers.length === 10 && opponentAnswers.length === 10) {
+        const challengerScore = challengerAnswers.reduce((sum: number, row: any) => sum + Number(row.points || 0), 0);
+        const opponentScore = opponentAnswers.reduce((sum: number, row: any) => sum + Number(row.points || 0), 0);
+        const winnerId = challengerScore === opponentScore ? null : challengerScore > opponentScore ? battle.challenger_id : battle.opponent_id;
+        await db("learning_battles?id=eq." + battleId + "&status=eq.active", {
+          method: "PATCH", headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ status: "completed", winner_id: winnerId, completed_at: new Date().toISOString(), updated_at: new Date().toISOString() }),
+        });
+        battle.status = "completed";
+        battle.winner_id = winnerId;
+        completed = true;
+      }
+      return reply({ success: true, correct, points: correct ? 100 : 0, battle: battleView(battle, answers, userId), completed });
     }
 
     return reply({ success: false, error: "Unknown action" }, 400);
