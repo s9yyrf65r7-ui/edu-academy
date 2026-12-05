@@ -1460,15 +1460,20 @@ EDU.getCurriculum = getCurriculum;
 
   function importServerAttempts(attempts) {
     const data = getProgressData();
-    const levelData = getLevelData(data, 'A1');
     (Array.isArray(attempts) ? attempts : []).forEach(attempt => {
       if (!attempt || attempt.completed !== true) return;
-      const match = String(attempt.lesson_key || '').match(/^en:A1:unit-(\d+):(learn|practice|challenge)$/);
+      const match = String(attempt.lesson_key || '').match(/^(en|de|es|fr|zh):(.+):unit-(\d+):(learn|practice|challenge)$/);
       if (!match) return;
-      const unitIndex = Number(match[1]) - 1;
-      const stageId = match[2];
-      if (unitIndex < 0 || unitIndex >= getUnitCount('A1')) return;
-      const unitData = getUnitData(data, 'A1', unitIndex);
+      const language = match[1];
+      const courseLevel = match[2];
+      const levelKey = language === 'en' && courseLevel === 'A1'
+        ? 'A1'
+        : language.toUpperCase() + '_' + courseLevel.replace(/\s+/g, '').toUpperCase();
+      const unitIndex = Number(match[3]) - 1;
+      const stageId = match[4];
+      if (unitIndex < 0 || unitIndex >= getUnitCount(levelKey)) return;
+      const levelData = getLevelData(data, levelKey);
+      const unitData = getUnitData(data, levelKey, unitIndex);
       const previous = unitData.lessons[stageId] || {};
       unitData.lessons[stageId] = {
         completed: true,
@@ -1485,7 +1490,7 @@ EDU.getCurriculum = getCurriculum;
       }
     });
     writeStorage(PROGRESS_KEY, data);
-    return getLevelProgress('A1');
+    return true;
   }
 
   EDU.learningProgress = {
@@ -4292,8 +4297,14 @@ EDU.getCurriculum = getCurriculum;
     if (!Array.isArray(completedIds)) completedIds = [];
     if (data.attempts) {
       const serverIds = data.attempts.filter(item => item.completed).map(item => {
-        const match = String(item.lesson_key || '').match(/^en:A1:unit-(\d+):(learn|practice|challenge)$/);
-        return match ? 'engine_A1_unit' + (Number(match[1]) - 1) + '_' + match[2] : null;
+        const match = String(item.lesson_key || '').match(/^(en|de|es|fr|zh):(.+):unit-(\d+):(learn|practice|challenge)$/);
+        if (!match) return null;
+        const language = match[1];
+        const courseLevel = match[2];
+        const levelKey = language === 'en' && courseLevel === 'A1'
+          ? 'A1'
+          : language.toUpperCase() + '_' + courseLevel.replace(/\s+/g, '').toUpperCase();
+        return 'engine_' + levelKey + '_unit' + (Number(match[3]) - 1) + '_' + match[4];
       }).filter(Boolean);
       completedIds = [...new Set([...completedIds, ...serverIds])];
       localStorage.setItem('edu_completed', JSON.stringify(completedIds));
