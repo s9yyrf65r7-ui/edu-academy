@@ -965,7 +965,10 @@ async function eduAiSend(raw){
 function initEduAi(){
  const form=document.getElementById('aiForm');if(!form||form.dataset.ready)return;form.dataset.ready='1';
  eduAiContext();
- form.addEventListener('submit',event=>{event.preventDefault();if(eduAiListening)eduAiStopListening();eduAiSend(document.getElementById('aiInput')?.value);});\n const mic=document.getElementById('aiMic');mic?.addEventListener('click',eduAiToggleMic);\n const speakToggle=document.getElementById('aiSpeakEnabled');if(speakToggle){speakToggle.addEventListener('change',()=>{eduAiVoiceEnabled=speakToggle.checked;if(!eduAiVoiceEnabled)eduAiStopSpeaking();eduAiVoiceStatus(eduAiVoiceEnabled?'Голосовые ответы включены.':'Голосовые ответы выключены.');});}\n if(!('speechSynthesis' in window))eduAiVoiceStatus('Озвучивание ответов не поддерживается этим браузером.');
+ form.addEventListener('submit',event=>{event.preventDefault();if(eduAiListening)eduAiStopListening();eduAiSend(document.getElementById('aiInput')?.value);});
+ const mic=document.getElementById('aiMic');mic?.addEventListener('click',eduAiToggleMic);
+ const speakToggle=document.getElementById('aiSpeakEnabled');if(speakToggle){speakToggle.addEventListener('change',()=>{eduAiVoiceEnabled=speakToggle.checked;if(!eduAiVoiceEnabled)eduAiStopSpeaking();eduAiVoiceStatus(eduAiVoiceEnabled?'Голосовые ответы включены.':'Голосовые ответы выключены.');});}
+ if(!('speechSynthesis' in window))eduAiVoiceStatus('Озвучивание ответов не поддерживается этим браузером.');
  document.querySelectorAll('[data-ai-prompt]').forEach(button=>button.addEventListener('click',()=>eduAiSend(button.dataset.aiPrompt)));
 }
 
