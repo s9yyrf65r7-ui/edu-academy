@@ -186,7 +186,7 @@ async function ensureProfile(user: any) {
 async function getProfiles(ids: string[]) {
   const unique = [...new Set(ids)].filter(Boolean);
   if (!unique.length) return [];
-  const query = new URLSearchParams({ select: "telegram_id,public_id,username,display_name,xp,current_streak,longest_streak,avatar_url", telegram_id: "in.(" + unique.join(",") + ")" });
+  const query = new URLSearchParams({ select: "telegram_id,public_id,username,display_name,xp,current_streak,longest_streak,avatar_url,last_activity_date", telegram_id: "in.(" + unique.join(",") + ")" });
   return await db("learning_profiles?" + query.toString()) || [];
 }
 
@@ -268,7 +268,7 @@ Deno.serve(async (req: Request) => {
     if (body.action === "profile") {
       const targetId = String(body.targetId || "");
       if (!/^\d{3,22}$/.test(targetId)) return reply({ success: false, error: "Некорректный профиль." }, 400);
-      const profiles = await db("learning_profiles?telegram_id=eq." + targetId + "&select=public_id,username,display_name,avatar_url,xp,current_streak,longest_streak,created_at&limit=1");
+      const profiles = await db("learning_profiles?telegram_id=eq." + targetId + "&select=public_id,username,display_name,avatar_url,xp,current_streak,longest_streak,last_activity_date,created_at&limit=1");
       if (!profiles?.length) return reply({ success: false, error: "Профиль не найден." }, 404);
       const [userA, userB] = pairFor(userId, targetId);
       const friendship = await db("learning_friendships?user_a=eq." + userA + "&user_b=eq." + userB + "&select=status&limit=1");
