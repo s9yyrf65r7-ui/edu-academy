@@ -797,7 +797,7 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 <div class="card"><div class="cardrow"><div><span class="tag">7 ДНЕЙ</span><h2 style="margin:12px 0 4px">Неделя</h2><span class="muted">Разовая покупка</span></div><strong class="premium-price"><span>99</span><span class="premium-star" aria-hidden="true">⭐</span></strong></div><button type="button" class="secondary premium-buy" data-premium-plan="week_v2" style="width:100%;margin-top:15px">Купить на 7 дней</button></div>
 <div class="card premium-card"><div class="cardrow"><div><span class="tag">30 ДНЕЙ</span><h2 style="margin:12px 0 4px">Месяц</h2><span class="muted">Автоматическое продление каждые 30 дней</span></div><strong class="premium-price"><span>399</span><span class="premium-star" aria-hidden="true">⭐</span></strong></div><button type="button" class="primary premium-buy" data-premium-plan="month_v2" style="width:100%;margin-top:15px">Подключить Premium</button></div>
 <div class="card"><div class="cardrow"><div><span class="tag">365 ДНЕЙ</span><h2 style="margin:12px 0 4px">Год</h2><span class="muted">Разовая покупка</span></div><strong class="premium-price"><span>3 000</span><span class="premium-star" aria-hidden="true">⭐</span></strong></div><button type="button" class="secondary premium-buy" data-premium-plan="year" style="width:100%;margin-top:15px">Купить на год</button></div>
-<div class="card" id="adminPremiumTestCard" style="display:none;border:1px dashed var(--accent,#8b5cf6)"><div class="eyebrow">АДМИН-ТЕСТ</div><h2 style="margin:8px 0">Premium на 2 минуты</h2><p class="muted">Тестовая покупка только для владельца приложения.</p><strong class="premium-price">1 ⭐</strong><button type="button" class="secondary premium-buy" data-premium-plan="test_2m" style="width:100%;margin-top:12px">Оплатить 1 ⭐ и проверить</button></div><div class="notice">Оплата проводится через Telegram Stars. Недельный и годовой тарифы — разовая покупка. Месячный тариф — подписка с автоматическим продлением каждые 30 дней. Автопродление можно отключить в профиле; оплаченный период сохранится.</div><p class="muted" id="premiumMessage">После подтверждения оплаты сервер активирует Premium.</p>
+<div class="notice">Оплата проводится через Telegram Stars. Недельный и годовой тарифы — разовая покупка. Месячный тариф — подписка с автоматическим продлением каждые 30 дней. Автопродление можно отключить в профиле; оплаченный период сохранится.</div><p class="muted" id="premiumMessage">После подтверждения оплаты сервер активирует Premium.</p>
 <div class="card" id="subscriptionManagement" style="display:none"><div class="eyebrow gold">УПРАВЛЕНИЕ ПОДПИСКОЙ</div><h2 style="margin:12px 0">Автопродление</h2><p>Отключение остановит следующее списание. Уже оплаченный Premium останется активным до конца периода.</p><button class="secondary" id="cancelPremiumButton" style="width:100%">Отменить автопродление</button><p class="muted" id="cancelPremiumMessage">Доступно для активной месячной подписки.</p></div></section>
 
 <section id="ai" class="page">
@@ -3527,8 +3527,8 @@ async function respondFriendRequest(requestId,decision){
 }
 
 /* PREMIUM PLANS */
-const premiumPlans={week_v2:{title:'EDU Premium — 7 дней',price:99},month_v2:{title:'EDU Premium — 30 дней',price:399},year:{title:'EDU Premium — 365 дней',price:3000},test_2m:{title:'Тест Premium — 2 минуты',price:1}};
-(function showAdminPremiumTest(){try{const id=String(tg?.initDataUnsafe?.user?.id||'');const card=document.getElementById('adminPremiumTestCard');if(card&&id==='710446732')card.style.display='block';}catch(_){}})();
+const premiumPlans={week_v2:{title:'EDU Premium — 7 дней',price:99},month_v2:{title:'EDU Premium — 30 дней',price:399},year:{title:'EDU Premium — 365 дней',price:3000}};
+
 async function premiumErrorText(error,fallback){
  let detail='';
  try{if(error?.context?.json){const payload=await error.context.json();detail=payload?.error||'';}}catch(_){}
@@ -3577,7 +3577,7 @@ async function checkPremiumStatus(){
   if(data.active){
    eduPremiumAccessActive=true;eduTrialExpired=false;hidePremiumExpiredModal();
    if(eduTrialExpiryTimer){clearTimeout(eduTrialExpiryTimer);eduTrialExpiryTimer=null;}
-   if(['trial','test_2m'].includes(data.plan)&&data.expires_at){
+   if(data.plan==='trial'&&data.expires_at){
     const delay=Math.max(0,new Date(data.expires_at).getTime()-Date.now());
     eduTrialExpiryTimer=setTimeout(()=>checkPremiumStatus(),Math.min(delay+1000,2147483000));
    }
