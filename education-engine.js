@@ -2683,9 +2683,11 @@ EDU.getCurriculum = getCurriculum;
     const state = getState();
     if (server.xp != null) state.xp = Math.max(Number(state.xp) || 0, Math.max(0, Math.floor(Number(server.xp) || 0)));
     if (server.totalLessons != null) state.totalLessons = Math.max(Number(state.totalLessons) || 0, Math.max(0, Math.floor(Number(server.totalLessons) || 0)));
-    if (server.streak != null) state.streak = Math.max(Number(state.streak) || 0, Math.max(0, Math.floor(Number(server.streak) || 0)));
+    if (server.streak != null) state.streak = Math.max(0, Math.floor(Number(server.streak) || 0));
     if (server.bestStreak != null) state.bestStreak = Math.max(Number(state.bestStreak) || 0, Math.max(0, Math.floor(Number(server.bestStreak) || 0)));
-    if (server.lastActiveDate && (!state.lastActiveDate || String(server.lastActiveDate) > String(state.lastActiveDate))) state.lastActiveDate = String(server.lastActiveDate);
+    if (Object.prototype.hasOwnProperty.call(server, 'lastActiveDate')) {
+      state.lastActiveDate = server.lastActiveDate ? String(server.lastActiveDate) : null;
+    }
     if (Array.isArray(server.activity)) {
       const activity = { ...(state.activity || {}) };
       server.activity.forEach(day => {
