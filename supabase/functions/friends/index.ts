@@ -53,7 +53,7 @@ async function db(path: string, options: RequestInit = {}) {
 
 function safeUsername(value: unknown) {
   const username = String(value || "").replace(/^@/, "").trim().toLowerCase();
-  return /^[a-z0-9_]{3,32}$/.test(username) ? username : "";
+  return /^[a-z0-9_]{5,32}$/.test(username) ? username : "";
 }
 function pairFor(a: string, b: string) { return a < b ? [a, b] : [b, a]; }
 
@@ -117,7 +117,7 @@ Deno.serve(async (req: Request) => {
 
     if (body.action === "search") {
       const username = safeUsername(body.username);
-      if (username.length < 3) return reply({ success: false, error: "Введи минимум 3 символа Telegram username." }, 400);
+      if (username.length < 5) return reply({ success: false, error: "Введи полный Telegram username (не менее 5 символов)." }, 400);
       const query = new URLSearchParams({
         select: "telegram_id,username,display_name",
         username: "ilike." + username,
