@@ -1063,6 +1063,13 @@ async function respondFriendRequest(requestId,decision){
 
 /* PREMIUM PLANS */
 const premiumPlans={week_v2:{title:'EDU Premium — 7 дней',price:99},month_v2:{title:'EDU Premium — 30 дней',price:399},year:{title:'EDU Premium — 365 дней',price:3000}};
+async function premiumErrorText(error,fallback){
+ let detail='';
+ try{if(error?.context?.json){const payload=await error.context.json();detail=payload?.error||'';}}catch(_){}
+ if(detail)return String(detail);
+ const raw=String(error?.message||'');
+ return /[А-Яа-яЁё]/.test(raw)?raw:fallback;
+}
 
 async function activatePremiumTrial(){
  const button=document.getElementById('trialButton'),message=document.getElementById('trialMessage');
@@ -1073,7 +1080,7 @@ async function activatePremiumTrial(){
   const {data,error}=await supabaseClient.functions.invoke('smart-handler',{body:{action:'trial',initData:tg.initData}});
   if(error)throw error;if(!data?.success)throw new Error(data?.error||'Не удалось активировать пробный период');
   message.textContent='Пробный Premium активирован на 2 дня!';button.textContent='Premium активирован';await checkPremiumStatus();
- }catch(error){console.error('Trial activation error:',error);message.textContent=error.message||'Ошибка активации. Попробуй позже.';button.disabled=false;button.textContent='Попробовать ещё раз';}
+ }catch(error){console.error('Trial activation error:',error);message.textContent=await premiumErrorText(error,'Не удалось активировать пробный период. Попробуй позже.');button.disabled=false;button.textContent='Попробовать ещё раз';}
 }
 
 async function checkPremiumStatus(){
@@ -1119,7 +1126,7 @@ async function buyPremium(plan){
    else{message.textContent='Платёж обрабатывается. Проверим Premium чуть позже.';setTimeout(checkPremiumStatus,3000);}
    buttons.forEach(button=>button.disabled=false);
   });
- }catch(error){console.error('Payment error:',error);message.textContent=error.message||'Ошибка создания платежа.';buttons.forEach(button=>button.disabled=false);}
+ }catch(error){console.error('Payment error:',error);message.textContent=await premiumErrorText(error,'Не удалось создать счёт. Проверь подключение и попробуй позже.');buttons.forEach(button=>button.disabled=false);}
 }
 
 document.addEventListener('click',function(event){
@@ -1138,7 +1145,7 @@ document.getElementById('cancelPremiumButton').addEventListener('click',async fu
   const {data,error}=await supabaseClient.functions.invoke('telegram-cancel',{body:{initData:tg.initData}});
   if(error)throw error;if(!data?.success)throw new Error(data?.error||'Не удалось отменить автопродление.');
   button.textContent='Автопродление отключено';message.textContent='Premium действует до '+new Date(data.expires_at).toLocaleString('ru-RU')+'. Следующее списание отключено.';
- }catch(error){console.error('Cancellation error:',error);button.disabled=false;button.textContent='Отменить автопродление';message.textContent=error.message||'Ошибка отмены. Попробуй позже.';}
+ }catch(error){console.error('Cancellation error:',error);button.disabled=false;button.textContent='Отменить автопродление';message.textContent=await premiumErrorText(error,'Не удалось отключить автопродление. Попробуй позже.');}
 });
 
 
