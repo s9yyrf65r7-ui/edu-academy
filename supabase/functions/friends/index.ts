@@ -146,7 +146,7 @@ function battleView(battle: any, answers: any[], userId: string) {
 
 async function listBattles(userId: string) {
   const query = new URLSearchParams({
-    select: "id,challenger_id,opponent_id,language,level,status,created_at,expires_at,winner_id",
+    select: "id,challenger_id,opponent_id,language,level,status,created_at,expires_at,winner_id,challenger_reward_xp,opponent_reward_xp",
     or: "(challenger_id.eq." + userId + ",opponent_id.eq." + userId + ")",
     order: "created_at.desc", limit: "30",
   });
@@ -376,7 +376,7 @@ Deno.serve(async (req: Request) => {
       if (!/^[0-9a-f-]{36}$/i.test(battleId) || !Number.isInteger(questionIndex) || questionIndex < 0 || questionIndex >= 10 || !answer || answer.length > 500) {
         return reply({ success: false, error: "Некорректный ответ." }, 400);
       }
-      const battle = await getBattle(battleId);
+      let battle = await getBattle(battleId);
       if (!battle || (battle.challenger_id !== userId && battle.opponent_id !== userId)) return reply({ success: false, error: "Батл не найден." }, 404);
       if (battle.status !== "active" || new Date(battle.expires_at).getTime() < Date.now()) return reply({ success: false, error: "Этот батл больше не принимает ответы." }, 409);
       const question = battle.questions?.[questionIndex];
@@ -388,22 +388,15 @@ Deno.serve(async (req: Request) => {
         method: "POST", headers: { Prefer: "return=minimal" },
         body: JSON.stringify({ battle_id: battleId, telegram_id: userId, question_index: questionIndex, answer, is_correct: correct, points: correct ? 100 : 0 }),
       });
+      const finalized = await db("rpc/finalize_edu_battle", {
+        method: "POST",
+        body: JSON.stringify({ p_battle_id: battleId }),
+      });
+      const notReady = finalized?.error === "Both players must answer all 10 questions";
+      if (!finalized?.success && !notReady) return reply({ success: false, error: finalized?.error || "Не удалось завершить батл." }, 409);
+      battle = await getBattle(battleId) || battle;
       const answers = await getBattleAnswers(battleId);
-      const challengerAnswers = answers.filter((row: any) => row.telegram_id === battle.challenger_id);
-      const opponentAnswers = answers.filter((row: any) => row.telegram_id === battle.opponent_id);
-      let completed = false;
-      if (challengerAnswers.length === 10 && opponentAnswers.length === 10) {
-        const challengerScore = challengerAnswers.reduce((sum: number, row: any) => sum + Number(row.points || 0), 0);
-        const opponentScore = opponentAnswers.reduce((sum: number, row: any) => sum + Number(row.points || 0), 0);
-        const winnerId = challengerScore === opponentScore ? null : challengerScore > opponentScore ? battle.challenger_id : battle.opponent_id;
-        await db("learning_battles?id=eq." + battleId + "&status=eq.active", {
-          method: "PATCH", headers: { Prefer: "return=minimal" },
-          body: JSON.stringify({ status: "completed", winner_id: winnerId, completed_at: new Date().toISOString(), updated_at: new Date().toISOString() }),
-        });
-        battle.status = "completed";
-        battle.winner_id = winnerId;
-        completed = true;
-      }
+      const completed = Boolean(finalized?.completed);
       return reply({ success: true, correct, points: correct ? 100 : 0, battle: battleView(battle, answers, userId), completed });
     }
 
