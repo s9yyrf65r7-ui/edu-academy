@@ -3391,9 +3391,9 @@ function friendUserLine(user,actions=''){
  const username=user.username?'@'+escapeHTML(user.username):'без username';
  const xp=Number(user.xp||0);
  const publicId=user.public_id?'ID · '+String(user.public_id).padStart(6,'0'):'';
- const streak=Number(user.current_streak||0);
+ const streak=Number(user.current_streak||0); const activity=user.last_activity_date?' · Учился '+new Date(user.last_activity_date+'T00:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):'';
  const target=escapeHTML(user.telegram_id||'');
- return '<div class="friend-row" role="button" tabindex="0" onclick="openFriendProfile(\''+target+'\')" onkeydown="if(event.key===\'Enter\')openFriendProfile(\''+target+'\')"><div class="friend-avatar">'+(user.avatar_url?'<img src="'+escapeHTML(user.avatar_url)+'" alt="" loading="lazy">':friendInitial(user))+'</div><div class="friend-info"><strong>'+name+'</strong><small>'+username+(publicId?' · '+publicId:'')+(xp?' · '+xp+' XP':'')+(streak?' · 🔥 '+streak:'')+'</small></div><div class="friend-actions" onclick="event.stopPropagation()">'+actions+'</div></div>';
+ return '<div class="friend-row" role="button" tabindex="0" onclick="openFriendProfile(\''+target+'\')" onkeydown="if(event.key===\'Enter\')openFriendProfile(\''+target+'\')"><div class="friend-avatar">'+(user.avatar_url?'<img src="'+escapeHTML(user.avatar_url)+'" alt="" loading="lazy">':friendInitial(user))+'</div><div class="friend-info"><strong>'+name+'</strong><small>'+username+(publicId?' · '+publicId:'')+(xp?' · '+xp+' XP':'')+(streak?' · 🔥 '+streak:'')+activity+'</small></div><div class="friend-actions" onclick="event.stopPropagation()">'+actions+'</div></div>';
 }
 let activeFriendProfileId=null;
 function closeFriendProfile(){const modal=document.getElementById('friendProfileModal');if(modal){modal.hidden=true;modal.style.display='none';}activeFriendProfileId=null;}
@@ -3409,10 +3409,10 @@ async function openFriendProfile(targetId){
   const p=data.profile||{},name=escapeHTML(p.display_name||'Ученик EDU');
   const avatar=String(p.avatar_url||'').startsWith('https://')?'<img src="'+escapeHTML(p.avatar_url)+'" alt="" style="width:76px;height:76px;border-radius:50%;object-fit:cover">':'<div class="friend-avatar" style="width:76px;height:76px;font-size:26px">'+friendInitial(p)+'</div>';
   const id=p.public_id?'000000'.slice(String(p.public_id).length)+String(p.public_id):'—';
-  const actions=data.isFriend?'<button class="secondary" style="width:100%;margin-top:14px" onclick="removeFriendFromProfile()">Удалить из друзей</button>':'';
+  const actions=data.isFriend?'<button class="secondary" style="width:100%;margin-top:14px" onclick="removeFriendFromProfile()">Удалить из друзей</button>':''; const lastActivity=p.last_activity_date?new Date(p.last_activity_date+'T00:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'Пока нет занятий';
   content.innerHTML='<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px">'+avatar+'<h2 id="friendProfileName" style="margin:4px 0">'+name+'</h2><span class="muted">'+(p.username?'@'+escapeHTML(p.username):'Ученик EDU')+'</span><span class="tag">ID · '+id+'</span></div>'+
    '<div class="edu-admin-summary" style="margin-top:18px"><div class="edu-admin-metric"><strong>'+Number(p.xp||0).toLocaleString('ru-RU')+'</strong><span>XP</span></div><div class="edu-admin-metric"><strong>'+Number(p.current_streak||0)+'</strong><span>ТЕКУЩАЯ СЕРИЯ</span></div><div class="edu-admin-metric"><strong>'+Number(data.battlesPlayed||0)+'</strong><span>БАТЛОВ</span></div><div class="edu-admin-metric"><strong>'+Number(data.battlesWon||0)+'</strong><span>ПОБЕД</span></div></div>'+
-   '<p class="muted" style="text-align:center;font-size:12px">Максимальная серия: '+Number(p.longest_streak||0)+' дней</p>'+actions;
+   '<p class="muted" style="text-align:center;font-size:12px">Максимальная серия: '+Number(p.longest_streak||0)+' дней · Последнее занятие: '+escapeHTML(lastActivity)+'</p>'+actions;
  }catch(error){content.innerHTML='<div class="notice">'+escapeHTML(error.message||'Не удалось загрузить профиль.')+'</div>';}
 }
 async function removeFriend(targetId){
