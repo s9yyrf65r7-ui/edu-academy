@@ -190,6 +190,12 @@ if (normalizeAudioKey('Hello!') !== normalizeAudioKey('hello')
 if (!engineSource.includes('const key = normalizeAudioKey(audioText)') || !engineSource.includes('normalizeAudioKey(other.audioText) !== normalizeAudioKey(item.audioText)')) {
   throw new Error('Listening questions must use normalized keys for unique prompts and distractors');
 }
+const listeningShortcutIndex = engineSource.indexOf('data-open-listening');
+const dictionaryShortcutIndex = engineSource.indexOf('data-open-vocabulary');
+const repetitionShortcutIndex = engineSource.indexOf('data-open-review');
+if (!(listeningShortcutIndex >= 0 && listeningShortcutIndex < dictionaryShortcutIndex && dictionaryShortcutIndex < repetitionShortcutIndex)) {
+  throw new Error('Course shortcuts must be ordered listening, dictionary, then repetition above the lesson list');
+}
 for (const locale of ["en:'en-US'", "de:'de-DE'", "es:'es-ES'", "fr:'fr-FR'", "zh:'zh-CN'"]) {
   if (!engineSource.includes(locale)) throw new Error(`Listening practice is missing language locale ${locale}`);
 }
