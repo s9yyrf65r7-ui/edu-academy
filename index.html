@@ -1356,7 +1356,7 @@ function friendUserLine(user,actions=''){
  const name=escapeHTML(user.display_name||'Ученик EDU');
  const username=user.username?'@'+escapeHTML(user.username):'без username';
  const xp=Number(user.xp||0);
- return '<div class="friend-row"><div class="friend-avatar">'+friendInitial(user)+'</div><div class="friend-info"><strong>'+name+'</strong><small>'+username+(xp?' · '+xp+' XP':'')+'</small></div><div class="friend-actions">'+actions+'</div></div>';
+ return '<div class="friend-row"><div class="friend-avatar">'+(user.avatar_url?'<img src="'+escapeHTML(user.avatar_url)+'" alt="" loading="lazy">':friendInitial(user))+'</div><div class="friend-info"><strong>'+name+'</strong><small>'+username+(xp?' · '+xp+' XP':'')+'</small></div><div class="friend-actions">'+actions+'</div></div>';
 }
 async function loadFriends(){
  const incoming=document.getElementById('friendIncoming'),list=document.getElementById('friendList'),outgoing=document.getElementById('friendOutgoing');
