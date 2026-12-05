@@ -359,19 +359,19 @@
     ['going to — собираться','ticket — билет','holiday — отпуск/каникулы','soon — скоро','book — бронировать','decide — решать']
   ];
   const englishDialogs = [
-    "A: Hi! What's your name? — Привет! Как тебя зовут?\\nB: My name is Alex. I'm from Moscow. — Меня зовут Алекс. Я из Москвы.\\nA: Nice to meet you! — Приятно познакомиться!\\nB: Nice to meet you too. — Мне тоже.",
-    "A: Where are you from? — Откуда ты?\\nB: I'm from Spain. — Я из Испании.\\nA: Are you Spanish? — Ты испанец?\\nB: Yes, I am. — Да.",
-    "A: Have you got any brothers or sisters? — У тебя есть братья или сёстры?\\nB: Yes, I've got a brother and a sister. — Да, у меня есть брат и сестра.\\nA: Do they live with you? — Они живут с тобой?\\nB: Yes, they do. — Да.",
-    "A: Is there a kitchen in your flat? — В твоей квартире есть кухня?\\nB: Yes, there is. It's next to the living room. — Да. Она рядом с гостиной.\\nA: Is there a garden? — Есть сад?\\nB: No, there isn't. — Нет.",
-    "A: What time do you get up? — Во сколько ты встаёшь?\\nB: I get up at seven and have breakfast at eight. — Я встаю в семь и завтракаю в восемь.\\nA: What do you do after work? — Что ты делаешь после работы?\\nB: I go home and cook dinner. — Иду домой и готовлю ужин.",
-    "A: Are you ready to order? — Готовы заказать?\\nB: I'd like chicken and rice, please. — Я бы хотел курицу с рисом.\\nA: Anything to drink? — Что-нибудь выпить?\\nB: Water, please. — Воду, пожалуйста.",
-    "A: Excuse me, where is the museum? — Извините, где музей?\\nB: Go straight and turn left. — Идите прямо и поверните налево.\\nA: Is it far? — Это далеко?\\nB: No, it's near the station. — Нет, рядом со станцией.",
-    "A: Where do you work? — Где ты работаешь?\\nB: I work in an office. — Я работаю в офисе.\\nA: What do you do there? — Что ты там делаешь?\\nB: I work with a small team and study English after work. — Я работаю в небольшой команде и изучаю английский после работы.",
-    "A: What do you do at weekends? — Что ты делаешь по выходным?\\nB: I read, ride my bike and watch films. — Я читаю, катаюсь на велосипеде и смотрю фильмы.\\nA: Would you like to go to the cinema? — Не хочешь сходить в кино?\\nB: Yes, I'd love to. — Да, с удовольствием.",
-    "A: What's the weather like today? — Какая сегодня погода?\\nB: It's cold and cloudy. — Холодно и облачно.\\nA: What are you wearing? — Что на тебе надето?\\nB: I'm wearing a coat and trainers. — На мне пальто и кроссовки.",
-    "A: What's the matter? — Что случилось?\\nB: I've got a headache and I feel tired. — У меня болит голова, и я устал.\\nA: You should get some rest. — Тебе стоит отдохнуть.\\nB: Thank you. — Спасибо.",
-    "A: What did you do yesterday? — Что ты делал вчера?\\nB: I visited my friend and watched a film. — Я навестил друга и посмотрел фильм.\\nA: Did you enjoy it? — Тебе понравилось?\\nB: Yes, it was great. — Да, было здорово.",
-    "A: What are you going to do next week? — Что ты собираешься делать на следующей неделе?\\nB: I'm going to visit London. — Я собираюсь посетить Лондон.\\nA: How are you going to travel? — Как ты собираешься добираться?\\nB: I'm going to go by train. — Я собираюсь поехать на поезде."
+    "A: Hi! What's your name? — Привет! Как тебя зовут?\nB: My name is Alex. I'm from Moscow. — Меня зовут Алекс. Я из Москвы.\nA: Nice to meet you! — Приятно познакомиться!\nB: Nice to meet you too. — Мне тоже.",
+    "A: Where are you from? — Откуда ты?\nB: I'm from Spain. — Я из Испании.\nA: Are you Spanish? — Ты испанец?\nB: Yes, I am. — Да.",
+    "A: Have you got any brothers or sisters? — У тебя есть братья или сёстры?\nB: Yes, I've got a brother and a sister. — Да, у меня есть брат и сестра.\nA: Do they live with you? — Они живут с тобой?\nB: Yes, they do. — Да.",
+    "A: Is there a kitchen in your flat? — В твоей квартире есть кухня?\nB: Yes, there is. It's next to the living room. — Да. Она рядом с гостиной.\nA: Is there a garden? — Есть сад?\nB: No, there isn't. — Нет.",
+    "A: What time do you get up? — Во сколько ты встаёшь?\nB: I get up at seven and have breakfast at eight. — Я встаю в семь и завтракаю в восемь.\nA: What do you do after work? — Что ты делаешь после работы?\nB: I go home and cook dinner. — Иду домой и готовлю ужин.",
+    "A: Are you ready to order? — Готовы заказать?\nB: I'd like chicken and rice, please. — Я бы хотел курицу с рисом.\nA: Anything to drink? — Что-нибудь выпить?\nB: Water, please. — Воду, пожалуйста.",
+    "A: Excuse me, where is the museum? — Извините, где музей?\nB: Go straight and turn left. — Идите прямо и поверните налево.\nA: Is it far? — Это далеко?\nB: No, it's near the station. — Нет, рядом со станцией.",
+    "A: Where do you work? — Где ты работаешь?\nB: I work in an office. — Я работаю в офисе.\nA: What do you do there? — Что ты там делаешь?\nB: I work with a small team and study English after work. — Я работаю в небольшой команде и изучаю английский после работы.",
+    "A: What do you do at weekends? — Что ты делаешь по выходным?\nB: I read, ride my bike and watch films. — Я читаю, катаюсь на велосипеде и смотрю фильмы.\nA: Would you like to go to the cinema? — Не хочешь сходить в кино?\nB: Yes, I'd love to. — Да, с удовольствием.",
+    "A: What's the weather like today? — Какая сегодня погода?\nB: It's cold and cloudy. — Холодно и облачно.\nA: What are you wearing? — Что на тебе надето?\nB: I'm wearing a coat and trainers. — На мне пальто и кроссовки.",
+    "A: What's the matter? — Что случилось?\nB: I've got a headache and I feel tired. — У меня болит голова, и я устал.\nA: You should get some rest. — Тебе стоит отдохнуть.\nB: Thank you. — Спасибо.",
+    "A: What did you do yesterday? — Что ты делал вчера?\nB: I visited my friend and watched a film. — Я навестил друга и посмотрел фильм.\nA: Did you enjoy it? — Тебе понравилось?\nB: Yes, it was great. — Да, было здорово.",
+    "A: What are you going to do next week? — Что ты собираешься делать на следующей неделе?\nB: I'm going to visit London. — Я собираюсь посетить Лондон.\nA: How are you going to travel? — Как ты собираешься добираться?\nB: I'm going to go by train. — Я собираюсь поехать на поезде."
   ];
   const englishReadings = [
     'My name is Alex. I am twenty-two years old. I live in Moscow and I study English. I want to travel and meet new people.',
