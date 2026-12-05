@@ -4005,6 +4005,7 @@ function renderEduBroadcastStatus(data){
   : 'Отправлено '+sent+' из '+total+' ('+percent+'%). Не доставлено: '+failed+'. Бот заблокирован: '+blocked+'. В очереди: '+pending+'.';
  const resume=document.getElementById('eduBroadcastContinue');
  if(resume)resume.hidden=completed||!eduBroadcastId;
+ if(completed){eduBroadcastId=null;const field=document.getElementById('eduBroadcastMessage');if(field)field.disabled=false;const start=document.getElementById('eduBroadcastStart');if(start)start.textContent='Новая рассылка';}
 }
 async function runEduBroadcastBatches(){
  if(eduBroadcastBusy||!eduBroadcastId)return;
@@ -4031,6 +4032,7 @@ async function runEduBroadcastBatches(){
 }
 async function startEduBroadcast(){
  if(!['owner','admin'].includes(publicStudentRole))return;
+ if(eduBroadcastId){await continueEduBroadcast();return;}
  const field=document.getElementById('eduBroadcastMessage'),message=String(field?.value||'').trim();
  if(!message){alert('Напиши текст сообщения.');return;}
  if(message.length>4000){alert('Сообщение слишком длинное.');return;}
