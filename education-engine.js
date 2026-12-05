@@ -2687,7 +2687,7 @@ EDU.getCurriculum = getCurriculum;
 
   function applyServerState(server = {}) {
     const state = getState();
-    if (server.xp != null) state.xp = Math.max(Number(state.xp) || 0, Math.max(0, Math.floor(Number(server.xp) || 0)));
+    if (server.xp != null) state.xp = Math.max(0, Math.floor(Number(server.xp) || 0));
     if (server.totalLessons != null) state.totalLessons = Math.max(Number(state.totalLessons) || 0, Math.max(0, Math.floor(Number(server.totalLessons) || 0)));
     if (server.streak != null) state.streak = Math.max(0, Math.floor(Number(server.streak) || 0));
     if (server.bestStreak != null) state.bestStreak = Math.max(Number(state.bestStreak) || 0, Math.max(0, Math.floor(Number(server.bestStreak) || 0)));
@@ -4145,9 +4145,12 @@ EDU.getCurriculum = getCurriculum;
     }
   }
 
-  function trackLesson(id, accuracy) {
+  function trackLesson(id, accuracy, serverResult) {
     if (!id || !EDU.gamification) return;
-    const result = EDU.gamification.recordLessonCompletion(String(id), accuracy || 100);
+    // Server-authoritative stages must never award XP again in the browser.
+    const result = serverResult
+      ? { success: true, duplicate: !(Number(serverResult.gained) > 0), gained: Math.max(0, Math.floor(Number(serverResult.gained) || 0)) }
+      : EDU.gamification.recordLessonCompletion(String(id), accuracy || 100);
     if (result && !result.duplicate) {
       if (EDU.quests && EDU.quests.track) {
         EDU.quests.track('lesson_completed', { amount: 1, accuracy: accuracy || 100 });
@@ -4288,7 +4291,8 @@ EDU.getCurriculum = getCurriculum;
     const legacyXp = Number(localStorage.getItem('edu_xp') || 0);
     const legacyStreak = Math.max(0, Number(localStorage.getItem('edu_streak') || 0));
     const legacyDate = localStorage.getItem('edu_last_visit') || '';
-    const mergedXp = Math.max(legacyXp, Number(profile.xp) || 0);
+    const hasServerXp = profile.xp !== null && profile.xp !== undefined && Number.isFinite(Number(profile.xp));
+    const mergedXp = hasServerXp ? Math.max(0, Math.floor(Number(profile.xp))) : legacyXp;
     const mergedStreak = Math.max(0, Number(profile.current_streak ?? legacyStreak) || 0);
     const serverDate = String(profile.last_activity_date || '');
     const mergedDate = serverDate || legacyDate;
@@ -4473,8 +4477,16 @@ EDU.getCurriculum = getCurriculum;
             }
             const saved = EDU.learningProgress.completeStage(stage.level, stage.unitIndex, stage.stageId, serverResult.score);
             if (saved.success) {
-              trackLesson('engine_' + stage.level + '_unit' + stage.unitIndex + '_' + stage.stageId, serverResult.score);
-              if (serverAuthoritative) applyServerLearningStats({ profile: { xp: serverResult.total_xp, current_streak: serverResult.current_streak } });
+              if (serverAuthoritative) {
+                applyServerLearningStats({
+                  profile: { xp: serverResult.total_xp, current_streak: serverResult.current_streak },
+                  completed_stages: serverResult.completed_stages
+                });
+                trackLesson('engine_' + stage.level + '_unit' + stage.unitIndex + '_' + stage.stageId, serverResult.score, { gained: serverResult.xp_awarded });
+                await syncLearningState();
+              } else {
+                trackLesson('engine_' + stage.level + '_unit' + stage.unitIndex + '_' + stage.stageId, serverResult.score);
+              }
             } else {
               window.alert(saved.error || 'Не удалось сохранить прогресс.');
             }
