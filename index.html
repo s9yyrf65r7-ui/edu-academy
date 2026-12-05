@@ -4001,8 +4001,8 @@ function renderEduBroadcastStatus(data){
  const percent=total?Math.min(100,Math.round(done/total*100)):0;
  const completed=['completed','completed_with_errors'].includes(data.status);
  el.textContent=completed
-  ? 'Готово: отправлено '+sent+' из '+total+'. Не доставлено: '+failed+'. Бот заблокирован: '+blocked+'.'
-  : 'Отправлено '+sent+' из '+total+' ('+percent+'%). Не доставлено: '+failed+'. Бот заблокирован: '+blocked+'. В очереди: '+pending+'.';
+  ? 'Готово: отправлено '+sent+' из '+total+'. Не доставлено: '+failed+'. Недоступно в Telegram: '+blocked+'.'
+  : 'Отправлено '+sent+' из '+total+' ('+percent+'%). Не доставлено: '+failed+'. Недоступно в Telegram: '+blocked+'. В очереди: '+pending+'.';
  const resume=document.getElementById('eduBroadcastContinue'),start=document.getElementById('eduBroadcastStart');
  if(resume)resume.hidden=completed||!eduBroadcastId;
  if(start)start.hidden=!!eduBroadcastId&&!completed;
