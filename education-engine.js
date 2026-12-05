@@ -313,11 +313,14 @@ EDU.getCurriculum = getCurriculum;
 
   function normalize(value) {
     return String(value ?? '')
-      .toLowerCase()
+      .normalize('NFKC')
+      .toLocaleLowerCase()
       .trim()
-      .replace(/[’‘]/g, "'")
-      .replace(/[.,!?;:()[\]"]/g, '')
-      .replace(/\s+/g, ' ');
+      .replace(/[’‘ʼ＇]/g, "'")
+      .replace(/'/g, '')
+      .replace(/\p{P}/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
   }
 
   function shuffle(items) {
