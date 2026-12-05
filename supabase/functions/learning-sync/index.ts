@@ -166,7 +166,7 @@ async function saveAppState(telegramId: string, incoming: unknown) {
 async function getState(telegramId: string) {
   const id = encodeURIComponent(telegramId);
   const [profiles, progress, activity, attempts] = await Promise.all([
-    db(`learning_profiles?telegram_id=eq.${id}&select=telegram_id,public_id,display_name,xp,current_streak,longest_streak,last_activity_date,timezone&limit=1`),
+    db(`learning_profiles?telegram_id=eq.${id}&select=telegram_id,public_id,display_name,xp,store_xp_balance,current_streak,longest_streak,last_activity_date,timezone&limit=1`),
     db(`learning_course_progress?telegram_id=eq.${id}&select=course_key,language_code,level_code,current_unit,completed_lessons,status,last_studied_at,completed_at`),
     db(`learning_activity_days?telegram_id=eq.${id}&select=activity_date,lessons_completed,xp_earned,minutes_studied&order=activity_date.desc&limit=30`),
     db(`learning_lesson_attempts?telegram_id=eq.${id}&completed=eq.true&select=course_key,lesson_key,attempt_number,score,completed,completed_at&order=completed_at.asc&limit=1000`),
@@ -219,6 +219,27 @@ Deno.serve(async (req) => {
       const result = await db("rpc/get_edu_admin_users", {
         method: "POST",
         body: JSON.stringify({ p_telegram_id: telegramId }),
+      });
+      return reply(result);
+    }
+
+    if (body.action === "claim_quest_reward") {
+      const questType = String(body.questType || "");
+      const questId = String(body.questId || "");
+      const period = String(body.period || "");
+      if (!["daily", "weekly", "task"].includes(questType) ||
+          !/^[a-z0-9_]{1,64}$/.test(questId) ||
+          !/^(?:\d{4}-\d{2}-\d{2}|\d{4}-W\d{2})$/.test(period)) {
+        return reply({ success: false, error: "Некорректные параметры награды." }, 400);
+      }
+      const result = await db("rpc/claim_edu_quest_reward", {
+        method: "POST",
+        body: JSON.stringify({
+          p_telegram_id: telegramId,
+          p_quest_type: questType,
+          p_quest_id: questId,
+          p_period: period
+        }),
       });
       return reply(result);
     }
