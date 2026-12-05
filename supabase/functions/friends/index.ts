@@ -175,7 +175,7 @@ async function ensureProfile(user: any) {
 async function getProfiles(ids: string[]) {
   const unique = [...new Set(ids)].filter(Boolean);
   if (!unique.length) return [];
-  const query = new URLSearchParams({ select: "telegram_id,username,display_name,xp,current_streak", telegram_id: "in.(" + unique.join(",") + ")" });
+  const query = new URLSearchParams({ select: "telegram_id,username,display_name,xp,current_streak,avatar_url", telegram_id: "in.(" + unique.join(",") + ")" });
   return await db("learning_profiles?" + query.toString()) || [];
 }
 
@@ -230,7 +230,7 @@ Deno.serve(async (req: Request) => {
       const username = safeUsername(body.username);
       if (username.length < 5) return reply({ success: false, error: "Введи полный Telegram username (не менее 5 символов)." }, 400);
       const query = new URLSearchParams({
-        select: "telegram_id,username,display_name",
+        select: "telegram_id,username,display_name,avatar_url",
         username: "ilike." + username,
         telegram_id: "neq." + userId,
         limit: "10",
