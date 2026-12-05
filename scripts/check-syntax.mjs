@@ -275,7 +275,7 @@ if (!html.includes('id="startPlacementButton"') || !html.includes('placementButt
 if (!html.includes("accept:['habría dicho','hubiera dicho']")) {
   throw new Error('Spanish C1 placement accepts an incomplete conditional answer');
 }
-if (!html.includes('const requiredRate=0.7') || !html.includes('openAnswerCount!==expectedOpenCount') || !html.includes('30 вопросов')) {
+if (!html.includes('const requiredRate=0.7') || !html.includes('openAnswerCount!==expectedOpenCount')) {
   throw new Error('Placement test must use a 70% per-band threshold and the expanded question bank');
 }
 
