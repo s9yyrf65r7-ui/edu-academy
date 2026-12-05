@@ -205,6 +205,22 @@ if (!checkExerciseSource.includes('answers.some(answer =>') || !checkExerciseSou
 if (!checkExerciseSource.includes("if (type === 'word_order')") || !checkExerciseSource.includes("if (type === 'speaking')")) {
   throw new Error('Answer validation must cover word-order and speaking exercises');
 }
+const answerNormalizerSource = engineSource.match(/function normalize\(value\) \{[\s\S]*?\n  \}/)?.[0];
+if (!answerNormalizerSource) throw new Error('Answer normalizer could not be loaded for evaluator tests');
+const answerEvaluator = new Function(answerNormalizerSource + '\\n' + checkExerciseSource + '\\nreturn checkExercise;')();
+const evaluatorCases = [
+  [{ type: 'choice', answer: 'I am', accept: ['I am', "I'm"] }, "I'm", true],
+  [{ type: 'listening', answer: 'I have gone', accept: ['I have gone', "I've gone"] }, "I've gone", true],
+  [{ type: 'fill', answer: 'went', accept: ['went', 'gone'] }, 'gone', true],
+  [{ type: 'word_order', answer: 'She has gone home', accept: ['She has gone home', "She's gone home"] }, "She's gone home", true],
+  [{ type: 'matching', pairs: [{ left: 'cat', right: 'кошка' }, { left: 'dog', right: 'собака' }] }, { cat: 'кошка', dog: 'собака' }, true],
+  [{ type: 'matching', pairs: [{ left: 'cat', right: 'кошка' }, { left: 'dog', right: 'собака' }] }, { cat: 'кошка', dog: 'ошибка', extra: 'лишнее' }, false]
+];
+for (const [exercise, response, expected] of evaluatorCases) {
+  if (answerEvaluator(exercise, response).correct !== expected) {
+    throw new Error('Answer evaluator failed accepted-variant or strict matching test: ' + exercise.type);
+  }
+}
 const recognitionSource = engineSource.slice(engineSource.indexOf('function recognizeSpeech('), engineSource.indexOf('function buildChoiceExercise('));
 for (const required of ['let settled = false;', 'recognition.onnomatch', 'recognition.onerror', 'recognition.onend', "'no-speech'", "'not-allowed'", 'recognition.start()']) {
   if (!recognitionSource.includes(required)) throw new Error('Speech recognition is missing reliable completion/error handling: ' + required);
