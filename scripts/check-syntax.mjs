@@ -252,7 +252,7 @@ const placementOpenBank = vm.runInNewContext('(' + placementMatch[2] + ')');
 for (const language of ['en', 'de', 'es', 'fr', 'zh']) {
   const bank = placementMcqBank[language] || [];
   const eligibleMcq = bank.filter(question => !question.t);
-  const mcq = [0, 1, 2, 3, 4, 5].flatMap(level => eligibleMcq.filter(question => question.l === level).slice(0, 5));
+  const mcq = [0, 1, 2, 4, 5].flatMap(level => eligibleMcq.filter(question => question.l === level).slice(0, 1));
   const embeddedOpen = bank.filter(question => question.t);
   const additionalOpen = (placementOpenBank[language] || []).map(question => ({ ...question, t: 1 }));
   const openPool = [...embeddedOpen, ...additionalOpen];
@@ -283,7 +283,7 @@ if (!html.includes('id="startPlacementButton"') || !html.includes('placementButt
 if (!html.includes("accept:['habría dicho','hubiera dicho']")) {
   throw new Error('Spanish C1 placement accepts an incomplete conditional answer');
 }
-if (!html.includes('const requiredRate=0.7') || !html.includes('openAnswerCount!==expectedOpenCount') || !html.includes('const expectedOpenCount=5;') || !html.includes('const balancedOpen=')) {
+if (!html.includes('const requiredRate=0.7') || !html.includes('openAnswerCount!==expectedOpenCount') || !html.includes('const expectedOpenCount=5;') || !html.includes('const balancedOpen=') || !html.includes('const balancedMultipleChoice=[0,1,2,4,5]')) {
   throw new Error('Placement test must use a 70% per-band threshold and the expanded question bank');
 }
 
