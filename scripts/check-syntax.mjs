@@ -63,6 +63,9 @@ const expectedCourses = [
 
 for (const expected of expectedCourses) {
   const units = authored.getCourse(expected.language, expected.level);
+  const courseExerciseKeys = new Set();
+  const listeningAnswerByAudio = new Map();
+  const listeningPairs = new Set();
   if (!Array.isArray(units) || units.length !== expected.units) {
     throw new Error(`${expected.language} ${expected.level}: expected ${expected.units} units, got ${Array.isArray(units) ? units.length : typeof units}; available: ${Object.keys(authored[expected.language] || {}).join(', ')}`);
   }
@@ -101,6 +104,25 @@ for (const expected of expectedCourses) {
       }
       if (exercise.options && new Set(exercise.options).size !== exercise.options.length) {
         throw new Error(`${expected.language} unit ${index + 1}, exercise ${exerciseIndex + 1}: duplicate answer options`);
+      }
+      const normalizedAnswer = String(exercise.answer).toLocaleLowerCase().replace(/\\s+/g, ' ').trim();
+      const authoredExerciseKey = [exercise.type, String(exercise.prompt).toLocaleLowerCase().replace(/\\s+/g, ' ').trim(), normalizedAnswer].join('::');
+      if (courseExerciseKeys.has(authoredExerciseKey)) {
+        throw new Error(`${location}: exact duplicate exercise appears elsewhere in ${expected.level}`);
+      }
+      courseExerciseKeys.add(authoredExerciseKey);
+      if (exercise.type === 'listening') {
+        const audioKey = String(exercise.audioText).toLocaleLowerCase().replace(/\\s+/g, ' ').trim();
+        const previousAnswer = listeningAnswerByAudio.get(audioKey);
+        if (previousAnswer && previousAnswer !== normalizedAnswer) {
+          throw new Error(`${location}: one spoken audio prompt maps to conflicting translations`);
+        }
+        const pairKey = audioKey + '::' + normalizedAnswer;
+        if (listeningPairs.has(pairKey)) {
+          throw new Error(`${location}: duplicated listening audio/answer pair in ${expected.level}`);
+        }
+        listeningAnswerByAudio.set(audioKey, normalizedAnswer);
+        listeningPairs.add(pairKey);
       }
       if (['choice', 'listening'].includes(exercise.type) && !(exercise.options || []).includes(exercise.answer)) {
         throw new Error(`${expected.language} unit ${index + 1}, exercise ${exerciseIndex + 1}: answer missing from options`);
