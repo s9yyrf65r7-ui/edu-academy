@@ -1141,18 +1141,21 @@ let eduAiAudioStream=null;
 let eduAiListening=false;
 let eduAiVoiceEnabled=true;
 const eduAiSpeechLocales={en:'en-US',de:'de-DE',es:'es-ES',fr:'fr-FR',zh:'zh-CN'};
-function eduAiLocale(){return eduAiSpeechLocales[currentLanguage]||'en-US';}
+function eduAiLocale(){return eduAiSpeechLocales[eduAiSelectedLanguage]||'en-US';}
 function eduAiVoiceStatus(message){const el=document.getElementById('aiVoiceStatus');if(el)el.textContent=message;}
-function eduAiStopSpeaking(){if('speechSynthesis' in window)window.speechSynthesis.cancel();}
+function eduAiStopSpeaking(){
+ const engine=window.EDU?.lessonEngine;
+ if(engine?.stopSpeaking){engine.stopSpeaking();return;}
+ if('speechSynthesis' in window)window.speechSynthesis.cancel();
+}
 function eduAiSpeak(text){
- if(!eduAiVoiceEnabled||!('speechSynthesis' in window)||!text)return;
- eduAiStopSpeaking();
+ if(!eduAiVoiceEnabled||!text)return;
  const clean=String(text).replace(/\s+/g,' ').slice(0,1800);
+ const engine=window.EDU?.lessonEngine;
+ if(engine?.speak){engine.speak(clean,eduAiLocale());return;}
+ if(!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance)return;
+ eduAiStopSpeaking();
  const utterance=new SpeechSynthesisUtterance(clean);utterance.lang=eduAiLocale();utterance.rate=0.96;utterance.pitch=1;
- const voices=window.speechSynthesis.getVoices();
- const prefix=eduAiLocale().toLowerCase().split('-')[0];
- const voice=voices.find(v=>v.lang.toLowerCase()===eduAiLocale().toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(prefix));
- if(voice)utterance.voice=voice;
  window.speechSynthesis.speak(utterance);
 }
 function eduAiReleaseMic(){
