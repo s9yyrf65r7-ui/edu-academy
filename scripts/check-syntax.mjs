@@ -398,6 +398,17 @@ if (!educationSource.includes('const seenAudio = new Set()') || !educationSource
   || !educationSource.includes('const key = audioText.toLocaleLowerCase();')) {
   throw new Error('Listening must deduplicate prompts and stop stale audio between questions');
 }
+const wordBankSource = educationSource.match(/function shuffleWordBank\(items\)\{[\s\S]*?\n  \}/)?.[0];
+if (!wordBankSource) throw new Error('Word-order shuffle function is missing');
+const shuffleWordBank = vm.runInNewContext('(()=>{' + wordBankSource + ';return shuffleWordBank;})()', {
+  shuffle: values => [...values]
+});
+const originalWordBank = ['I', 'usually', 'study', 'English'];
+const randomizedWordBank = shuffleWordBank(originalWordBank);
+if (randomizedWordBank.join('|') === originalWordBank.join('|')
+  || [...randomizedWordBank].sort().join('|') !== [...originalWordBank].sort().join('|')) {
+  throw new Error('Word-order exercises must shuffle the word bank without losing words');
+}
 const speechSource = educationSource.slice(educationSource.indexOf('function speak(text'), educationSource.indexOf('function recognizeSpeech'));
 if (!speechSource.includes('synth.cancel()') || !speechSource.includes('speechStartTimer = window.setTimeout')
   || !speechSource.includes('utterance.text = phrase') || speechSource.includes('synth.resume()')) {
