@@ -2153,11 +2153,15 @@ EDU.getCurriculum = getCurriculum;
           const input = container.querySelector('[data-answer]');
 
           if (input && alternatives.length) {
-            input.value = alternatives[0];
+            const acceptedAlternative = alternatives.find(candidate =>
+              EDU.lessonEngine.checkExercise(exercise, candidate).correct
+            );
+            input.value = acceptedAlternative || alternatives[0];
+            container.querySelector('[data-speech-result]').textContent =
+              acceptedAlternative
+                ? 'Распознано: ' + acceptedAlternative
+                : 'Распознано: ' + alternatives[0];
           }
-
-          container.querySelector('[data-speech-result]').textContent =
-            alternatives.join(' / ');
         } catch (error) {
           feedback.innerHTML = `
             <div class="edu-feedback incorrect">
