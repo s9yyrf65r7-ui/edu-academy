@@ -72,6 +72,11 @@ async function dbCount(path: string) {
   return total;
 }
 
+async function isOwner(userId: string) {
+  const rows = await db("learning_profiles?telegram_id=eq." + encodeURIComponent(userId) + "&select=role&limit=1");
+  return rows?.[0]?.role === "owner";
+}
+
 async function consumeFriendsQuota(userId: string, action: string) {
   const result = await db("rpc/consume_friends_quota", {
     method: "POST",
@@ -260,8 +265,9 @@ Deno.serve(async (req: Request) => {
     if (!user?.id) return reply({ success: false, error: "Открой EDU Academy через Telegram и повтори." }, 401);
     const userId = String(user.id);
     const action = String(body.action || "");
+    const ownerAccess = await isOwner(userId);
     const battleActions = ["battle_create", "battle_accept", "battle_decline", "battle_cancel", "battle_state", "battle_answer", "battle_list"];
-    if (battleActions.includes(action)) {
+    if (battleActions.includes(action) && !ownerAccess) {
       const subscriptions = await db("premium_subscriptions?telegram_id=eq." + encodeURIComponent(userId) + "&select=expires_at&limit=1");
       const expiresAt = subscriptions?.[0]?.expires_at;
       if (!expiresAt || new Date(expiresAt).getTime() <= Date.now()) {
@@ -269,7 +275,7 @@ Deno.serve(async (req: Request) => {
       }
     }
     if (!["list", "search", "send", "respond", "remove", "profile", "leaderboard", ...battleActions].includes(action)) return reply({ success: false, error: "Unknown action" }, 400);
-    if (!await consumeFriendsQuota(userId, action)) return reply({ success: false, error: "Слишком много действий. Попробуй немного позже." }, 429);
+    if (!ownerAccess && !await consumeFriendsQuota(userId, action)) return reply({ success: false, error: "Слишком много действий. Попробуй немного позже." }, 429);
     await ensureProfile(user);
 
     if (body.action === "list") {
