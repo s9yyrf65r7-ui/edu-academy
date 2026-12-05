@@ -357,49 +357,19 @@
   // Expand the English A1 material with contextual language and richer vocabulary.
   const english = catalog.en?.A1 || [];
   const englishVocab = [
-    ['surname — фамилия','country — страна','city — город','age — возраст','address — адрес'],
-    ['friendly — дружелюбный','married — женат/замужем','single — не женат/не замужем','young — молодой','old — пожилой'],
-    ['living room — гостиная','bathroom — ванная','window — окно','door — дверь','garden — сад'],
-    ['go to bed — ложиться спать','finish work — заканчивать работу','every day — каждый день','at half past eight — в половине девятого','late — поздно'],
-    ['breakfast — завтрак','lunch — обед','dinner — ужин','chicken — курица','vegetables — овощи'],
-    ['museum — музей','hospital — больница','bus stop — автобусная остановка','near — близко','far — далеко'],
-    ['watch films — смотреть фильмы','play games — играть в игры','weekend — выходные','windy — ветрено','cloudy — облачно'],
-    ['buy — покупать','price — цена','cash — наличные','size — размер','try on — примерять'],
-    ['stomach ache — боль в животе','toothache — зубная боль','tired — уставший','rest — отдыхать','feel better — чувствовать себя лучше','doctor — врач','headache — головная боль','medicine — лекарство','cold — простуда','healthy — здоровый'],
-    ['yesterday — вчера','last week — на прошлой неделе','visited — посетил','went — ходил/ездил','saw — видел','had — имел','met — встретил','bought — купил','came back — вернулся','was — был'],
-    ['tomorrow — завтра','next week — на следующей неделе','plan — план','visit — посещать','meet — встречать(ся)','going to — собираться','travel — путешествовать','ticket — билет','holiday — отпуск/каникулы','soon — скоро'],
-    ['because — потому что','first — сначала','then — затем','after that — после этого','finally — наконец','conversation — разговор','question — вопрос','answer — ответ','understand — понимать','practice — практика'],
-    ['review — повторение','conversation — разговор','question — вопрос','answer — ответ','understand — понимать','remember — помнить','forget — забывать','sentence — предложение','mistake — ошибка','improve — улучшать']
-  ];
-  const englishDialogs = [
-    'A: Hi! What’s your name? — Привет! Как тебя зовут?\nB: My name is Alex. I’m from Moscow. — Меня зовут Алекс. Я из Москвы.\nA: Nice to meet you! — Приятно познакомиться!\nB: Nice to meet you too. — Мне тоже.',
-    'A: Have you got a brother? — У тебя есть брат?\nB: Yes, I have. His name is Max. — Да. Его зовут Макс.\nA: What is he like? — Какой он?\nB: He is friendly and funny. — Он дружелюбный и весёлый.',
-    'A: Where is your bedroom? — Где твоя спальня?\nB: It’s next to the bathroom. — Она рядом с ванной.\nA: Is there a garden? — Есть сад?\nB: Yes, there is. — Да.',
-    'A: What time do you start work? — Во сколько ты начинаешь работу?\nB: I start at nine. — В девять.\nA: What do you do after work? — Что ты делаешь после работы?\nB: I go home and cook dinner. — Иду домой и готовлю ужин.',
-    'A: Are you ready to order? — Готовы заказать?\nB: I’d like chicken and rice, please. — Я бы хотел курицу с рисом.\nA: Anything to drink? — Что-нибудь выпить?\nB: Water, please. — Воду, пожалуйста.',
-    'A: Excuse me, where is the museum? — Извините, где музей?\nB: Go straight and turn left. — Идите прямо и поверните налево.\nA: Is it far? — Это далеко?\nB: No, it’s near the station. — Нет, рядом со станцией.',
-    'A: What do you do at weekends? — Что ты делаешь по выходным?\nB: I play games and watch films. — Играю в игры и смотрю фильмы.\nA: What’s the weather like today? — Какая сегодня погода?\nB: It’s cloudy but warm. — Облачно, но тепло.',
-    'A: Can I try this jacket on? — Можно примерить эту куртку?\nB: Of course. What size do you need? — Конечно. Какой размер нужен?\nA: Medium, please. — Средний, пожалуйста.\nB: The fitting room is over there. — Примерочная вон там.',
-    'A: What’s the matter? — Что случилось?\nB: I have a headache and I feel tired. — У меня болит голова, и я устал.\nA: You should get some rest. — Тебе стоит отдохнуть.\nB: Thank you. — Спасибо.',
-    'A: What did you do yesterday? — Что ты делал вчера?\nB: I visited my friend and watched a film. — Я навестил друга и посмотрел фильм.\nA: Did you enjoy it? — Тебе понравилось?\nB: Yes, it was great. — Да, было здорово.',
-    'A: What are you going to do tomorrow? — Что ты собираешься делать завтра?\nB: I’m going to visit my family. — Я собираюсь навестить семью.\nA: Are you going by train? — Ты поедешь на поезде?\nB: Yes, I am. — Да.',
-    'A: Can you tell me about your day? — Можешь рассказать о своём дне?\nB: First, I went to work. Then I met a friend. — Сначала я пошёл на работу. Затем встретил друга.\nA: That sounds nice! — Звучит здорово!\nB: It was a good day. — Это был хороший день.',
-    'A: What did you learn this week? — Чему ты научился на этой неделе?\nB: I learned new words and practised speaking. — Я выучил новые слова и практиковал разговорную речь.\nA: Can you understand more now? — Ты теперь больше понимаешь?\nB: Yes, I can! — Да!'
-  ];
-  const englishReadings = [
-    'My name is Alex. I am twenty-two years old. I live in Moscow and I study English. I want to travel and meet new people.',
-    'My family is small. I live with my parents and my younger sister. My sister is friendly and she likes music.',
-    'My flat has two bedrooms, a kitchen and a living room. There is a small table near the window.',
-    'I get up at seven, have breakfast and go to work. I usually come home at six and read before bed.',
-    'On weekdays I cook at home. At weekends I sometimes eat in a café with my friends. I usually drink tea.',
-    'The station is opposite the supermarket. The bus stop is near my home. I go to work by bus.',
-    'At weekends I play football, watch films and meet my friends. Today it is windy, so we are staying inside.',
-    'I need a new jacket. I want to try on a blue one. It is not cheap, but it fits well.',
-    'Tom does not feel well today. He has a headache and a sore throat. He drinks water and rests at home.',
-    'Yesterday, Anna went to the city centre. She met her friend, bought a book and had lunch in a café. They came home at six.',
-    'Next weekend, Alex is going to visit his parents. He is going to travel by train and stay for two days.',
-    'My day was busy but good. First, I got up early. Then I went to work. After that, I met a friend. Finally, I came home and read a book.',
-    'This week I studied English every day. I learned new words, practised speaking and read short stories. I can understand more now.'
+    ['surname — фамилия','city — город','age — возраст','address — адрес','introduce — представлять'],
+    ['language — язык','passport — паспорт','culture — культура','continent — континент','foreign — иностранный','capital — столица'],
+    ['aunt — тётя','uncle — дядя','grandparents — бабушка и дедушка','daughter — дочь','son — сын','relative — родственник'],
+    ['bathroom — ванная','window — окно','door — дверь','garden — сад','floor — пол','wall — стена'],
+    ['go to bed — ложиться спать','finish work — заканчивать работу','every day — каждый день','at half past eight — в половине девятого','late — поздно','early — рано'],
+    ['soup — суп','salad — салат','rice — рис','tea — чай','coffee — кофе','dessert — десерт'],
+    ['museum — музей','hospital — больница','bus stop — автобусная остановка','near — близко','far — далеко','corner — угол'],
+    ['company — компания','manager — менеджер','customer — клиент','computer — компьютер','busy — занятый','meeting — встреча'],
+    ['watch films — смотреть фильмы','play games — играть в игры','weekend — выходные','music — музыка','swimming — плавание','dancing — танцы'],
+    ['trousers — брюки','sweater — свитер','boots — ботинки','sunny — солнечно','windy — ветрено','cold — холодно'],
+    ['tired — уставший','doctor — врач','healthy — здоровый','feel better — чувствовать себя лучше','temperature — температура','sick — больной'],
+    ['last night — прошлой ночью','last weekend — в прошлые выходные','met — встретил','had — имел/поел','came back — вернулся','spent — провёл'],
+    ['going to — собираться','ticket — билет','holiday — отпуск/каникулы','soon — скоро','book — бронировать','decide — решать']
   ];
   english.forEach((unit,index)=>{
     if(!unit) return;
@@ -429,6 +399,14 @@
       hint:'Слушай звучание слова и вспомни тему этого раздела.',
       hint2:'Сопоставь услышанное слово с уже изученной лексикой.'
     }));
+    const speaking=englishSpeaking[index];
+    if(speaking)unit.exercises.push({
+      type:'speaking',id:'en_a1_u'+(index+1)+'_speak_1',
+      prompt:speaking.prompt,answer:speaking.answer,accept:speaking.accept,
+      explanation:'Сравни свой ответ с примером. Допустимые варианты учитывают естественные формы и сокращения.',
+      hint:'Сначала произнеси короткую фразу целиком, не торопясь.',
+      hint2:'Следи за порядком слов и формой глагола в каждом предложении.'
+    });
 
   });
 
