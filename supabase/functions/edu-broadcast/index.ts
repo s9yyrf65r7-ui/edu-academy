@@ -133,6 +133,11 @@ async function processBroadcast(id: string) {
     return await getBroadcastStatus(id);
   }
 
+  const staleBefore = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+  await db(`edu_broadcast_recipients?broadcast_id=eq.${id}&status=eq.sending&updated_at=lt.${encodeURIComponent(staleBefore)}`, {
+    method: "PATCH", headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({ status: "pending", updated_at: new Date().toISOString() })
+  });
   const pending = await db(`edu_broadcast_recipients?broadcast_id=eq.${id}&status=eq.pending&select=id,telegram_id&order=id.asc&limit=20`);
   let processed = 0;
   for (const recipient of pending || []) {
@@ -168,14 +173,22 @@ async function processBroadcast(id: string) {
 }
 
 async function getBroadcastStatus(id: string) {
-  const [broadcastRows, recipients] = await Promise.all([
+  const [broadcastRows, countsRows] = await Promise.all([
     db(`edu_broadcasts?id=eq.${id}&select=id,status,total_recipients,created_at&limit=1`),
-    db(`edu_broadcast_recipients?broadcast_id=eq.${id}&select=status&limit=100000`)
+    db("rpc/get_edu_broadcast_counts", {
+      method: "POST",
+      body: JSON.stringify({ p_broadcast_id: id })
+    })
   ]);
   const broadcast = broadcastRows?.[0];
   if (!broadcast) throw new Error("Рассылка не найдена.");
-  const counts = { pending: 0, sending: 0, sent: 0, failed: 0, blocked: 0 };
-  for (const row of recipients || []) if (row.status in counts) counts[row.status as keyof typeof counts]++;
+  const counts = {
+    pending: Number(countsRows?.pending || 0),
+    sending: Number(countsRows?.sending || 0),
+    sent: Number(countsRows?.sent || 0),
+    failed: Number(countsRows?.failed || 0),
+    blocked: Number(countsRows?.blocked || 0)
+  };
   const finished = counts.pending === 0 && counts.sending === 0;
   const status = finished ? (counts.failed + counts.blocked ? "completed_with_errors" : "completed") : "sending";
   await db(`edu_broadcasts?id=eq.${id}`, {
@@ -197,8 +210,8 @@ Deno.serve(async (req: Request) => {
   try {
     if (!BOT_TOKEN || !SUPABASE_URL || !SERVICE_KEY) throw new Error("Сервер рассылки не настроен.");
     const body = await req.json();
-    await requireAdmin(String(body.initData || ""));
-    if (body.action === "start") return reply(await startBroadcast(String(body.telegramId || ""), body.message));
+    const adminId = await requireAdmin(String(body.initData || ""));
+    if (body.action === "start") return reply(await startBroadcast(adminId, body.message));
     if (body.action === "process") return reply(await processBroadcast(String(body.broadcastId || "")));
     if (body.action === "status") return reply(await getBroadcastStatus(String(body.broadcastId || "")));
     return reply({ success: false, error: "Неизвестное действие." }, 400);
