@@ -446,7 +446,7 @@ if (!practiceShortcuts.includes('data-open-listening') || !practiceShortcuts.inc
   throw new Error('Listening, vocabulary and review shortcuts must appear above the unit list');
 }
 if (!educationSource.includes('const seenAudio = new Set()') || !educationSource.includes('EDU.lessonEngine?.stopSpeaking?.()')
-  || !educationSource.includes('const key = audioText.toLocaleLowerCase();')) {
+  || !educationSource.includes('const key = normalizeAudioKey(audioText);')) {
   throw new Error('Listening must deduplicate prompts and stop stale audio between questions');
 }
 const wordBankSource = educationSource.match(/function shuffleWordBank\(items\)\s*\{[\s\S]*?\n  \}/)?.[0];
