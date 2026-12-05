@@ -318,34 +318,36 @@ if (streakCalendarStart < 0 || streakCalendarEnd <= streakCalendarStart) {
   throw new Error('Home activity calendar renderer is missing');
 }
 const streakCalendarSource = html.slice(streakCalendarStart, streakCalendarEnd);
-if (!streakCalendarSource.includes('getActivityCalendar?.(28)') || !streakCalendarSource.includes('homeActivityNote')
-  || !streakCalendarSource.includes('home-calendar-day') || !html.includes('animation:eduFlamePulse')) {
-  throw new Error('Streak UI must render the server-synced 28-day calendar and animate the flame');
+if (!streakCalendarSource.includes('getActivityCalendar?.(42)') || !streakCalendarSource.includes('homeActivityNote')
+  || !streakCalendarSource.includes('home-calendar-grid') || !streakCalendarSource.includes('home-calendar-date')
+  || !html.includes('home-calendar-weekday') || !html.includes('animation:eduFlamePulse')) {
+  throw new Error('Streak UI must render a real monthly date calendar with weekdays and activity markers');
 }
 
 const calendarElements = {
   homeActivityCalendar: { innerHTML: '' },
   homeActivityNote: { textContent: '' }
 };
-const calendarDays = Array.from({ length: 28 }, (_, index) => ({
-  date: new Date(Date.UTC(2026, 11, 1 + index)).toISOString().slice(0, 10),
-  active: index === 0 || index === 7,
-  count: index === 0 ? 2 : index === 7 ? 1 : 0
-}));
+const today = new Date();
+const calendarDays = Array.from({ length: 42 }, (_, index) => {
+  const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 41 + index);
+  return { date: date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0'),
+    active: index === 41 || index === 35, count: index === 41 ? 2 : index === 35 ? 1 : 0 };
+});
 const calendarSandbox = {
   window: { EDU: { gamification: {
     getActivityCalendar: days => calendarDays.slice(-days),
     getStats: () => ({ streak: 7 })
   } } },
   document: { getElementById: id => calendarElements[id] || null },
-  escapeHTML: value => String(value)
+  Date, escapeHTML: value => String(value)
 };
 vm.runInNewContext(streakCalendarSource + '\nrenderHomeActivityCalendar();', calendarSandbox);
-if (!calendarElements.homeActivityCalendar.innerHTML.includes('home-calendar-day active')
-  || !calendarElements.homeActivityCalendar.innerHTML.includes('home-calendar-empty')
-  || !calendarElements.homeActivityNote.textContent.includes('2 активных дня')
+if (!calendarElements.homeActivityCalendar.innerHTML.includes('home-calendar-date active')
+  || !calendarElements.homeActivityCalendar.innerHTML.includes('home-calendar-weekday')
+  || !calendarElements.homeActivityCalendar.innerHTML.includes('home-calendar-month')
   || !calendarElements.homeActivityNote.textContent.includes('7 дней')) {
-  throw new Error('Activity calendar must render active days, align weekdays and show correct streak totals');
+  throw new Error('Activity calendar must render actual date cells, weekdays, month title and current streak');
 }
 
 const battleWatcher = html.slice(html.indexOf('async function checkIncomingBattleInvites()'), html.indexOf('async function respondBattle(', html.indexOf('async function checkIncomingBattleInvites()')));
@@ -405,3 +407,9 @@ if (!educationSource.includes('for (let i = result.length - 1; i > 0; i--)')) {
 }
 
 console.log(`JavaScript syntax OK: ${sourceFiles.join(', ')} + ${inlineScripts.length} inline script(s); curriculum content OK for ${expectedCourses.length} courses with varied, typed exercises`);
+
+if (html.includes('id="eduStreakFreezeCard"') || !html.includes('Бесплатная подписка закончилась')
+  || !html.includes('Перейти к тарифам') || !html.includes('requireEduPremiumForLearning()')
+  || !smart.includes('trial_expired: trialExpired')) {
+  throw new Error('Expired free Premium must be communicated and learning access gated with a plans CTA; streak freeze card must not appear in profile');
+}
