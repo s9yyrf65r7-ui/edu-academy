@@ -849,7 +849,7 @@ EDU.getCurriculum = getCurriculum;
         },
         {
           type: 'translate',
-          prompt: 'Переведите: Обычно я возвращаюсь домой после шести.',
+          prompt: 'Переведи: Обычно я возвращаюсь домой после шести.',
           answer: 'I usually come home after six.',
           accept: [
             'I usually come home after six.',
@@ -859,7 +859,7 @@ EDU.getCurriculum = getCurriculum;
         },
         {
           type: 'word_order',
-          prompt: 'Составьте предложение: Она никогда не опаздывает.',
+          prompt: 'Составь предложение: Она никогда не опаздывает.',
           words: ['She', 'is', 'never', 'late'],
           answer: 'She is never late.',
           explanation: 'Наречие never обычно стоит после формы to be.'
@@ -886,7 +886,7 @@ EDU.getCurriculum = getCurriculum;
         },
         {
           type: 'translate',
-          prompt: 'Переведите: Я уже отправил письмо.',
+          prompt: 'Переведи: Я уже отправил письмо.',
           answer: 'I have already sent the email.',
           accept: [
             'I have already sent the email.',
@@ -923,7 +923,7 @@ EDU.getCurriculum = getCurriculum;
         },
         {
           type: 'translate',
-          prompt: 'Переведите: Если бы у меня была возможность, я бы переехал за границу.',
+          prompt: 'Переведи: Если бы у меня была возможность, я бы переехал за границу.',
           answer: 'If I had the opportunity, I would move abroad.',
           accept: [
             'If I had the opportunity, I would move abroad.',
@@ -986,7 +986,7 @@ EDU.getCurriculum = getCurriculum;
 
     C1: {
       title: 'Qualifying complex claims',
-      theory: 'На уровне C1 необходимо точно обозначать степень уверенности, ограничения и причинно-следственные связи. Используйте конструкции вроде insofar as, notwithstanding, arguably, to a certain extent.',
+      theory: 'На уровне C1 необходимо точно обозначать степень уверенности, ограничения и причинно-следственные связи. Используй конструкции вроде insofar as, notwithstanding, arguably, to a certain extent.',
       exercises: [
         {
           type: 'choice',
