@@ -24,4 +24,4 @@
 
 ## Security limitations
 
-No application can be guaranteed impossible to compromise. Telegram Mini App `initData` is a short-lived bearer credential; protect the user's device and avoid logging or sharing it. CORS is not authentication. Rate limits reduce abuse but do not replace provider-level billing limits, monitoring, backups, or account MFA.
+No application can be guaranteed impossible to compromise. Telegram Mini App `initData` is a short-lived bearer credential; protect the user's device and avoid logging or sharing it. CORS is not authentication. Rate limits reduce abuse but do not replace provider-level billing limits, monitoring, backups, or account MFA. Battle duels are asynchronous: users may need to refresh the battle screen to see an opponent's latest progress.
