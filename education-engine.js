@@ -2242,7 +2242,7 @@ EDU.getCurriculum = getCurriculum;
     container.innerHTML = `
       <section class="edu-learning">
         <div class="edu-lesson-card">
-          <h2>${passed ? 'Урок завершён!' : 'Попробуйте ещё раз'}</h2>
+          <h2>${passed ? 'Урок завершён!' : 'Попробуй ещё раз'}</h2>
           <p>Правильных ответов: ${result.correctCount} из ${result.total}</p>
           <p>Ошибок: ${result.mistakeCount}</p>
           <div class="edu-course-progress">
