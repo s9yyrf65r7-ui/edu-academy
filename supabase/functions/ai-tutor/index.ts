@@ -74,6 +74,22 @@ async function consumePersistentQuota(telegramId: string) {
   return (await response.json()) === true;
 }
 
+async function releasePersistentQuota(telegramId: string, reservedAt: string | null) {
+  if (!telegramId || !reservedAt) return;
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) return;
+  try {
+    await fetch(url + "/rest/v1/rpc/release_ai_tutor_quota", {
+      method: "POST",
+      headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_telegram_id: telegramId, p_reserved_at: reservedAt }),
+    });
+  } catch (error) {
+    console.error("AI quota reservation release failed", error);
+  }
+}
+
 function providerFailure(status: number, detail: string, stage: "audio" | "chat") {
   let code = "";
   try { code = String(JSON.parse(detail)?.error?.code || ""); } catch { /* non-JSON provider error */ }
@@ -103,6 +119,8 @@ function extractText(data:any) {
     .map((part:any)=>part.text).join("\n").trim();
 }
 Deno.serve(async(req:Request)=>{
+  let quotaTelegramId = "";
+  let quotaReservedAt: string | null = null;
   if(req.method==="OPTIONS")return new Response("ok",{headers:corsHeaders});
   if(req.method!=="POST")return reply({success:false,error:"POST required"},405);
   try{
@@ -131,13 +149,15 @@ Deno.serve(async(req:Request)=>{
     const user=await verifyTelegram(String(body?.initData||""),botToken);
     if(!user?.id)return reply({success:false,error:"Telegram session is invalid or expired"},401);
     const telegramId=String(user.id);
+    quotaTelegramId = telegramId;
     if(!allowed(telegramId))return reply({success:false,error:"Слишком много сообщений. Подожди минуту и попробуй снова."},429);
     let message=typeof body?.message==="string"?body.message.trim():"";
     if(!audioFile&&(!message||message.length>1600))return reply({success:false,error:"Сообщение должно содержать от 1 до 1600 символов."},400);
     const apiKey=Deno.env.get("OPENAI_API_KEY");
     if(!apiKey)return reply({success:false,error:"OPENAI_API_KEY is not configured"},503);
+    quotaReservedAt = new Date().toISOString();
     const quotaAllowed=await consumePersistentQuota(telegramId);
-    if(!quotaAllowed)return reply({success:false,error:"Достигнут лимит AI: не более 60 сообщений в день и 12 в минуту. Попробуй позже."},429);
+    if(!quotaAllowed){quotaReservedAt=null;return reply({success:false,error:"Достигнут лимит AI: не более 60 сообщений в день и 12 в минуту. Попробуй позже."},429);}
     if(audioFile){
       const audioForm=new FormData();
       audioForm.append("file",audioFile,audioFile.name||"voice-message.webm");
@@ -149,14 +169,15 @@ Deno.serve(async(req:Request)=>{
       });
       if(!audioResponse.ok){
         const detail=await audioResponse.text();
+        await releasePersistentQuota(telegramId,quotaReservedAt);quotaReservedAt=null;
         return providerFailure(audioResponse.status,detail,"audio");
       }
       const transcription=await audioResponse.json();
       message=String(transcription?.text||"").trim();
-      if(!message)return reply({success:false,error:"В записи не удалось разобрать речь. Попробуй говорить чуть медленнее и ближе к микрофону."},422);
+      if(!message){await releasePersistentQuota(telegramId,quotaReservedAt);quotaReservedAt=null;return reply({success:false,error:"В записи не удалось разобрать речь. Попробуй говорить чуть медленнее и ближе к микрофону."},422);}
       if(message.length>1600)message=message.slice(0,1600);
     }
-    const model="gpt-6.2-astra";
+    const model=Deno.env.get("OPENAI_MODEL")||"gpt-6.2-astra";
     const context=body?.context&&typeof body.context==="object"?body.context:{};
     const language=String(context.language||"en").slice(0,8);
     const level=String(context.level||"A1").slice(0,20);
@@ -191,13 +212,17 @@ Deno.serve(async(req:Request)=>{
     }finally{clearTimeout(timeout);}
     if(!response.ok){
       const detail=await response.text();
+      await releasePersistentQuota(telegramId,quotaReservedAt);quotaReservedAt=null;
       return providerFailure(response.status,detail,"chat");
     }
     const data=await response.json();
     const text=extractText(data);
-    if(!text)return reply({success:false,error:"Не удалось получить текстовый ответ. Попробуй переформулировать вопрос."},502);
+    if(!text){await releasePersistentQuota(telegramId,quotaReservedAt);quotaReservedAt=null;return reply({success:false,error:"Не удалось получить текстовый ответ. Попробуй переформулировать вопрос."},502);}
+    quotaReservedAt=null;
     return reply({success:true,reply:text,model,...(audioFile?{transcript:message}:{})});
   }catch(error){
+    await releasePersistentQuota(quotaTelegramId,quotaReservedAt);
+    quotaReservedAt=null;
     console.error("ai-tutor error",error);
     return reply({success:false,error:error instanceof DOMException&&error.name==="AbortError"?"Репетитор отвечает слишком долго. Попробуй ещё раз.":"Внутренняя ошибка репетитора."},500);
   }
