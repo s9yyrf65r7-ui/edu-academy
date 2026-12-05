@@ -721,8 +721,8 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 <p>Находи учеников EDU Academy, отправляй заявки и собирай свой круг для совместного обучения.</p>
 <div class="card">
  <strong>Найти ученика</strong>
- <div class="friends-search"><input id="friendSearchInput" maxlength="32" autocomplete="off" autocapitalize="none" placeholder="Telegram username"><button class="primary" id="friendSearchButton" onclick="searchFriends()">Найти</button></div>
- <div class="muted">Вводи username без @. Например: alex_edu. Пользователь появится в поиске после того, как откроет раздел «Друзья» в EDU Academy. У него должен быть Telegram username.</div>
+ <div class="friends-search"><input id="friendSearchInput" maxlength="32" autocomplete="off" autocapitalize="none" placeholder="Telegram username или ID · 000001"><button class="primary" id="friendSearchButton" onclick="searchFriends()">Найти</button></div>
+ <div class="muted">Введи Telegram username без @ или публичный ID из профиля. Пользователь должен хотя бы один раз открыть EDU Academy.</div>
  <div id="friendSearchStatus" class="friend-status" role="status"></div>
  <div id="friendSearchResults"></div>
 </div>
@@ -1557,7 +1557,7 @@ async function loadFriends(){
 async function searchFriends(){
  const input=document.getElementById('friendSearchInput'),results=document.getElementById('friendSearchResults'),status=document.getElementById('friendSearchStatus'),button=document.getElementById('friendSearchButton');
  const username=(input?.value||'').trim().replace(/^@/,'');
- if(username.length<5){status.textContent='Введи полный Telegram username (не менее 5 символов).';return;}
+ if(username.length<5){status.textContent='Введи username или публичный ID из профиля.';return;}
  button.disabled=true;status.textContent='Ищем учеников…';results.innerHTML='';
  try{
   const data=await friendsApi('search',{username});
