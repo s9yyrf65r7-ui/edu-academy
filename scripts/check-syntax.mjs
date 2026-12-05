@@ -83,7 +83,7 @@ for (const expected of expectedCourses) {
       if (!exercise.prompt || !exercise.answer || !exercise.explanation || !exercise.hint || !exercise.hint2) {
         throw new Error(`${location}: incomplete learning content`);
       }
-      const promptKey = String(exercise.prompt).toLowerCase().replace(/\s+/g, ' ').trim();
+      const promptKey = String(exercise.prompt).toLowerCase().replace(/\s+/g, ' ').trim() + (exercise.type === 'listening' ? '::' + String(exercise.audioText || '').toLowerCase().trim() : '');
       if (normalizedPrompts.has(promptKey)) throw new Error(`${location}: duplicate exercise prompt in one unit`);
       normalizedPrompts.add(promptKey);
       exerciseTypes.add(exercise.type);
