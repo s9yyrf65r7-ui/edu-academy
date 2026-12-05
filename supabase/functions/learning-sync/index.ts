@@ -126,7 +126,7 @@ async function getAppState(telegramId: string) {
   const id = encodeURIComponent(telegramId);
   const [rows, profiles] = await Promise.all([
     db(`user_app_state?telegram_id=eq.${id}&select=state,updated_at&limit=1`),
-    db(`learning_profiles?telegram_id=eq.${id}&select=public_id,display_name&limit=1`),
+    db(`learning_profiles?telegram_id=eq.${id}&select=public_id,display_name,role,xp,store_xp_balance&limit=1`),
   ]);
   return { success: true, state: rows?.[0]?.state || {}, updated_at: rows?.[0]?.updated_at || null, profile: profiles?.[0] || null };
 }
@@ -192,6 +192,14 @@ Deno.serve(async (req) => {
     const telegramId = String(user.id);
     const timezone = validateTimezone(body?.timezone);
     await ensureProfile(user, timezone);
+
+    if (body.action === "claim_creator") {
+      const result = await db("rpc/claim_edu_creator", {
+        method: "POST",
+        body: JSON.stringify({ p_telegram_id: telegramId }),
+      });
+      return reply(result);
+    }
 
     if (body.action === "state") return reply(await getState(telegramId));
     if (body.action === "app_state_get") return reply(await getAppState(telegramId));
