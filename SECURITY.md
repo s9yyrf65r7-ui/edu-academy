@@ -2,7 +2,7 @@
 
 ## Current server-side controls
 
-- All 19 tables in the `public` schema have Row Level Security enabled.
+- All 21 tables in the `public` schema have Row Level Security enabled.
 - Personal profiles, learning progress, Premium subscriptions, payment records, trial claims, friend graph, and rate-limit counters are server-only. Client roles have no table privileges; sensitive legacy tables also have explicit deny-all RLS policies.
 - The public course catalog (`subjects`, `courses`, `lessons`) is read-only for `anon` and `authenticated`.
 - Edge Functions that set `verify_jwt = false` perform their own authentication: Telegram Mini App HMAC validation, or Telegram webhook secret validation for payment updates. Do not remove these checks.
