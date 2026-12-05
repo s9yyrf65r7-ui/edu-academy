@@ -4629,11 +4629,43 @@ EDU.getCurriculum = getCurriculum;
     const overview = EDU.learningProgress?.getFullCourseOverview(level);
     const unlocked = new Set((overview?.units || []).filter(unit => unit.unlocked).map(unit => unit.unitIndex));
     const pool = [];
+    const seenAudio = new Set();
     unlocked.forEach(unitIndex => {
       const lesson = EDU.authoredCurriculum.getLesson(language, courseLevel, unitIndex);
+      // Authored listening exercises are the source of truth: never rebuild their
+      // spoken prompt from a separately parsed vocabulary list.
+      const authoredListening = (lesson?.exercises || []).filter(exercise =>
+        exercise.type === 'listening'
+        && typeof exercise.audioText === 'string'
+        && exercise.audioText.trim()
+        && typeof exercise.answer === 'string'
+        && exercise.answer.trim()
+        && Array.isArray(exercise.options)
+        && exercise.options.includes(exercise.answer)
+      );
+      if (authoredListening.length) {
+        authoredListening.forEach(exercise => {
+          const audioText = exercise.audioText.trim();
+          const key = audioText.toLocaleLowerCase();
+          if (seenAudio.has(key)) return;
+          seenAudio.add(key);
+          pool.push({
+            audioText,
+            translation: exercise.answer.trim(),
+            unitIndex
+          });
+        });
+        return;
+      }
+      // Fallback only for older lessons without authored listening exercises.
       (lesson?.vocab || []).forEach(value => {
         const pair = parseVocab(value);
-        if (pair && !pool.some(item => item.english.toLowerCase() === pair.english.toLowerCase())) pool.push({...pair, unitIndex});
+        if (!pair) return;
+        const audioText = pair.english.trim();
+        const key = audioText.toLocaleLowerCase();
+        if (seenAudio.has(key)) return;
+        seenAudio.add(key);
+        pool.push({audioText, translation: pair.russian.trim(), unitIndex});
       });
     });
     if (pool.length < 2) {
@@ -4642,8 +4674,11 @@ EDU.getCurriculum = getCurriculum;
     }
     const shuffle = values => values.slice().sort(() => Math.random() - .5);
     const questions = shuffle(pool).slice(0, Math.min(10, pool.length)).map(item => {
-      const distractors = shuffle(pool.filter(other => other.english !== item.english)).slice(0, 3).map(other => other.russian);
-      return {...item, options: shuffle([item.russian, ...distractors])};
+      const distractors = shuffle(pool.filter(other =>
+        other.audioText.toLocaleLowerCase() !== item.audioText.toLocaleLowerCase()
+        && other.translation !== item.translation
+      )).slice(0, 3).map(other => other.translation);
+      return {...item, options: shuffle([item.translation, ...distractors])};
     });
     let index = 0, correct = 0, selected = null, answered = false;
     const speak = word => {
@@ -4662,7 +4697,7 @@ EDU.getCurriculum = getCurriculum;
       container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-listen-back>← К маршруту</button><div class="edu-review-top"><span>АУДИРОВАНИЕ · ' + escape(courseLevel) + '</span><b>' + (index + 1) + ' / ' + questions.length + '</b></div><div class="edu-review-meter"><i style="width:' + (index / questions.length * 100) + '%"></i></div><article class="edu-review-card"><div class="edu-listen-orb">♫</div><h2>Что ты услышал?</h2><p>Нажми на кнопку и выбери перевод.</p><button class="edu-review-reveal" type="button" data-play-audio>▶ Прослушать слово</button><small class="edu-listen-repeat">Можно прослушать несколько раз</small></article><div class="edu-listen-options">' + q.options.map((option,i) => '<button type="button" data-listen-choice="' + i + '">' + escape(option) + '</button>').join('') + '</div><div data-listen-feedback></div><button class="edu-review-reveal edu-listen-check" type="button" data-listen-check disabled>Проверить</button></section>';
       container.querySelector('[data-listen-back]')?.addEventListener('click', () => { window.speechSynthesis?.cancel?.(); EDU.courseUI.renderOverview(container, level); });
       container.querySelector('[data-play-audio]')?.addEventListener('click', () => {
-        if (!speak(q.english)) container.querySelector('[data-listen-feedback]').textContent = 'На этом устройстве озвучивание не поддерживается.';
+        if (!speak(q.audioText)) container.querySelector('[data-listen-feedback]').textContent = 'На этом устройстве озвучивание не поддерживается.';
       });
       container.querySelectorAll('[data-listen-choice]').forEach(button => button.addEventListener('click', () => {
         if (answered) return;
@@ -4673,7 +4708,7 @@ EDU.getCurriculum = getCurriculum;
       container.querySelector('[data-listen-check]')?.addEventListener('click', () => {
         if (answered || selected === null) return;
         answered = true;
-        const isCorrect = selected === q.russian;
+        const isCorrect = selected === q.translation;
         if (isCorrect) correct++;
         container.querySelector('[data-listen-feedback]').innerHTML = '<div class="edu-feedback ' + (isCorrect ? 'correct' : 'incorrect') + '"><strong>' + (isCorrect ? 'Верно!' : 'Почти!') + '</strong><p>' + escape(q.english) + ' — ' + escape(q.russian) + '</p></div>';
         const button = container.querySelector('[data-listen-check]');
