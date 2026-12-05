@@ -295,6 +295,17 @@ if (!html.includes('const requiredRate=0.7') || !html.includes('openAnswerCount!
   throw new Error('Placement test must use a 70% per-band threshold and the expanded question bank');
 }
 
+const streakCalendarStart = html.indexOf('function renderHomeActivityCalendar()');
+const streakCalendarEnd = html.indexOf('function renderStats()', streakCalendarStart);
+if (streakCalendarStart < 0 || streakCalendarEnd <= streakCalendarStart) {
+  throw new Error('Home activity calendar renderer is missing');
+}
+const streakCalendarSource = html.slice(streakCalendarStart, streakCalendarEnd);
+if (!streakCalendarSource.includes('getActivityCalendar?.(28)') || !streakCalendarSource.includes('homeActivityNote')
+  || !streakCalendarSource.includes('home-calendar-day') || !html.includes('animation:eduFlamePulse')) {
+  throw new Error('Streak UI must render the server-synced 28-day calendar and animate the flame');
+}
+
 const battleWatcher = html.slice(html.indexOf('async function checkIncomingBattleInvites()'), html.indexOf('async function respondBattle(', html.indexOf('async function checkIncomingBattleInvites()')));
 if (!battleWatcher.includes('battleInviteCheckBusy') || !battleWatcher.includes('finally{battleInviteCheckBusy=false;}') || !battleWatcher.includes('setInterval(checkIncomingBattleInvites,20000)')) {
   throw new Error('Battle invite watcher must avoid overlapping calls and poll no faster than every 20 seconds');
