@@ -3059,7 +3059,6 @@ async function saveEduReminderHour(){
  const hour=Number(select?.value||19);
  if(!Number.isInteger(hour)||hour<7||hour>23)return;
  eduReminderHour=hour;
- if(!eduReminderEnabled){renderEduReminderSettings();return;}
  try{
   eduReminderBusy=true;renderEduReminderSettings();
   const data=await eduLearningSync('reminder_settings',{hour});
