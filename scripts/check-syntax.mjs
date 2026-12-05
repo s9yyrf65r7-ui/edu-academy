@@ -262,8 +262,8 @@ for (const language of ['en', 'de', 'es', 'fr', 'zh']) {
     throw new Error(`Placement test for ${language} does not cover all six difficulty bands`);
   }
 }
-if (!html.includes('data-action="start-placement"') || !html.includes("closest('[data-action=\"start-placement\"]')") || !html.includes('window.startPlacement=startPlacement')) {
-  throw new Error('Placement test start button is missing its delegated click handler');
+if (!html.includes('id="startPlacementButton"') || !html.includes('placementButton.onclick=()=>startPlacement()') || !html.includes('window.startPlacement=startPlacement')) {
+  throw new Error('Placement test start button is missing its direct click handler');
 }
 if (!html.includes("accept:['habría dicho','hubiera dicho']")) {
   throw new Error('Spanish C1 placement accepts an incomplete conditional answer');
