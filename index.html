@@ -1066,7 +1066,7 @@ const premiumPlans={week_v2:{title:'EDU Premium — 7 дней',price:99},month_
 async function premiumErrorText(error,fallback){
  let detail='';
  try{if(error?.context?.json){const payload=await error.context.json();detail=payload?.error||'';}}catch(_){}
- if(detail)return String(detail);
+ if(detail&&/[А-Яа-яЁё]/.test(String(detail)))return String(detail);
  const raw=String(error?.message||'');
  return /[А-Яа-яЁё]/.test(raw)?raw:fallback;
 }
