@@ -219,7 +219,7 @@ Deno.serve(async (req: Request) => {
     if (!user?.id) return reply({ success: false, error: "Открой EDU Academy через Telegram и повтори." }, 401);
     const userId = String(user.id);
     const action = String(body.action || "");
-    const battleActions = ["battle_create", "battle_accept", "battle_decline", "battle_state", "battle_answer", "battle_list"];
+    const battleActions = ["battle_create", "battle_accept", "battle_decline", "battle_cancel", "battle_state", "battle_answer", "battle_list"];
     if (!["list", "search", "send", "respond", "remove", "profile", "leaderboard", ...battleActions].includes(action)) return reply({ success: false, error: "Unknown action" }, 400);
     if (!await consumeFriendsQuota(userId, action)) return reply({ success: false, error: "Слишком много действий. Попробуй немного позже." }, 429);
     await ensureProfile(user);
@@ -358,6 +358,18 @@ Deno.serve(async (req: Request) => {
       if (!changed?.length) return reply({ success: false, error: "Вызов уже обработан или истёк." }, 409);
       const battle = changed[0];
       return reply({ success: true, battle: battleView(battle, [], userId), message: status === "active" ? "Батл начался!" : "Вызов отклонён." });
+    }
+
+    if (body.action === "battle_cancel") {
+      const battleId = String(body.battleId || "");
+      if (!/^[0-9a-f-]{36}$/i.test(battleId)) return reply({ success: false, error: "Некорректный батл." }, 400);
+      // Only the player who sent the invitation may cancel it, and only before it is accepted.
+      const changed = await db("learning_battles?id=eq." + battleId + "&challenger_id=eq." + userId + "&status=eq.pending&expires_at=gt." + encodeURIComponent(new Date().toISOString()), {
+        method: "PATCH", headers: { Prefer: "return=representation" },
+        body: JSON.stringify({ status: "cancelled", updated_at: new Date().toISOString() }),
+      });
+      if (!changed?.length) return reply({ success: false, error: "Отменить можно только свой вызов, который ещё не принят." }, 409);
+      return reply({ success: true, message: "Вызов отменён." });
     }
 
     if (body.action === "battle_list") {
