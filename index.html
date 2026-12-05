@@ -941,11 +941,58 @@ const placementQuestionBank={
 
  ]
 };
+
+const placementOpenQuestions={
+ en:[
+ {l:0,q:'Translate into English: «Я живу в Москве».',accept:['I live in Moscow.','I am living in Moscow.']},
+ {l:1,q:'Complete the sentence: «Yesterday I ___ (go) to work».',accept:['went']},
+ {l:2,q:'Complete: «If I had more free time, I ___ (travel) more».',accept:['would travel']},
+ {l:3,q:'Rewrite using the passive: «They built this bridge in 1990».',accept:['This bridge was built in 1990.','This bridge was built in 1990']},
+ {l:4,q:'Complete: «I wish I ___ (know) about this earlier».',accept:['had known']}
+ ],
+ de:[
+ {l:0,q:'Переведи на немецкий: «Я живу в Берлине».',accept:['Ich wohne in Berlin.','Ich lebe in Berlin.']},
+ {l:1,q:'Вставь Partizip II: «Ich habe gestern Fußball ___». (spielen)',accept:['gespielt']},
+ {l:2,q:'Закончи: «Wenn ich Zeit hätte, ___ ich mehr reisen».',accept:['würde']},
+ {l:3,q:'Поставь глагол в Konjunktiv II: «Wenn ich reich ___, würde ich reisen». (sein)',accept:['wäre']},
+ {l:4,q:'Закончи устойчивую конструкцию: «Je mehr man übt, ___ besser wird man».',accept:['desto']}
+ ],
+ es:[
+ {l:0,q:'Переведи на испанский: «Я живу в Мадриде».',accept:['Vivo en Madrid.','Yo vivo en Madrid.']},
+ {l:1,q:'Поставь глагол в прошедшее время: «Ayer yo ___ al cine». (ir)',accept:['fui']},
+ {l:2,q:'Закончи: «Si tuviera dinero, ___ una casa». (comprar)',accept:['compraría']},
+ {l:3,q:'Поставь глагол в subjuntivo: «Espero que tú ___ pronto». (venir)',accept:['vengas']},
+ {l:4,q:'Закончи условное предложение: «Si lo hubiera sabido, te lo ___ dicho».',accept:['habría','hubiera']}
+ ],
+ fr:[
+ {l:0,q:'Переведи на французский: «Я живу в Париже».',accept:['J’habite à Paris.','J habite a Paris.','Je vis à Paris.']},
+ {l:1,q:'Вставь participe passé: «Hier, j’ai ___ un film». (voir)',accept:['vu']},
+ {l:2,q:'Закончи: «Si j’avais le temps, je ___ davantage». (voyager)',accept:['voyagerais']},
+ {l:3,q:'Поставь глагол в subjonctif: «Il faut que tu ___». (être)',accept:['sois']},
+ {l:4,q:'Закончи: «Bien qu’il ___ fatigué, il continue». (être)',accept:['soit']}
+ ],
+ zh:[
+ {l:0,q:'Переведи на китайский: «Я студент».',accept:['我是学生','我是學生']},
+ {l:1,q:'Вставь подходящую частицу: «我昨天去___商店» (действие завершено).',accept:['了']},
+ {l:2,q:'Переведи на китайский: «Если завтра будет дождь, я останусь дома».',accept:['如果明天下雨，我会在家','如果明天下雨我会在家']},
+ {l:3,q:'Закончи конструкцию: «虽然很累，___他还是继续工作» (однако).',accept:['但是','可是']},
+ {l:4,q:'Переведи на китайский: «Как бы ни было трудно, я не сдамся».',accept:['无论多么困难，我都不会放弃','无论多困难，我都不会放弃']}
+ ]
+};
+function getShortPlacementQuestions(){
+ const source=placementQuestionBank[currentLanguage]||placementQuestionBank.en;
+ const open=placementOpenQuestions[currentLanguage]||placementOpenQuestions.en;
+ const mcqLevels=[0,1,2,4,5];
+ const chosenMcq=mcqLevels.map(level=>source.find(q=>q.l===level&&!q.t)).filter(Boolean);
+ const chosenOpen=[...open];
+ return [...chosenOpen,...chosenMcq].map(q=>({...q}));
+}
+
 let placementQuestions=[];
 function shufflePlacement(items){const out=[...items];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
 function normalizePlacementAnswer(value){return String(value??'').toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").replace(/[.,!?;:()[\]"]/g,'').replace(/\s+/g,' ').replace(/[,/]/g,' ').trim();}
 function startPlacement(){
- const lang=getLanguage(currentLanguage),source=placementQuestionBank[currentLanguage]||placementQuestionBank.en;
+ const lang=getLanguage(currentLanguage),source=getShortPlacementQuestions();
  placementQuestions=shufflePlacement(source).map((q,i)=>({...q,id:i}));placementAnswers=new Array(placementQuestions.length).fill(null);
  document.getElementById('placementTitle').textContent='Тест уровня: '+lang.name;document.getElementById('placementResult').innerHTML='';document.getElementById('placementFinish').style.display='block';
  document.getElementById('placementQuestions').innerHTML=placementQuestions.map((q,i)=>'<div class="test-question"><strong>'+(i+1)+'. '+escapeHTML(q.q)+'</strong>'+(q.t?'<input id="placement-input-'+i+'" class="placement-answer-input" type="text" autocomplete="off" placeholder="Введи ответ" oninput="placementAnswers['+i+']=this.value">':'<div class="placement-options">'+q.o.map((v,j)=>'<button class="test-option" id="answer-'+i+'-'+j+'" onclick="selectPlacementAnswer('+i+','+j+')">'+String.fromCharCode(65+j)+'. '+escapeHTML(v)+'</button>').join('')+'</div>')+'</div>').join('')+'<p class="muted">Всего '+placementQuestions.length+' заданий. Порядок вопросов меняется при каждом запуске.</p>';
@@ -954,7 +1001,7 @@ function startPlacement(){
 function selectPlacementAnswer(question,value){placementAnswers[question]=value;for(let i=0;i<placementQuestions[question].o.length;i++)document.getElementById('answer-'+question+'-'+i)?.classList.toggle('selected',i===value);}
 function isPlacementCorrect(q,response){return q.t?(q.accept||[]).some(a=>normalizePlacementAnswer(a)===normalizePlacementAnswer(response)):Number(response)===Number(q.a);}
 function finishPlacement(){
- if(placementAnswers.some(a=>a===null||String(a).trim()==='')){alert('Ответь на все вопросы теста.');return;}
+ if(placementAnswers.some(a=>a===null||String(a).trim()==='')){alert('Ответь на все 10 вопросов теста.');return;}
  const lang=getLanguage(currentLanguage),stats=Array.from({length:6},(_,level)=>{const items=placementQuestions.filter(q=>q.l===level);const correct=items.filter(q=>isPlacementCorrect(q,placementAnswers[q.id])).length;return {total:items.length,correct,rate:items.length?correct/items.length:0};});
  let index=0;for(let level=0;level<6;level++){if(stats[level].total&&stats[level].rate>=0.7)index=level;else break;}
  const total=placementQuestions.length,correct=placementQuestions.filter(q=>isPlacementCorrect(q,placementAnswers[q.id])).length,level=lang.levels[index];
