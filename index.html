@@ -3141,7 +3141,7 @@ function battleStatusLabel(status){return ({pending:'Ожидает ответа
 async function loadBattles(){
  const container=document.getElementById('battleList');if(!container)return;
  container.innerHTML='<div class="friend-empty">Загружаем батлы…</div>';
- try{const data=await friendsApi('battle_list');if(!data.battles.length){container.innerHTML='<div class="friend-empty">Пока нет батлов. Отправь первый вызов другу.</div>';return;}
+ try{const data=await friendsApi('battle_list');try{localStorage.setItem('edu_battles_completed',String(data.battles.filter(b=>b.status==='completed').length));}catch(_){}refreshAchievements();if(!data.battles.length){container.innerHTML='<div class="friend-empty">Пока нет батлов. Отправь первый вызов другу.</div>';return;}
  container.innerHTML=data.battles.map(b=>{const incoming=b.status==='pending'&&b.opponent_id===String(tg?.initDataUnsafe?.user?.id||'');const opponent=escapeHTML(b.opponent?.display_name||b.opponent?.username||'Друг');const language=escapeHTML(battleLanguages[b.language]?.name||b.language);const level=escapeHTML(b.level);let actions='';
  if(incoming)actions='<button class="primary" onclick="respondBattle(\''+b.id+'\',\'battle_accept\')">Принять</button><button class="secondary" onclick="respondBattle(\''+b.id+'\',\'battle_decline\')">Отклонить</button>';
  else if(b.status==='active')actions='<button class="primary" onclick="openBattle(\''+b.id+'\')">Продолжить</button>';
@@ -3275,6 +3275,7 @@ async function loadFriends(){
   const data=await friendsApi('list');
   document.getElementById('friendIncomingCount').textContent=data.incoming.length;
   document.getElementById('friendCount').textContent=data.friends.length;
+  try{localStorage.setItem('edu_friends_count',String(data.friends.length));}catch(_){}refreshAchievements();
   incoming.innerHTML=data.incoming.length?data.incoming.map(item=>friendUserLine(item.user,'<button class="primary" onclick="respondFriendRequest(\''+item.id+'\',\'accept\')">Принять</button><button class="secondary" onclick="respondFriendRequest(\''+item.id+'\',\'decline\')">Отклонить</button>')).join(''):'<div class="friend-empty">Пока нет входящих заявок.</div>';
   list.innerHTML=data.friends.length?data.friends.map(item=>friendUserLine(item.user,'<button class="secondary" onclick="removeFriend('+Number(item.user.telegram_id)+')">Удалить</button>')).join(''):'<div class="friend-empty">Здесь появятся люди, с которыми ты подружишься в EDU.</div>';
   outgoing.innerHTML=data.outgoing.length?data.outgoing.map(item=>friendUserLine(item.user,'<span class="tag">Ожидает ответа</span>')).join(''):'<div class="friend-empty">Нет отправленных заявок.</div>';
