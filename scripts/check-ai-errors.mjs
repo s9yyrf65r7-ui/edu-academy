@@ -4,7 +4,7 @@ const source=fs.readFileSync('supabase/functions/ai-tutor/index.ts','utf8');
 const start=source.indexOf('function providerFailure(');
 const end=source.indexOf('function cleanHistory(',start);
 assert.ok(start>=0&&end>start,'AI provider error mapper missing');
-const body=source.slice(start,end);
+const body=source.slice(start,end).replace('status: number, detail: string, stage: "audio" | "chat"','status, detail, stage');
 const mapper=new Function('reply',body+'; return providerFailure;')((payload,status)=>({payload,status}));
 const quota=mapper(402,JSON.stringify({error:{code:'insufficient_quota'}}),'chat');
 assert.equal(quota.status,402);
