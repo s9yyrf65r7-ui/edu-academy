@@ -134,6 +134,11 @@ for (const expected of expectedCourses) {
   });
 }
 
+const multilingualSource = fs.readFileSync('multilingual-curriculum.js', 'utf8');
+if (multilingualSource.includes('replace(/\\\\\\\\s+/g')) {
+  throw new Error('Listening vocabulary normalization uses an escaped literal instead of whitespace matching');
+}
+
 const indexHtml = fs.readFileSync('index.html', 'utf8');
 if (/ОГЭ|ЕГЭ|openExam|renderExamCourses|loadCourses/.test(indexHtml)) {
   throw new Error('Legacy exam preparation UI or loader remains in index.html');
