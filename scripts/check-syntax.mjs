@@ -250,7 +250,7 @@ for (const language of ['en', 'de', 'es', 'fr', 'zh']) {
   const additionalOpen = (placementOpenBank[language] || []).map(question => ({ ...question, t: 1 }));
   const open = [...embeddedOpen, ...additionalOpen];
   const selected = [...open, ...mcq];
-  const expectedOpen = 5;
+  const expectedOpen = language === 'en' ? 18 : 5;
   if (open.length !== expectedOpen || mcq.length !== 30 || selected.length !== expectedOpen + 30) {
     throw new Error(`Placement test for ${language} must contain 30 multiple-choice and ${expectedOpen} open-answer questions`);
   }
