@@ -927,7 +927,14 @@ async function friendsApi(action,extra={}){
  if(!tg?.initData)throw new Error('Открой EDU Academy через Telegram.');
  if(!supabaseClient)throw new Error('Нет соединения с сервером.');
  const {data,error}=await supabaseClient.functions.invoke('friends',{body:{action,initData:tg.initData,...extra}});
- if(error)throw new Error(error.message||'Ошибка соединения с сервером друзей.');
+ if(error){
+  let detail='';
+  try{if(error.context?.json){const payload=await error.context.json();detail=payload?.error||'';}}catch(_){}
+  if(detail)throw new Error(detail);
+  const status=Number(error.context?.status||error.status||0);
+  if(status===429)throw new Error('Слишком много действий. Подожди немного и попробуй снова.');
+  throw new Error('Не удалось связаться с сервером друзей. Проверь интернет и попробуй ещё раз.');
+ }
  if(!data?.success)throw new Error(data?.error||'Не удалось выполнить действие.');
  return data;
 }
@@ -1261,7 +1268,7 @@ async function eduAiSubmit({message='',audioBlob=null}={}){
   if(error){
    let detail='';
    try{if(error.context?.json){const payload=await error.context.json();detail=payload?.error||'';}}catch(_){}
-   throw new Error(detail||error.message||'Не удалось связаться с репетитором.');
+   throw new Error(detail||'Не удалось связаться с ИИ-репетитором. Проверь интернет и попробуй ещё раз.');
   }
   if(!data?.success)throw new Error(data?.error||'Репетитор временно недоступен.');
   if(audioBlob){
