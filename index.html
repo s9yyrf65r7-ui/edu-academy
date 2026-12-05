@@ -312,6 +312,46 @@ button:active{filter:brightness(1.12)}
 
 
 
+/* EDU AI conversational interface */
+#ai{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+#ai>.back{margin-bottom:8px}
+.ai-shell{width:100%;max-width:780px;margin:0 auto;min-height:calc(100dvh - 190px);display:flex;flex-direction:column;gap:14px}
+.ai-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px 13px;border-bottom:1px solid #ffffff12}
+.ai-topbrand{display:flex;align-items:center;gap:10px;min-width:0}
+.ai-topbrand .ai-orb{width:38px;height:38px;border-radius:50%;font-size:21px;box-shadow:none}
+.ai-topbrand strong{display:block;font-size:15px}.ai-topbrand span{display:block;color:#a8ad9f;font-size:10px;margin-top:2px}
+.ai-topbar .ai-context{margin:0;justify-content:flex-end;gap:5px}
+.ai-topbar .ai-context span{font-size:10px;padding:5px 8px;background:#ffffff0b;border-color:#ffffff14}
+.ai-welcome{text-align:center;padding:25px 10px 4px}
+.ai-welcome-mark{width:42px;height:42px;margin:0 auto 10px;display:grid;place-items:center;border:1px solid #bca77a55;border-radius:15px;background:#bca77a1a;color:#d9c49b;font-size:25px}
+.ai-welcome h1{font-size:clamp(23px,6vw,30px);letter-spacing:-.7px;margin:0 0 7px}
+.ai-welcome p{font-size:12px;color:#b0b3a8;margin:0}
+.ai-chat{flex:1;min-height:180px;max-height:none;overflow-y:auto;display:flex;flex-direction:column;gap:20px;padding:10px 2px 16px;border:0;border-radius:0;background:transparent;scroll-behavior:smooth}
+.ai-msg{max-width:min(88%,620px);padding:12px 15px;border-radius:19px;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-msg.assistant{align-self:flex-start;background:transparent;border:0;border-radius:0;padding:2px 3px;color:#eeeede;max-width:100%}
+.ai-msg.user{align-self:flex-end;background:#30352b;border:1px solid #444b3d;border-radius:19px 19px 5px 19px;color:#f5f4e9}
+.ai-msg.error{background:#482b35;border:1px solid #a85c76;border-radius:14px;padding:11px 13px}
+.ai-msg-meta{font-size:10px;font-weight:700;letter-spacing:.15px;color:#d1b58b;margin-bottom:7px}
+.ai-typing{color:#b0b3a8;font-size:12px;padding:7px 3px}
+.ai-speak{display:inline-flex;align-items:center;border:1px solid #ffffff1b;border-radius:99px;background:#ffffff09;color:#c7cdbf;padding:6px 10px;font-size:10px;margin-top:10px}
+.ai-prompts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 0 2px}
+.ai-prompt{white-space:normal;text-align:left;min-height:48px;border:1px solid #ffffff17;border-radius:14px;background:#ffffff08;color:#e3e3d6;padding:10px 12px;font-size:11px;line-height:1.35}
+.ai-compose-wrap{position:sticky;bottom:calc(67px + env(safe-area-inset-bottom));z-index:5;padding:9px 0 4px;background:linear-gradient(180deg,transparent,#171916 16%)}
+.ai-voice-status{font-size:10px;color:#aeb3a4;min-height:14px;margin:0 4px 7px}
+.ai-compose{display:flex;align-items:flex-end;gap:7px;padding:7px;border:1px solid #ffffff25;border-radius:25px;background:#292e27;box-shadow:0 8px 26px #05091455}
+.ai-compose:focus-within{border-color:#c4ae7b88;box-shadow:0 0 0 3px #c4ae7b1a,0 8px 26px #05091455}
+.ai-compose textarea{flex:1;min-width:0;min-height:42px;max-height:130px;resize:none;outline:0;background:transparent;color:#f4f4e9;padding:11px 10px;font:inherit;font-size:14px;line-height:1.4}
+.ai-compose textarea::placeholder{color:#a1a695}
+.ai-send,.ai-mic{width:42px;height:42px;flex-shrink:0;border:0;border-radius:50%;box-shadow:none;display:grid;place-items:center}
+.ai-send{background:#d1b58b;color:#24251e;font-size:23px;font-weight:800}
+.ai-mic{background:#41483b;color:#f0f0e5;font-size:17px}
+.ai-mic.listening{background:#a84f75;animation:aiMicPulse 1.2s infinite}
+.ai-compose-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 0;color:#969b8d;font-size:10px}
+.ai-voice-toggle{font-size:10px;color:#b0b3a8}.ai-voice-toggle input{accent-color:#c4ae7b}
+.ai-footnote{display:none}
+@media(min-width:700px){.ai-shell{min-height:calc(100vh - 230px)}.ai-chat{padding-left:34px;padding-right:34px}.ai-compose-wrap{bottom:12px}.ai-welcome{padding-top:45px}}
+@media(max-width:390px){.ai-topbar .ai-context{gap:4px}.ai-topbar .ai-context span{font-size:9px;padding:4px 6px}.ai-msg{font-size:13px}.ai-prompts{gap:6px}}
+
 /* Friends */
 .friends-search{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin:12px 0}
 .friends-search input{min-width:0}
@@ -417,32 +457,19 @@ button:active{filter:brightness(1.12)}
 <section id="ai" class="page">
 <button class="back" onclick="showPage('home')">← Главная</button>
 <div class="ai-shell">
- <div class="ai-hero">
-  <div class="ai-hero-top"><div class="ai-orb">✧</div><div><div class="eyebrow">PERSONAL AI TUTOR</div><strong>EDU AI · твой репетитор</strong></div></div>
-  <h1>Разберёмся вместе.</h1>
-  <p>Спрашивай о грамматике, словах и произношении. Я объясню тему простыми словами и помогу закрепить её на практике.</p>
-  <div class="ai-context"><span id="aiLanguageTag">Английский</span><span id="aiLevelTag">Начальный уровень</span><span>Объяснения на русском</span></div>
+ <div class="ai-topbar"><div class="ai-topbrand"><div class="ai-orb">✧</div><div><strong>EDU AI</strong><span>Твой личный помощник</span></div></div><div class="ai-context"><span id="aiLanguageTag">Английский</span><span id="aiLevelTag">Начальный уровень</span></div></div>
+ <div class="ai-welcome"><div class="ai-welcome-mark">✳</div><h1>Чем займёмся?</h1><p>Спроси что угодно или продолжи учиться вместе со мной.</p></div>
+ <div id="aiChat" class="ai-chat" role="log" aria-live="polite"><div class="ai-msg assistant"><div class="ai-msg-meta">EDU AI</div>Привет! Я на связи. Можем просто поговорить, разобрать сложную тему или потренировать язык. С чего начнём?</div></div>
+ <div class="ai-prompts" aria-label="Идеи для разговора">
+  <button class="ai-prompt" type="button" data-ai-prompt="Объясни простыми словами тему, которую я сейчас изучаю.">Объяснить тему</button>
+  <button class="ai-prompt" type="button" data-ai-prompt="Давай поговорим на изучаемом языке. Начни простой диалог и поддерживай разговор.">Поговорить</button>
+  <button class="ai-prompt" type="button" data-ai-prompt="Помоги мне запомнить новые слова с примерами из жизни.">Выучить слова</button>
+  <button class="ai-prompt" type="button" data-ai-prompt="Проверь мои знания небольшим заданием и объясни ошибки.">Проверить знания</button>
  </div>
- <div class="ai-prompts" aria-label="Быстрые вопросы">
-  <button class="ai-prompt" type="button" data-ai-prompt="Объясни разницу между am, is и are на простых примерах.">am / is / are</button>
-  <button class="ai-prompt" type="button" data-ai-prompt="Проведи со мной короткий диалог на английском уровня A1. Исправляй мои ошибки.">Практика диалога</button>
-  <button class="ai-prompt" type="button" data-ai-prompt="Дай мне 5 новых слов по теме и проверь, запомнил ли я их.">Новые слова</button>
-  <button class="ai-prompt" type="button" data-ai-prompt="Составь короткое упражнение по моей текущей теме и проверь мои ответы.">Мини-упражнение</button>
+ <div class="ai-compose-wrap"><p class="ai-voice-status" id="aiVoiceStatus" aria-live="polite">Можно написать сообщение или записать голосовое.</p>
+  <form id="aiForm" class="ai-compose"><textarea id="aiInput" rows="1" maxlength="1600" placeholder="Спроси EDU AI…" aria-label="Сообщение репетитору"></textarea><button class="ai-mic" id="aiMic" type="button" aria-label="Начать голосовой ввод" title="Голосовой ввод">🎙</button><button class="ai-send" id="aiSend" type="submit" aria-label="Отправить">↑</button></form>
+  <div class="ai-compose-bottom"><label class="ai-voice-toggle"><input id="aiSpeakEnabled" type="checkbox" checked> Озвучивать ответы</label><span>AI может ошибаться</span></div>
  </div>
- <div id="aiChat" class="ai-chat" role="log" aria-live="polite">
-  <div class="ai-msg assistant"><div class="ai-msg-meta">EDU AI · репетитор</div>Привет! Я твой AI-репетитор. Можем разобрать тему из курса, потренировать разговор или начать с любого вопроса. С чего начнём?</div>
- </div>
- <div class="ai-voice-tools">
-  <label class="ai-voice-toggle"><input id="aiSpeakEnabled" type="checkbox" checked> Озвучивать ответы репетитора</label>
-  <span class="muted">Голосовая практика · 5 языков</span>
- </div>
- <p class="ai-voice-status" id="aiVoiceStatus" aria-live="polite">Нажми на микрофон, чтобы надиктовать сообщение.</p>
- <form id="aiForm" class="ai-compose">
-  <textarea id="aiInput" rows="1" maxlength="1600" placeholder="Напиши или произнеси вопрос…" aria-label="Сообщение репетитору"></textarea>
-  <button class="ai-mic" id="aiMic" type="button" aria-label="Начать голосовой ввод" title="Голосовой ввод">🎙</button>
-  <button class="ai-send" id="aiSend" type="submit" aria-label="Отправить">↑</button>
- </form>
- <p class="ai-footnote">Голосовой ввод зависит от поддержки браузера и разрешения микрофона. Репетитор может ошибаться — проверяй важные правила по материалам курса.</p>
 </div>
 </section>
 </div>
@@ -1119,6 +1146,9 @@ function initEduAi(){
  const form=document.getElementById('aiForm');if(!form||form.dataset.ready)return;form.dataset.ready='1';
  eduAiContext();
  form.addEventListener('submit',event=>{event.preventDefault();if(eduAiListening&&eduAiRecorder?.state!=='inactive'){eduAiRecorder.stop();return;}eduAiSend(document.getElementById('aiInput')?.value);});
+ const composer=document.getElementById('aiInput');
+ composer?.addEventListener('input',()=>{composer.style.height='auto';composer.style.height=Math.min(composer.scrollHeight,130)+'px';});
+ composer?.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();form.requestSubmit();}});
  const mic=document.getElementById('aiMic');mic?.addEventListener('click',eduAiToggleMic);
  const speakToggle=document.getElementById('aiSpeakEnabled');if(speakToggle){speakToggle.addEventListener('change',()=>{eduAiVoiceEnabled=speakToggle.checked;if(!eduAiVoiceEnabled)eduAiStopSpeaking();eduAiVoiceStatus(eduAiVoiceEnabled?'Голосовые ответы включены.':'Голосовые ответы выключены.');});}
  if(!('speechSynthesis' in window))eduAiVoiceStatus('Озвучивание ответов не поддерживается этим браузером.');
