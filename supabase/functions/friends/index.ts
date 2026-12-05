@@ -246,7 +246,7 @@ Deno.serve(async (req: Request) => {
 
     if (body.action === "profile") {
       const targetId = String(body.targetId || "");
-      if (!/^\\d{3,22}$/.test(targetId)) return reply({ success: false, error: "Некорректный профиль." }, 400);
+      if (!/^\d{3,22}$/.test(targetId)) return reply({ success: false, error: "Некорректный профиль." }, 400);
       const profiles = await db("learning_profiles?telegram_id=eq." + targetId + "&select=public_id,username,display_name,avatar_url,xp,current_streak,longest_streak,created_at&limit=1");
       if (!profiles?.length) return reply({ success: false, error: "Профиль не найден." }, 404);
       const [userA, userB] = pairFor(userId, targetId);
@@ -263,7 +263,7 @@ Deno.serve(async (req: Request) => {
 
     if (body.action === "remove") {
       const targetId = String(body.targetId || "");
-      if (!/^\\d{3,22}$/.test(targetId) || targetId === userId) return reply({ success: false, error: "Некорректный пользователь." }, 400);
+      if (!/^\d{3,22}$/.test(targetId) || targetId === userId) return reply({ success: false, error: "Некорректный пользователь." }, 400);
       const [userA, userB] = pairFor(userId, targetId);
       const removed = await db("learning_friendships?user_a=eq." + userA + "&user_b=eq." + userB + "&status=eq.accepted", {
         method: "DELETE", headers: { Prefer: "return=representation" },
