@@ -268,4 +268,9 @@ if (!html.includes("accept:['habría dicho','hubiera dicho']")) {
   throw new Error('Spanish C1 placement accepts an incomplete conditional answer');
 }
 
+const battleWatcher = html.slice(html.indexOf('async function checkIncomingBattleInvites()'), html.indexOf('async function respondBattle(', html.indexOf('async function checkIncomingBattleInvites()')));
+if (!battleWatcher.includes('battleInviteCheckBusy') || !battleWatcher.includes('finally{battleInviteCheckBusy=false;}') || !battleWatcher.includes('setInterval(checkIncomingBattleInvites,20000)')) {
+  throw new Error('Battle invite watcher must avoid overlapping calls and poll no faster than every 20 seconds');
+}
+
 console.log(`JavaScript syntax OK: ${sourceFiles.join(', ')} + ${inlineScripts.length} inline script(s); curriculum content OK for ${expectedCourses.length} courses with varied, typed exercises`);
