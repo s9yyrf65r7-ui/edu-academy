@@ -6,6 +6,11 @@ const friends = fs.readFileSync('supabase/functions/friends/index.ts', 'utf8');
 const migration = fs.readFileSync('supabase/migrations/20261205233000_friend_battle_xp_rewards.sql', 'utf8');
 const quotaMigration = fs.readFileSync('supabase/migrations/20261205261000_friends_quota_allow_all_actions_v1.sql', 'utf8');
 
+const quotaActions = ['list','search','send','respond','remove','profile','leaderboard','battle_create','battle_accept','battle_decline','battle_cancel','battle_state','battle_answer','battle_list'];
+for (const action of quotaActions) {
+  assert.ok(quotaMigration.includes("'" + action + "'"), 'Quota guard must allow supported action: ' + action);
+}
+
 for (const [label, source, fragment] of [
   ['friend profile API', friends, 'body.action === "profile"'],
   ['global leaderboard API', friends, 'body.action === "leaderboard"'],
