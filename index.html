@@ -3140,7 +3140,7 @@ async function createBattle(){
  status.textContent='Создаём вызов…';
  try{await friendsApi('battle_create',{targetId,language,level});closeBattleSetup();status.textContent='Вызов отправлен. Друг увидит его в своих батлах.';await loadBattles();}catch(error){status.textContent=error.message;}
 }
-function battleStatusLabel(status){return ({pending:'Ожидает ответа',active:'Идёт',completed:'Завершён',declined:'Отклонён',expired:'Истёк'})[status]||status;}
+function battleStatusLabel(status){return ({pending:'Ожидает ответа',active:'Идёт',completed:'Завершён',declined:'Отклонён',cancelled:'Отменён',expired:'Истёк'})[status]||status;}
 async function loadBattles(){
  const container=document.getElementById('battleList');if(!container)return;
  container.innerHTML='<div class="friend-empty">Загружаем батлы…</div>';
@@ -3148,7 +3148,7 @@ async function loadBattles(){
  container.innerHTML=data.battles.map(b=>{const incoming=b.status==='pending'&&b.opponent_id===String(tg?.initDataUnsafe?.user?.id||'');const opponent=escapeHTML(b.opponent?.display_name||b.opponent?.username||'Друг');const language=escapeHTML(battleLanguages[b.language]?.name||b.language);const level=escapeHTML(b.level);let actions='';
  if(incoming)actions='<button class="primary" onclick="respondBattle(\''+b.id+'\',\'battle_accept\')">Принять</button><button class="secondary" onclick="respondBattle(\''+b.id+'\',\'battle_decline\')">Отклонить</button>';
  else if(b.status==='active')actions='<button class="primary" onclick="openBattle(\''+b.id+'\')">Продолжить</button>';
- else if(b.status==='pending')actions='<button class="secondary" onclick="openBattle(\''+b.id+'\')">Статус</button>';
+ else if(b.status==='pending')actions=b.challenger_id===String(tg?.initDataUnsafe?.user?.id||'')?'<button class="secondary" onclick="openBattle(\''+b.id+'\')">Статус</button><button class="ghost" onclick="cancelBattle(\''+b.id+'\')">Отменить</button>':'<button class="secondary" onclick="openBattle(\''+b.id+'\')">Статус</button>';
  else actions='<button class="ghost" onclick="openBattle(\''+b.id+'\')">Результат</button>';
  return '<div class="battle-list-item"><div class="battle-list-top"><strong>⚔ '+opponent+'</strong><span class="tag">'+battleStatusLabel(b.status)+'</span></div><small>'+language+' · '+level+' · '+new Date(b.created_at).toLocaleDateString('ru-RU')+'</small><div class="battle-list-actions">'+actions+'</div></div>';
  }).join('');}catch(error){container.innerHTML='<div class="friend-empty">'+escapeHTML(error.message)+'</div>';}
@@ -3201,6 +3201,19 @@ function startBattleInviteWatcher(){
 async function respondBattle(battleId,action){
  try{const data=await friendsApi(action,{battleId});await loadBattles();if(action==='battle_accept')await openBattle(battleId);}catch(error){const status=document.getElementById('battleSetupStatus');if(status)status.textContent=error.message;await loadBattles();}
 }
+let battleCancelBusy=false;
+async function cancelBattle(battleId){
+ if(battleCancelBusy)return;
+ if(typeof window.confirm==='function'&&!window.confirm('Отменить этот вызов? Друг больше не сможет принять его.'))return;
+ battleCancelBusy=true;
+ try{
+  const data=await friendsApi('battle_cancel',{battleId});
+  if(String(activeBattleId||'')===String(battleId)){activeBattleId=null;showPage('learn');}
+  await loadBattles();
+  const status=document.getElementById('battleSetupStatus');if(status)status.textContent=data.message||'Вызов отменён.';
+ }catch(error){const status=document.getElementById('battleSetupStatus');if(status)status.textContent=error.message;await loadBattles();}
+ finally{battleCancelBusy=false;}
+}
 async function openBattle(battleId){
  activeBattleId=battleId;selectedBattleAnswer=null;battleLastFeedback='';showPage('battleGame');await refreshBattle();
 }
@@ -3213,7 +3226,7 @@ function renderBattleGame(battle){
  const lang=battleLanguages[battle.language]||battleLanguages.en;
  const feedback=battleLastFeedback?'<div class="battle-feedback">'+escapeHTML(battleLastFeedback)+'</div>':'';
  const score='<div class="battle-game-score"><div><strong>'+battle.myScore+'</strong><small>Твои очки · '+battle.myAnsweredCount+'/10</small></div><div><strong>'+battle.opponentScore+'</strong><small>Очки соперника · '+battle.opponentAnsweredCount+'/10</small></div></div>';
- if(battle.status==='pending'){container.innerHTML='<div class="battle-game-card"><div class="battle-game-result"><div class="battle-emblem" style="margin:0 auto">⚔</div><h2>Вызов отправлен</h2><p>Ожидаем, когда друг примет батл.</p><button class="secondary" onclick="refreshBattle()">Проверить статус</button></div></div>';return;}
+ if(battle.status==='pending'){const cancel=battle.isChallenger?'<button class="ghost" style="width:100%;margin-top:9px" onclick="cancelBattle(\''+battle.id+'\')">Отменить вызов</button>':'';container.innerHTML='<div class="battle-game-card"><div class="battle-game-result"><div class="battle-emblem" style="margin:0 auto">⚔</div><h2>Вызов отправлен</h2><p>Ожидаем, когда друг примет батл.</p><button class="secondary" onclick="refreshBattle()">Проверить статус</button>'+cancel+'</div></div>';return;}
  if(battle.status==='completed'){const result=battle.isDraw?'Ничья!':battle.winnerId===String(tg?.initDataUnsafe?.user?.id||'')?'Ты победил!':'В этот раз победил соперник';container.innerHTML='<div class="battle-game-card"><div class="battle-game-result"><div class="battle-emblem" style="margin:0 auto">🏆</div><h2>'+result+'</h2><p>Твой счёт: <strong>'+battle.myScore+'</strong> · Соперник: <strong>'+battle.opponentScore+'</strong></p><p>Награда: <strong>+'+Number(battle.myRewardXp||0)+' XP</strong></p><button class="primary" style="width:100%" onclick="showPage(\'learn\')">Вернуться к батлам</button></div></div>'+score+'<div class="card"><strong>Правильные ответы</strong>'+(battle.questions||[]).map((q,i)=>'<p><small>'+(i+1)+'. '+escapeHTML(q.correctAnswer||'')+' — '+escapeHTML(q.explanation||'')+'</small></p>').join('')+'</div>';return;}
  if(battle.status!=='active'){container.innerHTML='<div class="battle-game-card"><div class="battle-game-result"><h2>'+battleStatusLabel(battle.status)+'</h2><button class="secondary" onclick="showPage(\'learn\')">К батлам</button></div></div>';return;}
  const answered=new Set((battle.myAnswers||[]).map(x=>x.index));let index=0;while(answered.has(index)&&index<10)index++;
