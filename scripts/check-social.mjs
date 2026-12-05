@@ -43,4 +43,14 @@ for (const [label, source, fragment] of [
   assert.ok(source.includes(fragment), label + ' is missing');
 }
 
+for (const [label, source, fragment] of [
+  ['friend activity API', friends, 'last_activity_date'],
+  ['friend activity API summary', friends, 'recentActivity'],
+  ['friend activity list UI', html, 'user.last_activity_date'],
+  ['friend activity profile UI', html, 'Последнее занятие: '],
+  ['seven-day activity metrics', html, 'УРОКОВ ЗА 7 ДНЕЙ'],
+]) {
+  assert.ok(source.includes(fragment), label + ' is missing');
+}
+
 console.log('Social system OK: all supported social actions pass quota checks; profile search, removal and capped battle rewards are covered.');
