@@ -113,10 +113,13 @@ for (const expected of expectedCourses) {
       }
       if (exercise.type === 'listening') {
         const audioText = String(exercise.audioText).toLocaleLowerCase().replace(/\s+/g, ' ').trim();
+        if (expected.language === 'zh' && /\([A-Za-züÜāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+\)/.test(exercise.audioText)) {
+          throw new Error(`${location}: Chinese audioText must contain Hanzi only, not the pinyin reading aid`);
+        }
         const vocabularyPairs = (unit.vocab || []).map(item => {
           const parts = String(item || '').split(/\s+[—–-]\s+/);
           return parts.length >= 2 ? {
-            term: parts.shift().toLocaleLowerCase().replace(/\s+/g, ' ').trim(),
+            term: (expected.language === 'zh' ? parts.shift().replace(/\s*\([^)]*\)\s*$/, '') : parts.shift()).toLocaleLowerCase().replace(/\s+/g, ' ').trim(),
             translation: parts.join(' — ').toLocaleLowerCase().replace(/\s+/g, ' ').trim()
           } : null;
         }).filter(Boolean);
