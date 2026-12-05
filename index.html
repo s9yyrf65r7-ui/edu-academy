@@ -1012,6 +1012,7 @@ async function friendsApi(action,extra={}){
 }
 let activeBattleId=null;
 let selectedBattleAnswer=null;
+let battleLastFeedback='';
 const battleLanguages={en:{name:'Английский',levels:['A1','A2','B1','B2','C1','C2'],locale:'en-US'},de:{name:'Немецкий',levels:['A1','A2','B1','B2','C1','C2'],locale:'de-DE'},es:{name:'Испанский',levels:['A1','A2','B1','B2','C1','C2'],locale:'es-ES'},fr:{name:'Французский',levels:['A1','A2','B1','B2','C1','C2'],locale:'fr-FR'},zh:{name:'Китайский',levels:['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6'],locale:'zh-CN'}};
 function updateBattleLevels(){
  const language=document.getElementById('battleLanguage')?.value||'en',select=document.getElementById('battleLevel');
@@ -1046,7 +1047,7 @@ async function respondBattle(battleId,action){
  try{const data=await friendsApi(action,{battleId});await loadBattles();if(action==='battle_accept')await openBattle(battleId);}catch(error){const status=document.getElementById('battleSetupStatus');if(status)status.textContent=error.message;await loadBattles();}
 }
 async function openBattle(battleId){
- activeBattleId=battleId;selectedBattleAnswer=null;showPage('battleGame');await refreshBattle();
+ activeBattleId=battleId;selectedBattleAnswer=null;battleLastFeedback='';showPage('battleGame');await refreshBattle();
 }
 async function refreshBattle(){
  const container=document.getElementById('battleGameContent');if(!container||!activeBattleId)return;container.innerHTML='<div class="notice">Обновляем батл…</div>';
@@ -1055,13 +1056,14 @@ async function refreshBattle(){
 function renderBattleGame(battle){
  const container=document.getElementById('battleGameContent');if(!container||!battle)return;window.__eduBattleState=battle;
  const lang=battleLanguages[battle.language]||battleLanguages.en;
+ const feedback=battleLastFeedback?'<div class="battle-feedback">'+escapeHTML(battleLastFeedback)+'</div>':'';
  const score='<div class="battle-game-score"><div><strong>'+battle.myScore+'</strong><small>Твои очки · '+battle.myAnsweredCount+'/10</small></div><div><strong>'+battle.opponentScore+'</strong><small>Очки соперника · '+battle.opponentAnsweredCount+'/10</small></div></div>';
  if(battle.status==='pending'){container.innerHTML='<div class="battle-game-card"><div class="battle-game-result"><div class="battle-emblem" style="margin:0 auto">⚔</div><h2>Вызов отправлен</h2><p>Ожидаем, когда друг примет батл.</p><button class="secondary" onclick="refreshBattle()">Проверить статус</button></div></div>';return;}
  if(battle.status==='completed'){const result=battle.isDraw?'Ничья!':battle.winnerId===String(tg?.initDataUnsafe?.user?.id||'')?'Ты победил!':'В этот раз победил соперник';container.innerHTML='<div class="battle-game-card"><div class="battle-game-result"><div class="battle-emblem" style="margin:0 auto">🏆</div><h2>'+result+'</h2><p>Твой счёт: <strong>'+battle.myScore+'</strong> · Соперник: <strong>'+battle.opponentScore+'</strong></p><button class="primary" style="width:100%" onclick="showPage(\'learn\')">Вернуться к батлам</button></div></div>'+score+'<div class="card"><strong>Правильные ответы</strong>'+(battle.questions||[]).map((q,i)=>'<p><small>'+(i+1)+'. '+escapeHTML(q.correctAnswer||'')+' — '+escapeHTML(q.explanation||'')+'</small></p>').join('')+'</div>';return;}
  if(battle.status!=='active'){container.innerHTML='<div class="battle-game-card"><div class="battle-game-result"><h2>'+battleStatusLabel(battle.status)+'</h2><button class="secondary" onclick="showPage(\'learn\')">К батлам</button></div></div>';return;}
  const answered=new Set((battle.myAnswers||[]).map(x=>x.index));let index=0;while(answered.has(index)&&index<10)index++;
  if(index>=10){container.innerHTML='<div class="battle-game-card"><h2>Ты ответил на все вопросы</h2><p>Ожидаем соперника. Обнови результат чуть позже.</p>'+score+'<button class="primary" style="width:100%" onclick="refreshBattle()">Обновить результат</button></div>';return;}
- const q=battle.questions[index];container.innerHTML='<div class="battle-game-card"><div class="battle-game-meta"><span>'+escapeHTML(lang.name)+' · '+escapeHTML(battle.level)+'</span><span>Вопрос '+(index+1)+' / 10</span></div><div class="battle-game-meta" style="margin-top:8px"><span>Соперник ответил: '+battle.opponentAnsweredCount+'/10</span><span>100 очков за ответ</span></div>'+score+'<h2 class="battle-game-question">'+escapeHTML(q.prompt)+'</h2>'+(q.audioText?'<button class="battle-game-audio" type="button" onclick="playBattleAudio('+index+')">▶ Прослушать выражение</button>':'')+'<div class="battle-game-options">'+q.options.map((option,i)=>'<button type="button" class="'+(selectedBattleAnswer===option?'selected':'')+'" onclick="selectBattleAnswer('+index+','+i+')">'+escapeHTML(option)+'</button>').join('')+'</div><button class="primary" style="width:100%;margin-top:14px" '+(selectedBattleAnswer===null?'disabled':'')+' onclick="submitBattleAnswer('+index+')">Ответить</button><button class="ghost" style="width:100%;margin-top:8px" onclick="refreshBattle()">Обновить</button>';
+ const q=battle.questions[index];container.innerHTML='<div class="battle-game-card"><div class="battle-game-meta"><span>'+escapeHTML(lang.name)+' · '+escapeHTML(battle.level)+'</span><span>Вопрос '+(index+1)+' / 10</span></div><div class="battle-game-meta" style="margin-top:8px"><span>Соперник ответил: '+battle.opponentAnsweredCount+'/10</span><span>100 очков за ответ</span></div'>'+feedback+'+score+'<h2 class="battle-game-question">'+escapeHTML(q.prompt)+'</h2>'+(q.audioText?'<button class="battle-game-audio" type="button" onclick="playBattleAudio('+index+')">▶ Прослушать выражение</button>':'')+'<div class="battle-game-options">'+q.options.map((option,i)=>'<button type="button" class="'+(selectedBattleAnswer===option?'selected':'')+'" onclick="selectBattleAnswer('+index+','+i+')">'+escapeHTML(option)+'</button>').join('')+'</div><button class="primary" style="width:100%;margin-top:14px" '+(selectedBattleAnswer===null?'disabled':'')+' onclick="submitBattleAnswer('+index+')">Ответить</button><button class="ghost" style="width:100%;margin-top:8px" onclick="refreshBattle()">Обновить</button>';
  window.__eduBattleQuestions=q.options;window.__eduBattleQuestion=q;window.__eduBattleLanguage=lang.locale;
 }
 function selectBattleAnswer(questionIndex,optionIndex){const q=window.__eduBattleQuestion;if(!q||!q.options?.[optionIndex])return;selectedBattleAnswer=q.options[optionIndex];renderBattleGame(window.__eduBattleState);}
@@ -1069,7 +1071,7 @@ function playBattleAudio(questionIndex){const q=window.__eduBattleQuestion;if(q?
 async function submitBattleAnswer(questionIndex){
  if(selectedBattleAnswer===null)return;const answer=selectedBattleAnswer;selectedBattleAnswer=null;
  const container=document.getElementById('battleGameContent');if(container)container.innerHTML='<div class="notice">Проверяем ответ…</div>';
- try{const data=await friendsApi('battle_answer',{battleId:activeBattleId,questionIndex,answer});const refreshed=await friendsApi('battle_state',{battleId:activeBattleId});window.__eduBattleState=refreshed.battle;renderBattleGame(refreshed.battle);}catch(error){if(container)container.innerHTML='<div class="notice">'+escapeHTML(error.message)+'</div>';}
+ try{const data=await friendsApi('battle_answer',{battleId:activeBattleId,questionIndex,answer});battleLastFeedback=data.correct?'Верно! +100 очков.':'Ответ принят. За этот вопрос 0 очков.';const refreshed=await friendsApi('battle_state',{battleId:activeBattleId});window.__eduBattleState=refreshed.battle;renderBattleGame(refreshed.battle);}catch(error){if(container)container.innerHTML='<div class="notice">'+escapeHTML(error.message)+'</div>';}
 }
 function openFriends(){
  showPage('friends');
