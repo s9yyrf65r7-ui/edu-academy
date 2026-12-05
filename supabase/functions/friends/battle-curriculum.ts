@@ -1720,6 +1720,38 @@
     });
   });
 
+  // Listening must not repeat the same spoken vocabulary item inside one course.
+  // If a term appears in several units, replace the later audio prompt with the next
+  // unused authored vocabulary item from that unit while preserving its exercise slot.
+  Object.entries(catalog).forEach(([language, levels]) => {
+    Object.entries(levels || {}).forEach(([level, units]) => {
+      if (!Array.isArray(units)) return;
+      const seenAudio = new Set();
+      units.forEach(unit => {
+        const vocabPairs = (unit.vocab || []).map(parseVocab).filter(Boolean);
+        (unit.exercises || []).filter(exercise => exercise.type === 'listening').forEach(exercise => {
+          const normalizeAudio = value => String(value || '').toLocaleLowerCase().replace(/\\s+/g, ' ').trim();
+          let key = normalizeAudio(exercise.audioText);
+          if (seenAudio.has(key)) {
+            const replacement = vocabPairs.find(pair => !seenAudio.has(normalizeAudio(pair.term)));
+            if (!replacement) {
+              throw new Error('No unique listening vocabulary remains for ' + language + ' ' + level + ' ' + unit.title);
+            }
+            exercise.audioText = replacement.term;
+            exercise.answer = replacement.translation;
+            exercise.options = Array.from(new Set([
+              replacement.translation,
+              ...vocabPairs.filter(pair => pair.translation !== replacement.translation).map(pair => pair.translation)
+            ])).slice(0, 4);
+            exercise.explanation = replacement.term + ' — ' + replacement.translation;
+            key = normalizeAudio(exercise.audioText);
+          }
+          seenAudio.add(key);
+        });
+      });
+    });
+  });
+
   // Normalize distractors across all authored courses: remove duplicate/whitespace-only options
   // while guaranteeing that the canonical answer remains selectable.
   Object.values(catalog).forEach(levels => {
