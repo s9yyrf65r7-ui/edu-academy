@@ -115,7 +115,7 @@ for (const expected of expectedCourses) {
 // Verify the exact curriculum module imported by the server-side battle function.
 const battleModuleSource = fs.readFileSync('supabase/functions/friends/battle-curriculum.ts', 'utf8')
   .replace('const root = globalThis as typeof globalThis & { EDU?: any };', 'const root = globalThis;')
-  .replace(/export const authoredCurriculum = [\\s\\S]*?;\\s*$/, '');
+  .replace(/export const authoredCurriculum = [\s\S]*?;\s*$/, '');
 const battleSandbox = {};
 vm.runInNewContext(battleModuleSource, battleSandbox, { filename: 'battle-curriculum.ts' });
 const battleCurriculum = battleSandbox.EDU?.authoredCurriculum;
