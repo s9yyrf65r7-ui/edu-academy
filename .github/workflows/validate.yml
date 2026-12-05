@@ -36,3 +36,5 @@ jobs:
         run: node scripts/check-owner-analytics.mjs
       - name: Check achievement milestones
         run: node scripts/check-achievements.mjs
+      - name: Check Telegram reminders and Premium streak freeze
+        run: node scripts/check-reminders.mjs
