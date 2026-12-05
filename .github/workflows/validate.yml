@@ -26,6 +26,8 @@ jobs:
         run: node scripts/check-ai-errors.mjs
       - name: Check server-authoritative learning progress
         run: node scripts/check-progress-sync.mjs
+      - name: Check server-authoritative quest rewards
+        run: node scripts/check-quest-rewards.mjs
       - name: Check Telegram payments and support
         run: node scripts/check-payments.mjs
       - name: Check social profiles and battle rewards
