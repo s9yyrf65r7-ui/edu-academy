@@ -123,14 +123,14 @@ Deno.serve(async (req) => {
   }
 
   if (req.method !== "POST") {
-    return response({ success: false, error: "POST required" }, 405);
+    return response({ success: false, error: "Запрос должен быть отправлен методом POST." }, 405);
   }
 
   try {
     if (!BOT_TOKEN || !SUPABASE_URL || !SERVICE_KEY) {
       return response({
         success: false,
-        error: "Server configuration is incomplete",
+        error: "Сервис временно недоступен. Попробуй позже.",
       }, 500);
     }
 
@@ -140,7 +140,7 @@ Deno.serve(async (req) => {
     if (!initData) {
       return response({
         success: false,
-        error: "Telegram initData is required",
+        error: "Открой приложение через Telegram.",
       }, 400);
     }
 
@@ -149,7 +149,7 @@ Deno.serve(async (req) => {
     if (!user?.id) {
       return response({
         success: false,
-        error: "Invalid Telegram session",
+        error: "Сессия Telegram истекла. Перезапусти приложение.",
       }, 401);
     }
 
@@ -163,7 +163,7 @@ Deno.serve(async (req) => {
     if (!subResponse.ok) {
       return response({
         success: false,
-        error: "Could not read subscription",
+        error: "Не удалось проверить подписку. Попробуй позже.",
       }, 500);
     }
 
@@ -173,7 +173,7 @@ Deno.serve(async (req) => {
     if (!subscription || !["month", "month_v2"].includes(subscription.plan)) {
       return response({
         success: false,
-        error: "Active monthly subscription not found",
+        error: "Активная месячная подписка не найдена.",
       }, 404);
     }
 
@@ -183,7 +183,7 @@ Deno.serve(async (req) => {
     ) {
       return response({
         success: false,
-        error: "Subscription has expired",
+        error: "Срок подписки уже закончился.",
       }, 400);
     }
 
@@ -203,7 +203,7 @@ Deno.serve(async (req) => {
     if (!paymentResponse.ok) {
       return response({
         success: false,
-        error: "Could not find original payment",
+        error: "Не удалось найти исходный платёж. Обратись в поддержку.",
       }, 500);
     }
 
@@ -213,7 +213,7 @@ Deno.serve(async (req) => {
     if (!payment?.telegram_payment_charge_id) {
       return response({
         success: false,
-        error: "Original monthly payment not found",
+        error: "Исходный платёж месячной подписки не найден.",
       }, 404);
     }
 
@@ -239,7 +239,7 @@ Deno.serve(async (req) => {
     if (!telegramResponse.ok || !telegramResult.ok) {
       return response({
         success: false,
-        error: "Telegram cancellation failed",
+        error: "Telegram не подтвердил отмену автопродления.",
         details: telegramResult.description ?? "Unknown error",
       }, 502);
     }
@@ -261,7 +261,7 @@ Deno.serve(async (req) => {
     if (!updateResponse.ok) {
       return response({
         success: false,
-        error: "Telegram canceled renewal, but database update failed",
+        error: "Автопродление отменено в Telegram, но статус не обновился. Обратись в поддержку.",
       }, 500);
     }
 
@@ -274,9 +274,7 @@ Deno.serve(async (req) => {
   } catch (error) {
     return response({
       success: false,
-      error: error instanceof Error
-        ? error.message
-        : "Unknown server error",
+      error: "Не удалось отменить автопродление. Попробуй позже.",
     }, 500);
   }
 });
