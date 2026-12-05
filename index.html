@@ -3555,7 +3555,9 @@ let eduTrialExpiryTimer=null;
 function showPremiumExpiredModal(){
  if(document.getElementById('eduPremiumExpiredOverlay'))return;
  const overlay=document.createElement('div');overlay.id='eduPremiumExpiredOverlay';overlay.className='edu-premium-expired-overlay';
- overlay.innerHTML='<div class="edu-premium-expired-card" role="dialog" aria-modal="true" aria-labelledby="eduPremiumExpiredTitle"><div class="eyebrow">EDU PREMIUM</div><h2 id="eduPremiumExpiredTitle">Бесплатная подписка закончилась</h2><p>Твои 2 бесплатных дня Premium завершились. Чтобы продолжить обучение, купи Premium и вернись к урокам.</p><button class="primary" type="button" id="eduPremiumExpiredPlans">Перейти к тарифам →</button></div>';
+ const title=eduTrialExpired?'Бесплатная подписка закончилась':'Нужна активная подписка';
+ const description=eduTrialExpired?'Твои 2 бесплатных дня Premium завершились. Чтобы продолжить обучение, выбери тариф.':'Активируй 2 дня Premium бесплатно или выбери тариф, чтобы открыть курсы, батлы и AI-репетитора.';
+ overlay.innerHTML='<div class="edu-premium-expired-card" role="dialog" aria-modal="true" aria-labelledby="eduPremiumExpiredTitle"><div class="eyebrow">EDU PREMIUM</div><h2 id="eduPremiumExpiredTitle">'+title+'</h2><p>'+description+'</p><button class="primary" type="button" id="eduPremiumExpiredPlans">Перейти к тарифам →</button></div>';
  document.body.appendChild(overlay);
  document.getElementById('eduPremiumExpiredPlans')?.addEventListener('click',()=>{overlay.remove();showPage('premium');});
 }
