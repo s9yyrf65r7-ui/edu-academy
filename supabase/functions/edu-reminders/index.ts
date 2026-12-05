@@ -62,20 +62,24 @@ function localParts(timezone: string) {
 
 async function sendReminder(telegramId: string, streak: number) {
   const message = streak > 0
-    ? "Сегодня ещё не было занятия. Сохрани свою серию в EDU Academy — короткий урок займёт несколько минут.\n\nТвоя серия: " + streak + " дн."
+    ? "Сегодня ещё не было занятия. Сохрани свою серию в EDU Academy — короткий урок займёт несколько минут.\\n\\nТвоя серия: " + streak + " дн."
     : "Сегодня тебя ждёт новый урок в EDU Academy. Найди несколько минут для языка — даже короткое занятие помогает двигаться вперёд.";
-  const response = await fetch("https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: telegramId, text: message, disable_web_page_preview: true })
-  });
-  const result = await response.json();
-  if (!response.ok || !result.ok) {
-    const error = String(result.description || "Telegram sendMessage failed");
-    const blocked = response.status === 403 || /blocked|deactivated|chat not found|not enough rights/i.test(error);
-    return { ok: false, blocked, error };
+  try {
+    const response = await fetch("https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: telegramId, text: message, disable_web_page_preview: true })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.ok) {
+      const error = String(result.description || "Telegram sendMessage failed");
+      const blocked = response.status === 403 || /blocked|deactivated|chat not found|not enough rights/i.test(error);
+      return { ok: false, blocked, error };
+    }
+    return { ok: true, blocked: false, error: "" };
+  } catch (error) {
+    return { ok: false, blocked: false, error: String(error instanceof Error ? error.message : error) };
   }
-  return { ok: true, blocked: false, error: "" };
 }
 
 Deno.serve(async (req: Request) => {
