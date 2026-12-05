@@ -699,6 +699,18 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
   <div class="edu-admin-metric"><strong id="eduAdminVisits">—</strong><span>ВСЕГО ПОСЕЩЕНИЙ</span></div>
   <div class="edu-admin-metric"><strong id="eduAdminTime">—</strong><span>ОБЩЕЕ ВРЕМЯ В EDU</span></div>
  </div>
+ <div class="card" id="eduBroadcastCard" style="margin:16px 0;padding:16px">
+  <div class="eyebrow">ADMIN TOOLS</div>
+  <strong>Рассылка всем пользователям</strong>
+  <p class="muted" style="font-size:12px;margin:6px 0 12px">Сообщение будет отправлено в личные чаты Telegram пользователям, которые запускали бота и доступны для сообщений. Максимум 4000 символов.</p>
+  <textarea id="eduBroadcastMessage" maxlength="4000" rows="5" placeholder="Напиши объявление для пользователей EDU Academy…" style="width:100%;box-sizing:border-box"></textarea>
+  <div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px">
+   <small id="eduBroadcastChars" class="muted">0 / 4000</small>
+   <button id="eduBroadcastStart" class="primary" type="button" onclick="startEduBroadcast()">Начать рассылку</button>
+  </div>
+  <div id="eduBroadcastProgress" class="notice" role="status" aria-live="polite" style="margin-top:12px">Рассылки ещё не запускались.</div>
+  <button id="eduBroadcastContinue" class="secondary" type="button" hidden onclick="continueEduBroadcast()" style="margin-top:10px">Продолжить рассылку</button>
+ </div>
  <div class="edu-admin-controls"><input id="eduAdminSearch" type="search" placeholder="Поиск по имени или ID" oninput="renderEduAdminUsers()"><select id="eduAdminSort" onchange="renderEduAdminUsers()"><option value="xp">Сначала по XP</option><option value="time">По времени</option><option value="visits">По посещениям</option><option value="recent">По последнему входу</option><option value="rating">По рейтингу</option></select></div>
  <div id="eduAdminUsersList"><div class="notice">Загрузка списка пользователей…</div></div>
  <p class="muted" style="font-size:10px;margin:12px 0 0">Время использования собирается с момента включения статистики. Время фоновой работы не засчитывается.</p>
@@ -3966,6 +3978,80 @@ function startEduPresenceTracking(){
  });
  window.addEventListener('pagehide',()=>trackEduSession('end'),{once:true});
 }
+let eduBroadcastId=null;
+let eduBroadcastBusy=false;
+function updateEduBroadcastChars(){
+ const field=document.getElementById('eduBroadcastMessage'),count=document.getElementById('eduBroadcastChars');
+ if(count&&field)count.textContent=field.value.length+' / 4000';
+}
+async function eduBroadcastApi(action,payload={}){
+ if(!tg?.initData||!supabaseClient)throw new Error('Открой EDU Academy через Telegram.');
+ const {data,error}=await supabaseClient.functions.invoke('edu-broadcast',{body:{
+  action,initData:tg.initData,...payload
+ }});
+ if(error)throw error;
+ if(!data?.success)throw new Error(data?.error||'Не удалось выполнить рассылку.');
+ return data;
+}
+function renderEduBroadcastStatus(data){
+ const el=document.getElementById('eduBroadcastProgress');if(!el)return;
+ const sent=Number(data.sent||0),failed=Number(data.failed||0),blocked=Number(data.blocked||0);
+ const pending=Number(data.pending||0),sending=Number(data.sending||0),total=Number(data.total||0);
+ const done=sent+failed+blocked;
+ const percent=total?Math.min(100,Math.round(done/total*100)):0;
+ const completed=['completed','completed_with_errors'].includes(data.status);
+ el.textContent=completed
+  ? 'Готово: отправлено '+sent+' из '+total+'. Не доставлено: '+failed+'. Бот заблокирован: '+blocked+'.'
+  : 'Отправлено '+sent+' из '+total+' ('+percent+'%). Не доставлено: '+failed+'. Бот заблокирован: '+blocked+'. В очереди: '+pending+'.';
+ const resume=document.getElementById('eduBroadcastContinue');
+ if(resume)resume.hidden=completed||!eduBroadcastId;
+}
+async function runEduBroadcastBatches(){
+ if(eduBroadcastBusy||!eduBroadcastId)return;
+ eduBroadcastBusy=true;
+ const start=document.getElementById('eduBroadcastStart'),resume=document.getElementById('eduBroadcastContinue'),progress=document.getElementById('eduBroadcastProgress');
+ if(start)start.disabled=true;if(resume)resume.disabled=true;
+ try{
+  let status=null;
+  for(let i=0;i<10;i++){
+   status=await eduBroadcastApi('process',{broadcastId:eduBroadcastId});
+   renderEduBroadcastStatus(status);
+   if(['completed','completed_with_errors'].includes(status.status))break;
+   if(Number(status.pending)===0&&Number(status.sending)>0)break;
+  }
+  if(status&&!['completed','completed_with_errors'].includes(status.status)&&progress){
+   progress.textContent+=' Нажми «Продолжить рассылку», чтобы обработать следующую часть.';
+  }
+ }catch(error){if(progress)progress.textContent='Ошибка: '+(error.message||'не удалось продолжить')+'. Можно повторить запуск.';
+ }finally{
+  eduBroadcastBusy=false;
+  if(start)start.disabled=false;
+  if(resume){resume.disabled=false;resume.hidden=!eduBroadcastId;}
+ }
+}
+async function startEduBroadcast(){
+ if(!['owner','admin'].includes(publicStudentRole))return;
+ const field=document.getElementById('eduBroadcastMessage'),message=String(field?.value||'').trim();
+ if(!message){alert('Напиши текст сообщения.');return;}
+ if(message.length>4000){alert('Сообщение слишком длинное.');return;}
+ if(!confirm('Подготовить рассылку всем пользователям EDU Academy? Сообщение будет отправляться в личные чаты Telegram.'))return;
+ const button=document.getElementById('eduBroadcastStart'),progress=document.getElementById('eduBroadcastProgress');
+ if(button)button.disabled=true;
+ if(progress)progress.textContent='Собираем список получателей…';
+ try{
+  const result=await eduBroadcastApi('start',{message});
+  eduBroadcastId=result.broadcast_id;
+  if(progress)progress.textContent='Получателей в рассылке: '+Number(result.total||0)+'. Начинаем отправку…';
+  if(field)field.disabled=true;
+  const resume=document.getElementById('eduBroadcastContinue');if(resume)resume.hidden=false;
+  await runEduBroadcastBatches();
+ }catch(error){if(progress)progress.textContent='Ошибка: '+(error.message||'не удалось подготовить рассылку');if(button)button.disabled=false;}
+}
+async function continueEduBroadcast(){
+ if(!eduBroadcastId)return;
+ await runEduBroadcastBatches();
+}
+document.addEventListener('input',event=>{if(event.target?.id==='eduBroadcastMessage')updateEduBroadcastChars();});
 async function loadEduAdminUsers(){
  if(!['owner','admin'].includes(publicStudentRole))return;
  if(!eduAdminRefreshTimer)eduAdminRefreshTimer=setInterval(()=>{if(document.getElementById('profile')?.classList.contains('active')&&['owner','admin'].includes(publicStudentRole))loadEduAdminUsers();},60000);
