@@ -484,6 +484,20 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 .store-wallet-value{font-size:34px;font-weight:850;letter-spacing:-1px;margin:6px 0 2px;color:#fff}
 .store-wallet-value small{font-size:14px;color:#b8adff}
 .store-rank{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border:1px solid #384873;border-radius:15px;background:#172341;margin:12px 0}
+.store-exchange-card{margin:14px 0 16px;padding:16px;border:1px solid #6255a9;border-radius:19px;background:linear-gradient(145deg,#242653,#182341 72%,#17334a);box-shadow:inset 0 1px #ffffff18,0 8px 20px #05091d44}
+.store-exchange-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.store-exchange-top strong{font-size:15px;display:block;margin-top:5px}
+.store-exchange-kicker{font-size:9px;letter-spacing:1.2px;font-weight:850;color:#bdb2ff}
+.store-exchange-icon{width:38px;height:38px;display:grid;place-items:center;border:1px solid #786bbd;border-radius:12px;background:#39366d;color:#e4ddff;font-size:23px}
+.store-exchange-card p{font-size:11px;line-height:1.5;margin:9px 0 12px;color:#b9c5e1}
+.store-exchange-unlock{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border:1px solid #3c4c78;border-radius:10px;background:#172341;font-size:11px}
+.store-exchange-unlock span{color:#aab8d7}.store-exchange-unlock strong{color:#d8d0ff}
+.store-exchange-rates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.store-exchange-rates>div{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:5px;padding:10px;border:1px solid #3b4774;border-radius:11px;background:#1a2544}
+.store-exchange-rates strong{font-size:18px;color:#e5e0ff}.store-exchange-rates span{font-size:10px;color:#c6bcff}.store-exchange-rates small{grid-column:1/-1;margin-top:3px;color:#aab8d7;font-size:10px}
+.store-exchange-limit{font-size:10px;line-height:1.5;color:#aebbd7;margin:8px 0 11px}
+.store-exchange-button{width:100%;padding:11px;border:1px solid #554d89;border-radius:11px;background:#33345e;color:#bdb7e7;font-size:11px;font-weight:800;opacity:.8}
+
 .store-rank strong{color:#d9d4ff}
 .store-filters{display:flex;gap:7px;overflow-x:auto;padding:3px 0 10px;scrollbar-width:none}
 .store-filters::-webkit-scrollbar{display:none}
@@ -632,6 +646,19 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
  <div class="store-wallet-label">ДОСТУПНО ДЛЯ ПОКУПОК</div>
  <div class="store-wallet-value"><span id="storeBalance">—</span> <small>XP</small></div>
  <div class="muted" style="color:#c3c4e6">Общий учебный опыт и уровень не уменьшаются при покупках.</div>
+</div>
+<div class="store-exchange-card">
+ <div class="store-exchange-top"><div><div class="store-exchange-kicker">ОСОБАЯ НАГРАДА</div><strong>Обмен XP на Telegram Stars</strong></div><span class="store-exchange-icon">★</span></div>
+ <p>Превращай накопленный учебный опыт в Telegram Stars. Функция готовится к запуску.</p>
+ <div class="store-exchange-unlock"><span>Доступ</span><strong>с 15 уровня</strong></div>
+ <div class="store-exchange-rates">
+  <div><strong>100</strong><span>Stars</span><small>50 000 XP</small></div>
+  <div><strong>250</strong><span>Stars</span><small>125 000 XP</small></div>
+  <div><strong>500</strong><span>Stars</span><small>250 000 XP</small></div>
+  <div><strong>1 000</strong><span>Stars</span><small>500 000 XP</small></div>
+ </div>
+ <div class="store-exchange-limit">Планируемый лимит — до 100 Stars в месяц. Курс и условия будут окончательно утверждены перед запуском.</div>
+ <button class="store-exchange-button" type="button" disabled>Скоро будет доступно</button>
 </div>
 <div class="store-rank"><div><div class="muted">ТВОЙ РАНГ КОЛЛЕКЦИОНЕРА</div><strong id="storeCollectorRank">Новичок</strong></div><div style="text-align:right"><strong id="storeOwnedCount">0</strong><div class="muted">предметов</div></div></div>
 <div id="storeStatus" class="store-status" role="status">Загружаем магазин…</div>
