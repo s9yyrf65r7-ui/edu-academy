@@ -3569,7 +3569,7 @@ async function checkPremiumStatus(){
   if(data.active){
    eduPremiumAccessActive=true;eduTrialExpired=false;hidePremiumExpiredModal();
    if(eduTrialExpiryTimer){clearTimeout(eduTrialExpiryTimer);eduTrialExpiryTimer=null;}
-   if(data.plan==='trial'&&data.expires_at){
+   if(['trial','test_2m'].includes(data.plan)&&data.expires_at){
     const delay=Math.max(0,new Date(data.expires_at).getTime()-Date.now());
     eduTrialExpiryTimer=setTimeout(()=>checkPremiumStatus(),Math.min(delay+1000,2147483000));
    }
