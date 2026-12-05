@@ -1545,7 +1545,7 @@ async function loadFriends(){
   document.getElementById('friendIncomingCount').textContent=data.incoming.length;
   document.getElementById('friendCount').textContent=data.friends.length;
   incoming.innerHTML=data.incoming.length?data.incoming.map(item=>friendUserLine(item.user,'<button class="primary" onclick="respondFriendRequest(\''+item.id+'\',\'accept\')">Принять</button><button class="secondary" onclick="respondFriendRequest(\''+item.id+'\',\'decline\')">Отклонить</button>')).join(''):'<div class="friend-empty">Пока нет входящих заявок.</div>';
-  list.innerHTML=data.friends.length?data.friends.map(item=>friendUserLine(item.user,'<button class="secondary" onclick="removeFriend(\''+item.user.telegram_id+'\\')">Удалить</button>')).join(''):'<div class="friend-empty">Здесь появятся люди, с которыми ты подружишься в EDU.</div>';
+  list.innerHTML=data.friends.length?data.friends.map(item=>friendUserLine(item.user,'<button class="secondary" onclick="removeFriend('+Number(item.user.telegram_id)+')">Удалить</button>')).join(''):'<div class="friend-empty">Здесь появятся люди, с которыми ты подружишься в EDU.</div>';
   outgoing.innerHTML=data.outgoing.length?data.outgoing.map(item=>friendUserLine(item.user,'<span class="tag">Ожидает ответа</span>')).join(''):'<div class="friend-empty">Нет отправленных заявок.</div>';
   const status=document.getElementById('friendsStatus');
   if(status)status.textContent=data.myUsername?'Твой Telegram: @'+data.myUsername:'У твоего Telegram-аккаунта нет username. Поиск друзей доступен после его настройки в Telegram.';
