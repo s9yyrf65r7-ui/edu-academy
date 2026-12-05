@@ -261,6 +261,13 @@ Deno.serve(async (req: Request) => {
     const userId = String(user.id);
     const action = String(body.action || "");
     const battleActions = ["battle_create", "battle_accept", "battle_decline", "battle_cancel", "battle_state", "battle_answer", "battle_list"];
+    if (battleActions.includes(action)) {
+      const subscriptions = await db("premium_subscriptions?telegram_id=eq." + encodeURIComponent(userId) + "&select=expires_at&limit=1");
+      const expiresAt = subscriptions?.[0]?.expires_at;
+      if (!expiresAt || new Date(expiresAt).getTime() <= Date.now()) {
+        return reply({ success: false, error: "Для батлов нужна активная подписка EDU Premium. Выбери тариф и продолжай играть." }, 403);
+      }
+    }
     if (!["list", "search", "send", "respond", "remove", "profile", "leaderboard", ...battleActions].includes(action)) return reply({ success: false, error: "Unknown action" }, 400);
     if (!await consumeFriendsQuota(userId, action)) return reply({ success: false, error: "Слишком много действий. Попробуй немного позже." }, 429);
     await ensureProfile(user);
