@@ -207,7 +207,7 @@ if (!checkExerciseSource.includes("if (type === 'word_order')") || !checkExercis
 }
 const answerNormalizerSource = engineSource.match(/function normalize\(value\) \{[\s\S]*?\n  \}/)?.[0];
 if (!answerNormalizerSource) throw new Error('Answer normalizer could not be loaded for evaluator tests');
-const answerEvaluator = new Function(answerNormalizerSource + '\\n' + checkExerciseSource + '\\nreturn checkExercise;')();
+const answerEvaluator = new Function(answerNormalizerSource + '\n' + checkExerciseSource + '\\nreturn checkExercise;')();
 const evaluatorCases = [
   [{ type: 'choice', answer: 'I am', accept: ['I am', "I'm"] }, "I'm", true],
   [{ type: 'listening', answer: 'I have gone', accept: ['I have gone', "I've gone"] }, "I've gone", true],
