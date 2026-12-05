@@ -1186,7 +1186,7 @@ async function eduAiToggleMic(){
    const blob=new Blob(eduAiAudioChunks,{type});
    eduAiReleaseMic();
    if(blob.size<1200){eduAiVoiceStatus('Не удалось разобрать запись: слишком короткое аудио. Попробуй ещё раз.');return;}
-   if(blob.size>8*1024*1024){eduAiVoiceStatus('Запись слишком длинная. Говори до 60 секунд и отправляй снова.');return;}
+   if(blob.size>7*1024*1024){eduAiVoiceStatus('Аудиозапись превышает 7 МБ. Запиши сообщение короче.');return;}
    eduAiSendAudio(blob);
   };
   eduAiRecorder.start(250);eduAiListening=true;
