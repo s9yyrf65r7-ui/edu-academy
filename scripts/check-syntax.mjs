@@ -112,6 +112,11 @@ for (const expected of expectedCourses) {
   });
 }
 
+const indexHtml = fs.readFileSync('index.html', 'utf8');
+if (/ОГЭ|ЕГЭ|openExam|renderExamCourses|loadCourses/.test(indexHtml)) {
+  throw new Error('Legacy exam preparation UI or loader remains in index.html');
+}
+
 // Verify the exact curriculum module imported by the server-side battle function.
 const battleModuleSource = fs.readFileSync('supabase/functions/friends/battle-curriculum.ts', 'utf8')
   .replace('const EDU=window.EDU=window.EDU||{};', 'const EDU = globalThis.EDU = globalThis.EDU || {};')
