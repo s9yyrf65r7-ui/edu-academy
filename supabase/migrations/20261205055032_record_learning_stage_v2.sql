@@ -48,7 +48,7 @@ BEGIN
   v_stage_index := CASE p_stage_id WHEN 'learn' THEN 0 WHEN 'practice' THEN 1 WHEN 'challenge' THEN 2 ELSE -1 END;
   IF v_stage_index < 0 THEN RAISE EXCEPTION 'Invalid lesson stage'; END IF;
   IF p_score < 0 OR p_score > 100 OR p_xp < 0 OR p_xp > 20
-     OR p_xp <> CASE WHEN p_score >= 70 THEN 10 ELSE 0 END THEN
+     OR p_xp <> (CASE WHEN p_score >= 70 THEN 10 ELSE 0 END) THEN
     RAISE EXCEPTION 'Invalid score or XP';
   END IF;
   IF jsonb_typeof(p_answers) <> 'array' OR jsonb_array_length(p_answers) < 1 OR jsonb_array_length(p_answers) > 10 THEN
