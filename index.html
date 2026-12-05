@@ -929,12 +929,10 @@ function openLanguage(id){
  const lang=getLanguage(id),saved=selectedLevels[id],levels=lang.levels;
  document.getElementById('languageDetailContent').innerHTML=`
  <div class="eyebrow">${lang.flag} ${lang.symbol} · ЯЗЫКОВОЙ КУРС</div><h1>${lang.name}</h1><p>${lang.description}</p>
- <div class="card"><div class="cardrow"><strong>Твой текущий уровень</strong><span class="tag">${saved?escapeHTML(saved):'Пока не выбран'}</span></div><p class="muted">${saved?'Ты можешь продолжить обучение или изменить уровень.':'Пройди тест или выбери стартовый уровень самостоятельно.'}</p><button id="startPlacementButton" class="primary" style="width:100%" type="button" onclick="startPlacement()">Определить уровень тестом →</button></div>
+ <div class="card"><div class="cardrow"><strong>Твой текущий уровень</strong><span class="tag">${saved?escapeHTML(saved):'Пока не выбран'}</span></div><p class="muted">${saved?'Ты можешь продолжить обучение или изменить уровень.':'Пройди тест или выбери стартовый уровень самостоятельно.'}</p><button id="startPlacementButton" class="primary" style="width:100%" type="button" data-action="start-placement">Определить уровень тестом →</button></div>
  <h2>Путь обучения</h2><p>${lang.system==='HSK'?'Курс китайского языка охватывает уровни HSK 1–6.':'Программа построена по международной системе CEFR.'}</p>
  <div class="level-grid">${levels.map(level=>`<button class="level-card ${saved===level?'selected':''}" onclick="openLanguageLevel('${id}','${level}')"><strong>${level}</strong><small>${escapeHTML(levelDescriptions[level])}</small><span class="level-status">${saved===level?'ТВОЙ УРОВЕНЬ':'Открыть уровень →'}</span></button>`).join('')}</div>
  <div class="notice">Выбери любой уровень, чтобы посмотреть программу и начать доступный урок.</div>`;
- const placementButton=document.getElementById('startPlacementButton');
- if(placementButton)placementButton.onclick=()=>startPlacement();
  renderLanguageCourses();showPage('languageDetail');
 }
 
@@ -1067,6 +1065,14 @@ function startPlacement(){
  }
 }
 window.startPlacement=startPlacement;
+// Делегированный обработчик: кнопка остаётся рабочей даже после перерисовки карточки курса.
+document.addEventListener('click',function(event){
+ const target=event.target;
+ const button=target&&target.closest?target.closest('[data-action="start-placement"]'):null;
+ if(!button)return;
+ event.preventDefault();
+ if(typeof window.startPlacement==='function')window.startPlacement();
+});
 function selectPlacementAnswer(question,value){placementAnswers[question]=value;for(let i=0;i<placementQuestions[question].o.length;i++)document.getElementById('answer-'+question+'-'+i)?.classList.toggle('selected',i===value);}
 function isPlacementCorrect(q,response){return q.t?(q.accept||[]).some(a=>normalizePlacementAnswer(a)===normalizePlacementAnswer(response)):Number(response)===Number(q.a);}
 function finishPlacement(){
