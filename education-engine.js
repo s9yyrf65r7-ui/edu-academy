@@ -4666,7 +4666,7 @@ EDU.getCurriculum = getCurriculum;
     const unlocked = new Set((overview?.units || []).filter(unit => unit.unlocked).map(unit => unit.unitIndex));
     const pool = [];
     const seenAudio = new Set();
-    const normalizeAudioKey = value => String(value || '').normalize('NFKC').toLocaleLowerCase().replace(/[^\\p{L}\\p{N}\\s]/gu, '').replace(/\\s+/g, ' ').trim();
+    const normalizeAudioKey = value => String(value || '').normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim();
     unlocked.forEach(unitIndex => {
       const lesson = EDU.authoredCurriculum.getLesson(language, courseLevel, unitIndex);
       // Authored listening exercises are the source of truth: never rebuild their
