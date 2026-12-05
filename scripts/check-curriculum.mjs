@@ -1,0 +1,63 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+
+const window = { EDU: {} };
+const context = { window, console };
+vm.runInNewContext(fs.readFileSync('english-a1-curriculum.js', 'utf8'), context, { filename: 'english-a1-curriculum.js' });
+vm.runInNewContext(fs.readFileSync('multilingual-curriculum.js', 'utf8'), context, { filename: 'multilingual-curriculum.js' });
+
+const catalog = window.EDU.authoredCurriculum;
+assert.ok(catalog && typeof catalog.getCourse === 'function', 'Authored curriculum registry did not initialize');
+const courses = [
+  ['en', 'A1'], ['de', 'A1'], ['es', 'A1'], ['fr', 'A1'], ['zh', 'HSK 1']
+];
+const normalize = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}\s']/gu, '').replace(/\s+/g, ' ').trim();
+const sortTokens = value => normalize(value).split(' ').filter(Boolean).sort().join('|');
+let unitCount = 0, exerciseCount = 0, listeningCount = 0;
+const duplicatePrompts = [];
+
+for (const [language, level] of courses) {
+  const units = catalog.getCourse(language, level);
+  assert.ok(Array.isArray(units) && units.length >= 5, language + ' ' + level + ': course is missing or too short');
+  const seenAudio = new Set();
+  units.forEach((unit, unitIndex) => {
+    unitCount++;
+    assert.ok(unit.title && Array.isArray(unit.exercises) && unit.exercises.length >= 5, language + ' unit ' + unitIndex + ': incomplete unit');
+    const seenPrompts = new Set();
+    for (const [exerciseIndex, exercise] of unit.exercises.entries()) {
+      exerciseCount++;
+      const label = language + ' ' + level + ' unit ' + (unitIndex + 1) + ' exercise ' + (exerciseIndex + 1);
+      assert.ok(exercise.id && exercise.prompt && exercise.answer !== undefined && exercise.answer !== '', label + ': missing id, prompt or answer');
+      const promptKey = normalize(exercise.prompt);
+      if (seenPrompts.has(promptKey)) duplicatePrompts.push(label + ': ' + exercise.prompt);
+      seenPrompts.add(promptKey);
+
+      if (exercise.type === 'choice' || exercise.type === 'listening') {
+        assert.ok(Array.isArray(exercise.options) && exercise.options.length >= 2, label + ': insufficient options');
+        assert.equal(new Set(exercise.options.map(normalize)).size, exercise.options.length, label + ': duplicate answer options');
+        assert.ok(exercise.options.some(option => normalize(option) === normalize(exercise.answer)), label + ': correct answer is absent from options');
+      }
+      if (exercise.type === 'translate' || exercise.type === 'speaking') {
+        assert.ok(Array.isArray(exercise.accept) && exercise.accept.length > 0, label + ': accepted answer variants missing');
+        assert.ok(exercise.accept.some(answer => normalize(answer) === normalize(exercise.answer)), label + ': canonical answer absent from accepted variants');
+      }
+      if (exercise.type === 'word_order') {
+        assert.ok(Array.isArray(exercise.words) && exercise.words.length >= 2, label + ': word bank missing');
+        assert.equal(sortTokens(exercise.words.join(' ')), sortTokens(exercise.answer), label + ': word bank does not contain exactly the answer tokens');
+      }
+      if (exercise.type === 'listening') {
+        listeningCount++;
+        const key = normalize(exercise.audioText);
+        assert.ok(key, label + ': audio text missing');
+        assert.ok(!seenAudio.has(key), label + ': repeated audio prompt in course');
+        seenAudio.add(key);
+      }
+    }
+  });
+}
+console.log('Curriculum integrity OK: ' + courses.length + ' courses, ' + unitCount + ' units, ' + exerciseCount + ' exercises, ' + listeningCount + ' listening prompts.');
+if (duplicatePrompts.length) {
+  console.log('Repeated prompts within units: ' + duplicatePrompts.length);
+  duplicatePrompts.slice(0, 20).forEach(item => console.log('WARNING ' + item));
+}
