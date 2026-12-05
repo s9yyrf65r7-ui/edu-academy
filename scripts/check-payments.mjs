@@ -18,9 +18,9 @@ for(const [label,fragment] of [
  else assert.ok(source.includes(fragment),label+' must remain implemented');
 }
 const commandPatterns=[
- new RegExp('^[/]paysupport(?:@\\\\w+)?(?:\\\\s|$)','i'),
- new RegExp('^[/]support_reply\\\\s+([0-9a-f-]{36})\\\\s+([\\\\s\\\\S]{1,3500})$','i'),
- new RegExp('^[/]support_close\\\\s+([0-9a-f-]{36})$','i')
+ new RegExp('^[/]paysupport(?:@\\w+)?(?:\\s|$)','i'),
+ new RegExp('^[/]support_reply\\s+([0-9a-f-]{36})\\s+([\\s\\S]{1,3500})$','i'),
+ new RegExp('^[/]support_close\\s+([0-9a-f-]{36})$','i')
 ];
 assert.ok(commandPatterns[0].test('/paysupport'));
 assert.ok(commandPatterns[0].test('/paysupport@EduAcademyBot'));
