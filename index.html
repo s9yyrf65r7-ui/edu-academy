@@ -735,6 +735,14 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 <div class="friend-status" id="friendsStatus" role="status"></div>
 <button class="secondary" style="width:100%" onclick="loadFriends()">Обновить список</button>
 </section>
+<div id="friendProfileModal" hidden style="position:fixed;inset:0;z-index:10000;background:rgba(4,8,14,.82);padding:20px;align-items:center;justify-content:center" onclick="if(event.target===this)closeFriendProfile()">
+ <div class="card" role="dialog" aria-modal="true" aria-labelledby="friendProfileName" style="width:100%;max-width:380px;max-height:80vh;overflow:auto;padding:20px">
+  <div style="display:flex;justify-content:flex-end"><button class="ghost" onclick="closeFriendProfile()">Закрыть ✕</button></div>
+  <div id="friendProfileContent"><div class="friend-empty">Загружаем профиль…</div></div>
+ </div>
+</div>
+
+
 
 <section id="premium" class="page"><button class="back" onclick="showPage('profile')">← Профиль</button><div class="eyebrow gold">EDU ACADEMY · PREMIUM</div><h1>Учись без ограничений</h1><p>Выбери подходящий период доступа к расширенным возможностям EDU Academy.</p>
 <div class="card premium-hero"><div class="eyebrow gold">ПОДАРОК НОВЫМ УЧЕНИКАМ</div><h2 style="margin:12px 0">2 дня Premium бесплатно</h2><p>Попробуй все возможности EDU Academy без оплаты.</p><button class="primary" id="trialButton" style="width:100%" onclick="activatePremiumTrial()">Активировать бесплатно →</button><p class="muted" id="trialMessage">Доступ предоставляется один раз.</p></div>
@@ -1490,8 +1498,37 @@ function friendUserLine(user,actions=''){
  const name=escapeHTML(user.display_name||'Ученик EDU');
  const username=user.username?'@'+escapeHTML(user.username):'без username';
  const xp=Number(user.xp||0);
- return '<div class="friend-row"><div class="friend-avatar">'+(user.avatar_url?'<img src="'+escapeHTML(user.avatar_url)+'" alt="" loading="lazy">':friendInitial(user))+'</div><div class="friend-info"><strong>'+name+'</strong><small>'+username+(xp?' · '+xp+' XP':'')+'</small></div><div class="friend-actions">'+actions+'</div></div>';
+ const publicId=user.public_id?'ID · '+String(user.public_id).padStart(6,'0'):'';
+ const streak=Number(user.current_streak||0);
+ const target=escapeHTML(user.telegram_id||'');
+ return '<div class="friend-row" role="button" tabindex="0" onclick="openFriendProfile(\''+target+'\')" onkeydown="if(event.key===\'Enter\')openFriendProfile(\''+target+'\')"><div class="friend-avatar">'+(user.avatar_url?'<img src="'+escapeHTML(user.avatar_url)+'" alt="" loading="lazy">':friendInitial(user))+'</div><div class="friend-info"><strong>'+name+'</strong><small>'+username+(publicId?' · '+publicId:'')+(xp?' · '+xp+' XP':'')+(streak?' · 🔥 '+streak:'')+'</small></div><div class="friend-actions" onclick="event.stopPropagation()">'+actions+'</div></div>';
 }
+let activeFriendProfileId=null;
+function closeFriendProfile(){const modal=document.getElementById('friendProfileModal');if(modal){modal.hidden=true;modal.style.display='none';}activeFriendProfileId=null;}
+async function openFriendProfile(targetId){
+ if(!/^\\d{3,22}$/.test(String(targetId||'')))return;
+ activeFriendProfileId=String(targetId);
+ const modal=document.getElementById('friendProfileModal'),content=document.getElementById('friendProfileContent');
+ if(!modal||!content)return;
+ modal.hidden=false;modal.style.display='flex';content.innerHTML='<div class="friend-empty">Загружаем профиль…</div>';
+ try{
+  const data=await friendsApi('profile',{targetId:activeFriendProfileId});
+  if(activeFriendProfileId!==String(targetId))return;
+  const p=data.profile||{},name=escapeHTML(p.display_name||'Ученик EDU');
+  const avatar=String(p.avatar_url||'').startsWith('https://')?'<img src="'+escapeHTML(p.avatar_url)+'" alt="" style="width:76px;height:76px;border-radius:50%;object-fit:cover">':'<div class="friend-avatar" style="width:76px;height:76px;font-size:26px">'+friendInitial(p)+'</div>';
+  const id=p.public_id?'000000'.slice(String(p.public_id).length)+String(p.public_id):'—';
+  const actions=data.isFriend?'<button class="secondary" style="width:100%;margin-top:14px" onclick="removeFriendFromProfile()">Удалить из друзей</button>':'';
+  content.innerHTML='<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px">'+avatar+'<h2 id="friendProfileName" style="margin:4px 0">'+name+'</h2><span class="muted">'+(p.username?'@'+escapeHTML(p.username):'Ученик EDU')+'</span><span class="tag">ID · '+id+'</span></div>'+
+   '<div class="edu-admin-summary" style="margin-top:18px"><div class="edu-admin-metric"><strong>'+Number(p.xp||0).toLocaleString('ru-RU')+'</strong><span>XP</span></div><div class="edu-admin-metric"><strong>'+Number(p.current_streak||0)+'</strong><span>ТЕКУЩАЯ СЕРИЯ</span></div><div class="edu-admin-metric"><strong>'+Number(data.battlesPlayed||0)+'</strong><span>БАТЛОВ</span></div><div class="edu-admin-metric"><strong>'+Number(data.battlesWon||0)+'</strong><span>ПОБЕД</span></div></div>'+
+   '<p class="muted" style="text-align:center;font-size:12px">Максимальная серия: '+Number(p.longest_streak||0)+' дней</p>'+actions;
+ }catch(error){content.innerHTML='<div class="notice">'+escapeHTML(error.message||'Не удалось загрузить профиль.')+'</div>';}
+}
+async function removeFriend(targetId){
+ if(!targetId)return;
+ try{const data=await friendsApi('remove',{targetId});const status=document.getElementById('friendsStatus');if(status)status.textContent=data.message||'Друг удалён.';await loadFriends();if(activeFriendProfileId===String(targetId))closeFriendProfile();}
+ catch(error){const status=document.getElementById('friendsStatus');if(status)status.textContent=error.message;}
+}
+async function removeFriendFromProfile(){if(activeFriendProfileId)await removeFriend(activeFriendProfileId);}
 async function loadFriends(){
  const incoming=document.getElementById('friendIncoming'),list=document.getElementById('friendList'),outgoing=document.getElementById('friendOutgoing');
  if(!incoming||friendsBusy)return;
@@ -1502,7 +1539,7 @@ async function loadFriends(){
   document.getElementById('friendIncomingCount').textContent=data.incoming.length;
   document.getElementById('friendCount').textContent=data.friends.length;
   incoming.innerHTML=data.incoming.length?data.incoming.map(item=>friendUserLine(item.user,'<button class="primary" onclick="respondFriendRequest(\''+item.id+'\',\'accept\')">Принять</button><button class="secondary" onclick="respondFriendRequest(\''+item.id+'\',\'decline\')">Отклонить</button>')).join(''):'<div class="friend-empty">Пока нет входящих заявок.</div>';
-  list.innerHTML=data.friends.length?data.friends.map(item=>friendUserLine(item.user,'<span class="tag">Друг</span>')).join(''):'<div class="friend-empty">Здесь появятся люди, с которыми ты подружишься в EDU.</div>';
+  list.innerHTML=data.friends.length?data.friends.map(item=>friendUserLine(item.user,'<button class="secondary" onclick="removeFriend(\\''+item.user.telegram_id+'\\')">Удалить</button>')).join(''):'<div class="friend-empty">Здесь появятся люди, с которыми ты подружишься в EDU.</div>';
   outgoing.innerHTML=data.outgoing.length?data.outgoing.map(item=>friendUserLine(item.user,'<span class="tag">Ожидает ответа</span>')).join(''):'<div class="friend-empty">Нет отправленных заявок.</div>';
   const status=document.getElementById('friendsStatus');
   if(status)status.textContent=data.myUsername?'Твой Telegram: @'+data.myUsername:'У твоего Telegram-аккаунта нет username. Поиск друзей доступен после его настройки в Telegram.';
