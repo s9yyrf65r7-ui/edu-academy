@@ -630,7 +630,7 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 <div class="profile-premium"><div><strong>EDU Premium</strong><p class="muted" id="premiumStatus">Статус: бесплатный аккаунт</p></div><button class="secondary" onclick="showPage('premium')">Тарифы</button></div>
 <div class="profile-identity">
   <div class="profile-initial" id="profileAvatar" aria-label="Аватар профиля">У</div>
-  <div class="profile-name-wrap"><strong id="profileName">Ученик EDU</strong><span class="muted" id="level">Уровень 1</span><span class="edu-equipped-title" id="profileEquippedTitle" hidden></span><span class="muted" id="profileEquippedExtras" hidden></span></div>
+  <div class="profile-name-wrap"><strong id="profileName">Ученик EDU</strong><span class="muted profile-public-id" id="profilePublicId">ID · назначается…</span><span class="muted" id="level">Уровень 1</span><span class="edu-equipped-title" id="profileEquippedTitle" hidden></span><span class="muted" id="profileEquippedExtras" hidden></span></div>
   <button class="text-button" type="button" onclick="document.getElementById('profileEdit').hidden=!document.getElementById('profileEdit').hidden">Изменить</button>
 </div>
 <div class="profile-avatar-tools"><input id="eduAvatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="uploadEduAvatar(this.files && this.files[0])"><button class="secondary" type="button" onclick="document.getElementById('eduAvatarFile').click()">Загрузить свой аватар</button><button class="ghost" id="eduAvatarRemove" type="button" onclick="removeEduAvatar()" hidden>Убрать фото</button></div><div class="muted">JPG, PNG или WebP · фото автоматически уменьшится до 512 px</div><div class="profile-edit" id="profileEdit" hidden><label class="muted" for="studentName">Имя</label><input id="studentName" maxlength="24" placeholder="Как тебя называть?"><button class="secondary" style="margin-top:8px" onclick="saveProfile()">Сохранить</button></div>
@@ -746,6 +746,7 @@ if(tg){tg.ready();tg.expand();}
 let completedLessons=JSON.parse(localStorage.getItem('edu_completed')||'[]');
 let xp=Number(localStorage.getItem('edu_xp')||0);
 let studentName=localStorage.getItem('edu_name')||'Ученик EDU';
+let publicStudentId=null;
 let streak=Number(localStorage.getItem('edu_streak')||0);
 let lastVisit=localStorage.getItem('edu_last_visit')||'';
 let currentLanguage='en',currentLanguageLevel='',placementAnswers=[];
@@ -1134,6 +1135,7 @@ function saveProfile(){
 }
 function updateProfile(){
  document.getElementById('profileName').textContent=studentName;
+ const publicIdEl=document.getElementById('profilePublicId');if(publicIdEl)publicIdEl.textContent=publicStudentId?'ID · '+String(publicStudentId).padStart(6,'0'):'ID · назначается…';
  document.getElementById('studentName').value=studentName;
  applyEduStoreCosmetics();
 }
@@ -1812,6 +1814,7 @@ async function syncPersistentEduState() {
    timezone:Intl.DateTimeFormat().resolvedOptions().timeZone
   }});
   if(error||!data?.success)throw error||new Error(data?.error||'State sync failed');
+  publicStudentId=Number(data.profile?.public_id)||null;
   const remote=data.state||{},local=collectEduState(),merged={};
   const keys=new Set([...Object.keys(remote),...Object.keys(local)]);
   keys.forEach(key=>{if(/^edu_[a-zA-Z0-9_]{1,90}$/.test(key)){
