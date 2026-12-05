@@ -629,7 +629,6 @@ if(window.supabase&&SUPABASE_KEY)supabaseClient=window.supabase.createClient(SUP
 const tg=window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
 
-let courses=[],currentCourse=null,currentLesson=null,selectedAnswer=null,answerChecked=false,examType='ОГЭ';
 let completedLessons=JSON.parse(localStorage.getItem('edu_completed')||'[]');
 let xp=Number(localStorage.getItem('edu_xp')||0);
 let studentName=localStorage.getItem('edu_name')||'Ученик EDU';
@@ -713,18 +712,32 @@ function updateStreak(){
  }
 }
 
+function getSelectedLanguageProgress(){
+ let total=0,completed=0;
+ const api=window.EDU?.learningProgress;
+ if(api?.getFullCourseOverview){
+  Object.entries(selectedLevels||{}).forEach(([language,level])=>{
+   const levelKey=language.toUpperCase()+'_'+String(level).replace(/\\s+/g,'').toUpperCase();
+   const overview=api.getFullCourseOverview(levelKey);
+   if(!overview)return;
+   total+=overview.units.length;
+   completed+=overview.units.filter(unit=>unit.completed).length;
+  });
+ }
+ return {total,completed};
+}
 function renderStats(){
- const totalDone=completedLessons.length;
+ const progress=getSelectedLanguageProgress(),totalDone=progress.completed;
  ['streak','profileStreak'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=streak;});
  ['xp','profileXP'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=xp;});
  ['done','profileDone'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=totalDone;});
  const level=document.getElementById('level');if(level)level.textContent='Уровень '+(Math.floor(xp/100)+1);
- const total=courses.reduce((sum,c)=>sum+Number(c.lesson_count||0),0);
- const percent=total?Math.min(100,Math.round(totalDone/total*100)):0;
+ const percent=progress.total?Math.min(100,Math.round(totalDone/progress.total*100)):0;
  const label=document.getElementById('progressLabel'),bar=document.getElementById('progressBar'),sub=document.getElementById('progressSub');
- if(label)label.textContent=percent+'%';if(bar)bar.style.width=percent+'%';if(sub)sub.textContent=totalDone+' завершённых уроков';
+ if(label)label.textContent=percent+'%';if(bar)bar.style.width=percent+'%';
+ if(sub)sub.textContent=progress.total?totalDone+' из '+progress.total+' завершённых тем':'Выбери язык и уровень, чтобы отслеживать прогресс';
  const achievements=document.getElementById('achievements');
- if(achievements)achievements.innerHTML=`<div class="card"><strong>◆ Первый шаг</strong><p class="muted">Начни обучение</p></div><div class="card"><strong>★ Практика</strong><p class="muted">${totalDone} завершённых уроков</p></div><div class="card"><strong>▲ Опыт</strong><p class="muted">${xp} заработанных XP</p></div>`;
+ if(achievements)achievements.innerHTML=`<div class="card"><strong>◆ Первый шаг</strong><p class="muted">Начни обучение</p></div><div class="card"><strong>★ Практика</strong><p class="muted">${totalDone} завершённых тем</p></div><div class="card"><strong>▲ Опыт</strong><p class="muted">${xp} заработанных XP</p></div>`;
  updateContinueCard();
 }
 
@@ -737,95 +750,6 @@ function updateContinueCard(){
   const done=languageLessonDone(last,level);
   card.innerHTML=`<div class="cardrow"><strong>${lang.flag} ${lang.name}</strong><span class="tag">${escapeHTML(level)}</span></div><p>${done?'Первый урок завершён. Можно повторить материал.':'Продолжи обучение с первого урока.'}</p><button class="secondary" onclick="openLanguageLevel('${last}','${level}')">Продолжить →</button>`;
  }else card.innerHTML='<p>Выбери язык и начни свой первый урок.</p><button class="secondary" onclick="showPage(\'languages\')">Мои языки →</button>';
-}
-
-async function loadCourses(){
- if(!supabaseClient){document.getElementById('examCourses').innerHTML='<div class="notice">Supabase не подключён. Проверь публичный ключ в коде.</div>';renderLanguageCourses();return;}
- try{
-  const {data,error}=await supabaseClient.from('courses').select('id,title,description,grade,exam_type,subjects(name)').order('id');
-  if(error)throw error;courses=data||[];
-  const {data:lessons,error:lessonError}=await supabaseClient.from('lessons').select('course_id');
-  if(lessonError)throw lessonError;
-  courses.forEach(course=>course.lesson_count=(lessons||[]).filter(l=>l.course_id===course.id).length);
-  renderExamCourses();renderStats();
- }catch(error){console.error(error);document.getElementById('examCourses').innerHTML='<div class="notice">Не удалось загрузить курсы. Проверь доступ Supabase.</div>';}
-}
-
-function openExam(type){
- examType=type;
- document.getElementById('examTitle').textContent='Подготовка к '+type;
- document.getElementById('examEyebrow').textContent='ПРОГРАММА '+type;
- document.getElementById('examDescription').textContent=type==='ОГЭ'?'Системная подготовка к экзамену за 9 класс.':'Системная подготовка к экзамену за 11 класс.';
- renderExamCourses();showPage('exam');
-}
-
-function renderExamCourses(){
- const filtered=courses.filter(c=>c.exam_type===examType);
- filtered.sort((a,b)=>{const order=['Математика','Русский язык'];return order.indexOf(a.subjects?.name)-order.indexOf(b.subjects?.name);});
- const container=document.getElementById('examCourses');if(!container)return;
- if(!filtered.length){container.innerHTML='<div class="notice">Курсы пока не найдены. Проверь, что SQL-скрипт успешно выполнился.</div>';return;}
- container.innerHTML=filtered.map(course=>`<div class="card"><div class="course-row"><div class="course-icon">${course.subjects?.name==='Математика'?'∑':'А'}</div><div class="course-meta"><strong>${escapeHTML(course.subjects?.name||course.title)}</strong><p>${course.lesson_count||0} уроков</p></div><button class="secondary" onclick="openCourse('${course.id}')">Открыть</button></div></div>`).join('');
-}
-
-async function openCourse(id){
- currentCourse=courses.find(c=>String(c.id)===String(id));if(!currentCourse)return;
- document.getElementById('courseTitle').textContent=currentCourse.title;
- document.getElementById('courseDescription').textContent=currentCourse.description||'Учебная программа EDU Academy';
- document.getElementById('courseEyebrow').textContent=currentCourse.exam_type+' · '+currentCourse.grade+' класс';
- document.getElementById('lessonList').innerHTML='<div class="notice">Загружаем учебный план...</div>';showPage('course');
- try{
-  const {data,error}=await supabaseClient.from('lessons').select('*').eq('course_id',currentCourse.id).order('lesson_order');
-  if(error)throw error;currentCourse.lessons=data||[];renderLessons();
- }catch(error){console.error(error);document.getElementById('lessonList').innerHTML='<div class="notice">Ошибка загрузки уроков.</div>';}
-}
-
-function renderLessons(){
- const lessons=currentCourse.lessons||[];
- const completed=lessons.filter(l=>completedLessons.includes(String(l.id))).length;
- const percent=lessons.length?Math.round(completed/lessons.length*100):0;
- document.getElementById('courseProgress').textContent=percent+'%';
- document.getElementById('courseBar').style.width=percent+'%';
- document.getElementById('courseCount').textContent=completed+' из '+lessons.length+' уроков завершено';
- document.getElementById('lessonList').innerHTML=lessons.map((lesson,index)=>{
-  const done=completedLessons.includes(String(lesson.id));
-  return `<button class="lesson-item ${done?'done':''}" onclick="openLesson(${index})"><div class="lesson-num">${done?'✓':index+1}</div><div class="lesson-info"><strong>${escapeHTML(lesson.title)}</strong><small>${done?'Завершено':'Учебный модуль'}</small></div><span>→</span></button>`;
- }).join('');
-}
-
-function openLesson(index){
- const lessons=currentCourse?.lessons||[];currentLesson=lessons[index];if(!currentLesson)return;
- selectedAnswer=null;answerChecked=false;
- document.getElementById('lessonTitle').textContent=currentLesson.title;
- document.getElementById('lessonEyebrow').textContent='МОДУЛЬ '+(index+1);
- document.getElementById('lessonTheory').innerHTML='<p>'+escapeHTML(currentLesson.content||'Материал урока скоро появится.')+'</p>';
- document.getElementById('quizQuestion').textContent=currentLesson.question||'Вопрос пока отсутствует.';
- const options=Array.isArray(currentLesson.options)?currentLesson.options:[];
- document.getElementById('quizOptions').innerHTML=options.map((option,i)=>`<button class="quiz-option" onclick="selectAnswer(${i})">${String.fromCharCode(65+i)}. ${escapeHTML(option)}</button>`).join('');
- document.getElementById('quizFeedback').innerHTML='';
- document.getElementById('checkButton').style.display='block';document.getElementById('nextButton').style.display='none';showPage('lesson');
-}
-
-function selectAnswer(index){
- if(answerChecked)return;selectedAnswer=index;
- document.querySelectorAll('.quiz-option').forEach((button,i)=>button.classList.toggle('selected',i===index));
-}
-
-function checkAnswer(){
- if(selectedAnswer===null){alert('Сначала выбери ответ.');return;}
- const correct=Number(currentLesson.correct_index);
- document.querySelectorAll('.quiz-option').forEach((button,index)=>{if(index===correct)button.classList.add('correct');else if(index===selectedAnswer)button.classList.add('wrong');});
- const isCorrect=selectedAnswer===correct;answerChecked=true;
- document.getElementById('quizFeedback').innerHTML=`<div class="feedback ${isCorrect?'good':'bad'}"><strong>${isCorrect?'Верно!':'Пока неверно'}</strong><p>${escapeHTML(currentLesson.explanation||'')}</p></div>`;
- document.getElementById('nextButton').textContent=isCorrect?'Завершить урок →':'Повторить вопрос';
- document.getElementById('nextButton').style.display='block';document.getElementById('checkButton').style.display='none';
-}
-
-function completeLesson(){
- if(!answerChecked)return;
- if(selectedAnswer!==Number(currentLesson.correct_index)){openLesson(currentCourse.lessons.findIndex(l=>l.id===currentLesson.id));return;}
- const id=String(currentLesson.id);
- if(!completedLessons.includes(id)){completedLessons.push(id);xp+=10;localStorage.setItem('edu_completed',JSON.stringify(completedLessons));localStorage.setItem('edu_xp',xp);}
- renderStats();renderLessons();showPage('course');
 }
 
 /* LANGUAGE CATALOG */
@@ -1364,7 +1288,7 @@ function escapeHTML(value){
 }
 
 async function initApp(){
- updateStreak();updateProfile();renderStats();renderLanguageCourses();await loadCourses();await checkPremiumStatus();
+ updateStreak();updateProfile();renderStats();renderLanguageCourses();await checkPremiumStatus();
 }
 
 /* Durable account state: keep EDU progress and settings on the server between app releases/devices. */
@@ -1438,6 +1362,7 @@ async function syncPersistentEduState() {
 
 window.eduStateReady=syncPersistentEduState();
 initApp();
+window.addEventListener('load',renderStats,{once:true});
 </script>
  <script src="english-a1-curriculum.js?v=20261204-state"></script>
  <script src="multilingual-curriculum.js?v=20261204-full-curriculum"></script>
