@@ -242,6 +242,14 @@ Deno.serve(async (req) => {
         }
         patch.reminder_hour = hour;
       }
+      if (typeof body.timezone === "string" && body.timezone.length <= 80) {
+        try {
+          new Intl.DateTimeFormat("en-US", { timeZone: body.timezone }).format(new Date());
+          patch.timezone = body.timezone;
+        } catch {
+          return reply({ success: false, error: "Не удалось определить часовой пояс устройства." }, 400);
+        }
+      }
       if (Object.keys(patch).length) {
         patch.updated_at = new Date().toISOString();
         await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId), {
@@ -251,9 +259,9 @@ Deno.serve(async (req) => {
         });
       }
       const rows = await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId) +
-        "&select=reminders_enabled,reminder_hour&limit=1");
-      const settings = rows?.[0] || { reminders_enabled: false, reminder_hour: 19 };
-      return reply({ success: true, enabled: settings.reminders_enabled === true, hour: Number(settings.reminder_hour) || 19 });
+        "&select=reminders_enabled,reminder_hour,timezone&limit=1");
+      const settings = rows?.[0] || { reminders_enabled: false, reminder_hour: 19, timezone: "Europe/Moscow" };
+      return reply({ success: true, enabled: settings.reminders_enabled === true, hour: Number(settings.reminder_hour) || 19, timezone: settings.timezone });
     }
 
     if (body.action === "streak_freeze_state") {
