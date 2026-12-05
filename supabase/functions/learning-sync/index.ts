@@ -212,6 +212,12 @@ Deno.serve(async (req) => {
     }
 
     if (body.action === "track_session") {
+      // Admin/owner sessions are intentionally excluded from product analytics.
+      const profile = await db("learning_profiles?select=role&telegram_id=eq." + encodeURIComponent(telegramId));
+      const role = Array.isArray(profile) ? String(profile[0]?.role || "") : "";
+      if (role === "owner" || role === "admin") {
+        return reply({ success: true, ignored: true });
+      }
       const sessionId = String(body.sessionId || "");
       const event = String(body.event || "");
       if (!/^[0-9a-f-]{36}$/i.test(sessionId) || !["start","heartbeat","pause","resume","end"].includes(event)) {
