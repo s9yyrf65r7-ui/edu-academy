@@ -3177,8 +3177,10 @@ function showBattleInviteToast(battle){
  battleInviteToastTimer=setTimeout(dismissBattleInviteToast,15000);
 }
 function dismissBattleInviteToast(){const toast=document.getElementById('eduBattleInviteToast');if(toast){toast.classList.remove('visible');setTimeout(()=>toast.remove(),220);}if(battleInviteToastTimer){clearTimeout(battleInviteToastTimer);battleInviteToastTimer=null;}}
+let battleInviteCheckBusy=false;
 async function checkIncomingBattleInvites(){
- if(document.hidden||!window.Telegram?.WebApp?.initData)return;
+ if(document.hidden||!window.Telegram?.WebApp?.initData||battleInviteCheckBusy)return;
+ battleInviteCheckBusy=true;
  try{
   const data=await friendsApi('battle_list');const userId=String(tg?.initDataUnsafe?.user?.id||'');
   const incoming=(data.battles||[]).filter(b=>b.status==='pending'&&String(b.opponent_id)===userId).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
@@ -3188,11 +3190,12 @@ async function checkIncomingBattleInvites(){
   const newest=fresh[0];fresh.forEach(b=>rememberBattleInvite(b.id));showBattleInviteToast(newest);
   const list=document.getElementById('battleList');if(list&&document.getElementById('learn')?.classList.contains('active'))loadBattles();
  }catch(error){console.warn('Battle invite check:',error?.message||error);}
+ finally{battleInviteCheckBusy=false;}
 }
 function startBattleInviteWatcher(){
  if(battleInviteWatcherStarted)return;battleInviteWatcherStarted=true;
  checkIncomingBattleInvites();
- setInterval(checkIncomingBattleInvites,8000);
+ setInterval(checkIncomingBattleInvites,20000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkIncomingBattleInvites();});
 }
 async function respondBattle(battleId,action){
