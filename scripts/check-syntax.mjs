@@ -125,8 +125,9 @@ const multilingualBattleSource = fs.readFileSync('multilingual-curriculum.js', '
 const expectedBattleModule = englishBattleSource + '\n\n/* Additional authored language courses and level expansions. */\n'
   + multilingualBattleSource + '\n\nexport const authoredCurriculum = (globalThis as typeof globalThis & { EDU: any }).EDU.authoredCurriculum;\n';
 const battleModuleSource = fs.readFileSync('supabase/functions/friends/battle-curriculum.ts', 'utf8');
-if (battleModuleSource !== expectedBattleModule) {
-  throw new Error('Server battle curriculum is out of sync with the browser curriculum sources');
+const learningModuleSource = fs.readFileSync('supabase/functions/learning-sync/curriculum.ts', 'utf8');
+if (battleModuleSource !== expectedBattleModule || learningModuleSource !== expectedBattleModule) {
+  throw new Error('Server curriculum modules are out of sync with the browser curriculum sources');
 }
 const executableBattleSource = battleModuleSource
   .replace('const EDU=window.EDU=window.EDU||{};', 'const EDU = globalThis.EDU = globalThis.EDU || {};')
