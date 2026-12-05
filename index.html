@@ -3469,7 +3469,9 @@ function eduAiLocaleForText(text){
  return eduAiLocale();
 }
 function eduAiVoiceStatus(message){const el=document.getElementById('aiVoiceStatus');if(el)el.textContent=message;}
+let eduAiSpeechRequestId=0;
 function eduAiStopSpeaking(){
+ eduAiSpeechRequestId++;
  const engine=window.EDU?.lessonEngine;
  if(engine?.stopSpeaking){engine.stopSpeaking();return;}
  if('speechSynthesis' in window)window.speechSynthesis.cancel();
@@ -3501,12 +3503,17 @@ function eduAiSpeak(text){
   return;
  }
  eduAiStopSpeaking();
+ const requestId=++eduAiSpeechRequestId;
  const segments=eduAiSpeechSegments(clean);
- segments.forEach(segment=>{
-  const utterance=new SpeechSynthesisUtterance(segment.text);
-  utterance.lang=segment.locale;utterance.rate=0.96;utterance.pitch=1;
-  window.speechSynthesis.speak(utterance);
- });
+ // iOS Telegram WebView may replay stale speech if speak() follows cancel() in the same tick.
+ window.setTimeout(()=>{
+  if(requestId!==eduAiSpeechRequestId)return;
+  segments.forEach(segment=>{
+   const utterance=new SpeechSynthesisUtterance(segment.text);
+   utterance.lang=segment.locale;utterance.rate=0.96;utterance.pitch=1;
+   window.speechSynthesis.speak(utterance);
+  });
+ },80);
 }
 function eduAiReleaseMic(){
  if(eduAiAudioStream){eduAiAudioStream.getTracks().forEach(track=>track.stop());eduAiAudioStream=null;}
