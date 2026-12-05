@@ -4803,8 +4803,8 @@ EDU.getCurriculum = getCurriculum;
         const pair = parseVocab(value);
         if (!pair) return;
         const audioText = pair.english.trim();
-        const key = audioText.toLocaleLowerCase();
-        if (seenAudio.has(key)) return;
+        const key = normalizeAudioKey(audioText);
+        if (!key || seenAudio.has(key)) return;
         seenAudio.add(key);
         pool.push({audioText, translation: pair.russian.trim(), unitIndex});
       });
@@ -4822,10 +4822,19 @@ EDU.getCurriculum = getCurriculum;
       return result;
     };
     const questions = shuffle(pool).slice(0, Math.min(10, pool.length)).map(item => {
-      const distractors = shuffle(pool.filter(other =>
+      const translationKey = value => String(value || '').normalize('NFKC').toLocaleLowerCase().replace(/[^\\p{L}\\p{N}\\s]/gu, '').replace(/\\s+/g, ' ').trim();
+      const distractors = [];
+      const seenTranslations = new Set([translationKey(item.translation)]);
+      for (const candidate of shuffle(pool.filter(other =>
         normalizeAudioKey(other.audioText) !== normalizeAudioKey(item.audioText)
-        && other.translation !== item.translation
-      )).slice(0, 3).map(other => other.translation);
+        && translationKey(other.translation) !== translationKey(item.translation)
+      ))) {
+        const key = translationKey(candidate.translation);
+        if (!key || seenTranslations.has(key)) continue;
+        seenTranslations.add(key);
+        distractors.push(candidate.translation);
+        if (distractors.length === 3) break;
+      }
       return {...item, options: shuffle([item.translation, ...distractors])};
     });
     let index = 0, correct = 0, selected = null, answered = false;
