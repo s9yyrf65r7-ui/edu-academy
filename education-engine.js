@@ -1949,14 +1949,14 @@ EDU.getCurriculum = getCurriculum;
           </div>
         </header>
         <div class="edu-practice-shortcuts" aria-label="Дополнительная практика">
-          <button class="edu-review-entry" type="button" data-open-review ${practiceUnlocked ? '' : 'disabled'}>
-            <span class="edu-review-entry-icon">↻</span><span><strong>Повторение</strong><small>Закрепляй лексику</small></span><b data-review-due>0</b>
-          </button>
           <button class="edu-review-entry" type="button" data-open-listening ${practiceUnlocked ? '' : 'disabled'}>
             <span class="edu-review-entry-icon">♫</span><span><strong>Аудирование</strong><small>Слушай и выбирай</small></span><b>▶</b>
           </button>
           <button class="edu-review-entry" type="button" data-open-vocabulary ${practiceUnlocked ? '' : 'disabled'}>
             <span class="edu-review-entry-icon">Aa</span><span><strong>Мой словарь</strong><small>Слова по темам</small></span><b>⌕</b>
+          </button>
+          <button class="edu-review-entry" type="button" data-open-review ${practiceUnlocked ? '' : 'disabled'}>
+            <span class="edu-review-entry-icon">↻</span><span><strong>Повторение</strong><small>Закрепляй лексику</small></span><b data-review-due>0</b>
           </button>
         </div>
         <div class="edu-unit-list">${unitsHTML}</div>
