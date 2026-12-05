@@ -29,7 +29,7 @@ const authored = sandbox.window.EDU?.authoredCurriculum;
 if (!authored) throw new Error('Authored curriculum did not initialize');
 
 const expectedCourses = [
-  { language: 'en', level: 'A1', units: 13, exercises: 8, minWords: 10 },
+  { language: 'en', level: 'A1', units: 13, exercises: 9, minWords: 10 },
   { language: 'en', level: 'A2', units: 8, exercises: 8, minWords: 10 },
   { language: 'en', level: 'B1', units: 6, exercises: 8, minWords: 10 },
   { language: 'en', level: 'B2', units: 6, exercises: 8, minWords: 10 },
