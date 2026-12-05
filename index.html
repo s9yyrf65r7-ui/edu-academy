@@ -865,7 +865,7 @@ function showPage(page){
  document.querySelectorAll('.nav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.page===navPage));
  window.scrollTo({top:0,behavior:'smooth'});renderStats();
  if(page==='premium')checkPremiumStatus();
- if(page==='learn')loadBattles();
+ if(page==='learn'){loadBattles();if(!eduStoreState)loadEduStore();}
  if(page==='ai')initEduAi();
  if(page==='review')openReviewTab();
  if(page==='store')loadEduStore();
