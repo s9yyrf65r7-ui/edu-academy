@@ -77,13 +77,13 @@ async function db(path: string, options: RequestInit = {}) {
 async function storeState(telegramId: string) {
   const id = encodeURIComponent(telegramId);
   const [profiles, catalog, inventory] = await Promise.all([
-    db("learning_profiles?telegram_id=eq." + id + "&select=xp&limit=1"),
+    db("learning_profiles?telegram_id=eq." + id + "&select=store_xp_balance&limit=1"),
     db("edu_store_catalog?active=eq.true&select=item_id,name,description,category,slot,rarity,price_xp,preview,sort_order&order=sort_order.asc"),
     db("edu_store_inventory?telegram_id=eq." + id + "&select=item_id,purchased_at,equipped&order=purchased_at.desc"),
   ]);
   return {
     success: true,
-    balance: Number(profiles?.[0]?.xp || 0),
+    balance: Number(profiles?.[0]?.store_xp_balance || 0),
     catalog: catalog || [],
     inventory: inventory || [],
   };
