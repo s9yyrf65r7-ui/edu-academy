@@ -172,19 +172,19 @@ async function getState(telegramId: string) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method !== "POST") return reply({ success: false, error: "POST required" }, 405);
+  if (req.method !== "POST") return reply({ success: false, error: "Запрос должен быть отправлен методом POST." }, 405);
 
   try {
     const contentLength = Number(req.headers.get("content-length") || 0);
-    if (contentLength > 80000) return reply({ success: false, error: "Request too large" }, 413);
+    if (contentLength > 80000) return reply({ success: false, error: "Запрос слишком большой." }, 413);
     const rawBody = await req.text();
     if (rawBody.length > 80000) return reply({ success: false, error: "Request too large" }, 413);
     const body = JSON.parse(rawBody);
     const botToken = Deno.env.get("TELEGRAM_BOT_TOKEN");
-    if (!botToken) return reply({ success: false, error: "Telegram bot is not configured" }, 503);
+    if (!botToken) return reply({ success: false, error: "Сервис временно недоступен. Попробуй позже." }, 503);
 
     const user = await verifyTelegram(body?.initData || "", botToken);
-    if (!user?.id) return reply({ success: false, error: "Telegram session is invalid or expired" }, 401);
+    if (!user?.id) return reply({ success: false, error: "Сессия Telegram истекла. Перезапусти приложение через Telegram." }, 401);
 
     const telegramId = String(user.id);
     const timezone = validateTimezone(body?.timezone);
@@ -195,17 +195,17 @@ Deno.serve(async (req) => {
     if (body.action === "app_state_save") return reply(await saveAppState(telegramId, body.state));
 
     if (body.action !== "complete_stage") {
-      return reply({ success: false, error: "Unknown action" }, 400);
+      return reply({ success: false, error: "Неизвестное действие." }, 400);
     }
 
     const unitIndex = Number(body.unitIndex);
     const stageId = String(body.stageId || "");
     const courseKey = String(body.courseKey || "");
     const stage = getStageExercises(courseKey, unitIndex, stageId);
-    if (!stage) return reply({ success: false, error: "Unknown course stage" }, 400);
+    if (!stage) return reply({ success: false, error: "Неизвестный этап курса." }, 400);
     const expected = stage.exercises;
     if (!Array.isArray(body.answers) || body.answers.length !== expected.length) {
-      return reply({ success: false, error: "Incomplete lesson answers" }, 400);
+      return reply({ success: false, error: "Ответь на все задания перед завершением этапа." }, 400);
     }
 
     const results = expected.map((exercise: any, index: number) => {
@@ -239,6 +239,6 @@ Deno.serve(async (req) => {
     return reply(rpc);
   } catch (error) {
     console.error("learning-sync:", error);
-    return reply({ success: false, error: error instanceof Error ? error.message : "Server error" }, 500);
+    return reply({ success: false, error: "Не удалось сохранить прогресс. Попробуй ещё раз." }, 500);
   }
 });
