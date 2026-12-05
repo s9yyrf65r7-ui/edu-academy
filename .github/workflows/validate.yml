@@ -24,6 +24,8 @@ jobs:
         run: node scripts/check-ai-voice.mjs
       - name: Check AI provider error handling
         run: node scripts/check-ai-errors.mjs
+      - name: Check server-authoritative learning progress
+        run: node scripts/check-progress-sync.mjs
       - name: Check Telegram payments and support
         run: node scripts/check-payments.mjs
       - name: Check social profiles and battle rewards
