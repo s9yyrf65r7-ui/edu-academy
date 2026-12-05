@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 const engine = fs.readFileSync('education-engine.js', 'utf8');
 const sync = fs.readFileSync('supabase/functions/learning-sync/index.ts', 'utf8');
 const migration = fs.readFileSync('supabase/migrations/20261205260000_learning_quest_rewards_server_authority_v1.sql', 'utf8');
+const stateMigration = fs.readFileSync('supabase/migrations/20261205262000_learning_quest_state_sync_v1.sql', 'utf8');
 
 assert.ok(sync.includes('body.action === "claim_quest_reward"'), 'Learning sync must expose the authenticated quest claim action');
 assert.ok(sync.includes('rpc/claim_edu_quest_reward'), 'Learning sync must call the server reward RPC');
@@ -30,11 +31,12 @@ assert.ok(!taskSource.includes('addXP('), 'Daily task claim must not award XP in
 
 assert.ok(!engine.includes("id: 'daily_words'") && !engine.includes("id: 'daily_speaking'") && !engine.includes("id: 'weekly_words'"), 'Unverified local-only quest types must not be rewardable');
 assert.ok(engine.includes('supportedDaily') && engine.includes('supportedWeekly'), 'Old unsupported local quest states must be reset');
-console.log('Quest rewards OK: server-verified progress, idempotent claims, and XP credited to the spendable wallet.');
+console.log('Quest rewards OK: server-verified claims, server-synced progress, and XP credited to the spendable wallet.');
 
 assert.ok(sync.includes('body.action === "quest_state"'), 'Learning sync must expose authenticated quest-state hydration');
 assert.ok(sync.includes('rpc/get_edu_quest_state'), 'Quest state must be loaded from the server RPC');
-assert.ok(migration.includes('get_edu_quest_state') && migration.includes('learning_quest_claims'), 'Quest state RPC must return server metrics and claimed rewards');
-assert.ok(migration.includes('revoke all on function public.get_edu_quest_state') && migration.includes('to service_role'), 'Quest state RPC must be service-role only');
+assert.ok(stateMigration.includes('get_edu_quest_state') && stateMigration.includes('learning_quest_claims'), 'Quest state RPC must return server metrics and claimed rewards');
+assert.ok(stateMigration.includes('revoke all on function public.get_edu_quest_state') && stateMigration.includes('to service_role'), 'Quest state RPC must be service-role only');
+assert.ok(engine.includes('function applyServerTaskState') && engine.includes('EDU.gamification.applyServerTaskState'), 'Daily tasks must hydrate server progress and claimed rewards');
 assert.ok(engine.includes('function applyServerQuestState'), 'Client must hydrate quest progress from server metrics');
 assert.ok(engine.includes("action: 'quest_state'") && engine.includes('EDU.quests.applyServerState'), 'Initial learning sync must hydrate server quest state');
