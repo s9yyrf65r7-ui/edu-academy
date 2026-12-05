@@ -26,3 +26,7 @@ jobs:
         run: node scripts/check-ai-errors.mjs
       - name: Check Telegram payments and support
         run: node scripts/check-payments.mjs
+      - name: Check social profiles and battle rewards
+        run: node scripts/check-social.mjs
+      - name: Check owner analytics and session tracking
+        run: node scripts/check-owner-analytics.mjs
