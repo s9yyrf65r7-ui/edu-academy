@@ -464,6 +464,15 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 .battle-home-card{border-color:#514b89;background:linear-gradient(145deg,#20284a,#171f38)}
 .battle-home-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:#37366b;color:#d8d1ff;font-size:23px}
 </style>
+<style id="edu-battle-invite-toast-styles">
+.edu-battle-invite-toast{position:fixed;z-index:10050;left:14px;right:14px;bottom:calc(82px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;display:flex;align-items:center;gap:11px;padding:13px;background:rgba(23,30,58,.97);border:1px solid #6259a6;border-radius:17px;box-shadow:0 14px 40px #03081799;opacity:0;transform:translateY(18px);pointer-events:none;transition:opacity .22s ease,transform .22s ease;backdrop-filter:blur(16px)}
+.edu-battle-invite-toast.visible{opacity:1;transform:translateY(0);pointer-events:auto}
+.edu-battle-invite-icon{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:12px;background:#343568;color:#d8d2ff;font-size:20px}
+.edu-battle-invite-copy{min-width:0;flex:1;display:grid;gap:4px}.edu-battle-invite-copy strong{font-size:13px;color:#f2f1ff}.edu-battle-invite-copy span{font-size:10px;line-height:1.35;color:#b9c1e0;overflow-wrap:anywhere}
+.edu-battle-invite-open{border:0;border-radius:10px;background:#9c8cf4;color:#17152d;font-size:11px;font-weight:800;padding:10px 11px;white-space:nowrap}
+.edu-battle-invite-close{align-self:flex-start;border:0;background:transparent;color:#aeb8d8;font-size:20px;line-height:1;padding:0 1px}
+@media(max-width:370px){.edu-battle-invite-toast{left:8px;right:8px;gap:8px;padding:10px}.edu-battle-invite-open{padding:9px 8px;font-size:10px}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -969,6 +978,48 @@ async function loadBattles(){
  return '<div class="battle-list-item"><div class="battle-list-top"><strong>⚔ '+opponent+'</strong><span class="tag">'+battleStatusLabel(b.status)+'</span></div><small>'+language+' · '+level+' · '+new Date(b.created_at).toLocaleDateString('ru-RU')+'</small><div class="battle-list-actions">'+actions+'</div></div>';
  }).join('');}catch(error){container.innerHTML='<div class="friend-empty">'+escapeHTML(error.message)+'</div>';}
 }
+const battleInviteNoticeKey='edu_seen_battle_invites_v1';
+let battleInviteWatcherStarted=false,battleInviteToastTimer=null;
+function readSeenBattleInvites(){try{return new Set(JSON.parse(localStorage.getItem(battleInviteNoticeKey)||'[]').map(String));}catch(_){return new Set();}}
+function rememberBattleInvite(id){const seen=readSeenBattleInvites();seen.add(String(id));try{localStorage.setItem(battleInviteNoticeKey,JSON.stringify([...seen].slice(-100)));}catch(_){}}
+function showBattleInviteToast(battle){
+ let toast=document.getElementById('eduBattleInviteToast');
+ if(!toast){toast=document.createElement('div');toast.id='eduBattleInviteToast';toast.className='edu-battle-invite-toast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.appendChild(toast);}
+ const opponent=battle.opponent?.display_name||battle.opponent?.username||'Твой друг';
+ const language=battleLanguages[battle.language]?.name||battle.language;
+ toast.replaceChildren();
+ const icon=document.createElement('div');icon.className='edu-battle-invite-icon';icon.textContent='⚔';
+ const copy=document.createElement('div');copy.className='edu-battle-invite-copy';
+ const title=document.createElement('strong');title.textContent='Вас вызвали на батл!';
+ const detail=document.createElement('span');detail.textContent=opponent+' · '+language+' · '+battle.level;
+ copy.append(title,detail);
+ const open=document.createElement('button');open.type='button';open.className='edu-battle-invite-open';open.textContent='Посмотреть';
+ open.addEventListener('click',()=>{dismissBattleInviteToast();showPage('learn');loadBattles();});
+ const close=document.createElement('button');close.type='button';close.className='edu-battle-invite-close';close.setAttribute('aria-label','Закрыть уведомление');close.textContent='×';close.addEventListener('click',dismissBattleInviteToast);
+ toast.append(icon,copy,open,close);requestAnimationFrame(()=>toast.classList.add('visible'));
+ if(window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred)window.Telegram.WebApp.HapticFeedback.notificationOccurred('success');
+ if(battleInviteToastTimer)clearTimeout(battleInviteToastTimer);
+ battleInviteToastTimer=setTimeout(dismissBattleInviteToast,15000);
+}
+function dismissBattleInviteToast(){const toast=document.getElementById('eduBattleInviteToast');if(toast){toast.classList.remove('visible');setTimeout(()=>toast.remove(),220);}if(battleInviteToastTimer){clearTimeout(battleInviteToastTimer);battleInviteToastTimer=null;}}
+async function checkIncomingBattleInvites(){
+ if(document.hidden||!window.Telegram?.WebApp?.initData)return;
+ try{
+  const data=await friendsApi('battle_list');const userId=String(tg?.initDataUnsafe?.user?.id||'');
+  const incoming=(data.battles||[]).filter(b=>b.status==='pending'&&String(b.opponent_id)===userId).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  if(!incoming.length)return;
+  const seen=readSeenBattleInvites();const fresh=incoming.filter(b=>!seen.has(String(b.id)));
+  if(!fresh.length)return;
+  const newest=fresh[0];fresh.forEach(b=>rememberBattleInvite(b.id));showBattleInviteToast(newest);
+  const list=document.getElementById('battleList');if(list&&document.getElementById('learn')?.classList.contains('active'))loadBattles();
+ }catch(error){console.warn('Battle invite check:',error?.message||error);}
+}
+function startBattleInviteWatcher(){
+ if(battleInviteWatcherStarted)return;battleInviteWatcherStarted=true;
+ checkIncomingBattleInvites();
+ setInterval(checkIncomingBattleInvites,8000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkIncomingBattleInvites();});
+}
 async function respondBattle(battleId,action){
  try{const data=await friendsApi(action,{battleId});await loadBattles();if(action==='battle_accept')await openBattle(battleId);}catch(error){const status=document.getElementById('battleSetupStatus');if(status)status.textContent=error.message;await loadBattles();}
 }
@@ -1318,6 +1369,7 @@ function escapeHTML(value){
 
 async function initApp(){
  updateStreak();updateProfile();renderStats();renderLanguageCourses();await checkPremiumStatus();
+ startBattleInviteWatcher();
 }
 
 /* Durable account state: keep EDU progress and settings on the server between app releases/devices. */
