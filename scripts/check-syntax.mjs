@@ -323,7 +323,7 @@ const calendarSandbox = {
   document: { getElementById: id => calendarElements[id] || null },
   escapeHTML: value => String(value)
 };
-vm.runInNewContext(streakCalendarSource + '\\nrenderHomeActivityCalendar();', calendarSandbox);
+vm.runInNewContext(streakCalendarSource + '\nrenderHomeActivityCalendar();', calendarSandbox);
 if (!calendarElements.homeActivityCalendar.innerHTML.includes('home-calendar-day active')
   || !calendarElements.homeActivityCalendar.innerHTML.includes('home-calendar-empty')
   || !calendarElements.homeActivityNote.textContent.includes('2 активных дня')
