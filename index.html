@@ -1050,10 +1050,10 @@ async function openBattle(battleId){
 }
 async function refreshBattle(){
  const container=document.getElementById('battleGameContent');if(!container||!activeBattleId)return;container.innerHTML='<div class="notice">Обновляем батл…</div>';
- try{const data=await friendsApi('battle_state',{battleId:activeBattleId});renderBattleGame(data.battle);}catch(error){container.innerHTML='<div class="notice">'+escapeHTML(error.message)+'</div>';}
+ try{const data=await friendsApi('battle_state',{battleId:activeBattleId});window.__eduBattleState=data.battle;renderBattleGame(data.battle);}catch(error){container.innerHTML='<div class="notice">'+escapeHTML(error.message)+'</div>';}
 }
 function renderBattleGame(battle){
- const container=document.getElementById('battleGameContent');if(!container||!battle)return;
+ const container=document.getElementById('battleGameContent');if(!container||!battle)return;window.__eduBattleState=battle;
  const lang=battleLanguages[battle.language]||battleLanguages.en;
  const score='<div class="battle-game-score"><div><strong>'+battle.myScore+'</strong><small>Твои очки · '+battle.myAnsweredCount+'/10</small></div><div><strong>'+battle.opponentScore+'</strong><small>Очки соперника · '+battle.opponentAnsweredCount+'/10</small></div></div>';
  if(battle.status==='pending'){container.innerHTML='<div class="battle-game-card"><div class="battle-game-result"><div class="battle-emblem" style="margin:0 auto">⚔</div><h2>Вызов отправлен</h2><p>Ожидаем, когда друг примет батл.</p><button class="secondary" onclick="refreshBattle()">Проверить статус</button></div></div>';return;}
@@ -1064,7 +1064,7 @@ function renderBattleGame(battle){
  const q=battle.questions[index];container.innerHTML='<div class="battle-game-card"><div class="battle-game-meta"><span>'+escapeHTML(lang.name)+' · '+escapeHTML(battle.level)+'</span><span>Вопрос '+(index+1)+' / 10</span></div><div class="battle-game-meta" style="margin-top:8px"><span>Соперник ответил: '+battle.opponentAnsweredCount+'/10</span><span>100 очков за ответ</span></div>'+score+'<h2 class="battle-game-question">'+escapeHTML(q.prompt)+'</h2>'+(q.audioText?'<button class="battle-game-audio" type="button" onclick="playBattleAudio('+index+')">▶ Прослушать выражение</button>':'')+'<div class="battle-game-options">'+q.options.map((option,i)=>'<button type="button" class="'+(selectedBattleAnswer===option?'selected':'')+'" onclick="selectBattleAnswer('+index+','+i+')">'+escapeHTML(option)+'</button>').join('')+'</div><button class="primary" style="width:100%;margin-top:14px" '+(selectedBattleAnswer===null?'disabled':'')+' onclick="submitBattleAnswer('+index+')">Ответить</button><button class="ghost" style="width:100%;margin-top:8px" onclick="refreshBattle()">Обновить</button>';
  window.__eduBattleQuestions=q.options;window.__eduBattleQuestion=q;window.__eduBattleLanguage=lang.locale;
 }
-function selectBattleAnswer(questionIndex,optionIndex){const q=window.__eduBattleQuestion;if(!q||!q.options?.[optionIndex])return;selectedBattleAnswer=q.options[optionIndex];renderBattleGame(window.__eduBattleState||{...q});}
+function selectBattleAnswer(questionIndex,optionIndex){const q=window.__eduBattleQuestion;if(!q||!q.options?.[optionIndex])return;selectedBattleAnswer=q.options[optionIndex];renderBattleGame(window.__eduBattleState);}
 function playBattleAudio(questionIndex){const q=window.__eduBattleQuestion;if(q?.audioText)window.EDU?.lessonEngine?.speak(q.audioText,window.__eduBattleLanguage||'en-US');}
 async function submitBattleAnswer(questionIndex){
  if(selectedBattleAnswer===null)return;const answer=selectedBattleAnswer;selectedBattleAnswer=null;
