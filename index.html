@@ -3534,6 +3534,7 @@ async function activatePremiumTrial(){
 
 let eduTrialExpired=false;
 let eduPremiumAccessActive=false;
+let eduTrialExpiryTimer=null;
 function showPremiumExpiredModal(){
  if(document.getElementById('eduPremiumExpiredOverlay'))return;
  const overlay=document.createElement('div');overlay.id='eduPremiumExpiredOverlay';overlay.className='edu-premium-expired-overlay';
@@ -3554,6 +3555,11 @@ async function checkPremiumStatus(){
   if(error)throw error;if(!data?.success)throw new Error('Не удалось получить статус');
   if(data.active){
    eduPremiumAccessActive=true;eduTrialExpired=false;hidePremiumExpiredModal();
+   if(eduTrialExpiryTimer){clearTimeout(eduTrialExpiryTimer);eduTrialExpiryTimer=null;}
+   if(data.plan==='trial'&&data.expires_at){
+    const delay=Math.max(0,new Date(data.expires_at).getTime()-Date.now());
+    eduTrialExpiryTimer=setTimeout(()=>checkPremiumStatus(),Math.min(delay+1000,2147483000));
+   }
    if(cancelCard)cancelCard.style.display=['month','month_v2'].includes(data.plan)?'block':'none';
    if(status)status.textContent='Статус: Premium активен';
    if(message)message.textContent='Доступ действует до '+new Date(data.expires_at).toLocaleString('ru-RU');
@@ -3565,7 +3571,7 @@ async function checkPremiumStatus(){
    if(message)message.textContent='Активной подписки нет.';
    if(data.trial_used){if(trialMessage)trialMessage.textContent=eduTrialExpired?'Бесплатная подписка закончилась. Выбери Premium, чтобы продолжить обучение.':'Ты уже использовал бесплатный период.';if(button){button.disabled=true;button.textContent='Пробный период использован';}}
    else if(button){button.disabled=false;button.textContent='Активировать бесплатно →';}
-   if(eduTrialExpired)showPremiumExpiredModal();else hidePremiumExpiredModal();
+   if(eduTrialExpired&&!document.getElementById('premium')?.classList.contains('active'))showPremiumExpiredModal();else hidePremiumExpiredModal();
    return false;
   }
  }catch(error){console.error('Premium status error:',error);if(cancelCard)cancelCard.style.display='none';if(message)message.textContent='Не удалось проверить статус Premium.';return false;}
