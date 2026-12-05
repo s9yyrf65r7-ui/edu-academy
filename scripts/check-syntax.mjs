@@ -237,7 +237,7 @@ for (const expected of expectedCourses) {
 
 
 
-// Placement test: every language must render exactly five text inputs and five MCQs.
+// Placement test: every language renders five open answers and five MCQs per difficulty band.
 const placementMatch = html.match(/const placementQuestionBank=(\{[\s\S]*?\n\};)\s*const placementOpenQuestions=(\{[\s\S]*?\n\};)\s*function getShortPlacementQuestions/);
 if (!placementMatch) throw new Error('Placement question banks could not be inspected');
 const placementMcqBank = vm.runInNewContext('(' + placementMatch[1] + ')');
@@ -249,7 +249,7 @@ for (const language of ['en', 'de', 'es', 'fr', 'zh']) {
   const additionalOpen = (placementOpenBank[language] || []).map(question => ({ ...question, t: 1 }));
   const open = [...embeddedOpen, ...additionalOpen];
   const selected = [...open, ...mcq];
-  const expectedOpen = language === 'en' ? 18 : 5;
+  const expectedOpen = 5;
   if (open.length !== expectedOpen || mcq.length !== 30 || selected.length !== expectedOpen + 30) {
     throw new Error(`Placement test for ${language} must contain 30 multiple-choice and ${expectedOpen} open-answer questions`);
   }
