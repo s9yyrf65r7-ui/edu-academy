@@ -245,6 +245,14 @@ if (normalizePlacement('无论多么困难，我都不会放弃。') !== normali
   || normalizePlacement('¿Cómo estás?') !== normalizePlacement('Como estas')) {
   throw new Error('Placement answer normalization must ignore CJK and Spanish punctuation');
 }
+const placementScoringSource = html.match(/function getPlacementLevelIndex\(stats\)\{[\s\S]*?\n\}/)?.[0];
+if (!placementScoringSource) throw new Error('Placement scoring function is missing');
+const getPlacementLevelIndex = vm.runInNewContext('(()=>{' + placementScoringSource + ';return getPlacementLevelIndex;})()');
+if (getPlacementLevelIndex([{total:2,correct:2},{total:2,correct:1},{total:2,correct:2},{total:1,correct:1},{total:2,correct:2},{total:1,correct:1}]) !== 5
+  || getPlacementLevelIndex([{total:2,correct:2},{total:2,correct:0},{total:2,correct:2}]) !== 0
+  || getPlacementLevelIndex([{total:2,correct:1}]) !== 0) {
+  throw new Error('Placement scoring must use cumulative 70% accuracy across difficulty bands');
+}
 const placementMatch = html.match(/const placementQuestionBank=(\{[\s\S]*?\n\})\s*;\s*const placementOpenQuestions=(\{[\s\S]*?\n\})\s*;\s*function getShortPlacementQuestions/);
 if (!placementMatch) throw new Error('Placement question banks could not be inspected');
 const placementMcqBank = vm.runInNewContext('(' + placementMatch[1] + ')');
