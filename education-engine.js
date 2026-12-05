@@ -4643,6 +4643,14 @@ EDU.getCurriculum = getCurriculum;
     const courseKey=normalizeCourseKey(level);
     return queue.filter(card=>(card.courseKey||'en:A1')===courseKey).length;
   }
+  function getStats() {
+    const cards = read();
+    return {
+      totalWords: cards.length,
+      learnedWords: cards.filter(card => Number(card.reps) > 0).length,
+      dueWords: dueCards().length
+    };
+  }
   function open(container, level, onBack) {
     if (!container) return;
     const backToCaller = () => {
@@ -4681,6 +4689,9 @@ EDU.getCurriculum = getCurriculum;
           saved.dueAt = now + saved.interval * DAY;
           saved.lastReviewedAt = now;
           write(cards);
+          if (EDU.achievements?.updateMetrics) {
+            EDU.achievements.updateMetrics({ words: cards.filter(item => Number(item.reps) > 0).length });
+          }
         }
         index++; revealed = false; draw();
       }));
@@ -4693,7 +4704,7 @@ EDU.getCurriculum = getCurriculum;
     }
     draw();
   }
-  EDU.reviewPractice = { seed, dueCount, open };
+  EDU.reviewPractice = { seed, dueCount, getStats, open };
 })();
 
 
