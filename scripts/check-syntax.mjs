@@ -238,7 +238,7 @@ for (const expected of expectedCourses) {
 
 
 // Placement test: every language renders five open answers and five MCQs per difficulty band.
-const placementMatch = html.match(/const placementQuestionBank=(\{[\s\S]*?\n\};)\s*const placementOpenQuestions=(\{[\s\S]*?\n\};)\s*function getShortPlacementQuestions/);
+const placementMatch = html.match(/const placementQuestionBank=(\{[\s\S]*?\n\})\s*;\s*const placementOpenQuestions=(\{[\s\S]*?\n\})\s*;\s*function getShortPlacementQuestions/);
 if (!placementMatch) throw new Error('Placement question banks could not be inspected');
 const placementMcqBank = vm.runInNewContext('(' + placementMatch[1] + ')');
 const placementOpenBank = vm.runInNewContext('(' + placementMatch[2] + ')');
