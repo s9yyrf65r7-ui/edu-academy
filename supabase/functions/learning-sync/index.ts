@@ -103,6 +103,43 @@ async function ensureProfile(user: any, timezone: string) {
   });
 }
 
+async function getAppState(telegramId: string) {
+  const id = encodeURIComponent(telegramId);
+  const rows = await db(`user_app_state?telegram_id=eq.${id}&select=state,updated_at&limit=1`);
+  return { success: true, state: rows?.[0]?.state || {}, updated_at: rows?.[0]?.updated_at || null };
+}
+
+async function saveAppState(telegramId: string, incoming: unknown) {
+  if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) {
+    throw new Error("Invalid app state");
+  }
+  const entries = Object.entries(incoming as Record<string, unknown>)
+    .filter(([key]) => /^edu_[a-zA-Z0-9_]{1,90}$/.test(key));
+  const safe: Record<string, unknown> = {};
+  let bytes = 0;
+  for (const [key, value] of entries) {
+    const encoded = JSON.stringify(value);
+    if (encoded === undefined || encoded.length > 16000) continue;
+    bytes += key.length + encoded.length;
+    if (bytes > 64000) throw new Error("App state is too large");
+    safe[key] = value;
+  }
+
+  const id = encodeURIComponent(telegramId);
+  const current = await db(`user_app_state?telegram_id=eq.${id}&select=state&limit=1`);
+  const merged = { ...(current?.[0]?.state || {}), ...safe };
+  await db("user_app_state?on_conflict=telegram_id", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+    body: JSON.stringify({
+      telegram_id: telegramId,
+      state: merged,
+      updated_at: new Date().toISOString(),
+    }),
+  });
+  return { success: true, state: merged };
+}
+
 async function getState(telegramId: string) {
   const id = encodeURIComponent(telegramId);
   const [profiles, progress, activity, attempts] = await Promise.all([
@@ -131,6 +168,8 @@ Deno.serve(async (req) => {
     await ensureProfile(user, timezone);
 
     if (body.action === "state") return reply(await getState(telegramId));
+    if (body.action === "app_state_get") return reply(await getAppState(telegramId));
+    if (body.action === "app_state_save") return reply(await saveAppState(telegramId, body.state));
 
     if (body.action !== "complete_stage") {
       return reply({ success: false, error: "Unknown action" }, 400);
