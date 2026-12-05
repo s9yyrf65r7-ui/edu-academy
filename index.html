@@ -597,7 +597,7 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 <div class="card premium-card"><div class="cardrow"><div><span class="tag">30 ДНЕЙ</span><h2 style="margin:12px 0 4px">Месяц</h2><span class="muted">Автоматическое продление каждые 30 дней</span></div><strong class="premium-price"><span>399</span><span class="premium-star" aria-hidden="true">⭐</span></strong></div><button type="button" class="primary premium-buy" data-premium-plan="month_v2" style="width:100%;margin-top:15px">Подключить Premium</button></div>
 <div class="card"><div class="cardrow"><div><span class="tag">365 ДНЕЙ</span><h2 style="margin:12px 0 4px">Год</h2><span class="muted">Разовая покупка</span></div><strong class="premium-price"><span>3 000</span><span class="premium-star" aria-hidden="true">⭐</span></strong></div><button type="button" class="secondary premium-buy" data-premium-plan="year" style="width:100%;margin-top:15px">Купить на год</button></div>
 <div class="notice">Оплата проводится через Telegram Stars. Недельный и годовой тарифы — разовая покупка. Месячный тариф — подписка с автоматическим продлением каждые 30 дней. Автопродление можно отключить в профиле; оплаченный период сохранится.</div><p class="muted" id="premiumMessage">После подтверждения оплаты сервер активирует Premium.</p>
-<div class="card" id="subscriptionManagement"><div class="eyebrow gold">УПРАВЛЕНИЕ ПОДПИСКОЙ</div><h2 style="margin:12px 0">Автопродление</h2><p>Отключение остановит следующее списание. Уже оплаченный Premium останется активным до конца периода.</p><button class="secondary" id="cancelPremiumButton" style="width:100%">Отменить автопродление</button><p class="muted" id="cancelPremiumMessage">Доступно для активной месячной подписки.</p></div></section>
+<div class="card" id="subscriptionManagement" style="display:none"><div class="eyebrow gold">УПРАВЛЕНИЕ ПОДПИСКОЙ</div><h2 style="margin:12px 0">Автопродление</h2><p>Отключение остановит следующее списание. Уже оплаченный Premium останется активным до конца периода.</p><button class="secondary" id="cancelPremiumButton" style="width:100%">Отменить автопродление</button><p class="muted" id="cancelPremiumMessage">Доступно для активной месячной подписки.</p></div></section>
 
 <section id="ai" class="page">
 <button class="back" onclick="showPage('home')">← Главная</button>
@@ -1077,23 +1077,25 @@ async function activatePremiumTrial(){
 }
 
 async function checkPremiumStatus(){
- const status=document.getElementById('premiumStatus'),message=document.getElementById('premiumMessage'),trialMessage=document.getElementById('trialMessage'),button=document.getElementById('trialButton');
+ const status=document.getElementById('premiumStatus'),message=document.getElementById('premiumMessage'),trialMessage=document.getElementById('trialMessage'),button=document.getElementById('trialButton'),cancelCard=document.getElementById('subscriptionManagement');
  if(!tg||!tg.initData||!supabaseClient){if(message)message.textContent='Открой приложение через Telegram для проверки Premium.';return false;}
  try{
   const {data,error}=await supabaseClient.functions.invoke('smart-handler',{body:{action:'status',initData:tg.initData}});
   if(error)throw error;if(!data?.success)throw new Error('Не удалось получить статус');
   if(data.active){
+   if(cancelCard)cancelCard.style.display=['month','month_v2'].includes(data.plan)?'block':'none';
    if(status)status.textContent='Статус: Premium активен';
    if(message)message.textContent='Доступ действует до '+new Date(data.expires_at).toLocaleString('ru-RU');
    if(button){button.disabled=true;button.textContent='Premium уже активен';}return true;
   }else{
+   if(cancelCard)cancelCard.style.display='none';
    if(status)status.textContent='Статус: бесплатный аккаунт';
    if(message)message.textContent='Активной подписки нет.';
    if(data.trial_used){if(trialMessage)trialMessage.textContent='Ты уже использовал бесплатный период.';if(button){button.disabled=true;button.textContent='Пробный период использован';}}
    else if(button){button.disabled=false;button.textContent='Активировать бесплатно →';}
    return false;
   }
- }catch(error){console.error('Premium status error:',error);if(message)message.textContent='Не удалось проверить статус Premium.';return false;}
+ }catch(error){console.error('Premium status error:',error);if(cancelCard)cancelCard.style.display='none';if(message)message.textContent='Не удалось проверить статус Premium.';return false;}
 }
 
 async function buyPremium(plan){
