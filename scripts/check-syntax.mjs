@@ -422,6 +422,8 @@ for (const required of [
   "action: 'battle_list'",
   "edu_friends_count",
   "edu_battles_completed",
+  "updateMetrics({ friends: friendsCount })",
+  "edu_social_achievements_synced_at",
   "refreshAchievements()"
 ]) {
   if (!socialSyncSource.includes(required)) throw new Error('Social achievement sync is missing: ' + required);
