@@ -74,6 +74,19 @@ async function consumePersistentQuota(telegramId: string) {
   return (await response.json()) === true;
 }
 
+function providerFailure(status: number, detail: string, stage: "audio" | "chat") {
+  let code = "";
+  try { code = String(JSON.parse(detail)?.error?.code || ""); } catch { /* non-JSON provider error */ }
+  if (code === "credit_balance_exhausted" || code === "insufficient_quota") {
+    return reply({success:false,error:"Баланс OpenAI API исчерпан. Пополни баланс в OpenAI Platform → Billing, затем повтори запрос."},402);
+  }
+  if (status === 429) {
+    return reply({success:false,error:"Слишком много запросов к AI-провайдеру. Подожди немного и попробуй снова."},429);
+  }
+  console.error(stage === "audio" ? "OpenAI transcription error" : "OpenAI API error",status,detail.slice(0,500));
+  return reply({success:false,error:stage === "audio" ? "Не удалось распознать голос. Попробуй записать сообщение ещё раз." : "AI-провайдер временно недоступен. Попробуй позже."},502);
+}
+
 function cleanHistory(value: unknown) {
   if(!Array.isArray(value))return [];
   return value.slice(-10).flatMap((item:any)=>{
@@ -136,8 +149,7 @@ Deno.serve(async(req:Request)=>{
       });
       if(!audioResponse.ok){
         const detail=await audioResponse.text();
-        console.error("OpenAI transcription error",audioResponse.status,detail.slice(0,400));
-        return reply({success:false,error:"Не удалось распознать голос. Попробуй записать сообщение ещё раз."},502);
+        return providerFailure(audioResponse.status,detail,"audio");
       }
       const transcription=await audioResponse.json();
       message=String(transcription?.text||"").trim();
@@ -179,8 +191,7 @@ Deno.serve(async(req:Request)=>{
     }finally{clearTimeout(timeout);}
     if(!response.ok){
       const detail=await response.text();
-      console.error("OpenAI API error",response.status,detail.slice(0,500));
-      return reply({success:false,error:response.status===429?"Сейчас высокая нагрузка. Попробуй немного позже.":"AI-провайдер временно недоступен. Попробуй позже."},502);
+      return providerFailure(response.status,detail,"chat");
     }
     const data=await response.json();
     const text=extractText(data);
