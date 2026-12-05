@@ -165,7 +165,7 @@ async function getState(telegramId: string) {
     db(`learning_profiles?telegram_id=eq.${id}&select=telegram_id,display_name,xp,current_streak,longest_streak,last_activity_date,timezone&limit=1`),
     db(`learning_course_progress?telegram_id=eq.${id}&select=course_key,language_code,level_code,current_unit,completed_lessons,status,last_studied_at,completed_at`),
     db(`learning_activity_days?telegram_id=eq.${id}&select=activity_date,lessons_completed,xp_earned,minutes_studied&order=activity_date.desc&limit=30`),
-    db(`learning_lesson_attempts?telegram_id=eq.${id}&course_key=eq.en:A1&completed=eq.true&select=lesson_key,attempt_number,score,completed,completed_at&order=attempt_number.desc&limit=200`),
+    db(`learning_lesson_attempts?telegram_id=eq.${id}&completed=eq.true&select=course_key,lesson_key,attempt_number,score,completed,completed_at&order=completed_at.asc&limit=1000`),
   ]);
   return { success: true, profile: profiles?.[0] || null, courses: progress || [], activity: activity || [], attempts: attempts || [] };
 }
