@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const html = fs.readFileSync('index.html', 'utf8');
+const smartHandler = fs.readFileSync('supabase/functions/smart-handler/index.ts', 'utf8');
 const sourceFiles = ['english-a1-curriculum.js', 'multilingual-curriculum.js', 'education-engine.js'];
 
 sourceFiles.forEach((path) => {
@@ -410,6 +411,6 @@ console.log(`JavaScript syntax OK: ${sourceFiles.join(', ')} + ${inlineScripts.l
 
 if (html.includes('id="eduStreakFreezeCard"') || !html.includes('Бесплатная подписка закончилась')
   || !html.includes('Перейти к тарифам') || !html.includes('requireEduPremiumForLearning()')
-  || !smart.includes('trial_expired: trialExpired')) {
+  || !smartHandler.includes('trial_expired: trialExpired')) {
   throw new Error('Expired free Premium must be communicated and learning access gated with a plans CTA; streak freeze card must not appear in profile');
 }
