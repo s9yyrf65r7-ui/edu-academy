@@ -377,6 +377,13 @@ if (!html.includes('.profile-identity.store-theme-midnight')
   || !html.includes("classList.toggle('edu-battle-aura',Boolean(battleEffect))")) {
   throw new Error('Equipped profile theme and battle aura must have visible effects');
 }
+if (!html.includes('.profile-identity.store-theme-midnight')
+  || !html.includes('.edu-battle-aura .battle-game-card')
+  || !html.includes("profileIdentity.classList.toggle('store-theme-midnight',Boolean(theme))")
+  || !html.includes("classList.toggle('edu-battle-aura',Boolean(battleEffect))")
+  || !html.includes("if(!eduStoreState)loadEduStore();")) {
+  throw new Error('Equipped profile theme and battle aura must have visible effects and load with the profile');
+}
 const educationSource = fs.readFileSync('education-engine.js', 'utf8');
 const practiceShortcuts = educationSource.slice(educationSource.indexOf('aria-label="Дополнительная практика"'), educationSource.indexOf('<div class="edu-unit-list">', educationSource.indexOf('aria-label="Дополнительная практика"')));
 if (!practiceShortcuts.includes('data-open-listening') || !practiceShortcuts.includes('data-open-vocabulary') || !practiceShortcuts.includes('data-open-review')
