@@ -2587,42 +2587,18 @@ EDU.getCurriculum = getCurriculum;
     write(DAILY_KEY, daily);
   }
 
-  function claimTask(taskId) {
+  async function claimTask(taskId) {
     const daily = getDailyTasks();
-
     const task = TASKS.find(item => item.id === taskId);
-
-    if (!task) {
-      return {
-        success: false,
-        error: 'Задание не найдено.'
-      };
-    }
-
-    if ((daily.progress[taskId] || 0) < task.target) {
-      return {
-        success: false,
-        error: 'Задание ещё не выполнено.'
-      };
-    }
-
-    if (daily.claimed[taskId]) {
-      return {
-        success: false,
-        error: 'Награда уже получена.'
-      };
-    }
-
+    if (!task) return { success: false, error: 'Задание не найдено.' };
+    if ((daily.progress[taskId] || 0) < task.target) return { success: false, error: 'Задание ещё не выполнено.' };
+    if (daily.claimed[taskId]) return { success: false, error: 'Награда уже получена.' };
+    if (typeof EDU.claimLearningReward !== 'function') return { success: false, error: 'Сервер наград пока недоступен.' };
+    const result = await EDU.claimLearningReward('task', taskId, daily.date);
+    if (!result?.success) return { success: false, error: result?.error || 'Сервер не подтвердил награду.' };
     daily.claimed[taskId] = true;
-
     write(DAILY_KEY, daily);
-
-    const reward = addXP(task.reward, 'daily-task:' + today() + ':' + taskId);
-
-    return {
-      success: reward.success,
-      reward: task.reward
-    };
+    return { success: true, reward: Number(result.reward) || task.reward, already_claimed: Boolean(result.already_claimed) };
   }
 
   function getActivityCalendar(days = 30) {
@@ -3598,22 +3574,7 @@ EDU.getCurriculum = getCurriculum;
       target: 50,
       reward: 25
     },
-    {
-      id: 'daily_words',
-      title: 'Новые слова',
-      description: 'Изучи 10 новых слов',
-      metric: 'words',
-      target: 10,
-      reward: 30
-    },
-    {
-      id: 'daily_speaking',
-      title: 'Говори смелее',
-      description: 'Выполни 2 задания на произношение',
-      metric: 'pronunciation',
-      target: 2,
-      reward: 30
-    }
+
   ];
 
   const WEEKLY_TEMPLATES = [
@@ -3639,14 +3600,6 @@ EDU.getCurriculum = getCurriculum;
       description: 'Занимайся 5 дней за неделю',
       metric: 'activeDays',
       target: 5,
-      reward: 100
-    },
-    {
-      id: 'weekly_words',
-      title: 'Словарный запас',
-      description: 'Изучи 50 новых слов',
-      metric: 'words',
-      target: 50,
       reward: 100
     },
     {
@@ -3745,18 +3698,18 @@ EDU.getCurriculum = getCurriculum;
     const today = dateKey();
     const week = getWeekKey();
 
-    if (!state.daily || state.daily.date !== today) {
-      state.daily = {
-        date: today,
-        quests: selectDaily(today)
-      };
+    const supportedDaily = new Set(DAILY_TEMPLATES.map(item => item.id));
+    const supportedWeekly = new Set(WEEKLY_TEMPLATES.map(item => item.id));
+    if (!state.daily || state.daily.date !== today ||
+        !Array.isArray(state.daily.quests) ||
+        state.daily.quests.some(item => !supportedDaily.has(item.id))) {
+      state.daily = { date: today, quests: selectDaily(today) };
     }
 
-    if (!state.weekly || state.weekly.week !== week) {
-      state.weekly = {
-        week,
-        quests: selectWeekly(week)
-      };
+    if (!state.weekly || state.weekly.week !== week ||
+        !Array.isArray(state.weekly.quests) ||
+        state.weekly.quests.some(item => !supportedWeekly.has(item.id))) {
+      state.weekly = { week, quests: selectWeekly(week) };
     }
 
     saveState(state);
@@ -3852,63 +3805,20 @@ EDU.getCurriculum = getCurriculum;
     };
   }
 
-  function claimQuest(type, questId) {
+  async function claimQuest(type, questId) {
     const state = ensureCurrentQuests();
-
-    const collection = type === 'weekly'
-      ? state.weekly.quests
-      : state.daily.quests;
-
-    const quest = collection.find(
-      item => item.id === questId
-    );
-
-    if (!quest) {
-      return {
-        success: false,
-        message: 'Задание не найдено'
-      };
-    }
-
-    if (!quest.completed) {
-      return {
-        success: false,
-        message: 'Сначала выполни задание'
-      };
-    }
-
-    if (quest.claimed) {
-      return {
-        success: false,
-        message: 'Награда уже получена'
-      };
-    }
-
+    const collection = type === 'weekly' ? state.weekly.quests : state.daily.quests;
+    const quest = collection.find(item => item.id === questId);
+    if (!quest) return { success: false, message: 'Задание не найдено' };
+    if (!quest.completed) return { success: false, message: 'Сначала выполни задание' };
+    if (quest.claimed) return { success: false, message: 'Награда уже получена' };
+    if (typeof EDU.claimLearningReward !== 'function') return { success: false, message: 'Сервер наград пока недоступен' };
+    const result = await EDU.claimLearningReward(type, quest.id, quest.period);
+    if (!result?.success) return { success: false, message: result?.error || 'Сервер не подтвердил награду' };
     quest.claimed = true;
-
     saveState(state);
-
-    const reward = Number(quest.reward) || 0;
-
-    if (EDU.gamification?.addXP) {
-      EDU.gamification.addXP(
-        reward,
-        'quest:' + type + ':' + quest.id + ':' + quest.period
-      );
-    } else if (typeof EDU.addXP === 'function') {
-      EDU.addXP(reward);
-    } else {
-      return {
-        success: false,
-        message: 'Система XP пока не подключена'
-      };
-    }
-
-    return {
-      success: true,
-      reward,
-      message: `Получено ${reward} XP!`
-    };
+    const reward = Number(result.reward) || Number(quest.reward) || 0;
+    return { success: true, reward, already_claimed: Boolean(result.already_claimed), message: 'Получено ' + reward + ' XP!' };
   }
 
   function getQuestStats() {
@@ -3980,16 +3890,18 @@ EDU.getCurriculum = getCurriculum;
 
     container.querySelectorAll('[data-quest]')
       .forEach(button => {
-        button.addEventListener('click', () => {
-          const result = claimQuest(
-            type,
-            button.dataset.quest
-          );
-
-          if (result.success) {
-            renderQuestList(container, type);
-          } else {
-            button.textContent = result.message;
+        button.addEventListener('click', async () => {
+          if (button.disabled) return;
+          const originalText = button.textContent;
+          button.disabled = true;
+          button.textContent = 'Проверяем…';
+          try {
+            const result = await claimQuest(type, button.dataset.quest);
+            if (result.success) renderQuestList(container, type);
+            else { button.disabled = false; button.textContent = result.message || originalText; }
+          } catch (_) {
+            button.disabled = false;
+            button.textContent = 'Не удалось. Повтори';
           }
         });
       });
@@ -4252,13 +4164,37 @@ EDU.getCurriculum = getCurriculum;
   }
 
   window.EDU = EDU;
-  EDU.claimQuestReward = function (type, id) {
-    const result = EDU.quests.claim(type, id);
+  EDU.claimLearningReward = async function (type, id, period) {
+    const app = window.Telegram?.WebApp;
+    if (!app?.initData || typeof supabaseClient === 'undefined' || !supabaseClient) {
+      return { success: false, error: 'Открой EDU Academy через Telegram, чтобы получить награду.' };
+    }
+    const { data, error } = await supabaseClient.functions.invoke('learning-sync', {
+      body: {
+        action: 'claim_quest_reward',
+        initData: app.initData,
+        questType: type,
+        questId: id,
+        period,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+      }
+    });
+    if (error) {
+      let detail = '';
+      try { if (error.context?.json) detail = (await error.context.json())?.error || ''; } catch (_) {}
+      return { success: false, error: detail || 'Не удалось связаться с сервером наград.' };
+    }
+    if (!data?.success) return { success: false, error: data?.error || 'Сервер не подтвердил награду.' };
+    await syncLearningState();
+    return data;
+  };
+  EDU.claimQuestReward = async function (type, id) {
+    const result = await EDU.quests.claim(type, id);
     if (result && result.success) { syncLegacyDisplay(); renderProgressHub(); }
     else window.alert(result && (result.message || result.error) ? (result.message || result.error) : 'Не удалось получить награду.');
   };
-  EDU.claimDailyTask = function (id) {
-    const result = EDU.gamification.claimTask(id);
+  EDU.claimDailyTask = async function (id) {
+    const result = await EDU.gamification.claimTask(id);
     if (result && result.success) {
       syncLegacyDisplay();
       renderProgressHub();
