@@ -236,4 +236,37 @@ for (const expected of expectedCourses) {
   }
 }
 
+
+
+// Placement test: every language must render exactly five text inputs and five MCQs.
+const placementMatch = indexHtml.match(/const placementQuestionBank=(\\{[\\s\\S]*?\\n\\});\\nconst placementOpenQuestions=(\\{[\\s\\S]*?\\n\\});\\nfunction getShortPlacementQuestions/);
+if (!placementMatch) throw new Error('Placement question banks could not be inspected');
+const placementMcqBank = vm.runInNewContext('(' + placementMatch[1] + ')');
+const placementOpenBank = vm.runInNewContext('(' + placementMatch[2] + ')');
+for (const language of ['en', 'de', 'es', 'fr', 'zh']) {
+  const open = (placementOpenBank[language] || []).map(question => ({ ...question, t: 1 }));
+  const mcqLevels = [0, 1, 2, 4, 5];
+  const mcq = mcqLevels.map(level => (placementMcqBank[language] || []).find(question => question.l === level && !question.t)).filter(Boolean);
+  const selected = [...open, ...mcq];
+  if (open.length !== 5 || mcq.length !== 5 || selected.length !== 10) {
+    throw new Error(`Placement test for ${language} must contain exactly 5 open answers and 5 multiple-choice questions`);
+  }
+  if (open.some(question => question.t !== 1 || !Array.isArray(question.accept) || !question.accept.length)) {
+    throw new Error(`Placement test for ${language} has an open-answer question without accepted answers`);
+  }
+  if (mcq.some(question => !Array.isArray(question.o) || question.o.length < 3 || !Number.isInteger(question.a) || !question.o[question.a])) {
+    throw new Error(`Placement test for ${language} has an invalid multiple-choice question`);
+  }
+  const coveredLevels = new Set(selected.map(question => question.l));
+  if ([0, 1, 2, 3, 4, 5].some(level => !coveredLevels.has(level))) {
+    throw new Error(`Placement test for ${language} does not cover all six difficulty bands`);
+  }
+}
+if (!indexHtml.includes('onclick="startPlacement()"') || !indexHtml.includes('placementButton.onclick=()=>startPlacement()')) {
+  throw new Error('Placement test start button is missing its direct click handler');
+}
+if (!indexHtml.includes("accept:['habría dicho','hubiera dicho']")) {
+  throw new Error('Spanish C1 placement accepts an incomplete conditional answer');
+}
+
 console.log(`JavaScript syntax OK: ${sourceFiles.join(', ')} + ${inlineScripts.length} inline script(s); curriculum content OK for ${expectedCourses.length} courses with varied, typed exercises`);
