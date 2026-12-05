@@ -4323,6 +4323,16 @@ EDU.getCurriculum = getCurriculum;
         activity: data.activity
       });
     }
+    if (EDU.achievements?.updateMetrics && Array.isArray(data.courses)) {
+      const languages = new Set(data.courses.map(course => String(course.language_code || '').toLowerCase()).filter(Boolean));
+      const finishedLanguages = new Set(data.courses
+        .filter(course => course.completed_at || course.status === 'completed')
+        .map(course => String(course.language_code || '').toLowerCase()).filter(Boolean));
+      EDU.achievements.updateMetrics({
+        languages: languages.size,
+        finishedLanguages: finishedLanguages.size
+      });
+    }
     if (EDU.learningProgress && EDU.learningProgress.importServerAttempts && data.attempts) {
       EDU.learningProgress.importServerAttempts(data.attempts);
     }
