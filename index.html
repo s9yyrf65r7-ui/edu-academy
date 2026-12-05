@@ -3597,9 +3597,9 @@ async function checkPremiumStatus(){
     eduTrialExpiryTimer=setTimeout(()=>checkPremiumStatus(),Math.min(delay+1000,2147483000));
    }
    if(cancelCard)cancelCard.style.display=['month','month_v2'].includes(data.plan)?'block':'none';
-   if(status)status.textContent='Статус: Premium активен';
-   if(message)message.textContent='Доступ действует до '+new Date(data.expires_at).toLocaleString('ru-RU');
-   if(button){button.disabled=true;button.textContent='Premium уже активен';}return true;
+   if(status)status.textContent=data.owner?'Статус: Premium владельца':'Статус: Premium активен';
+   if(message)message.textContent=data.owner?'Безлимитный доступ владельца — без оплаты и срока действия.':'Доступ действует до '+new Date(data.expires_at).toLocaleString('ru-RU');
+   if(button){button.disabled=true;button.textContent=data.owner?'Безлимитный Premium':'Premium уже активен';}return true;
   }else{
    eduPremiumAccessActive=false;eduTrialExpired=data.trial_expired===true;
    if(cancelCard)cancelCard.style.display='none';
