@@ -52,6 +52,26 @@ async function db(path: string, options: RequestInit = {}) {
   return body ? JSON.parse(body) : null;
 }
 
+async function dbCount(path: string) {
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) throw new Error("Server database configuration missing");
+  const response = await fetch(url + "/rest/v1/" + path, {
+    method: "HEAD",
+    headers: {
+      apikey: key,
+      Authorization: "Bearer " + key,
+      Prefer: "count=exact",
+      Range: "0-0",
+    },
+  });
+  if (!response.ok) throw new Error("Не удалось получить количество завершённых батлов.");
+  const contentRange = response.headers.get("content-range") || "";
+  const total = Number(contentRange.split("/")[1]);
+  if (!Number.isSafeInteger(total) || total < 0) throw new Error("Не удалось проверить статистику батлов.");
+  return total;
+}
+
 async function consumeFriendsQuota(userId: string, action: string) {
   const result = await db("rpc/consume_friends_quota", {
     method: "POST",
@@ -152,14 +172,26 @@ async function listBattles(userId: string) {
     or: "(challenger_id.eq." + userId + ",opponent_id.eq." + userId + ")",
     order: "created_at.desc", limit: "30",
   });
-  const rows = await db("learning_battles?" + query.toString()) || [];
-  const otherIds = rows.map((row: any) => row.challenger_id === userId ? row.opponent_id : row.challenger_id);
+  const completedQuery = new URLSearchParams({
+    select: "id",
+    or: "(challenger_id.eq." + userId + ",opponent_id.eq." + userId + ")",
+    status: "eq.completed",
+  });
+  const [rows, completedBattleCount] = await Promise.all([
+    db("learning_battles?" + query.toString()),
+    dbCount("learning_battles?" + completedQuery.toString()),
+  ]);
+  const battles = rows || [];
+  const otherIds = battles.map((row: any) => row.challenger_id === userId ? row.opponent_id : row.challenger_id);
   const profiles = await getProfiles(otherIds);
   const byId = new Map(profiles.map((profile: any) => [profile.telegram_id, profile]));
-  return rows.map((row: any) => ({
-    ...row,
-    opponent: byId.get(row.challenger_id === userId ? row.opponent_id : row.challenger_id) || null,
-  }));
+  return {
+    battles: battles.map((row: any) => ({
+      ...row,
+      opponent: byId.get(row.challenger_id === userId ? row.opponent_id : row.challenger_id) || null,
+    })),
+    completedBattleCount,
+  };
 }
 
 async function ensureProfile(user: any) {
@@ -397,7 +429,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (body.action === "battle_list") {
-      return reply({ success: true, battles: await listBattles(userId) });
+      return reply({ success: true, ...(await listBattles(userId)) });
     }
 
     if (body.action === "battle_state") {
