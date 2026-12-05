@@ -952,7 +952,7 @@ async function createBattle(){
  const targetId=document.getElementById('battleFriendSelect')?.value,language=document.getElementById('battleLanguage')?.value,level=document.getElementById('battleLevel')?.value,status=document.getElementById('battleSetupStatus');
  if(!targetId){status.textContent='Сначала выбери друга.';return;}
  status.textContent='Создаём вызов…';
- try{await friendsApi('battle_create',{targetId,language,level});status.textContent='Вызов отправлен. Друг увидит его в своих батлах.';closeBattleSetup();await loadBattles();}catch(error){status.textContent=error.message;}
+ try{await friendsApi('battle_create',{targetId,language,level});closeBattleSetup();status.textContent='Вызов отправлен. Друг увидит его в своих батлах.';await loadBattles();}catch(error){status.textContent=error.message;}
 }
 function battleStatusLabel(status){return ({pending:'Ожидает ответа',active:'Идёт',completed:'Завершён',declined:'Отклонён',expired:'Истёк'})[status]||status;}
 async function loadBattles(){
