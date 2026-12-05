@@ -238,7 +238,7 @@ for (const expected of expectedCourses) {
 
 
 // Placement test: every language renders five open answers and five MCQs per difficulty band.
-const placementNormalizerSource = html.match(/function normalizePlacementAnswer\\(value\\)\\{[^\\n]*\\}/)?.[0];
+const placementNormalizerSource = html.match(/function normalizePlacementAnswer\(value\)\{[^\n]*\}/)?.[0];
 if (!placementNormalizerSource) throw new Error('Placement answer normalization function is missing');
 const normalizePlacement = vm.runInNewContext('(()=>{' + placementNormalizerSource + ';return normalizePlacementAnswer;})()');
 if (normalizePlacement('无论多么困难，我都不会放弃。') !== normalizePlacement('无论多么困难我都不会放弃')
