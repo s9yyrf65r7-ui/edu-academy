@@ -54,6 +54,18 @@ function allowed(id: string) {
   if(recent.length>=12){rateLimits.set(id,recent);return false;}
   recent.push(now);rateLimits.set(id,recent);return true;
 }
+async function isOwner(telegramId: string) {
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) throw new Error("Owner access check is not configured");
+  const response = await fetch(url + "/rest/v1/learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId) + "&select=role&limit=1", {
+    headers: { apikey: key, Authorization: "Bearer " + key },
+  });
+  if (!response.ok) throw new Error("Owner access check failed");
+  const rows = await response.json();
+  return rows?.[0]?.role === "owner";
+}
+
 async function consumePersistentQuota(telegramId: string) {
   const url = Deno.env.get("SUPABASE_URL");
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -150,15 +162,18 @@ Deno.serve(async(req:Request)=>{
     if(!user?.id)return reply({success:false,error:"Telegram session is invalid or expired"},401);
     const telegramId=String(user.id);
     quotaTelegramId = telegramId;
-    if(!allowed(telegramId))return reply({success:false,error:"Слишком много сообщений. Подожди минуту и попробуй снова."},429);
+    const ownerAccess = await isOwner(telegramId);
+    if(!ownerAccess && !allowed(telegramId))return reply({success:false,error:"Слишком много сообщений. Подожди минуту и попробуй снова."},429);
     let message=typeof body?.message==="string"?body.message.trim():"";
     if(!audioFile&&(!message||message.length>1600))return reply({success:false,error:"Сообщение должно содержать от 1 до 1600 символов."},400);
     const apiKey=Deno.env.get("OPENAI_API_KEY");
     if(!apiKey)return reply({success:false,error:"OPENAI_API_KEY is not configured"},503);
     const quotaRequestAt = new Date().toISOString();
-    const quotaAllowed=await consumePersistentQuota(telegramId);
-    if(!quotaAllowed)return reply({success:false,error:"Достигнут лимит AI: не более 60 сообщений в день и 12 в минуту. Попробуй позже."},429);
-    quotaReservedAt = quotaRequestAt;
+    if (!ownerAccess) {
+      const quotaAllowed=await consumePersistentQuota(telegramId);
+      if(!quotaAllowed)return reply({success:false,error:"Достигнут лимит AI: не более 60 сообщений в день и 12 в минуту. Попробуй позже."},429);
+      quotaReservedAt = quotaRequestAt;
+    }
     if(audioFile){
       const audioForm=new FormData();
       audioForm.append("file",audioFile,audioFile.name||"voice-message.webm");
