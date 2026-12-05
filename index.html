@@ -3852,10 +3852,12 @@ let achievementToastQueue=[],achievementToastShowing=false;
 function getAchievementStats(){
  let completed=[];try{completed=JSON.parse(localStorage.getItem('edu_completed')||'[]');}catch(_){}
  const lessonKeys=Object.keys(localStorage).filter(k=>k.startsWith('edu_lang_done_')&&localStorage.getItem(k)==='1');
+ const game=window.EDU?.gamification?.getStats?.()||{};
+ const legacyLessons=Math.max(Array.isArray(completed)?completed.length:0,lessonKeys.length);
  return {
-  lessons:Math.max(Array.isArray(completed)?completed.length:0,lessonKeys.length),
-  xp:Number(localStorage.getItem('edu_xp')||0),
-  streak:Number(localStorage.getItem('edu_streak')||0),
+  lessons:Math.max(legacyLessons,Number(game.totalLessons)||0),
+  xp:Math.max(Number(localStorage.getItem('edu_xp')||0),Number(game.xp)||0),
+  streak:Math.max(Number(localStorage.getItem('edu_streak')||0),Number(game.streak)||0),
   friends:Number(localStorage.getItem('edu_friends_count')||0),
   battles:Number(localStorage.getItem('edu_battles_completed')||0)
  };
