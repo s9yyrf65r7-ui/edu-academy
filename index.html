@@ -921,10 +921,12 @@ function openLanguage(id){
  const lang=getLanguage(id),saved=selectedLevels[id],levels=lang.levels;
  document.getElementById('languageDetailContent').innerHTML=`
  <div class="eyebrow">${lang.flag} ${lang.symbol} · ЯЗЫКОВОЙ КУРС</div><h1>${lang.name}</h1><p>${lang.description}</p>
- <div class="card"><div class="cardrow"><strong>Твой текущий уровень</strong><span class="tag">${saved?escapeHTML(saved):'Пока не выбран'}</span></div><p class="muted">${saved?'Ты можешь продолжить обучение или изменить уровень.':'Пройди тест или выбери стартовый уровень самостоятельно.'}</p><button class="primary" style="width:100%" onclick="startPlacement()">Определить уровень тестом →</button></div>
+ <div class="card"><div class="cardrow"><strong>Твой текущий уровень</strong><span class="tag">${saved?escapeHTML(saved):'Пока не выбран'}</span></div><p class="muted">${saved?'Ты можешь продолжить обучение или изменить уровень.':'Пройди тест или выбери стартовый уровень самостоятельно.'}</p><button id="startPlacementButton" class="primary" style="width:100%" type="button">Определить уровень тестом →</button></div>
  <h2>Путь обучения</h2><p>${lang.system==='HSK'?'Курс китайского языка охватывает уровни HSK 1–6.':'Программа построена по международной системе CEFR.'}</p>
  <div class="level-grid">${levels.map(level=>`<button class="level-card ${saved===level?'selected':''}" onclick="openLanguageLevel('${id}','${level}')"><strong>${level}</strong><small>${escapeHTML(levelDescriptions[level])}</small><span class="level-status">${saved===level?'ТВОЙ УРОВЕНЬ':'Открыть уровень →'}</span></button>`).join('')}</div>
  <div class="notice">Выбери любой уровень, чтобы посмотреть программу и начать доступный урок.</div>`;
+ const placementButton=document.getElementById('startPlacementButton');
+ if(placementButton)placementButton.addEventListener('click',()=>startPlacement());
  renderLanguageCourses();showPage('languageDetail');
 }
 
@@ -1031,12 +1033,30 @@ let placementQuestions=[];
 function shufflePlacement(items){const out=[...items];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
 function normalizePlacementAnswer(value){return String(value??'').toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").replace(/[.,!?;:()[\]"]/g,'').replace(/\s+/g,' ').replace(/[,/]/g,' ').trim();}
 function startPlacement(){
- const lang=getLanguage(currentLanguage),source=getShortPlacementQuestions();
- placementQuestions=shufflePlacement(source).map((q,i)=>({...q,id:i}));placementAnswers=new Array(placementQuestions.length).fill(null);
- document.getElementById('placementTitle').textContent='Тест уровня: '+lang.name;document.getElementById('placementResult').innerHTML='';document.getElementById('placementFinish').style.display='block';
- document.getElementById('placementQuestions').innerHTML=placementQuestions.map((q,i)=>'<div class="test-question"><strong>'+(i+1)+'. '+escapeHTML(q.q)+'</strong>'+(q.t?'<input id="placement-input-'+i+'" class="placement-answer-input" type="text" autocomplete="off" placeholder="Введи ответ" oninput="placementAnswers['+i+']=this.value">':'<div class="placement-options">'+q.o.map((v,j)=>'<button class="test-option" id="answer-'+i+'-'+j+'" onclick="selectPlacementAnswer('+i+','+j+')">'+String.fromCharCode(65+j)+'. '+escapeHTML(v)+'</button>').join('')+'</div>')+'</div>').join('')+'<p class="muted">Всего '+placementQuestions.length+' заданий. Порядок вопросов меняется при каждом запуске.</p>';
- showPage('placement');
+ try{
+  const lang=getLanguage(currentLanguage),source=getShortPlacementQuestions();
+  if(!Array.isArray(source)||source.length!==10)throw new Error('Для выбранного языка подготовлено '+(source?.length||0)+' из 10 вопросов. Обнови курс или выбери другой язык.');
+  placementQuestions=shufflePlacement(source).map((q,i)=>({...q,id:i}));
+  placementAnswers=new Array(placementQuestions.length).fill(null);
+  const title=document.getElementById('placementTitle'),result=document.getElementById('placementResult'),finish=document.getElementById('placementFinish'),questions=document.getElementById('placementQuestions');
+  if(!title||!result||!finish||!questions)throw new Error('Не удалось открыть экран тестирования. Перезапусти приложение.');
+  title.textContent='Тест уровня: '+lang.name;
+  result.innerHTML='';
+  finish.style.display='block';
+  questions.innerHTML=placementQuestions.map((q,i)=>{
+   const answer=q.t
+    ?'<input id="placement-input-'+i+'" class="placement-answer-input" type="text" autocomplete="off" placeholder="Введи ответ" oninput="placementAnswers['+i+']=this.value">'
+    :'<div class="placement-options">'+(q.o||[]).map((v,j)=>'<button type="button" class="test-option" id="answer-'+i+'-'+j+'" onclick="selectPlacementAnswer('+i+','+j+')">'+String.fromCharCode(65+j)+'. '+escapeHTML(v)+'</button>').join('')+'</div>';
+   return '<div class="test-question"><strong>'+(i+1)+'. '+escapeHTML(q.q)+'</strong>'+answer+'</div>';
+  }).join('')+'<p class="muted">Всего 10 заданий: 5 заданий с вводом ответа и 5 с вариантами. Порядок вопросов меняется при каждом запуске.</p>';
+  showPage('placement');
+ }catch(error){
+  console.error('EDU placement test failed:',error);
+  const result=document.getElementById('placementResult');
+  if(result)result.innerHTML='<div class="notice">'+escapeHTML(error.message||'Не удалось запустить тест. Попробуй ещё раз.')+'</div>';
+ }
 }
+window.startPlacement=startPlacement;
 function selectPlacementAnswer(question,value){placementAnswers[question]=value;for(let i=0;i<placementQuestions[question].o.length;i++)document.getElementById('answer-'+question+'-'+i)?.classList.toggle('selected',i===value);}
 function isPlacementCorrect(q,response){return q.t?(q.accept||[]).some(a=>normalizePlacementAnswer(a)===normalizePlacementAnswer(response)):Number(response)===Number(q.a);}
 function finishPlacement(){
