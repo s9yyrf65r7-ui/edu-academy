@@ -2766,9 +2766,9 @@ function getShortPlacementQuestions(){
  const balancedOpen=Array.from({length:5},(_,level)=>
   shufflePlacement(allOpen.filter(q=>q.l===level)).slice(0,1)
  ).flat();
- const balancedMultipleChoice=Array.from({length:6},(_,level)=>
-  shufflePlacement(allMultipleChoice.filter(q=>q.l===level)).slice(0,5)
- ).flat();
+ const balancedMultipleChoice=[0,1,2,4,5].flatMap(level=>
+  shufflePlacement(allMultipleChoice.filter(q=>q.l===level)).slice(0,1)
+ );
  return [...balancedOpen,...balancedMultipleChoice].map(q=>({...q}));
 }
 
