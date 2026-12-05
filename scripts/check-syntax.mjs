@@ -105,14 +105,14 @@ for (const expected of expectedCourses) {
       if (exercise.options && new Set(exercise.options).size !== exercise.options.length) {
         throw new Error(`${expected.language} unit ${index + 1}, exercise ${exerciseIndex + 1}: duplicate answer options`);
       }
-      const normalizedAnswer = String(exercise.answer).toLocaleLowerCase().replace(/\\s+/g, ' ').trim();
-      const authoredExerciseKey = [exercise.type, String(exercise.prompt).toLocaleLowerCase().replace(/\\s+/g, ' ').trim(), exercise.type === 'listening' ? String(exercise.audioText).toLocaleLowerCase().replace(/\\s+/g, ' ').trim() : '', normalizedAnswer].join('::');
+      const normalizedAnswer = String(exercise.answer).toLocaleLowerCase().replace(/\s+/g, ' ').trim();
+      const authoredExerciseKey = [exercise.type, String(exercise.prompt).toLocaleLowerCase().replace(/\s+/g, ' ').trim(), exercise.type === 'listening' ? String(exercise.audioText).toLocaleLowerCase().replace(/\s+/g, ' ').trim() : '', normalizedAnswer].join('::');
       if (courseExerciseKeys.has(authoredExerciseKey)) {
         throw new Error(`${location}: exact duplicate exercise appears elsewhere in ${expected.level}`);
       }
       courseExerciseKeys.add(authoredExerciseKey);
       if (exercise.type === 'listening') {
-        const audioKey = String(exercise.audioText).toLocaleLowerCase().replace(/\\s+/g, ' ').trim();
+        const audioKey = String(exercise.audioText).toLocaleLowerCase().replace(/\s+/g, ' ').trim();
         const previousAnswer = listeningAnswerByAudio.get(audioKey);
         if (previousAnswer && previousAnswer !== normalizedAnswer) {
           throw new Error(`${location}: one spoken audio prompt maps to conflicting translations`);
