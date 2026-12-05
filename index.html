@@ -311,6 +311,22 @@ button:active{filter:brightness(1.12)}
 @keyframes aiMicPulse{50%{box-shadow:0 0 0 6px #d66b8b22}}
 
 
+
+/* Friends */
+.friends-search{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin:12px 0}
+.friends-search input{min-width:0}
+.friend-row{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid #2e416b}
+.friend-row:last-child{border-bottom:0}
+.friend-avatar{width:39px;height:39px;flex:0 0 39px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#40558c,#25375d);font-weight:800;color:#eaf0ff}
+.friend-info{min-width:0;flex:1}
+.friend-info strong{display:block;font-size:13px;overflow-wrap:anywhere}
+.friend-info small{display:block;color:#aab7d2;font-size:11px;margin-top:3px}
+.friend-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.friend-actions button{padding:8px 10px;font-size:11px}
+.friend-section-title{display:flex;align-items:center;justify-content:space-between;margin:21px 0 8px;font-size:14px;font-weight:750}
+.friend-empty{padding:13px 0;color:#aab7d2;font-size:12px;line-height:1.55}
+.friend-status{font-size:12px;color:#aab7d2;min-height:18px;margin:8px 0}
+
 </style>
 </head>
 <body>
@@ -364,8 +380,30 @@ button:active{filter:brightness(1.12)}
   <button class="text-button" type="button" onclick="document.getElementById('profileEdit').hidden=!document.getElementById('profileEdit').hidden">Изменить</button>
 </div>
 <div class="profile-edit" id="profileEdit" hidden><label class="muted" for="studentName">Имя</label><input id="studentName" maxlength="24" placeholder="Как тебя называть?"><button class="secondary" style="margin-top:8px" onclick="saveProfile()">Сохранить</button></div>
+<div class="card" style="margin:15px 0"><div class="cardrow"><div><strong>Друзья</strong><p class="muted" style="margin:4px 0 0">Находи учеников EDU и учись вместе</p></div><button class="secondary" onclick="openFriends()">Открыть →</button></div></div>
 <div id="eduProgressHub"></div>
 <div id="achievements" hidden></div>
+</section>
+
+<section id="friends" class="page">
+<button class="back" onclick="showPage('profile')">← Профиль</button>
+<div class="eyebrow">EDU ACADEMY · COMMUNITY</div><h1>Друзья</h1>
+<p>Находи учеников EDU Academy, отправляй заявки и собирай свой круг для совместного обучения.</p>
+<div class="card">
+ <strong>Найти ученика</strong>
+ <div class="friends-search"><input id="friendSearchInput" maxlength="32" autocomplete="off" autocapitalize="none" placeholder="Telegram username"><button class="primary" id="friendSearchButton" onclick="searchFriends()">Найти</button></div>
+ <div class="muted">Вводи username без @. Например: alex_edu. Пользователь появится в поиске после первого открытия EDU Academy.</div>
+ <div id="friendSearchStatus" class="friend-status" role="status"></div>
+ <div id="friendSearchResults"></div>
+</div>
+<div class="friend-section-title">Входящие заявки <span class="tag" id="friendIncomingCount">0</span></div>
+<div class="card" id="friendIncoming"><div class="friend-empty">Загружаем заявки…</div></div>
+<div class="friend-section-title">Мои друзья <span class="tag" id="friendCount">0</span></div>
+<div class="card" id="friendList"><div class="friend-empty">Загружаем список…</div></div>
+<div class="friend-section-title">Отправленные заявки</div>
+<div class="card" id="friendOutgoing"><div class="friend-empty">Загружаем…</div></div>
+<div class="friend-status" id="friendsStatus" role="status"></div>
+<button class="secondary" style="width:100%" onclick="loadFriends()">Обновить список</button>
 </section>
 
 <section id="premium" class="page"><button class="back" onclick="showPage('profile')">← Профиль</button><div class="eyebrow gold">EDU ACADEMY · PREMIUM</div><h1>Учись без ограничений</h1><p>Выбери подходящий период доступа к расширенным возможностям EDU Academy.</p>
@@ -474,6 +512,7 @@ function showPage(page){
  document.getElementById(page)?.classList.add('active');
  let navPage=page;
  if(['languages','languageDetail','languageLevel','placement','languageLesson'].includes(page))navPage='home';
+ if(page==='friends')navPage='profile';
  document.querySelectorAll('.nav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.page===navPage));
  window.scrollTo({top:0,behavior:'smooth'});renderStats();
  if(page==='premium')checkPremiumStatus();
@@ -791,6 +830,76 @@ function saveProfile(){
 function updateProfile(){
  document.getElementById('profileName').textContent=studentName;
  document.getElementById('studentName').value=studentName;
+}
+
+/* FRIENDS — server-verified Telegram identity, private service-role data */
+let friendsBusy=false;
+async function friendsApi(action,extra={}){
+ if(!tg?.initData)throw new Error('Открой EDU Academy через Telegram.');
+ if(!supabaseClient)throw new Error('Нет соединения с сервером.');
+ const {data,error}=await supabaseClient.functions.invoke('friends',{body:{action,initData:tg.initData,...extra}});
+ if(error)throw new Error(error.message||'Ошибка соединения с сервером друзей.');
+ if(!data?.success)throw new Error(data?.error||'Не удалось выполнить действие.');
+ return data;
+}
+function openFriends(){
+ showPage('friends');
+ loadFriends();
+}
+function friendInitial(user){
+ const name=String(user?.display_name||user?.username||'У').trim();
+ return escapeHTML((name[0]||'У').toUpperCase());
+}
+function friendUserLine(user,actions=''){
+ if(!user)return '';
+ const name=escapeHTML(user.display_name||'Ученик EDU');
+ const username=user.username?'@'+escapeHTML(user.username):'без username';
+ const xp=Number(user.xp||0);
+ return '<div class="friend-row"><div class="friend-avatar">'+friendInitial(user)+'</div><div class="friend-info"><strong>'+name+'</strong><small>'+username+(xp?' · '+xp+' XP':'')+'</small></div><div class="friend-actions">'+actions+'</div></div>';
+}
+async function loadFriends(){
+ const incoming=document.getElementById('friendIncoming'),list=document.getElementById('friendList'),outgoing=document.getElementById('friendOutgoing');
+ if(!incoming||friendsBusy)return;
+ friendsBusy=true;
+ [incoming,list,outgoing].forEach(el=>{if(el)el.innerHTML='<div class="friend-empty">Загружаем…</div>';});
+ try{
+  const data=await friendsApi('list');
+  document.getElementById('friendIncomingCount').textContent=data.incoming.length;
+  document.getElementById('friendCount').textContent=data.friends.length;
+  incoming.innerHTML=data.incoming.length?data.incoming.map(item=>friendUserLine(item.user,'<button class="primary" onclick="respondFriendRequest(\''+item.id+'\',\'accept\')">Принять</button><button class="secondary" onclick="respondFriendRequest(\''+item.id+'\',\'decline\')">Отклонить</button>')).join(''):'<div class="friend-empty">Пока нет входящих заявок.</div>';
+  list.innerHTML=data.friends.length?data.friends.map(item=>friendUserLine(item.user,'<span class="tag">Друг</span>')).join(''):'<div class="friend-empty">Здесь появятся люди, с которыми ты подружишься в EDU.</div>';
+  outgoing.innerHTML=data.outgoing.length?data.outgoing.map(item=>friendUserLine(item.user,'<span class="tag">Ожидает ответа</span>')).join(''):'<div class="friend-empty">Нет отправленных заявок.</div>';
+  const status=document.getElementById('friendsStatus');
+  if(status)status.textContent=data.myUsername?'Твой Telegram: @'+data.myUsername:'У твоего Telegram-аккаунта нет username. Поиск друзей доступен после его настройки в Telegram.';
+ }catch(error){
+  [incoming,list,outgoing].forEach(el=>{if(el)el.innerHTML='<div class="friend-empty">Не удалось загрузить список.</div>';});
+  const status=document.getElementById('friendsStatus');if(status)status.textContent=error.message;
+ }finally{friendsBusy=false;}
+}
+async function searchFriends(){
+ const input=document.getElementById('friendSearchInput'),results=document.getElementById('friendSearchResults'),status=document.getElementById('friendSearchStatus'),button=document.getElementById('friendSearchButton');
+ const username=(input?.value||'').trim().replace(/^@/,'');
+ if(username.length<3){status.textContent='Введи минимум 3 символа username.';return;}
+ button.disabled=true;status.textContent='Ищем учеников…';results.innerHTML='';
+ try{
+  const data=await friendsApi('search',{username});
+  results.innerHTML=data.users.length?data.users.map(user=>{
+   const action=user.relation==='known'?'<span class="tag">Уже есть связь</span>':'<button class="secondary" onclick="sendFriendRequest(\''+user.telegram_id+'\')">＋ Добавить</button>';
+   return friendUserLine(user,action);
+  }).join(''):'<div class="friend-empty">Никого не нашли. Проверь username или попроси человека сначала открыть EDU Academy.</div>';
+  status.textContent='Найдено: '+data.users.length;
+ }catch(error){status.textContent=error.message;}
+ finally{button.disabled=false;}
+}
+async function sendFriendRequest(targetId){
+ const status=document.getElementById('friendSearchStatus');
+ try{const data=await friendsApi('send',{targetId});status.textContent=data.message||'Готово.';await loadFriends();await searchFriends();}
+ catch(error){status.textContent=error.message;}
+}
+async function respondFriendRequest(requestId,decision){
+ const status=document.getElementById('friendsStatus');
+ try{const data=await friendsApi('respond',{requestId,decision});status.textContent=data.message||'Готово.';await loadFriends();}
+ catch(error){status.textContent=error.message;}
 }
 
 /* PREMIUM PLANS */
