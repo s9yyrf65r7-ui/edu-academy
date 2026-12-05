@@ -2601,6 +2601,20 @@ EDU.getCurriculum = getCurriculum;
     return { success: true, reward: Number(result.reward) || task.reward, already_claimed: Boolean(result.already_claimed) };
   }
 
+  function applyServerTaskState(server = {}) {
+    if (!server || !server.metrics || server.period !== today()) return getTaskProgress();
+    const daily = getDailyTasks();
+    const claimed = new Set(Array.isArray(server.claimed) ? server.claimed.map(String) : []);
+    TASKS.forEach(task => {
+      if (Object.prototype.hasOwnProperty.call(server.metrics, task.metric)) {
+        daily.progress[task.id] = Math.min(task.target, Math.max(0, Number(server.metrics[task.metric]) || 0));
+      }
+      if (claimed.has(task.id)) daily.claimed[task.id] = true;
+    });
+    write(DAILY_KEY, daily);
+    return getTaskProgress();
+  }
+
   function getActivityCalendar(days = 30) {
     const state = getState();
     const result = [];
@@ -2696,6 +2710,7 @@ EDU.getCurriculum = getCurriculum;
     setDailyGoal,
     recordLessonCompletion,
     getTaskProgress,
+    applyServerTaskState,
     claimTask,
     getActivityCalendar,
     getStreakMilestones
@@ -4319,6 +4334,9 @@ EDU.getCurriculum = getCurriculum;
       });
       if (!questResult.error && questResult.data?.success && EDU.quests?.applyServerState) {
         EDU.quests.applyServerState(questResult.data);
+        if (EDU.gamification?.applyServerTaskState && questResult.data.tasks) {
+          EDU.gamification.applyServerTaskState(questResult.data.tasks);
+        }
       }
     } catch (error) {
       console.warn('EDU learning state sync failed', error);
