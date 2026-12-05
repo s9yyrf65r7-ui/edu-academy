@@ -244,6 +244,14 @@ Deno.serve(async (req) => {
       return reply(result);
     }
 
+    if (body.action === "quest_state") {
+      const result = await db("rpc/get_edu_quest_state", {
+        method: "POST",
+        body: JSON.stringify({ p_telegram_id: telegramId }),
+      });
+      return reply(result);
+    }
+
     if (body.action === "state") return reply(await getState(telegramId));
     if (body.action === "app_state_get") return reply(await getAppState(telegramId));
     if (body.action === "app_state_save") return reply(await saveAppState(telegramId, body.state));
