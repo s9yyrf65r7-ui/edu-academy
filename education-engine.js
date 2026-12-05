@@ -1047,7 +1047,7 @@ EDU.getCurriculum = getCurriculum;
         },
         {
           type: 'translate',
-          prompt: 'Переведите с сохранением смысла: Его замечание было формально нейтральным, но явно содержало скрытую критику.',
+          prompt: 'Переведи с сохранением смысла: Его замечание было формально нейтральным, но явно содержало скрытую критику.',
           answer: 'His remark was ostensibly neutral, but clearly contained an implicit criticism.',
           accept: [
             'His remark was ostensibly neutral, but clearly contained an implicit criticism.',
