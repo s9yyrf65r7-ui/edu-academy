@@ -4354,27 +4354,34 @@ EDU.getCurriculum = getCurriculum;
           EDU.gamification.applyServerTaskState(questResult.data.tasks);
         }
       }
-      // Restore social achievement metrics from the same server records used by friends and battles.
-      const [friendsResult, battlesResult] = await Promise.all([
-        supabaseClient.functions.invoke('friends', {
-          body: { action: 'list', initData: app.initData }
-        }),
-        supabaseClient.functions.invoke('friends', {
-          body: { action: 'battle_list', initData: app.initData }
-        })
-      ]);
-      let socialMetricsUpdated = false;
-      if (!friendsResult.error && friendsResult.data?.success && Array.isArray(friendsResult.data.friends)) {
-        localStorage.setItem('edu_friends_count', String(friendsResult.data.friends.length));
-        socialMetricsUpdated = true;
-      }
-      if (!battlesResult.error && battlesResult.data?.success
-        && Number.isFinite(Number(battlesResult.data.completedBattleCount))) {
-        localStorage.setItem('edu_battles_completed', String(Math.max(0, Number(battlesResult.data.completedBattleCount))));
-        socialMetricsUpdated = true;
-      }
-      if (socialMetricsUpdated && typeof refreshAchievements === 'function') {
-        refreshAchievements();
+      // Social counters change less often than lesson progress; refresh them at most every five minutes.
+      const socialSyncKey = 'edu_social_achievements_synced_at';
+      const lastSocialSync = Number(localStorage.getItem(socialSyncKey) || 0);
+      if (Date.now() - lastSocialSync >= 5 * 60 * 1000) {
+        const [friendsResult, battlesResult] = await Promise.all([
+          supabaseClient.functions.invoke('friends', {
+            body: { action: 'list', initData: app.initData }
+          }),
+          supabaseClient.functions.invoke('friends', {
+            body: { action: 'battle_list', initData: app.initData }
+          })
+        ]);
+        let socialMetricsUpdated = false;
+        if (!friendsResult.error && friendsResult.data?.success && Array.isArray(friendsResult.data.friends)) {
+          const friendsCount = friendsResult.data.friends.length;
+          localStorage.setItem('edu_friends_count', String(friendsCount));
+          if (EDU.achievements?.updateMetrics) EDU.achievements.updateMetrics({ friends: friendsCount });
+          socialMetricsUpdated = true;
+        }
+        if (!battlesResult.error && battlesResult.data?.success
+          && Number.isFinite(Number(battlesResult.data.completedBattleCount))) {
+          localStorage.setItem('edu_battles_completed', String(Math.max(0, Number(battlesResult.data.completedBattleCount))));
+          socialMetricsUpdated = true;
+        }
+        if (socialMetricsUpdated) {
+          localStorage.setItem(socialSyncKey, String(Date.now()));
+          if (typeof refreshAchievements === 'function') refreshAchievements();
+        }
       }
     } catch (error) {
       console.warn('EDU learning state sync failed', error);
