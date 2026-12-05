@@ -155,9 +155,10 @@ Deno.serve(async(req:Request)=>{
     if(!audioFile&&(!message||message.length>1600))return reply({success:false,error:"Сообщение должно содержать от 1 до 1600 символов."},400);
     const apiKey=Deno.env.get("OPENAI_API_KEY");
     if(!apiKey)return reply({success:false,error:"OPENAI_API_KEY is not configured"},503);
-    quotaReservedAt = new Date().toISOString();
+    const quotaRequestAt = new Date().toISOString();
     const quotaAllowed=await consumePersistentQuota(telegramId);
-    if(!quotaAllowed){quotaReservedAt=null;return reply({success:false,error:"Достигнут лимит AI: не более 60 сообщений в день и 12 в минуту. Попробуй позже."},429);}
+    if(!quotaAllowed)return reply({success:false,error:"Достигнут лимит AI: не более 60 сообщений в день и 12 в минуту. Попробуй позже."},429);
+    quotaReservedAt = quotaRequestAt;
     if(audioFile){
       const audioForm=new FormData();
       audioForm.append("file",audioFile,audioFile.name||"voice-message.webm");
