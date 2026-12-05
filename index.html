@@ -187,7 +187,7 @@ header{margin-bottom:22px}
 h1{letter-spacing:-.45px;font-weight:690}
 h2{font-weight:650;letter-spacing:-.2px}
 .home-activity-card{background:#282b22;border-color:#494a37;padding:16px}
-.home-flame{font-size:20px}
+.home-flame{display:inline-block;font-size:20px;transform-origin:50% 90%;animation:eduFlamePulse 1.8s ease-in-out infinite}@keyframes eduFlamePulse{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(5deg) scale(1.12)}}.home-calendar-empty{height:20px}
 .home-streak-line{display:flex;align-items:baseline;gap:9px;margin:9px 0 12px;color:#d4d0bd}
 .home-streak-line strong{font-size:37px;line-height:1;color:#e0b875;font-weight:700}
 .home-streak-line span{font-size:13px;color:#c1bdad}
@@ -884,8 +884,31 @@ function getSelectedLanguageProgress(){
  }
  return {total,completed};
 }
+function renderHomeActivityCalendar(){
+ const container=document.getElementById('homeActivityCalendar');
+ if(!container)return;
+ const days=window.EDU?.gamification?.getActivityCalendar?.(28)||[];
+ if(!days.length){container.innerHTML='';return;}
+ const firstDate=new Date(String(days[0].date)+'T12:00:00');
+ const offset=(firstDate.getDay()+6)%7;
+ const blanks=Array.from({length:offset},()=>'<span class="home-calendar-empty" aria-hidden="true"></span>').join('');
+ container.innerHTML=blanks+days.map(day=>{
+  const date=new Date(String(day.date)+'T12:00:00');
+  const label=date.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+  const count=Math.max(0,Number(day.count)||0);
+  const description=count?label+': '+count+' учебных действий':label+': занятий не было';
+  return '<span class="home-calendar-day'+(day.active?' active':'')+'" title="'+escapeHTML(description)+'" aria-label="'+escapeHTML(description)+'"></span>';
+ }).join('');
+ const note=document.getElementById('homeActivityNote');
+ if(note){
+  const activeDays=days.filter(day=>day.active).length;
+  const current=Number(window.EDU?.gamification?.getStats?.().streak)||0;
+  note.textContent=activeDays+' активных дней за 28 дней · текущая серия: '+current+' '+(current===1?'день':'дней');
+ }
+}
 function renderStats(){
  const progress=getSelectedLanguageProgress(),totalDone=progress.completed;
+ renderHomeActivityCalendar();
  ['streak','profileStreak'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=streak;});
  ['xp','profileXP'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=xp;});
  ['done','profileDone'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=totalDone;});
