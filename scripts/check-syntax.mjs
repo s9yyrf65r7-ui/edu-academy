@@ -137,8 +137,23 @@ const battleSandbox = {};
 vm.runInNewContext(executableBattleSource, battleSandbox, { filename: 'battle-curriculum.ts' });
 const battleCurriculum = battleSandbox.EDU?.authoredCurriculum;
 if (!battleCurriculum?.getCourse) throw new Error('Server battle curriculum did not initialize');
+const learningSyncSource = fs.readFileSync('supabase/functions/learning-sync/index.ts', 'utf8');
+if (!learningSyncSource.includes('record_learning_stage_v2') || !learningSyncSource.includes('getStageExercises')) {
+  throw new Error('Learning sync must validate and record stages through the all-language server RPC');
+}
 for (const expected of expectedCourses) {
   const units = battleCurriculum.getCourse(expected.language, expected.level);
+  (units || []).forEach((unit, unitIndex) => {
+    const exerciseCount = (unit.exercises || []).length;
+    const stageLengths = [0, 1, 2].map(stageIndex => {
+      const start = Math.floor(exerciseCount * stageIndex / 3);
+      const end = Math.floor(exerciseCount * (stageIndex + 1) / 3);
+      return unit.exercises.slice(start, Math.max(start + 1, end)).length;
+    });
+    if (stageLengths.some(length => length < 1) || stageLengths.reduce((sum, length) => sum + length, 0) !== exerciseCount) {
+      throw new Error(`${expected.language} ${expected.level} unit ${unitIndex + 1}: invalid three-stage exercise split`);
+    }
+  });
   const battleQuestions = (units || []).flatMap(unit => unit.exercises || []).filter(exercise => {
     if (!['choice', 'listening'].includes(exercise.type)) return false;
     if (exercise.type === 'listening' && !String(exercise.audioText || '').trim()) return false;
