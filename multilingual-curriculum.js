@@ -294,6 +294,11 @@
     if (parts.length < 2) return null;
     return {term:parts.shift().trim(),translation:parts.join(' — ').trim()};
   }
+  function spokenTerm(language, term) {
+    const value = String(term || '').trim();
+    // Pinyin is a reading aid for learners, not part of the spoken Chinese word.
+    return language === 'zh' ? value.replace(/\s*\([^)]*\)\s*$/, '').trim() : value;
+  }
   Object.entries(pack).forEach(([language,course]) => {
     catalog[language] = catalog[language] || {};
     catalog[language].A1 = course.units.map((unit,unitIndex) => {
@@ -301,7 +306,7 @@
       const listening = pairs.slice(0,2).map((pair,index) => ({
         type:'listening',
         prompt:'Прослушай фразу и выбери её значение.',
-        audioText:pair.term,
+        audioText:spokenTerm(language,pair.term),
         options:Array.from(new Set([pair.translation,...pairs.filter(item=>item.translation!==pair.translation).map(item=>item.translation)])).slice(0,4),
         answer:pair.translation,
         explanation:pair.term+' — '+pair.translation,
@@ -950,7 +955,7 @@
     catalog[language][level]=units.map((unit,unitIndex)=>{
       const pairs=unit.vocab.map(parseVocab).filter(Boolean);
       const listening=pairs.slice(0,2).map((pair,index)=>({
-        type:'listening',prompt:'Прослушай выражение и выбери перевод.',audioText:pair.term,
+        type:'listening',prompt:'Прослушай выражение и выбери перевод.',audioText:spokenTerm(language,pair.term),
         options:Array.from(new Set([pair.translation,...pairs.filter(item=>item.translation!==pair.translation).map(item=>item.translation)])).slice(0,4),
         answer:pair.translation,explanation:pair.term+' — '+pair.translation,
         hint:'Узнай знакомое слово и определи тему.',
@@ -1136,7 +1141,7 @@
     catalog[language][level]=units.map((unit,unitIndex)=>{
       const pairs=unit.vocab.map(parseVocab).filter(Boolean);
       const listening=pairs.slice(0,2).map((pair,index)=>({
-        type:'listening',prompt:'Прослушай выражение и выбери его перевод.',audioText:pair.term,
+        type:'listening',prompt:'Прослушай выражение и выбери его перевод.',audioText:spokenTerm(language,pair.term),
         options:Array.from(new Set([pair.translation,...pairs.filter(item=>item.translation!==pair.translation).map(item=>item.translation)])).slice(0,4),
         answer:pair.translation,explanation:pair.term+' — '+pair.translation,
         hint:'Определи ключевое слово и грамматическую конструкцию.',
@@ -1324,7 +1329,7 @@
     catalog[language][level]=units.map((unit,unitIndex)=>{
       const pairs=unit.vocab.map(parseVocab).filter(Boolean);
       const listening=pairs.slice(0,2).map((pair,index)=>({
-        type:'listening',prompt:'Прослушай выражение и выбери его точный перевод.',audioText:pair.term,
+        type:'listening',prompt:'Прослушай выражение и выбери его точный перевод.',audioText:spokenTerm(language,pair.term),
         options:Array.from(new Set([pair.translation,...pairs.filter(item=>item.translation!==pair.translation).map(item=>item.translation)])).slice(0,4),
         answer:pair.translation,explanation:pair.term+' — '+pair.translation,
         hint:'Обрати внимание на грамматическую конструкцию и устойчивое сочетание.',
@@ -1510,7 +1515,7 @@
     catalog[language][level]=units.map((unit,unitIndex)=>{
       const pairs=unit.vocab.map(parseVocab).filter(Boolean);
       const listening=pairs.slice(0,2).map((pair,index)=>({
-        type:'listening',prompt:'Прослушай выражение и выбери его точный перевод.',audioText:pair.term,
+        type:'listening',prompt:'Прослушай выражение и выбери его точный перевод.',audioText:spokenTerm(language,pair.term),
         options:Array.from(new Set([pair.translation,...pairs.filter(item=>item.translation!==pair.translation).map(item=>item.translation)])).slice(0,4),
         answer:pair.translation,explanation:pair.term+' — '+pair.translation,
         hint:'Определи оттенок выражения и его роль в аргументе.',
@@ -1697,7 +1702,7 @@
     catalog[language][level]=units.map((unit,unitIndex)=>{
       const pairs=unit.vocab.map(parseVocab).filter(Boolean);
       const listening=pairs.slice(0,2).map((pair,index)=>({
-        type:'listening',prompt:'Прослушай выражение и выбери его точный перевод.',audioText:pair.term,
+        type:'listening',prompt:'Прослушай выражение и выбери его точный перевод.',audioText:spokenTerm(language,pair.term),
         options:Array.from(new Set([pair.translation,...pairs.filter(item=>item.translation!==pair.translation).map(item=>item.translation)])).slice(0,4),
         answer:pair.translation,explanation:pair.term+' — '+pair.translation,
         hint:'Определи не только значение, но и прагматический оттенок выражения.',
@@ -1720,11 +1725,11 @@
           const normalizeAudio = value => String(value || '').toLocaleLowerCase().replace(/\s+/g, ' ').trim();
           let key = normalizeAudio(exercise.audioText);
           if (seenAudio.has(key)) {
-            const replacement = vocabPairs.find(pair => !seenAudio.has(normalizeAudio(pair.term)));
+            const replacement = vocabPairs.find(pair => !seenAudio.has(normalizeAudio(spokenTerm(language,pair.term))));
             if (!replacement) {
               throw new Error('No unique listening vocabulary remains for ' + language + ' ' + level + ' ' + unit.title);
             }
-            exercise.audioText = replacement.term;
+            exercise.audioText = spokenTerm(language,replacement.term);
             exercise.answer = replacement.translation;
             exercise.options = Array.from(new Set([
               replacement.translation,
