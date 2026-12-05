@@ -22,12 +22,12 @@ function constantTimeEqual(a: string, b: string) {
   return diff === 0;
 }
 
-async function verifyTelegram(initData: string, botToken: string) {
+async function verifyTelegram(initData: string, botToken: string, maxAgeSeconds = 3600) {
   if (!initData || !botToken) return null;
   const params = new URLSearchParams(initData);
   const receivedHash = params.get("hash");
   const authDate = Number(params.get("auth_date"));
-  if (!receivedHash || !authDate || Date.now() / 1000 - authDate > 3600 ||
+  if (!receivedHash || !authDate || Date.now() / 1000 - authDate > maxAgeSeconds ||
       authDate > Date.now() / 1000 + 60) return null;
   params.delete("hash");
   const checkString = [...params.entries()]
@@ -187,7 +187,7 @@ Deno.serve(async (req) => {
     const botToken = Deno.env.get("TELEGRAM_BOT_TOKEN");
     if (!botToken) return reply({ success: false, error: "Сервис временно недоступен. Попробуй позже." }, 503);
 
-    const user = await verifyTelegram(body?.initData || "", botToken);
+    const user = await verifyTelegram(body?.initData || "", botToken, body?.action === "track_session" ? 86400 : 3600);
     if (!user?.id) return reply({ success: false, error: "Сессия Telegram истекла. Перезапусти приложение через Telegram." }, 401);
 
     const telegramId = String(user.id);
