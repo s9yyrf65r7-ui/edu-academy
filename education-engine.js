@@ -648,26 +648,64 @@ EDU.getCurriculum = getCurriculum;
 
     return new Promise((resolve, reject) => {
       const recognition = new SpeechRecognition();
+      let settled = false;
+      let receivedResult = false;
+
+      const finish = (callback, value) => {
+        if (settled) return;
+        settled = true;
+        callback(value);
+      };
 
       recognition.lang = lang;
       recognition.interimResults = false;
       recognition.maxAlternatives = 3;
 
       recognition.onresult = event => {
+        if (settled) return;
         const alternatives = [];
+        const firstResult = event.results && event.results[0];
 
-        for (const result of event.results[0]) {
-          alternatives.push(result.transcript);
+        if (firstResult) {
+          for (const result of firstResult) {
+            const transcript = String(result.transcript || '').trim();
+            if (transcript && !alternatives.includes(transcript)) alternatives.push(transcript);
+          }
         }
 
-        resolve(alternatives);
+        if (alternatives.length) {
+          receivedResult = true;
+          finish(resolve, alternatives);
+        }
+      };
+
+      recognition.onnomatch = () => {
+        finish(reject, new Error('Не удалось разобрать речь. Повтори фразу чуть медленнее.'));
       };
 
       recognition.onerror = event => {
-        reject(new Error(event.error || 'Ошибка распознавания речи.'));
+        const messages = {
+          'no-speech': 'Речь не обнаружена. Разреши доступ к микрофону и попробуй ещё раз.',
+          'audio-capture': 'Не удалось получить звук с микрофона.',
+          'not-allowed': 'Нет доступа к микрофону. Разреши его в настройках браузера.',
+          'service-not-allowed': 'Сервис распознавания речи недоступен в этом браузере.',
+          'network': 'Ошибка сети при распознавании речи. Проверь подключение.',
+          'aborted': 'Распознавание речи было остановлено.'
+        };
+        finish(reject, new Error(messages[event.error] || event.error || 'Ошибка распознавания речи.'));
       };
 
-      recognition.start();
+      recognition.onend = () => {
+        if (!receivedResult) {
+          finish(reject, new Error('Не удалось распознать ответ. Попробуй произнести его ещё раз.'));
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (error) {
+        finish(reject, new Error(error?.message || 'Не удалось запустить распознавание речи.'));
+      }
     });
   }
 
