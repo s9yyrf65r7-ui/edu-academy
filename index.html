@@ -70,7 +70,7 @@ input{width:100%;background:#17242e;border:1px solid #3a4c59;padding:13px;border
 .progress i{display:block;height:100%;background:linear-gradient(90deg,#78a9d4,#78c6c2)}
 .premium-hero{background:linear-gradient(135deg,#253d50,#182630);border:1px solid #6688a1}
 .premium-price{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;min-width:112px;white-space:nowrap;flex-shrink:0;font-size:28px;line-height:1;font-weight:800;color:#a9cce6;font-variant-numeric:tabular-nums}
-.premium-star{display:inline-flex;align-items:center;justify-content:center;font-size:23px;line-height:1;transform:translateY(-1px)}
+.premium-star{display:inline-flex;align-items:center;justify-content:center;font-size:23px;line-height:1;transform:translateY(-1px);color:#c9c0ff}
 #premium .cardrow{align-items:center;min-height:54px}
 #premium .cardrow>div:first-child{min-width:0;flex:1}
 #premium .cardrow .tag{margin-bottom:2px}
@@ -238,7 +238,7 @@ p{color:#b4c0dc}
 .edu-calendar-day{background:#29385a}
 .edu-calendar-day.active{background:#6fd6c7;box-shadow:0 0 8px #6fd6c755}
 .premium-hero{background:linear-gradient(135deg,#3a2f69,#202d56)!important;border-color:#8574ce!important;box-shadow:inset 0 1px #ffffff30,0 12px 30px #080d24}
-.premium-price{color:#ffd27f;text-shadow:0 2px 12px #ffd27f33}
+.premium-price{color:#c9c0ff;text-shadow:0 2px 12px #c9c0ff33}
 button{transition:filter .15s,transform .15s}
 button:active{filter:brightness(1.12)}
 @media(max-width:420px){.hero.edu-hero{min-height:255px;padding:21px 16px}.hero-copy{width:66%}.hero-art{right:-27px;width:59%;opacity:.94}.hero.edu-hero p{font-size:12px;max-width:220px}.hero.edu-hero h1{font-size:29px}.tile{min-height:130px}}
@@ -593,7 +593,7 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 
 <section id="premium" class="page"><button class="back" onclick="showPage('profile')">← Профиль</button><div class="eyebrow gold">EDU ACADEMY · PREMIUM</div><h1>Учись без ограничений</h1><p>Выбери подходящий период доступа к расширенным возможностям EDU Academy.</p>
 <div class="card premium-hero"><div class="eyebrow gold">ПОДАРОК НОВЫМ УЧЕНИКАМ</div><h2 style="margin:12px 0">2 дня Premium бесплатно</h2><p>Попробуй все возможности EDU Academy без оплаты.</p><button class="primary" id="trialButton" style="width:100%" onclick="activatePremiumTrial()">Активировать бесплатно →</button><p class="muted" id="trialMessage">Доступ предоставляется один раз.</p></div>
-<div class="card"><div class="cardrow"><div><span class="tag">7 ДНЕЙ</span><h2 style="margin:12px 0 4px">Неделя</h2><span class="muted">Разовая покупка</span></div><strong class="premium-price"><span>99</span><span class="premium-star" aria-hidden="true">⭐</span></strong></div><button type="button" class="secondary premium-buy" data-premium-plan="week_v2" style="width:100%;margin-top:15px">Купить на 7 дней</button></div>
+<div class="card"><div class="cardrow"><div><span class="tag">7 ДНЕЙ</span><h2 style="margin:12px 0 4px">Неделя</h2><span class="muted">Разовая покупка</span></div><strong class="premium-price"><span>99</span><span class="premium-star" aria-hidden="true">✦</span></strong></div><button type="button" class="secondary premium-buy" data-premium-plan="week_v2" style="width:100%;margin-top:15px">Купить на 7 дней</button></div>
 <div class="card premium-card"><div class="cardrow"><div><span class="tag">30 ДНЕЙ</span><h2 style="margin:12px 0 4px">Месяц</h2><span class="muted">Автоматическое продление каждые 30 дней</span></div><strong class="premium-price"><span>399</span><span class="premium-star" aria-hidden="true">⭐</span></strong></div><button type="button" class="primary premium-buy" data-premium-plan="month_v2" style="width:100%;margin-top:15px">Подключить Premium</button></div>
 <div class="card"><div class="cardrow"><div><span class="tag">365 ДНЕЙ</span><h2 style="margin:12px 0 4px">Год</h2><span class="muted">Разовая покупка</span></div><strong class="premium-price"><span>3 000</span><span class="premium-star" aria-hidden="true">⭐</span></strong></div><button type="button" class="secondary premium-buy" data-premium-plan="year" style="width:100%;margin-top:15px">Купить на год</button></div>
 <div class="notice">Оплата проводится через Telegram Stars. Недельный и годовой тарифы — разовая покупка. Месячный тариф — подписка с автоматическим продлением каждые 30 дней. Автопродление можно отключить в профиле; оплаченный период сохранится.</div><p class="muted" id="premiumMessage">После подтверждения оплаты сервер активирует Premium.</p>
