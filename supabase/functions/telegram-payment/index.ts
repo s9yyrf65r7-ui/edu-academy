@@ -7,6 +7,7 @@ const WEBHOOK_SECRET = Deno.env.get("TELEGRAM_WEBHOOK_SECRET")!;
 const plans: Record<string, {
   amount: number;
   days: number;
+  minutes?: number;
   title: string;
   recurring?: boolean;
 }> = {
@@ -15,7 +16,8 @@ const plans: Record<string, {
   month: { amount: 300, days: 30, title: "Premium на 30 дней", recurring: true },
   week_v2: { amount: 99, days: 7, title: "Premium на 7 дней" },
   month_v2: { amount: 399, days: 30, title: "Premium на 30 дней", recurring: true },
-  year: { amount: 3000, days: 365, title: "Premium на 365 дней" }
+  year: { amount: 3000, days: 365, title: "Premium на 365 дней" },
+  test_2m: { amount: 1, days: 0, minutes: 2, title: "Тест Premium — 2 минуты" }
 };
 
 const headers = {
@@ -154,6 +156,12 @@ async function createInvoice(userId: string, planName: string) {
   const plan = plans[planName];
 
   if (!plan) throw new Error("Неизвестный тариф");
+
+  if (planName === "test_2m") {
+    if (userId !== "710446732") throw new Error("Тестовый тариф доступен только владельцу EDU Academy.");
+    const profiles = await db("learning_profiles?telegram_id=eq." + encodeURIComponent(userId) + "&select=role&limit=1");
+    if (!["owner"].includes(String(profiles?.[0]?.role || ""))) throw new Error("Тестовый тариф доступен только владельцу EDU Academy.");
+  }
 
   if (plan.recurring) {
     const current = await db(
@@ -364,7 +372,7 @@ async function handleSuccessfulPayment(message: any) {
   const expiry = payment.subscription_expiration_date
     ? new Date(payment.subscription_expiration_date * 1000)
     : new Date(
-        Math.max(now, currentExpiry) + plan.days * 86400000
+        Math.max(now, currentExpiry) + (plan.minutes ? plan.minutes * 60000 : plan.days * 86400000)
       );
 
   // Атомарно записываем платёж и активируем Premium.
