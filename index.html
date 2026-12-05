@@ -699,6 +699,21 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
   <div class="edu-admin-metric"><strong id="eduAdminVisits">—</strong><span>ВСЕГО ПОСЕЩЕНИЙ</span></div>
   <div class="edu-admin-metric"><strong id="eduAdminTime">—</strong><span>ОБЩЕЕ ВРЕМЯ В EDU</span></div>
  </div>
+ <div class="card" id="eduAdminDailyCard" style="margin:16px 0;padding:16px">
+  <div class="cardrow"><div><div class="eyebrow">DAILY ANALYTICS</div><strong>Статистика по дням</strong><p class="muted" style="font-size:11px;margin:4px 0 0">Посещения, регистрации и реальные оплаты Premium</p></div><button class="secondary" type="button" onclick="loadEduAdminDailyStats()">Обновить</button></div>
+  <div style="display:flex;gap:8px;margin:12px 0"><select id="eduAdminDays" onchange="loadEduAdminDailyStats()" style="flex:1;background:#17242e;color:white;border:1px solid #3a4c59;padding:10px;border-radius:10px"><option value="7">За 7 дней</option><option value="30" selected>За 30 дней</option><option value="90">За 90 дней</option></select></div>
+  <div class="edu-admin-summary">
+   <div class="edu-admin-metric"><strong id="eduDailyVisits">—</strong><span>ПОСЕЩЕНИЙ</span></div>
+   <div class="edu-admin-metric"><strong id="eduDailyVisitors">—</strong><span>УНИКАЛЬНЫХ ПОСЕТИТЕЛЕЙ / ДЕНЬ</span></div>
+   <div class="edu-admin-metric"><strong id="eduDailyRegistrations">—</strong><span>РЕГИСТРАЦИЙ</span></div>
+   <div class="edu-admin-metric"><strong id="eduDailyPayments">—</strong><span>ОПЛАТ PREMIUM</span></div>
+   <div class="edu-admin-metric"><strong id="eduDailyBuyers">—</strong><span>ПОКУПАТЕЛЕЙ</span></div>
+   <div class="edu-admin-metric"><strong id="eduDailyStars">—</strong><span>ПОЛУЧЕНО STARS</span></div>
+   <div class="edu-admin-metric"><strong id="eduDailyActivePremium">—</strong><span>АКТИВНЫХ PREMIUM</span></div>
+  </div>
+  <div id="eduAdminDailyRows" style="margin-top:12px"><div class="notice">Загрузка статистики…</div></div>
+  <p class="muted" style="font-size:10px;margin:10px 0 0">Посещения — запуски сессий; уникальные — отдельные пользователи в конкретный день. Тестовые тарифы не учитываются в оплатах.</p>
+ </div>
  <div class="card" id="eduBroadcastCard" style="margin:16px 0;padding:16px">
   <div class="eyebrow">ADMIN TOOLS</div>
   <strong>Рассылка всем пользователям</strong>
@@ -4064,6 +4079,28 @@ async function continueEduBroadcast(){
  await runEduBroadcastBatches();
 }
 document.addEventListener('input',event=>{if(event.target?.id==='eduBroadcastMessage')updateEduBroadcastChars();});
+function formatEduAdminDate(value){
+ const date=new Date(String(value||'')+'T12:00:00');
+ return Number.isNaN(date.getTime())?String(value||'—'):date.toLocaleDateString('ru-RU',{day:'2-digit',month:'short'});
+}
+async function loadEduAdminDailyStats(){
+ if(!['owner','admin'].includes(publicStudentRole))return;
+ const target=document.getElementById('eduAdminDailyRows');if(!target)return;
+ target.innerHTML='<div class="notice">Загружаем статистику…</div>';
+ try{
+  const days=Number(document.getElementById('eduAdminDays')?.value)||30;
+  const {data,error}=await supabaseClient.functions.invoke('learning-sync',{body:{
+   action:'admin_daily_stats',initData:tg?.initData,days,
+   timezone:Intl.DateTimeFormat().resolvedOptions().timeZone
+  }});
+  if(error||!data?.success)throw new Error(data?.error||'Не удалось загрузить статистику.');
+  const t=data.totals||{},set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=Number(value||0).toLocaleString('ru-RU');};
+  set('eduDailyVisits',t.visits);set('eduDailyVisitors',t.visitors);set('eduDailyRegistrations',t.registrations);
+  set('eduDailyPayments',t.payments);set('eduDailyBuyers',t.buyers);set('eduDailyStars',t.stars);set('eduDailyActivePremium',t.active_subscriptions);
+  const rows=Array.isArray(data.days)?data.days:[];
+  target.innerHTML=rows.length?'<div style="display:grid;gap:7px">'+rows.map(day=>'<div style="display:grid;grid-template-columns:74px repeat(3,minmax(0,1fr));gap:5px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:#17242e"><strong style="font-size:12px">'+escapeHTML(formatEduAdminDate(day.date))+'</strong><span style="font-size:11px;text-align:center"><b>'+Number(day.visits||0)+'</b><small class="muted" style="display:block">визиты</small></span><span style="font-size:11px;text-align:center"><b>'+Number(day.visitors||0)+'</b><small class="muted" style="display:block">люди</small></span><span style="font-size:11px;text-align:center"><b>'+Number(day.payments||0)+'</b><small class="muted" style="display:block">оплат · '+Number(day.stars||0)+' ★</small></span></div>').join('')+'</div>':'<div class="notice">Пока нет данных за этот период.</div>';
+ }catch(error){target.innerHTML='<div class="notice">'+escapeHTML(error.message||'Ошибка загрузки статистики.')+'</div>';}
+}
 async function loadEduAdminUsers(){
  if(!['owner','admin'].includes(publicStudentRole))return;
  if(!eduAdminRefreshTimer)eduAdminRefreshTimer=setInterval(()=>{if(document.getElementById('profile')?.classList.contains('active')&&['owner','admin'].includes(publicStudentRole))loadEduAdminUsers();},60000);
@@ -4083,6 +4120,7 @@ async function loadEduAdminUsers(){
   set('eduAdminVisits',Number(eduAdminTotals.total_visits||0).toLocaleString('ru-RU'));
   set('eduAdminTime',formatEduDuration(eduAdminTotals.total_seconds));
   renderEduAdminUsers();
+  loadEduAdminDailyStats();
  }catch(error){list.innerHTML='<div class="notice">'+escapeHTML(error.message||'Ошибка загрузки панели.')+'</div>';}
 }
 function renderEduAdminUsers(){
