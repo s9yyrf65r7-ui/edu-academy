@@ -124,8 +124,11 @@ async function ensureProfile(user: any, timezone: string) {
 
 async function getAppState(telegramId: string) {
   const id = encodeURIComponent(telegramId);
-  const rows = await db(`user_app_state?telegram_id=eq.${id}&select=state,updated_at&limit=1`);
-  return { success: true, state: rows?.[0]?.state || {}, updated_at: rows?.[0]?.updated_at || null };
+  const [rows, profiles] = await Promise.all([
+    db(`user_app_state?telegram_id=eq.${id}&select=state,updated_at&limit=1`),
+    db(`learning_profiles?telegram_id=eq.${id}&select=public_id,display_name&limit=1`),
+  ]);
+  return { success: true, state: rows?.[0]?.state || {}, updated_at: rows?.[0]?.updated_at || null, profile: profiles?.[0] || null };
 }
 
 async function saveAppState(telegramId: string, incoming: unknown) {
@@ -162,7 +165,7 @@ async function saveAppState(telegramId: string, incoming: unknown) {
 async function getState(telegramId: string) {
   const id = encodeURIComponent(telegramId);
   const [profiles, progress, activity, attempts] = await Promise.all([
-    db(`learning_profiles?telegram_id=eq.${id}&select=telegram_id,display_name,xp,current_streak,longest_streak,last_activity_date,timezone&limit=1`),
+    db(`learning_profiles?telegram_id=eq.${id}&select=telegram_id,public_id,display_name,xp,current_streak,longest_streak,last_activity_date,timezone&limit=1`),
     db(`learning_course_progress?telegram_id=eq.${id}&select=course_key,language_code,level_code,current_unit,completed_lessons,status,last_studied_at,completed_at`),
     db(`learning_activity_days?telegram_id=eq.${id}&select=activity_date,lessons_completed,xp_earned,minutes_studied&order=activity_date.desc&limit=30`),
     db(`learning_lesson_attempts?telegram_id=eq.${id}&completed=eq.true&select=course_key,lesson_key,attempt_number,score,completed,completed_at&order=completed_at.asc&limit=1000`),
