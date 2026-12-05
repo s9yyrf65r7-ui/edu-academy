@@ -1140,7 +1140,7 @@ function renderEduStore(){
  if(!eduStoreState)return;
  const balance=document.getElementById('storeBalance');
  const catalogById=new Map((eduStoreState.catalog||[]).map(item=>[item.item_id,item]));
- const visibleInventory=(eduStoreState.inventory||[]).filter(entry=>catalogById.get(entry.item_id)?.category!=='avatar');
+ const visibleInventory=(eduStoreState.inventory||[]).filter(entry=>catalogById.has(entry.item_id)&&catalogById.get(entry.item_id)?.category!=='avatar');
  const count=visibleInventory.length;
  if(balance)balance.textContent=Number(eduStoreState.balance||0).toLocaleString('ru-RU');
  const rank=document.getElementById('storeCollectorRank');if(rank)rank.textContent=getEduCollectorRank(count);
