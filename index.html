@@ -935,6 +935,8 @@ function openLanguage(id){
  <div class="level-grid">${levels.map(level=>`<button class="level-card ${saved===level?'selected':''}" onclick="openLanguageLevel('${id}','${level}')"><strong>${level}</strong><small>${escapeHTML(levelDescriptions[level])}</small><span class="level-status">${saved===level?'ТВОЙ УРОВЕНЬ':'Открыть уровень →'}</span></button>`).join('')}</div>
  <div class="notice">Выбери любой уровень, чтобы посмотреть программу и начать доступный урок.</div>`;
  renderLanguageCourses();showPage('languageDetail');
+ const placementButton=document.getElementById('startPlacementButton');
+ if(placementButton)placementButton.onclick=()=>startPlacement();
 }
 
 /* PLACEMENT TEST — objective, progressive assessment */
@@ -1063,17 +1065,9 @@ function startPlacement(){
   console.error('EDU placement test failed:',error);
   const result=document.getElementById('placementResult');
   if(result)result.innerHTML='<div class="notice">'+escapeHTML(error.message||'Не удалось запустить тест. Попробуй ещё раз.')+'</div>';
+  if(document.getElementById('placement'))showPage('placement');
  }
-}
 window.startPlacement=startPlacement;
-// Делегированный обработчик: кнопка остаётся рабочей даже после перерисовки карточки курса.
-document.addEventListener('click',function(event){
- const target=event.target;
- const button=target&&target.closest?target.closest('[data-action="start-placement"]'):null;
- if(!button)return;
- event.preventDefault();
- if(typeof window.startPlacement==='function')window.startPlacement();
-});
 function selectPlacementAnswer(question,value){placementAnswers[question]=value;for(let i=0;i<placementQuestions[question].o.length;i++)document.getElementById('answer-'+question+'-'+i)?.classList.toggle('selected',i===value);}
 function isPlacementCorrect(q,response){return q.t?(q.accept||[]).some(a=>normalizePlacementAnswer(a)===normalizePlacementAnswer(response)):Number(response)===Number(q.a);}
 function getPlacementLevelIndex(stats){
