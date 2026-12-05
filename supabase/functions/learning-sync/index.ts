@@ -132,6 +132,11 @@ async function ensureProfile(user: any, timezone: string) {
   }
 }
 
+async function isOwner(telegramId: string) {
+  const rows = await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId) + "&select=role&limit=1");
+  return rows?.[0]?.role === "owner";
+}
+
 async function getAppState(telegramId: string) {
   const id = encodeURIComponent(telegramId);
   const [rows, profiles] = await Promise.all([
@@ -324,9 +329,10 @@ Deno.serve(async (req) => {
       return reply({ success: false, error: "Неизвестное действие." }, 400);
     }
 
-    const subscriptions = await db("premium_subscriptions?telegram_id=eq." + encodeURIComponent(telegramId) + "&select=expires_at&limit=1");
+    const ownerAccess = await isOwner(telegramId);
+    const subscriptions = ownerAccess ? [] : await db("premium_subscriptions?telegram_id=eq." + encodeURIComponent(telegramId) + "&select=expires_at&limit=1");
     const premiumExpiry = subscriptions?.[0]?.expires_at;
-    if (!premiumExpiry || new Date(premiumExpiry).getTime() <= Date.now()) {
+    if (!ownerAccess && (!premiumExpiry || new Date(premiumExpiry).getTime() <= Date.now())) {
       return reply({ success: false, error: "Для прохождения уроков нужна активная подписка EDU Premium. Выбери тариф, чтобы продолжить обучение." }, 403);
     }
 
