@@ -21,6 +21,7 @@ const plans: Record<string, {
 const headers = {
   "Content-Type": "application/json",
   "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type, x-setup-secret"
 };
@@ -154,6 +155,19 @@ async function createInvoice(userId: string, planName: string) {
 
   if (!plan) throw new Error("Неизвестный тариф");
 
+  if (plan.recurring) {
+    const current = await db(
+      "premium_subscriptions?telegram_id=eq." + encodeURIComponent(userId) +
+      "&select=plan,expires_at,auto_renew&limit=1"
+    );
+    const subscription = current?.[0];
+    if (subscription && ["month","month_v2"].includes(subscription.plan)
+        && subscription.auto_renew !== false
+        && new Date(subscription.expires_at).getTime() > Date.now()) {
+      return { success: false, error: "У тебя уже действует месячная подписка с автопродлением. Сначала отмени её или дождись окончания." };
+    }
+  }
+
   const payload =
     `edu:${userId}:${planName}:${crypto.randomUUID()}`;
 
@@ -195,6 +209,128 @@ async function handlePreCheckout(query: any) {
   });
 }
 
+async function notifyPaymentSupportAdmins(ticketId: string, userId: string, message: string) {
+  const admins = await db("learning_profiles?role=in.(owner,admin)&select=telegram_id,display_name&limit=10") || [];
+  for (const admin of admins) {
+    try {
+      await telegram("sendMessage", {
+        chat_id: admin.telegram_id,
+        text: "Запрос по оплате EDU Academy\nЗаявка: " + ticketId +
+          "\nПользователь: " + userId +
+          "\nСообщение: " + message.slice(0, 3000) +
+          "\nОтвет: /support_reply " + ticketId + " текст\nЗакрыть: /support_close " + ticketId
+      });
+    } catch (error) {
+      console.error("Could not notify payment support admin", error);
+    }
+  }
+  return admins.length;
+}
+
+async function handlePaymentSupportMessage(message: any) {
+  const userId = String(message.from?.id || "");
+  const text = String(message.text || "").trim();
+  if (!userId || !text || message.chat?.type && message.chat.type !== "private") return;
+
+  const profileRows = await db("learning_profiles?telegram_id=eq." + encodeURIComponent(userId) + "&select=role&limit=1") || [];
+  const isAdmin = ["owner","admin"].includes(String(profileRows[0]?.role || ""));
+
+  if (isAdmin) {
+    const replyMatch = text.match(/^\\/support_reply\\s+([0-9a-f-]{36})\\s+([\\s\\S]{1,3500})$/i);
+    if (replyMatch) {
+      const ticketId = replyMatch[1];
+      const ticketRows = await db("premium_support_tickets?id=eq." + ticketId + "&status=eq.open&select=id,telegram_id&limit=1") || [];
+      const ticket = ticketRows[0];
+      if (!ticket) {
+        await telegram("sendMessage", { chat_id: userId, text: "Открытая заявка не найдена." });
+        return;
+      }
+      await db("premium_support_messages", {
+        method: "POST", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ ticket_id: ticketId, sender_telegram_id: userId, sender_role: "admin", message: replyMatch[2].slice(0, 4000) })
+      });
+      await db("premium_support_tickets?id=eq." + ticketId, {
+        method: "PATCH", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ updated_at: new Date().toISOString() })
+      });
+      await telegram("sendMessage", { chat_id: ticket.telegram_id, text: "Поддержка EDU Academy:\n" + replyMatch[2].slice(0, 3500) });
+      await telegram("sendMessage", { chat_id: userId, text: "Ответ отправлен пользователю." });
+      return;
+    }
+
+    const closeMatch = text.match(/^\\/support_close\\s+([0-9a-f-]{36})$/i);
+    if (closeMatch) {
+      const ticketId = closeMatch[1];
+      const ticketRows = await db("premium_support_tickets?id=eq." + ticketId + "&status=eq.open&select=id,telegram_id&limit=1") || [];
+      const ticket = ticketRows[0];
+      if (!ticket) {
+        await telegram("sendMessage", { chat_id: userId, text: "Открытая заявка не найдена." });
+        return;
+      }
+      await db("premium_support_tickets?id=eq." + ticketId, {
+        method: "PATCH", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ status: "closed", updated_at: new Date().toISOString() })
+      });
+      await telegram("sendMessage", { chat_id: ticket.telegram_id, text: "Заявка в поддержку EDU Academy закрыта. Если вопрос остался, отправь /paysupport ещё раз." });
+      await telegram("sendMessage", { chat_id: userId, text: "Заявка закрыта." });
+      return;
+    }
+  }
+
+  if (/^\\/paysupport(?:@\\w+)?(?:\\s|$)/i.test(text)) {
+    let tickets = await db("premium_support_tickets?telegram_id=eq." + encodeURIComponent(userId) + "&status=eq.open&select=id&order=updated_at.desc&limit=1") || [];
+    if (!tickets.length) {
+      tickets = await db("premium_support_tickets", {
+        method: "POST", headers: { Prefer: "return=representation" },
+        body: JSON.stringify({ telegram_id: userId, status: "open" })
+      }) || [];
+    }
+    const ticket = tickets[0];
+    if (!ticket?.id) {
+      await telegram("sendMessage", { chat_id: userId, text: "Не удалось создать обращение. Попробуй позже." });
+      return;
+    }
+    const details = text.replace(/^\\/paysupport(?:@\\w+)?/i, "").trim();
+    if (details) {
+      await db("premium_support_messages", {
+        method: "POST", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ ticket_id: ticket.id, sender_telegram_id: userId, sender_role: "user", message: details.slice(0, 4000) })
+      });
+      await db("premium_support_tickets?id=eq." + ticket.id, {
+        method: "PATCH", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ updated_at: new Date().toISOString() })
+      });
+      await notifyPaymentSupportAdmins(ticket.id, userId, details);
+    }
+    await telegram("sendMessage", {
+      chat_id: userId,
+      text: "Обращение EDU Academy №" + ticket.id +
+        " зарегистрировано. Опиши проблему следующим сообщением: укажи дату, сумму в Stars и что произошло. Не отправляй пароли, коды входа или данные банковских карт.\n\nКоманда поддержки ответит здесь."
+    });
+    return;
+  }
+
+  const tickets = await db("premium_support_tickets?telegram_id=eq." + encodeURIComponent(userId) + "&status=eq.open&select=id&order=updated_at.desc&limit=1") || [];
+  const ticket = tickets[0];
+  if (!ticket?.id || text.startsWith("/")) return;
+
+  await db("premium_support_messages", {
+    method: "POST", headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({ ticket_id: ticket.id, sender_telegram_id: userId, sender_role: "user", message: text.slice(0, 4000) })
+  });
+  await db("premium_support_tickets?id=eq." + ticket.id, {
+    method: "PATCH", headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({ updated_at: new Date().toISOString() })
+  });
+  const notified = await notifyPaymentSupportAdmins(ticket.id, userId, text);
+  await telegram("sendMessage", {
+    chat_id: userId,
+    text: notified
+      ? "Сообщение передано поддержке EDU Academy. Номер заявки: " + ticket.id
+      : "Сообщение сохранено. Команда поддержки пока не подключена к боту; повтори обращение позже."
+  });
+}
+
 async function handleSuccessfulPayment(message: any) {
   const payment = message.successful_payment;
   const parsed = parsePayload(payment.invoice_payload || "");
@@ -207,7 +343,9 @@ async function handleSuccessfulPayment(message: any) {
     parsed.userId !== userId ||
     payment.currency !== "XTR" ||
     payment.total_amount !== plan.amount ||
-    !payment.telegram_payment_charge_id
+    !payment.telegram_payment_charge_id ||
+    (Boolean(plan.recurring) !== Boolean(payment.is_recurring)) ||
+    (plan.recurring && !payment.subscription_expiration_date)
   ) {
     throw new Error("Проверка успешного платежа не пройдена");
   }
@@ -305,6 +443,8 @@ Deno.serve(async (req) => {
 
     if (body.message?.successful_payment) {
       await handleSuccessfulPayment(body.message);
+    } else if (typeof body.message?.text === "string") {
+      await handlePaymentSupportMessage(body.message);
     }
 
     return response({ ok: true });
