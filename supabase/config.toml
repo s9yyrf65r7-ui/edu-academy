@@ -6,3 +6,6 @@ verify_jwt = false
 
 [functions.friends]
 verify_jwt = false
+
+[functions.edu-store]
+verify_jwt = false
