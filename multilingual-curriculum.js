@@ -344,49 +344,67 @@
   // Expand the English A1 material with contextual language and richer vocabulary.
   const english = catalog.en?.A1 || [];
   const englishVocab = [
-    ['surname — фамилия','country — страна','city — город','age — возраст','address — адрес'],
-    ['friendly — дружелюбный','married — женат/замужем','single — не женат/не замужем','young — молодой','old — пожилой'],
+    ['surname — фамилия','city — город','age — возраст','address — адрес','nice to meet you — приятно познакомиться'],
+    ['nationality — национальность','language — язык','country — страна','friendly — дружелюбный','young — молодой'],
+    ['parents — родители','brother — брат','sister — сестра','husband — муж','wife — жена','cousin — двоюродный брат/сестра'],
     ['living room — гостиная','bathroom — ванная','window — окно','door — дверь','garden — сад'],
     ['go to bed — ложиться спать','finish work — заканчивать работу','every day — каждый день','at half past eight — в половине девятого','late — поздно'],
     ['breakfast — завтрак','lunch — обед','dinner — ужин','chicken — курица','vegetables — овощи'],
     ['museum — музей','hospital — больница','bus stop — автобусная остановка','near — близко','far — далеко'],
-    ['watch films — смотреть фильмы','play games — играть в игры','weekend — выходные','windy — ветрено','cloudy — облачно'],
-    ['buy — покупать','price — цена','cash — наличные','size — размер','try on — примерять'],
-    ['stomach ache — боль в животе','toothache — зубная боль','tired — уставший','rest — отдыхать','feel better — чувствовать себя лучше','doctor — врач','headache — головная боль','medicine — лекарство','cold — простуда','healthy — здоровый'],
-    ['yesterday — вчера','last week — на прошлой неделе','visited — посетил','went — ходил/ездил','saw — видел','had — имел','met — встретил','bought — купил','came back — вернулся','was — был'],
-    ['tomorrow — завтра','next week — на следующей неделе','plan — план','visit — посещать','meet — встречать(ся)','going to — собираться','travel — путешествовать','ticket — билет','holiday — отпуск/каникулы','soon — скоро'],
-    ['because — потому что','first — сначала','then — затем','after that — после этого','finally — наконец','conversation — разговор','question — вопрос','answer — ответ','understand — понимать','practice — практика'],
-    ['review — повторение','conversation — разговор','question — вопрос','answer — ответ','understand — понимать','remember — помнить','forget — забывать','sentence — предложение','mistake — ошибка','improve — улучшать']
-  ];
+    ['office — офис','colleague — коллега','company — компания','busy — занятый','at work — на работе'],
+    ['watch films — смотреть фильмы','play games — играть в игры','weekend — выходные','cycling — езда на велосипеде','reading — чтение'],
+    ['jacket — куртка','coat — пальто','trainers — кроссовки','cloudy — облачно','windy — ветрено'],
+    ['stomach ache — боль в животе','tired — уставший','feel better — чувствовать себя лучше','doctor — врач','healthy — здоровый'],
+    ['last night — прошлой ночью','last weekend — в прошлые выходные','met — встретил','bought — купил','came back — вернулся'],
+    ['tomorrow — завтра','next week — на следующей неделе','going to — собираться','ticket — билет','holiday — отпуск/каникулы','soon — скоро']
+  ]
+
   const englishDialogs = [
-    'A: Hi! What’s your name? — Привет! Как тебя зовут?\nB: My name is Alex. I’m from Moscow. — Меня зовут Алекс. Я из Москвы.\nA: Nice to meet you! — Приятно познакомиться!\nB: Nice to meet you too. — Мне тоже.',
-    'A: Have you got a brother? — У тебя есть брат?\nB: Yes, I have. His name is Max. — Да. Его зовут Макс.\nA: What is he like? — Какой он?\nB: He is friendly and funny. — Он дружелюбный и весёлый.',
-    'A: Where is your bedroom? — Где твоя спальня?\nB: It’s next to the bathroom. — Она рядом с ванной.\nA: Is there a garden? — Есть сад?\nB: Yes, there is. — Да.',
-    'A: What time do you start work? — Во сколько ты начинаешь работу?\nB: I start at nine. — В девять.\nA: What do you do after work? — Что ты делаешь после работы?\nB: I go home and cook dinner. — Иду домой и готовлю ужин.',
-    'A: Are you ready to order? — Готовы заказать?\nB: I’d like chicken and rice, please. — Я бы хотел курицу с рисом.\nA: Anything to drink? — Что-нибудь выпить?\nB: Water, please. — Воду, пожалуйста.',
-    'A: Excuse me, where is the museum? — Извините, где музей?\nB: Go straight and turn left. — Идите прямо и поверните налево.\nA: Is it far? — Это далеко?\nB: No, it’s near the station. — Нет, рядом со станцией.',
-    'A: What do you do at weekends? — Что ты делаешь по выходным?\nB: I play games and watch films. — Играю в игры и смотрю фильмы.\nA: What’s the weather like today? — Какая сегодня погода?\nB: It’s cloudy but warm. — Облачно, но тепло.',
-    'A: Can I try this jacket on? — Можно примерить эту куртку?\nB: Of course. What size do you need? — Конечно. Какой размер нужен?\nA: Medium, please. — Средний, пожалуйста.\nB: The fitting room is over there. — Примерочная вон там.',
-    'A: What’s the matter? — Что случилось?\nB: I have a headache and I feel tired. — У меня болит голова, и я устал.\nA: You should get some rest. — Тебе стоит отдохнуть.\nB: Thank you. — Спасибо.',
-    'A: What did you do yesterday? — Что ты делал вчера?\nB: I visited my friend and watched a film. — Я навестил друга и посмотрел фильм.\nA: Did you enjoy it? — Тебе понравилось?\nB: Yes, it was great. — Да, было здорово.',
-    'A: What are you going to do tomorrow? — Что ты собираешься делать завтра?\nB: I’m going to visit my family. — Я собираюсь навестить семью.\nA: Are you going by train? — Ты поедешь на поезде?\nB: Yes, I am. — Да.',
-    'A: Can you tell me about your day? — Можешь рассказать о своём дне?\nB: First, I went to work. Then I met a friend. — Сначала я пошёл на работу. Затем встретил друга.\nA: That sounds nice! — Звучит здорово!\nB: It was a good day. — Это был хороший день.',
-    'A: What did you learn this week? — Чему ты научился на этой неделе?\nB: I learned new words and practised speaking. — Я выучил новые слова и практиковал разговорную речь.\nA: Can you understand more now? — Ты теперь больше понимаешь?\nB: Yes, I can! — Да!'
-  ];
+    "A: Hi! What's your name? — Привет! Как тебя зовут?\\nB: My name is Alex. I'm from Moscow. — Меня зовут Алекс. Я из Москвы.\\nA: Nice to meet you! — Приятно познакомиться!\\nB: Nice to meet you too. — Мне тоже.",
+    "A: Where are you from? — Откуда ты?\\nB: I'm from Spain. — Я из Испании.\\nA: Are you Spanish? — Ты испанец?\\nB: Yes, I am. — Да.",
+    "A: Have you got any brothers or sisters? — У тебя есть братья или сёстры?\\nB: Yes, I've got a brother and a sister. — Да, у меня есть брат и сестра.\\nA: Do they live with you? — Они живут с тобой?\\nB: Yes, they do. — Да.",
+    "A: Is there a kitchen in your flat? — В твоей квартире есть кухня?\\nB: Yes, there is. It's next to the living room. — Да. Она рядом с гостиной.\\nA: Is there a garden? — Есть сад?\\nB: No, there isn't. — Нет.",
+    "A: What time do you get up? — Во сколько ты встаёшь?\\nB: I get up at seven and have breakfast at eight. — Я встаю в семь и завтракаю в восемь.\\nA: What do you do after work? — Что ты делаешь после работы?\\nB: I go home and cook dinner. — Иду домой и готовлю ужин.",
+    "A: Are you ready to order? — Готовы заказать?\\nB: I'd like chicken and rice, please. — Я бы хотел курицу с рисом.\\nA: Anything to drink? — Что-нибудь выпить?\\nB: Water, please. — Воду, пожалуйста.",
+    "A: Excuse me, where is the museum? — Извините, где музей?\\nB: Go straight and turn left. — Идите прямо и поверните налево.\\nA: Is it far? — Это далеко?\\nB: No, it's near the station. — Нет, рядом со станцией.",
+    "A: Where do you work? — Где ты работаешь?\\nB: I work in an office. — Я работаю в офисе.\\nA: What do you do there? — Что ты там делаешь?\\nB: I work with a small team and study English after work. — Я работаю в небольшой команде и изучаю английский после работы.",
+    "A: What do you do at weekends? — Что ты делаешь по выходным?\\nB: I read, ride my bike and watch films. — Я читаю, катаюсь на велосипеде и смотрю фильмы.\\nA: Would you like to go to the cinema? — Не хочешь сходить в кино?\\nB: Yes, I'd love to. — Да, с удовольствием.",
+    "A: What's the weather like today? — Какая сегодня погода?\\nB: It's cold and cloudy. — Холодно и облачно.\\nA: What are you wearing? — Что на тебе надето?\\nB: I'm wearing a coat and trainers. — На мне пальто и кроссовки.",
+    "A: What's the matter? — Что случилось?\\nB: I've got a headache and I feel tired. — У меня болит голова, и я устал.\\nA: You should get some rest. — Тебе стоит отдохнуть.\\nB: Thank you. — Спасибо.",
+    "A: What did you do yesterday? — Что ты делал вчера?\\nB: I visited my friend and watched a film. — Я навестил друга и посмотрел фильм.\\nA: Did you enjoy it? — Тебе понравилось?\\nB: Yes, it was great. — Да, было здорово.",
+    "A: What are you going to do next week? — Что ты собираешься делать на следующей неделе?\\nB: I'm going to visit London. — Я собираюсь посетить Лондон.\\nA: How are you going to travel? — Как ты собираешься добираться?\\nB: I'm going to go by train. — Я собираюсь поехать на поезде."
+  ]
+
   const englishReadings = [
     'My name is Alex. I am twenty-two years old. I live in Moscow and I study English. I want to travel and meet new people.',
-    'My family is small. I live with my parents and my younger sister. My sister is friendly and she likes music.',
-    'My flat has two bedrooms, a kitchen and a living room. There is a small table near the window.',
-    'I get up at seven, have breakfast and go to work. I usually come home at six and read before bed.',
-    'On weekdays I cook at home. At weekends I sometimes eat in a café with my friends. I usually drink tea.',
-    'The station is opposite the supermarket. The bus stop is near my home. I go to work by bus.',
-    'At weekends I play football, watch films and meet my friends. Today it is windy, so we are staying inside.',
-    'I need a new jacket. I want to try on a blue one. It is not cheap, but it fits well.',
-    'Tom does not feel well today. He has a headache and a sore throat. He drinks water and rests at home.',
+    'Maria is from Spain. She speaks Spanish and English. Her friend Ken is from Japan. They study together and enjoy learning about different countries.',
+    'My family is small. I live with my parents and my younger sister. My brother lives in another city. We often call each other.',
+    'My flat has two bedrooms, a kitchen and a living room. There is a small table near the window. The bathroom is next to my bedroom.',
+    'I get up at seven, have breakfast and go to work. I usually come home at six. In the evening, I cook dinner and read before bed.',
+    'On weekdays I cook at home. At weekends I sometimes eat in a café with my friends. I would like soup and chicken, and I usually drink tea.',
+    'The station is opposite the supermarket. The bus stop is near my home. Go straight, turn left at the traffic lights, and you will see the museum.',
+    'I work in a small office. My colleagues are friendly. I speak to customers, learn new things and study English after work.',
+    'At weekends I read books, ride my bike and watch films. Sometimes I play games with my friends. I enjoy doing different things in my free time.',
+    'Today it is cold and windy. It is raining, so I am wearing a warm coat and trainers. In summer, I usually wear a T-shirt.',
+    'Tom does not feel well today. He has a headache and a sore throat. He drinks water, takes his medicine and rests at home.',
     'Yesterday, Anna went to the city centre. She met her friend, bought a book and had lunch in a café. They came home at six.',
-    'Next weekend, Alex is going to visit his parents. He is going to travel by train and stay for two days.',
-    'My day was busy but good. First, I got up early. Then I went to work. After that, I met a friend. Finally, I came home and read a book.',
-    'This week I studied English every day. I learned new words, practised speaking and read short stories. I can understand more now.'
+    'Next week, Alex is going to visit London. He is going to travel by train and stay for two days. He has already bought his ticket.'
+  ]
+
+  const englishSpeaking = [
+    {prompt:'Представься по-английски: «Привет! Меня зовут Алекс. Я из Москвы».',answer:"Hello! My name is Alex. I'm from Moscow.",accept:["Hello! My name is Alex. I'm from Moscow.","Hello! My name is Alex. I am from Moscow.","Hi! My name is Alex. I'm from Moscow.","Hi! My name is Alex. I am from Moscow."]},
+    {prompt:'Скажи: «Я из Испании. Я испанец».',answer:"I'm from Spain. I'm Spanish.",accept:["I'm from Spain. I'm Spanish.","I am from Spain. I am Spanish.","I am from Spain. I'm Spanish."]},
+    {prompt:'Скажи: «У меня есть брат и сестра».',answer:'I have a brother and a sister.',accept:['I have a brother and a sister.','I have got a brother and a sister.',"I've got a brother and a sister."]},
+    {prompt:'Опиши квартиру: «В моей квартире есть кухня и гостиная».',answer:'There is a kitchen and a living room in my flat.',accept:['There is a kitchen and a living room in my flat.','My flat has a kitchen and a living room.','There is a kitchen and a living room in my apartment.']},
+    {prompt:'Скажи: «Я просыпаюсь в семь и завтракаю в восемь».',answer:'I wake up at seven and have breakfast at eight.',accept:['I wake up at seven and have breakfast at eight.','I get up at seven and have breakfast at eight.']},
+    {prompt:'Закажи напиток: «Я бы хотел чашку чая, пожалуйста».',answer:"I'd like a cup of tea, please.",accept:["I'd like a cup of tea, please.",'I would like a cup of tea, please.']},
+    {prompt:'Объясни дорогу: «Идите прямо и поверните налево».',answer:'Go straight and turn left.',accept:['Go straight and turn left.','Go straight ahead and turn left.']},
+    {prompt:'Скажи: «Я работаю в офисе и изучаю английский».',answer:'I work in an office and study English.',accept:['I work in an office and study English.','I work in an office and I study English.']},
+    {prompt:'Расскажи о свободном времени: «Я читаю и катаюсь на велосипеде».',answer:'I read and ride my bike in my free time.',accept:['I read and ride my bike in my free time.','In my free time, I read and ride my bike.','I read and cycle in my free time.']},
+    {prompt:'Опиши погоду и одежду: «Сегодня холодно и идёт дождь. На мне пальто».',answer:"It's cold and raining today. I'm wearing a coat.",accept:["It's cold and raining today. I'm wearing a coat.",'It is cold and raining today. I am wearing a coat.']},
+    {prompt:'Скажи: «У меня болит голова. Мне следует отдохнуть».',answer:"I've got a headache. I should rest.",accept:["I've got a headache. I should rest.",'I have a headache. I should rest.']},
+    {prompt:'Расскажи о вчерашнем дне: «Вчера я встретил друга и посмотрел фильм».',answer:'Yesterday, I met a friend and watched a film.',accept:['Yesterday, I met a friend and watched a film.','Yesterday I met a friend and watched a movie.']},
+    {prompt:'Расскажи о планах: «На следующей неделе я собираюсь поехать в Лондон».',answer:"I'm going to travel to London next week.",accept:["I'm going to travel to London next week.",'I am going to travel to London next week.','Next week, I am going to travel to London.']}
   ];
   english.forEach((unit,index)=>{
     if(!unit) return;
@@ -416,6 +434,14 @@
       hint:'Слушай звучание слова и вспомни тему этого раздела.',
       hint2:'Сопоставь услышанное слово с уже изученной лексикой.'
     }));
+    const speaking=englishSpeaking[index];
+    if(speaking)unit.exercises.push({
+      type:'speaking',id:'en_a1_u'+(index+1)+'_speak_1',
+      prompt:speaking.prompt,answer:speaking.answer,accept:speaking.accept,
+      explanation:'Сравни свой ответ с примером. Допустимые варианты учитывают естественные формы и сокращения.',
+      hint:'Сначала произнеси короткую фразу целиком, не торопясь.',
+      hint2:'Следи за порядком слов и формой глагола в каждом предложении.'
+    });
 
   });
 
