@@ -163,8 +163,9 @@ async function listBattles(userId: string) {
 }
 
 async function ensureProfile(user: any) {
+  const telegramId = String(user.id);
   const displayName = [user.first_name, user.last_name].filter(Boolean).join(" ").slice(0, 100) || "Ученик EDU";
-  const record: Record<string, unknown> = { telegram_id: String(user.id), display_name: displayName };
+  const record: Record<string, unknown> = { telegram_id: telegramId, display_name: displayName };
   const username = safeUsername(user.username);
   record.username = username || null;
   await db("learning_profiles?on_conflict=telegram_id", {
@@ -172,6 +173,14 @@ async function ensureProfile(user: any) {
     headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
     body: JSON.stringify(record),
   });
+  const photoUrl = typeof user.photo_url === "string" ? user.photo_url.trim() : "";
+  if (photoUrl.startsWith("https://") && photoUrl.length <= 2048) {
+    await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId) + "&avatar_url=is.null", {
+      method: "PATCH",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ avatar_url: photoUrl }),
+    });
+  }
 }
 
 async function getProfiles(ids: string[]) {
