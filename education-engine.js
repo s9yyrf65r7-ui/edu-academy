@@ -3796,6 +3796,25 @@ EDU.getCurriculum = getCurriculum;
     return getAllQuests();
   }
 
+  function applyServerQuestState(server = {}) {
+    const state = ensureCurrentQuests();
+    const apply = (collection, payload) => {
+      if (!payload || !payload.metrics) return;
+      const claimed = new Set(Array.isArray(payload.claimed) ? payload.claimed.map(String) : []);
+      collection.forEach(quest => {
+        if (Object.prototype.hasOwnProperty.call(payload.metrics, quest.metric)) {
+          quest.progress = Math.min(quest.target, Math.max(0, Number(payload.metrics[quest.metric]) || 0));
+          quest.completed = quest.progress >= quest.target;
+        }
+        quest.claimed = claimed.has(quest.id);
+      });
+    };
+    if (server.daily?.period === state.daily.date) apply(state.daily.quests, server.daily);
+    if (server.weekly?.period === state.weekly.week) apply(state.weekly.quests, server.weekly);
+    saveState(state);
+    return getAllQuests();
+  }
+
   function getAllQuests() {
     const state = ensureCurrentQuests();
 
@@ -4006,7 +4025,8 @@ EDU.getCurriculum = getCurriculum;
     claim: claimQuest,
     getStats: getQuestStats,
     render: renderQuestList,
-    refresh: ensureCurrentQuests
+    refresh: ensureCurrentQuests,
+    applyServerState: applyServerQuestState
   };
 
 })();
@@ -4294,6 +4314,12 @@ EDU.getCurriculum = getCurriculum;
         return;
       }
       applyServerLearningStats(data);
+      const questResult = await supabaseClient.functions.invoke('learning-sync', {
+        body: { action: 'quest_state', initData: app.initData, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }
+      });
+      if (!questResult.error && questResult.data?.success && EDU.quests?.applyServerState) {
+        EDU.quests.applyServerState(questResult.data);
+      }
     } catch (error) {
       console.warn('EDU learning state sync failed', error);
     }
