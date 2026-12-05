@@ -253,14 +253,14 @@ Deno.serve(async (req: Request) => {
       const existing = await db("learning_friendships?user_a=eq." + userA + "&user_b=eq." + userB + "&select=id,requested_by,status&limit=1");
       if (existing?.length) {
         const row = existing[0];
-        if (row.status === "accepted") return reply({ success: true, message: "Вы уже друзья." });
+        if (row.status === "accepted") return reply({ success: true, message: "Этот человек уже у тебя в друзьях." });
         if (row.status === "pending" && row.requested_by === userId) return reply({ success: true, message: "Заявка уже отправлена." });
         if (row.status === "pending" && row.requested_by !== userId) {
           await db("learning_friendships?id=eq." + row.id, {
             method: "PATCH", headers: { Prefer: "return=minimal" },
             body: JSON.stringify({ status: "accepted", updated_at: new Date().toISOString() }),
           });
-          return reply({ success: true, message: "Заявка принята. Теперь вы друзья." });
+          return reply({ success: true, message: "Заявка принята. Друг добавлен." });
         }
         await db("learning_friendships?id=eq." + row.id, {
           method: "PATCH", headers: { Prefer: "return=minimal" },
@@ -285,7 +285,7 @@ Deno.serve(async (req: Request) => {
         body: JSON.stringify({ status: decision, updated_at: new Date().toISOString() }),
       });
       if (!changed?.length) return reply({ success: false, error: "Заявка уже обработана или недоступна." }, 409);
-      return reply({ success: true, message: decision === "accepted" ? "Теперь вы друзья." : "Заявка отклонена." });
+      return reply({ success: true, message: decision === "accepted" ? "Друг добавлен." : "Заявка отклонена." });
     }
 
     if (body.action === "battle_create") {
