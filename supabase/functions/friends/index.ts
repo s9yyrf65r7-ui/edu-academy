@@ -175,7 +175,7 @@ async function ensureProfile(user: any) {
 async function getProfiles(ids: string[]) {
   const unique = [...new Set(ids)].filter(Boolean);
   if (!unique.length) return [];
-  const query = new URLSearchParams({ select: "telegram_id,username,display_name,xp,current_streak,avatar_url", telegram_id: "in.(" + unique.join(",") + ")" });
+  const query = new URLSearchParams({ select: "telegram_id,public_id,username,display_name,xp,current_streak,longest_streak,avatar_url", telegram_id: "in.(" + unique.join(",") + ")" });
   return await db("learning_profiles?" + query.toString()) || [];
 }
 
@@ -218,7 +218,7 @@ Deno.serve(async (req: Request) => {
     const userId = String(user.id);
     const action = String(body.action || "");
     const battleActions = ["battle_create", "battle_accept", "battle_decline", "battle_state", "battle_answer", "battle_list"];
-    if (!["list", "search", "send", "respond", ...battleActions].includes(action)) return reply({ success: false, error: "Unknown action" }, 400);
+    if (!["list", "search", "send", "respond", "remove", "profile", ...battleActions].includes(action)) return reply({ success: false, error: "Unknown action" }, 400);
     if (!await consumeFriendsQuota(userId, action)) return reply({ success: false, error: "Слишком много действий. Попробуй немного позже." }, 429);
     await ensureProfile(user);
 
@@ -242,6 +242,34 @@ Deno.serve(async (req: Request) => {
       current.incoming.forEach((x: any) => { if (x.user?.telegram_id) relationById.set(x.user.telegram_id, "incoming"); });
       current.outgoing.forEach((x: any) => { if (x.user?.telegram_id) relationById.set(x.user.telegram_id, "outgoing"); });
       return reply({ success: true, users: profiles.map((profile: any) => ({ ...profile, relation: relationById.get(profile.telegram_id) || "none" })) });
+    }
+
+    if (body.action === "profile") {
+      const targetId = String(body.targetId || "");
+      if (!/^\\d{3,22}$/.test(targetId)) return reply({ success: false, error: "Некорректный профиль." }, 400);
+      const profiles = await db("learning_profiles?telegram_id=eq." + targetId + "&select=public_id,username,display_name,avatar_url,xp,current_streak,longest_streak,created_at&limit=1");
+      if (!profiles?.length) return reply({ success: false, error: "Профиль не найден." }, 404);
+      const [userA, userB] = pairFor(userId, targetId);
+      const friendship = await db("learning_friendships?user_a=eq." + userA + "&user_b=eq." + userB + "&select=status&limit=1");
+      const battles = await db("learning_battles?or=(challenger_id.eq." + targetId + ",opponent_id.eq." + targetId + ")&status=eq.completed&select=id,winner_id&limit=100");
+      return reply({
+        success: true,
+        profile: profiles[0],
+        isFriend: friendship?.[0]?.status === "accepted",
+        battlesPlayed: battles?.length || 0,
+        battlesWon: (battles || []).filter((battle: any) => battle.winner_id === targetId).length,
+      });
+    }
+
+    if (body.action === "remove") {
+      const targetId = String(body.targetId || "");
+      if (!/^\\d{3,22}$/.test(targetId) || targetId === userId) return reply({ success: false, error: "Некорректный пользователь." }, 400);
+      const [userA, userB] = pairFor(userId, targetId);
+      const removed = await db("learning_friendships?user_a=eq." + userA + "&user_b=eq." + userB + "&status=eq.accepted", {
+        method: "DELETE", headers: { Prefer: "return=representation" },
+      });
+      if (!removed?.length) return reply({ success: false, error: "Дружба уже удалена или не найдена." }, 404);
+      return reply({ success: true, message: "Пользователь удалён из друзей." });
     }
 
     if (body.action === "send") {
