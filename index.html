@@ -1062,6 +1062,7 @@ function eduAiAddMessage(role,text,isError=false){
  item.append(meta,body);chat.appendChild(item);
  if(role==='assistant'&&!isError&&eduAiVoiceEnabled){const speak=document.createElement('button');speak.type='button';speak.className='ai-speak';speak.textContent='🔊 Прослушать';speak.addEventListener('click',()=>eduAiSpeak(text));item.appendChild(speak);}
  chat.scrollTop=chat.scrollHeight;
+ return item;
 }
 async function eduAiSubmit({message='',audioBlob=null}={}){
  if(eduAiBusy)return;
@@ -1070,8 +1071,8 @@ async function eduAiSubmit({message='',audioBlob=null}={}){
  const input=document.getElementById('aiInput'),send=document.getElementById('aiSend'),chat=document.getElementById('aiChat');
  if(!window.Telegram?.WebApp?.initData){eduAiAddMessage('assistant','Открой EDU Academy через Telegram, чтобы пользоваться репетитором.',true);return;}
  eduAiBusy=true;if(input)input.value='';if(send)send.disabled=true;
- if(audioBlob)eduAiAddMessage('user','🎙 Голосовое сообщение');
- else{eduAiAddMessage('user',message);eduAiHistory.push({role:'user',content:message});}
+ const userMessageItem=audioBlob?eduAiAddMessage('user','🎙 Голосовое сообщение'):eduAiAddMessage('user',message);
+ if(!audioBlob)eduAiHistory.push({role:'user',content:message});
  const typing=document.createElement('div');typing.className='ai-typing';typing.textContent=audioBlob?'Распознаю речь и готовлю ответ…':'EDU AI думает…';typing.id='aiTyping';chat?.appendChild(typing);if(chat)chat.scrollTop=chat.scrollHeight;
  try{
   const context=eduAiContext();
@@ -1099,8 +1100,7 @@ async function eduAiSubmit({message='',audioBlob=null}={}){
    const transcript=String(data.transcript||'').trim();
    if(!transcript)throw new Error('Не удалось распознать речь. Попробуй говорить чуть медленнее и ближе к микрофону.');
    eduAiHistory.push({role:'user',content:transcript});
-   const chatUser=chat?.querySelector('.ai-msg.user:last-of-type');
-   if(chatUser){const body=chatUser.querySelector('div:last-child');if(body)body.textContent='🎙 '+transcript;}
+   if(userMessageItem){const body=userMessageItem.querySelector('div:last-child');if(body)body.textContent='🎙 '+transcript;}
    eduAiVoiceStatus('Распознано: '+transcript.slice(0,180));
   }
   const answer=String(data.reply||'Не получилось сформировать ответ.');
