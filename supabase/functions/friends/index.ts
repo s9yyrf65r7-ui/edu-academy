@@ -84,6 +84,7 @@ function buildBattleQuestions(language: string, level: string) {
   for (const unit of units) {
     for (const exercise of unit.exercises || []) {
       if (!["choice", "listening"].includes(exercise.type)) continue;
+      if (exercise.type === "listening" && !String(exercise.audioText || "").trim()) continue;
       const answer = String(exercise.answer ?? "").trim();
       const options = Array.isArray(exercise.options)
         ? [...new Set(exercise.options.map((value: unknown) => String(value).trim()).filter(Boolean))]
@@ -93,7 +94,7 @@ function buildBattleQuestions(language: string, level: string) {
         type: exercise.type,
         prompt: String(exercise.prompt || "").slice(0, 500),
         audioText: exercise.type === "listening" ? String(exercise.audioText || "").slice(0, 300) : null,
-        options: shuffle(options).slice(0, 6),
+        options: shuffle([answer, ...shuffle(options.filter((value: string) => value !== answer)).slice(0, 5)]),
         answer,
         explanation: String(exercise.explanation || "").slice(0, 700),
       });
