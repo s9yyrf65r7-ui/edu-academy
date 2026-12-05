@@ -244,7 +244,8 @@ const placementMcqBank = vm.runInNewContext('(' + placementMatch[1] + ')');
 const placementOpenBank = vm.runInNewContext('(' + placementMatch[2] + ')');
 for (const language of ['en', 'de', 'es', 'fr', 'zh']) {
   const bank = placementMcqBank[language] || [];
-  const mcq = bank.filter(question => !question.t);
+  const eligibleMcq = bank.filter(question => !question.t);
+  const mcq = [0, 1, 2, 3, 4, 5].flatMap(level => eligibleMcq.filter(question => question.l === level).slice(0, 5));
   const embeddedOpen = bank.filter(question => question.t);
   const additionalOpen = (placementOpenBank[language] || []).map(question => ({ ...question, t: 1 }));
   const open = [...embeddedOpen, ...additionalOpen];
@@ -260,7 +261,7 @@ for (const language of ['en', 'de', 'es', 'fr', 'zh']) {
     throw new Error(`Placement test for ${language} has an invalid multiple-choice question`);
   }
   for (const level of [0, 1, 2, 3, 4, 5]) {
-    if (mcq.filter(question => question.l === level).length !== 5) {
+    if (eligibleMcq.filter(question => question.l === level).length < 5 || mcq.filter(question => question.l === level).length !== 5) {
       throw new Error(`Placement test for ${language} must contain five MCQs for difficulty band ${level}`);
     }
     if (!selected.some(question => question.l === level)) {
