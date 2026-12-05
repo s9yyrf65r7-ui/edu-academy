@@ -4251,17 +4251,14 @@ EDU.getCurriculum = getCurriculum;
   function applyServerLearningStats(data) {
     if (!data) return;
     const profile = data.profile || data;
-    const hasServerProgress = Number(profile.xp || 0) > 0 || (Array.isArray(data.attempts) && data.attempts.length > 0);
-    if (data.attempts && !hasServerProgress) return;
     const legacyXp = Number(localStorage.getItem('edu_xp') || 0);
     const mergedXp = Math.max(legacyXp, Number(profile.xp) || 0);
-    const legacyStreak = Number(localStorage.getItem('edu_streak') || 0);
-    const mergedStreak = Math.max(legacyStreak, Number(profile.current_streak) || 0);
-    const legacyDate = localStorage.getItem('edu_last_visit') || '';
-    const mergedDate = [legacyDate, String(profile.last_activity_date || '')].sort().pop();
+    const mergedStreak = Number(profile.current_streak || 0);
+    const serverDate = String(profile.last_activity_date || '');
     localStorage.setItem('edu_xp', String(mergedXp));
     localStorage.setItem('edu_streak', String(mergedStreak));
-    if (mergedDate) localStorage.setItem('edu_last_visit', mergedDate);
+    if (serverDate) localStorage.setItem('edu_last_visit', serverDate);
+    else localStorage.removeItem('edu_last_visit');
     try {
       if (typeof xp !== 'undefined') xp = mergedXp;
       if (typeof streak !== 'undefined') streak = mergedStreak;
