@@ -1826,6 +1826,7 @@ let eduAdminTotals={};
 let eduSessionId=null;
 let eduSessionHeartbeat=null;
 let eduSessionStarted=false;
+let eduAdminRefreshTimer=null;
 function formatEduDuration(seconds){
  const total=Math.max(0,Math.floor(Number(seconds)||0));
  if(total<60)return total+' сек';
@@ -1866,6 +1867,7 @@ function startEduPresenceTracking(){
 }
 async function loadEduAdminUsers(){
  if(!['owner','admin'].includes(publicStudentRole))return;
+ if(!eduAdminRefreshTimer)eduAdminRefreshTimer=setInterval(()=>{if(document.getElementById('profile')?.classList.contains('active')&&['owner','admin'].includes(publicStudentRole))loadEduAdminUsers();},60000);
  const list=document.getElementById('eduAdminUsersList');if(!list)return;
  list.innerHTML='<div class="notice">Обновляем статистику…</div>';
  try{
