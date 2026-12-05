@@ -568,33 +568,44 @@ EDU.getCurriculum = getCurriculum;
   }
 
   let speechRequestId = 0;
+  let speechStartTimer = null;
 
   function speak(text, lang = 'en-US') {
-    const phrase = String(text ?? '').trim();
+    const phrase = String(text ?? '').replace(/\\s+/g, ' ').trim();
     if (!phrase || !('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) {
       return false;
     }
 
     const requestId = ++speechRequestId;
     const synth = window.speechSynthesis;
+    if (speechStartTimer !== null) window.clearTimeout(speechStartTimer);
+    // iOS Safari/Telegram WebView can replay the previous utterance when
+    // cancel() and speak() happen in the same event tick. Cancel first,
+    // then start only the newest exact phrase after the speech queue resets.
     synth.cancel();
+    speechStartTimer = window.setTimeout(() => {
+      speechStartTimer = null;
+      if (requestId !== speechRequestId) return;
 
-    const utterance = new SpeechSynthesisUtterance(phrase);
-    const locale = String(lang || 'en-US');
-    const prefix = locale.toLowerCase().split('-')[0];
-    const voices = synth.getVoices ? synth.getVoices() : [];
-    utterance.lang = locale;
-    utterance.rate = 0.88;
-    utterance.pitch = 1;
-    const voice = voices.find(item => item.lang.toLowerCase() === locale.toLowerCase())
-      || voices.find(item => item.lang.toLowerCase().startsWith(prefix));
-    if (voice) utterance.voice = voice;
+      const utterance = new window.SpeechSynthesisUtterance(phrase);
+      const locale = String(lang || 'en-US');
+      const prefix = locale.toLowerCase().split('-')[0];
+      const voices = synth.getVoices ? synth.getVoices() : [];
+      utterance.text = phrase;
+      utterance.lang = locale;
+      utterance.rate = 0.88;
+      utterance.pitch = 1;
+      const voice = voices.find(item => item.lang.toLowerCase() === locale.toLowerCase())
+        || voices.find(item => item.lang.toLowerCase().startsWith(prefix));
+      if (voice) utterance.voice = voice;
 
-    utterance.onerror = event => {
-      if (requestId === speechRequestId) console.warn('EDU speech synthesis:', event.error || 'unknown error');
-    };
-    synth.speak(utterance);
-    if (typeof synth.resume === 'function') synth.resume();
+      utterance.onerror = event => {
+        if (requestId === speechRequestId) console.warn('EDU speech synthesis:', event.error || 'unknown error');
+      };
+      if (requestId !== speechRequestId) return;
+      synth.speak(utterance);
+      if (typeof synth.resume === 'function') synth.resume();
+    }, 120);
     return true;
   }
 
