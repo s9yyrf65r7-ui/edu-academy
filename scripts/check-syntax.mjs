@@ -79,6 +79,18 @@ for (const expected of expectedCourses) {
     if (!unit.theory || !unit.dialogue || !unit.reading) {
       throw new Error(`${expected.language} unit ${index + 1}: missing theory, dialogue or reading`);
     }
+    const vocabularyKeys = new Set();
+    (unit.vocab || []).forEach((item, vocabIndex) => {
+      const parts = String(item || '').split(/\\s+[—–-]\\s+/);
+      if (parts.length < 2 || !parts[0].trim() || !parts.slice(1).join(' — ').trim()) {
+        throw new Error(`${expected.language} ${expected.level} unit ${index + 1}: malformed vocabulary item ${vocabIndex + 1}`);
+      }
+      const key = parts[0].toLocaleLowerCase().replace(/\\s+/g, ' ').trim();
+      if (vocabularyKeys.has(key)) {
+        throw new Error(`${expected.language} ${expected.level} unit ${index + 1}: duplicate vocabulary headword "${parts[0]}"`);
+      }
+      vocabularyKeys.add(key);
+    });
     const exerciseTypes = new Set();
     const normalizedPrompts = new Set();
     unit.exercises.forEach((exercise, exerciseIndex) => {
