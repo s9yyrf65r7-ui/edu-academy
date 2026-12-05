@@ -76,9 +76,25 @@ for (const expected of expectedCourses) {
     if (!unit.theory || !unit.dialogue || !unit.reading) {
       throw new Error(`${expected.language} unit ${index + 1}: missing theory, dialogue or reading`);
     }
+    const exerciseTypes = new Set();
+    const normalizedPrompts = new Set();
     unit.exercises.forEach((exercise, exerciseIndex) => {
+      const location = `${expected.language} ${expected.level} unit ${index + 1}, exercise ${exerciseIndex + 1}`;
       if (!exercise.prompt || !exercise.answer || !exercise.explanation || !exercise.hint || !exercise.hint2) {
-        throw new Error(`${expected.language} unit ${index + 1}, exercise ${exerciseIndex + 1}: incomplete learning content`);
+        throw new Error(`${location}: incomplete learning content`);
+      }
+      const promptKey = String(exercise.prompt).toLowerCase().replace(/\\s+/g, ' ').trim();
+      if (normalizedPrompts.has(promptKey)) throw new Error(`${location}: duplicate exercise prompt in one unit`);
+      normalizedPrompts.add(promptKey);
+      exerciseTypes.add(exercise.type);
+      if (!['choice', 'fill', 'translate', 'word_order', 'speaking', 'listening'].includes(exercise.type)) {
+        throw new Error(`${location}: unsupported exercise type ${exercise.type}`);
+      }
+      if (exercise.type === 'listening' && (!exercise.audioText || !Array.isArray(exercise.options) || exercise.options.length < 3)) {
+        throw new Error(`${location}: listening task needs audioText and at least three answer options`);
+      }
+      if (exercise.type === 'speaking' && !Array.isArray(exercise.accept) && !exercise.answer) {
+        throw new Error(`${location}: speaking task has no accepted answer`);
       }
       if (expected.language !== 'en' && /^(Переведите|Скажи|Составьте|Произнеси)/.test(exercise.prompt) && /[A-Za-z]{3,}/.test(exercise.prompt)) {
         throw new Error(`${expected.language} unit ${index + 1}, exercise ${exerciseIndex + 1}: mixed-language Russian prompt`);
@@ -90,7 +106,10 @@ for (const expected of expectedCourses) {
         throw new Error(`${expected.language} unit ${index + 1}, exercise ${exerciseIndex + 1}: answer missing from options`);
       }
     });
+    if (exerciseTypes.size < 4) {
+      throw new Error(`${expected.language} ${expected.level} unit ${index + 1}: insufficient exercise variety (${[...exerciseTypes].join(', ')})`);
+    }
   });
 }
 
-console.log(`JavaScript syntax OK: ${sourceFiles.join(', ')} + ${inlineScripts.length} inline script(s); curriculum content OK for ${expectedCourses.length} courses`);
+console.log(`JavaScript syntax OK: ${sourceFiles.join(', ')} + ${inlineScripts.length} inline script(s); curriculum content OK for ${expectedCourses.length} courses with varied, typed exercises`);
