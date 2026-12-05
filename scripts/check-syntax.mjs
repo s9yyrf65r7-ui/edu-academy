@@ -416,6 +416,16 @@ const achievementStatsFn = vm.runInNewContext('(()=>{' + achievementStatsSource 
   },
   Object, Math, Number, JSON
 });
+const socialSyncSource = educationSource.slice(educationSource.indexOf('async function syncLearningState()'), educationSource.indexOf('async function syncLearningStage'));
+for (const required of [
+  "action: 'list'",
+  "action: 'battle_list'",
+  "edu_friends_count",
+  "edu_battles_completed",
+  "refreshAchievements()"
+]) {
+  if (!socialSyncSource.includes(required)) throw new Error('Social achievement sync is missing: ' + required);
+}
 const achievementMetrics = achievementStatsFn();
 if (achievementMetrics.lessons !== 12 || achievementMetrics.xp !== 850 || achievementMetrics.streak !== 9
   || achievementMetrics.friends !== 3 || achievementMetrics.battles !== 2) {
