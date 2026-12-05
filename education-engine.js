@@ -567,18 +567,34 @@ EDU.getCurriculum = getCurriculum;
     };
   }
 
+  let speechRequestId = 0;
+
   function speak(text, lang = 'en-US') {
-    if (!('speechSynthesis' in window)) {
+    const phrase = String(text ?? '').trim();
+    if (!phrase || !('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) {
       return false;
     }
 
-    window.speechSynthesis.cancel();
+    const requestId = ++speechRequestId;
+    const synth = window.speechSynthesis;
+    synth.cancel();
 
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = lang;
-    utterance.rate = 0.9;
+    const utterance = new SpeechSynthesisUtterance(phrase);
+    const locale = String(lang || 'en-US');
+    const prefix = locale.toLowerCase().split('-')[0];
+    const voices = synth.getVoices ? synth.getVoices() : [];
+    utterance.lang = locale;
+    utterance.rate = 0.88;
+    utterance.pitch = 1;
+    const voice = voices.find(item => item.lang.toLowerCase() === locale.toLowerCase())
+      || voices.find(item => item.lang.toLowerCase().startsWith(prefix));
+    if (voice) utterance.voice = voice;
 
-    window.speechSynthesis.speak(utterance);
+    utterance.onerror = event => {
+      if (requestId === speechRequestId) console.warn('EDU speech synthesis:', event.error || 'unknown error');
+    };
+    synth.speak(utterance);
+    if (typeof synth.resume === 'function') synth.resume();
     return true;
   }
 
@@ -4627,13 +4643,8 @@ EDU.getCurriculum = getCurriculum;
     });
     let index = 0, correct = 0, selected = null, answered = false;
     const speak = word => {
-      if (!('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) return false;
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(word);
-      utterance.lang = locale;
-      utterance.rate = 0.88;
-      window.speechSynthesis.speak(utterance);
-      return true;
+      // Always synthesize the exact word belonging to the currently rendered question.
+      return EDU.lessonEngine?.speak(String(word || ''), locale) || false;
     };
     function draw() {
       if (index >= questions.length) {
