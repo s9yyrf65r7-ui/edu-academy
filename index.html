@@ -492,12 +492,12 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 <button class="back" onclick="showPage('home')">← Главная</button>
 <div class="eyebrow">EDU ACADEMY · DUELS</div>
 <h1>Батлы с друзьями</h1>
-<p>Проверяйте знания языков друг против друга. Быстрые раунды, одинаковые задания и честный результат.</p>
+<p>Соревнуйся с друзьями в знании языков. Быстрые раунды, одинаковые задания и честный результат.</p>
 <div class="card battle-hero">
  <div class="battle-emblem">⚔</div>
  <div class="eyebrow">СОРЕВНОВАТЕЛЬНЫЙ РЕЖИМ</div>
  <h2>Кто знает язык лучше?</h2>
- <p>Выбери язык, пригласи друга и пройди один и тот же раунд. За правильные ответы начисляются очки, скорость станет дополнительным преимуществом.</p>
+ <p>Выбери язык, пригласи друга и пройди тот же раунд. За каждый правильный ответ начисляется 100 очков. Побеждает игрок с большим количеством очков.</p>
  <div class="battle-status"><span class="battle-status-dot"></span><strong>Доступны дуэли 1 на 1 · 10 одинаковых вопросов · 100 очков за правильный ответ</strong></div>
 </div>
 <div class="card battle-actions-card">
@@ -774,7 +774,7 @@ function openLanguage(id){
  document.getElementById('languageDetailContent').innerHTML=`
  <div class="eyebrow">${lang.flag} ${lang.symbol} · ЯЗЫКОВОЙ КУРС</div><h1>${lang.name}</h1><p>${lang.description}</p>
  <div class="card"><div class="cardrow"><strong>Твой текущий уровень</strong><span class="tag">${saved?escapeHTML(saved):'Пока не выбран'}</span></div><p class="muted">${saved?'Ты можешь продолжить обучение или изменить уровень.':'Пройди тест или выбери стартовый уровень самостоятельно.'}</p><button class="primary" style="width:100%" onclick="startPlacement()">Определить уровень тестом →</button></div>
- <h2>Путь обучения</h2><p>${lang.system==='HSK'?'Китайский язык разделён на девять уровней HSK.':'Программа построена по международной системе CEFR.'}</p>
+ <h2>Путь обучения</h2><p>${lang.system==='HSK'?'Курс китайского языка охватывает уровни HSK 1–6.':'Программа построена по международной системе CEFR.'}</p>
  <div class="level-grid">${levels.map(level=>`<button class="level-card ${saved===level?'selected':''}" onclick="openLanguageLevel('${id}','${level}')"><strong>${level}</strong><small>${escapeHTML(levelDescriptions[level])}</small><span class="level-status">${saved===level?'ТВОЙ УРОВЕНЬ':'Открыть уровень →'}</span></button>`).join('')}</div>
  <div class="notice">Выбери любой уровень, чтобы посмотреть программу и начать доступный урок.</div>`;
  renderLanguageCourses();showPage('languageDetail');
@@ -810,7 +810,7 @@ function finishPlacement(){
  const score=placementAnswers.reduce((sum,value)=>sum+value,0),lang=getLanguage(currentLanguage);
  let index;
  if(lang.system==='HSK'){
-  if(score===0)index=0;else if(score<=2)index=1;else if(score===3)index=2;else if(score<=5)index=3;else if(score<=7)index=4;else if(score===8)index=5;else if(score===9)index=6;else if(score===10)index=7;else index=8;
+  if(score<=2)index=0;else if(score<=4)index=1;else if(score<=6)index=2;else if(score<=8)index=3;else if(score<=10)index=4;else index=5;
  }else{
   if(score<=2)index=0;else if(score<=4)index=1;else if(score<=6)index=2;else if(score<=8)index=3;else if(score<=10)index=4;else index=5;
  }
