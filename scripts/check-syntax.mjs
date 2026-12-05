@@ -279,7 +279,7 @@ if (!friendsSource.includes('"battle_cancel"') || !friendsSource.includes('statu
   throw new Error('Battle cancellation must be restricted to the challenger and pending invitations');
 }
 if (!html.includes("friendsApi('battle_cancel',{battleId})")
-  || !html.includes("onclick=\"cancelBattle('")) {
+  || !html.includes('Отменить вызов') || !html.includes('cancelBattle(')) {
   throw new Error('Pending battle cancellation controls are missing');
 }
 const battleMigration = fs.readFileSync('supabase/migrations/20261205251000_learning_battles_cancelled_status_v1.sql', 'utf8');
