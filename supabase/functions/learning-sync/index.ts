@@ -232,6 +232,15 @@ Deno.serve(async (req) => {
       return reply(result);
     }
 
+    if (body.action === "admin_daily_stats") {
+      const days = Math.max(1, Math.min(90, Number(body.days) || 30));
+      const result = await db("rpc/get_edu_admin_daily_stats", {
+        method: "POST",
+        body: JSON.stringify({ p_telegram_id: telegramId, p_timezone: timezone, p_days: days }),
+      });
+      return reply(result);
+    }
+
     if (body.action === "reminder_settings") {
       const patch: Record<string, unknown> = {};
       if (typeof body.enabled === "boolean") patch.reminders_enabled = body.enabled;
