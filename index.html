@@ -116,6 +116,30 @@ body{background:#111820}
 .profile-initial{width:38px;height:38px;display:grid;place-items:center;background:#293640;border-radius:50%;font-weight:650;color:#d9e0e5}.profile-initial{overflow:hidden;flex:0 0 48px;width:48px;height:48px}.profile-initial img{width:100%;height:100%;object-fit:cover;display:block}.profile-avatar-tools{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 4px}.profile-avatar-tools button{font-size:12px;padding:8px 11px}
 .profile-name-wrap{display:grid;gap:3px;flex:1}
 .profile-name-wrap strong{font-size:15px}
+.edu-admin-panel{margin:18px 0;border:1px solid #53616b;border-radius:12px;padding:15px;background:#17232c}
+.edu-admin-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.edu-admin-head p{margin:4px 0 0;font-size:12px}
+.edu-admin-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:13px 0}
+.edu-admin-metric{padding:10px;border:1px solid var(--line);border-radius:8px;background:#192832}
+.edu-admin-metric strong{display:block;font-size:19px;font-weight:700}
+.edu-admin-metric span{font-size:10px;color:var(--muted)}
+.edu-admin-controls{display:grid;grid-template-columns:1fr 145px;gap:8px;margin:12px 0}
+.edu-admin-controls input,.edu-admin-controls select{min-width:0;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#111b24;color:var(--text);font-size:12px}
+.edu-admin-user{padding:12px 0;border-top:1px solid #2d3b45}
+.edu-admin-user-head{display:flex;align-items:center;gap:10px}
+.edu-admin-user-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;object-fit:cover;background:#2a3944}
+.edu-admin-user-main{min-width:0;flex:1}
+.edu-admin-user-main strong{display:block;font-size:13px;overflow-wrap:anywhere}
+.edu-admin-user-main small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.edu-admin-status{font-size:10px;color:#a5b2bc;white-space:nowrap}
+.edu-admin-status.online{color:#8ed0aa}
+.edu-admin-user-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0 0 52px}
+.edu-admin-user-stats div{min-width:0}
+.edu-admin-user-stats strong{display:block;font-size:12px;font-weight:650}
+.edu-admin-user-stats span{display:block;color:var(--muted);font-size:9px;margin-top:2px}
+.edu-admin-user-foot{margin:8px 0 0 52px;color:var(--muted);font-size:10px;line-height:1.5}
+@media(max-width:390px){.edu-admin-controls{grid-template-columns:1fr}.edu-admin-user-stats{margin-left:0}}
+
 .text-button{border:0;background:none;color:#b8c5ce;padding:8px;font-size:13px}
 .profile-edit{padding:12px 0}
 .profile-premium{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;margin-top:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -636,6 +660,18 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 <div class="profile-avatar-tools"><input id="eduAvatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="uploadEduAvatar(this.files && this.files[0])"><button class="secondary" type="button" onclick="document.getElementById('eduAvatarFile').click()">Загрузить свой аватар</button><button class="ghost" id="eduAvatarRemove" type="button" onclick="removeEduAvatar()" hidden>Убрать фото</button></div><div class="muted">JPG, PNG или WebP · фото автоматически уменьшится до 512 px</div><div class="profile-edit" id="profileEdit" hidden><label class="muted" for="studentName">Имя</label><input id="studentName" maxlength="24" placeholder="Как тебя называть?"><button class="secondary" style="margin-top:8px" onclick="saveProfile()">Сохранить</button></div>
 <div class="card store-profile-entry" style="margin:14px 0"><div class="cardrow"><div><strong>EDU Store</strong><p class="muted" style="margin:4px 0 0">Трать XP на рамки, титулы и эффекты</p></div><button class="secondary" onclick="openEduStore()">Открыть →</button></div></div>
 <div class="card" style="margin:15px 0"><div class="cardrow"><div><strong>Друзья</strong><p class="muted" style="margin:4px 0 0">Находи учеников EDU и учись вместе</p></div><button class="secondary" onclick="openFriends()">Открыть →</button></div></div>
+<section id="eduAdminPanel" class="edu-admin-panel" hidden>
+ <div class="edu-admin-head"><div><div class="eyebrow">OWNER DASHBOARD</div><strong>Пользователи EDU</strong><p>Регистрации, посещения, время и рейтинг</p></div><button class="secondary" type="button" onclick="loadEduAdminUsers()">Обновить</button></div>
+ <div class="edu-admin-summary">
+  <div class="edu-admin-metric"><strong id="eduAdminTotal">—</strong><span>ПОЛЬЗОВАТЕЛЕЙ</span></div>
+  <div class="edu-admin-metric"><strong id="eduAdminOnline">—</strong><span>СЕЙЧАС АКТИВНЫ</span></div>
+  <div class="edu-admin-metric"><strong id="eduAdminVisits">—</strong><span>ВСЕГО ПОСЕЩЕНИЙ</span></div>
+  <div class="edu-admin-metric"><strong id="eduAdminTime">—</strong><span>ОБЩЕЕ ВРЕМЯ В EDU</span></div>
+ </div>
+ <div class="edu-admin-controls"><input id="eduAdminSearch" type="search" placeholder="Поиск по имени или ID" oninput="renderEduAdminUsers()"><select id="eduAdminSort" onchange="renderEduAdminUsers()"><option value="xp">Сначала по XP</option><option value="time">По времени</option><option value="visits">По посещениям</option><option value="recent">По последнему входу</option><option value="rating">По рейтингу</option></select></div>
+ <div id="eduAdminUsersList"><div class="notice">Загрузка списка пользователей…</div></div>
+ <p class="muted" style="font-size:10px;margin:12px 0 0">Время использования собирается с момента включения статистики. Время фоновой работы не засчитывается.</p>
+</section>
 <div id="eduProgressHub"></div>
 <div id="achievements" hidden></div>
 </section>
@@ -803,6 +839,7 @@ function showPage(page){
  if(page==='ai')initEduAi();
  if(page==='review')openReviewTab();
  if(page==='store')loadEduStore();
+ if(page==='profile'&&['owner','admin'].includes(publicStudentRole))loadEduAdminUsers();
 }
 
 function openReviewTab(){
@@ -1161,6 +1198,7 @@ function updateProfile(){
  const publicIdEl=document.getElementById('profilePublicId');if(publicIdEl)publicIdEl.textContent=publicStudentId?'ID · '+String(publicStudentId).padStart(6,'0'):'ID · назначается…';
  const roleEl=document.getElementById('profileRole');if(roleEl){roleEl.textContent=publicStudentRole==='owner'?'СОЗДАТЕЛЬ · ВЛАДЕЛЕЦ':publicStudentRole==='admin'?'АДМИНИСТРАТОР':'';roleEl.hidden=!['owner','admin'].includes(publicStudentRole);}
  const claimBtn=document.getElementById('claimCreatorButton');if(claimBtn)claimBtn.hidden=publicStudentId!==3||publicStudentRole==='owner';
+ const adminPanel=document.getElementById('eduAdminPanel');if(adminPanel)adminPanel.hidden=!['owner','admin'].includes(publicStudentRole);
  document.getElementById('studentName').value=studentName;
  applyEduStoreCosmetics();
 }
@@ -1777,7 +1815,112 @@ function checkAchievementUnlocks(){
 }
 async function initApp(){
  updateStreak();updateProfile();renderStats();renderLanguageCourses();await checkPremiumStatus();
+ try{if(window.eduStateReady)await window.eduStateReady;}catch(_){}
+ updateProfile();startEduPresenceTracking();
  startBattleInviteWatcher();
+}
+
+/* Owner-only user analytics and privacy-aware active session tracking. */
+let eduAdminUsersCache=[];
+let eduAdminTotals={};
+let eduSessionId=null;
+let eduSessionHeartbeat=null;
+let eduSessionStarted=false;
+function formatEduDuration(seconds){
+ const total=Math.max(0,Math.floor(Number(seconds)||0));
+ if(total<60)return total+' сек';
+ const mins=Math.floor(total/60),hours=Math.floor(mins/60),days=Math.floor(hours/24);
+ if(days)return days+' д '+(hours%24)+' ч';
+ if(hours)return hours+' ч '+(mins%60)+' мин';
+ return mins+' мин';
+}
+function formatEduLastSeen(value){
+ if(!value)return 'Ещё не заходил';
+ const date=new Date(value);
+ if(Number.isNaN(date.getTime()))return 'Нет данных';
+ return date.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+}
+async function trackEduSession(event){
+ if(!tg?.initData||!supabaseClient||!eduSessionId)return;
+ try{
+  const {data,error}=await supabaseClient.functions.invoke('learning-sync',{body:{
+   action:'track_session',initData:tg.initData,sessionId:eduSessionId,event,
+   timezone:Intl.DateTimeFormat().resolvedOptions().timeZone
+  }});
+  if(error||!data?.success)console.warn('EDU session tracking:',error||data?.error);
+ }catch(error){console.warn('EDU session tracking unavailable:',error?.message||error);}
+}
+function startEduPresenceTracking(){
+ if(eduSessionStarted||!tg?.initData||!supabaseClient)return;
+ eduSessionStarted=true;
+ try{eduSessionId=crypto.randomUUID();}catch(_){eduSessionId='xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16);});}
+ try{sessionStorage.setItem('edu_session_id_v1',eduSessionId);}catch(_){}
+ trackEduSession('start');
+ if(eduSessionHeartbeat)clearInterval(eduSessionHeartbeat);
+ eduSessionHeartbeat=setInterval(()=>{if(document.visibilityState==='visible')trackEduSession('heartbeat');},60000);
+ document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden')trackEduSession('pause');
+  else trackEduSession('resume');
+ });
+ window.addEventListener('pagehide',()=>trackEduSession('end'),{once:true});
+}
+async function loadEduAdminUsers(){
+ if(!['owner','admin'].includes(publicStudentRole))return;
+ const list=document.getElementById('eduAdminUsersList');if(!list)return;
+ list.innerHTML='<div class="notice">Обновляем статистику…</div>';
+ try{
+  const {data,error}=await supabaseClient.functions.invoke('learning-sync',{body:{
+   action:'admin_users',initData:tg?.initData,
+   timezone:Intl.DateTimeFormat().resolvedOptions().timeZone
+  }});
+  if(error||!data?.success)throw new Error(data?.error||'Не удалось загрузить пользователей.');
+  eduAdminUsersCache=Array.isArray(data.users)?data.users:[];
+  eduAdminTotals=data.totals||{};
+  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+  set('eduAdminTotal',Number(eduAdminTotals.users||eduAdminUsersCache.length).toLocaleString('ru-RU'));
+  set('eduAdminOnline',Number(eduAdminTotals.online||0).toLocaleString('ru-RU'));
+  set('eduAdminVisits',Number(eduAdminTotals.total_visits||0).toLocaleString('ru-RU'));
+  set('eduAdminTime',formatEduDuration(eduAdminTotals.total_seconds));
+  renderEduAdminUsers();
+ }catch(error){list.innerHTML='<div class="notice">'+escapeHTML(error.message||'Ошибка загрузки панели.')+'</div>';}
+}
+function renderEduAdminUsers(){
+ const list=document.getElementById('eduAdminUsersList');if(!list)return;
+ const query=String(document.getElementById('eduAdminSearch')?.value||'').trim().toLowerCase();
+ const sort=document.getElementById('eduAdminSort')?.value||'xp';
+ const users=eduAdminUsersCache.filter(user=>
+  !query||String(user.display_name||'').toLowerCase().includes(query)||
+  String(user.username||'').toLowerCase().includes(query)||
+  String(user.public_id||'').padStart(6,'0').includes(query)
+ );
+ const sorters={
+  xp:(a,b)=>(Number(b.xp)||0)-(Number(a.xp)||0),
+  time:(a,b)=>(Number(b.total_seconds)||0)-(Number(a.total_seconds)||0),
+  visits:(a,b)=>(Number(b.visits)||0)-(Number(a.visits)||0),
+  recent:(a,b)=>new Date(b.last_seen_at||0)-new Date(a.last_seen_at||0),
+  rating:(a,b)=>(Number(a.rating)||999999)-(Number(b.rating)||999999)
+ };
+ users.sort(sorters[sort]||sorters.xp);
+ if(!users.length){list.innerHTML='<div class="notice">Пользователи не найдены.</div>';return;}
+ list.innerHTML=users.map(user=>{
+  const id=String(user.public_id||0).padStart(6,'0');
+  const name=escapeHTML(user.display_name||'Ученик EDU');
+  const username=user.username?' · @'+escapeHTML(user.username):'';
+  const avatar=String(user.avatar_url||'').startsWith('https://')?escapeHTML(user.avatar_url):'';
+  const online=!!user.is_online;
+  const avatarHtml=avatar?'<img class="edu-admin-user-avatar" src="'+avatar+'" alt="" loading="lazy">':'<div class="edu-admin-user-avatar" style="display:grid;place-items:center">У</div>';
+  return '<article class="edu-admin-user"><div class="edu-admin-user-head">'+avatarHtml+
+   '<div class="edu-admin-user-main"><strong>'+name+'</strong><small>ID · '+id+username+' · '+escapeHTML(user.role||'student')+'</small></div>'+
+   '<span class="edu-admin-status '+(online?'online':'')+'">'+(online?'● В сети':'Не в сети')+'</span></div>'+
+   '<div class="edu-admin-user-stats">'+
+    '<div><strong>#'+Number(user.rating||0)+'</strong><span>РЕЙТИНГ</span></div>'+
+    '<div><strong>'+Number(user.xp||0).toLocaleString('ru-RU')+'</strong><span>XP</span></div>'+
+    '<div><strong>'+Number(user.visits||0).toLocaleString('ru-RU')+'</strong><span>ПОСЕЩЕНИЙ</span></div>'+
+    '<div><strong>'+formatEduDuration(user.total_seconds)+'</strong><span>ВСЕГО В EDU</span></div>'+
+    '<div><strong>'+formatEduDuration(user.week_seconds)+'</strong><span>ЗА 7 ДНЕЙ</span></div>'+
+    '<div><strong>'+Number(user.current_streak||0)+'</strong><span>ДНЕЙ СЕРИИ</span></div>'+
+   '</div><div class="edu-admin-user-foot">За 30 дней: '+formatEduDuration(user.month_seconds)+' · Уроков: '+Number(user.lessons_completed||0)+' · Учебное время: '+Number(user.study_minutes||0)+' мин<br>Последний вход: '+formatEduLastSeen(user.last_seen_at)+' · Регистрация: '+formatEduLastSeen(user.created_at)+'</div></article>';
+ }).join('');
 }
 
 /* Durable account state: keep EDU progress and settings on the server between app releases/devices. */
