@@ -2778,8 +2778,9 @@ function startPlacement(){
   const lang=getLanguage(currentLanguage),source=getShortPlacementQuestions();
   const multipleChoiceCount=source.filter(q=>!q.t).length;
   const openAnswerCount=source.filter(q=>q.t).length;
+  const expectedOpenCount=currentLanguage==='en'?18:5;
   const hasAllDifficultyBands=Array.from({length:6},(_,level)=>source.filter(q=>!q.t&&q.l===level).length===5).every(Boolean);
-  if(!Array.isArray(source)||multipleChoiceCount!==30||openAnswerCount<5||!hasAllDifficultyBands)throw new Error('Для выбранного языка не удалось загрузить полный банк из 30 вопросов с вариантами и открытых заданий. Обнови приложение.');
+  if(!Array.isArray(source)||multipleChoiceCount!==30||openAnswerCount!==expectedOpenCount||!hasAllDifficultyBands)throw new Error('Для выбранного языка не удалось загрузить полный банк вопросов. Обнови приложение.');
   placementQuestions=shufflePlacement(source).map((q,i)=>({...q,id:i}));
   placementAnswers=new Array(placementQuestions.length).fill(null);
   const title=document.getElementById('placementTitle'),result=document.getElementById('placementResult'),finish=document.getElementById('placementFinish'),questions=document.getElementById('placementQuestions');
