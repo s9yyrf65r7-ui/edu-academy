@@ -113,7 +113,7 @@ body{background:#111820}
 .progress i{background:#91afa9}
 .profile-page h1{margin-bottom:17px}
 .profile-identity{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.profile-initial{width:38px;height:38px;display:grid;place-items:center;background:#293640;border-radius:50%;font-weight:650;color:#d9e0e5}
+.profile-initial{width:38px;height:38px;display:grid;place-items:center;background:#293640;border-radius:50%;font-weight:650;color:#d9e0e5}.profile-initial{overflow:hidden;flex:0 0 48px;width:48px;height:48px}.profile-initial img{width:100%;height:100%;object-fit:cover;display:block}.profile-avatar-tools{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 4px}.profile-avatar-tools button{font-size:12px;padding:8px 11px}
 .profile-name-wrap{display:grid;gap:3px;flex:1}
 .profile-name-wrap strong{font-size:15px}
 .text-button{border:0;background:none;color:#b8c5ce;padding:8px;font-size:13px}
@@ -1055,6 +1055,28 @@ function finishLanguageLesson(){
 }
 
 /* PROFILE */
+async function uploadEduAvatar(file){
+ if(!file)return;
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)){alert('Выбери изображение JPG, PNG или WebP.');return;}
+ if(file.size>8*1024*1024){alert('Исходное изображение должно быть меньше 8 МБ.');return;}
+ const input=document.getElementById('eduAvatarFile'),button=document.querySelector('.profile-avatar-tools button');
+ if(button){button.disabled=true;button.textContent='Загружаем…';}
+ try{
+  const dataUrl=await new Promise((resolve,reject)=>{
+   const reader=new FileReader();reader.onerror=()=>reject(new Error('Не удалось прочитать изображение.'));
+   reader.onload=()=>{const image=new Image();image.onerror=()=>reject(new Error('Файл не является корректным изображением.'));
+    image.onload=()=>{const canvas=document.createElement('canvas'),scale=Math.min(1,512/Math.max(image.width,image.height));const w=Math.max(1,Math.round(image.width*scale)),h=Math.max(1,Math.round(image.height*scale));canvas.width=w;canvas.height=h;canvas.getContext('2d').drawImage(image,0,0,w,h);resolve(canvas.toDataURL('image/jpeg',.84));};image.src=String(reader.result);};
+   reader.readAsDataURL(file);
+  });
+  const result=await supabaseClient.functions.invoke('edu-store',{body:{action:'avatar_upload',initData:tg.initData,image:dataUrl}});
+  if(result.error)throw new Error('Не удалось загрузить фото. Проверь соединение и попробуй ещё раз.');
+  if(!result.data?.success||!result.data?.avatarUrl)throw new Error(result.data?.error||'Не удалось сохранить аватар.');
+  localStorage.setItem('edu_avatar_url',result.data.avatarUrl);applyEduStoreCosmetics();
+  if(tg?.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');
+ }catch(error){alert(error.message||'Ошибка загрузки аватара.');}
+ finally{if(button){button.disabled=false;button.textContent='Загрузить свой аватар';}if(input)input.value='';}
+}
+function removeEduAvatar(){localStorage.removeItem('edu_avatar_url');applyEduStoreCosmetics();}
 function saveProfile(){
  const value=document.getElementById('studentName').value.trim();
  if(!value){alert('Введи имя.');return;}
@@ -1114,15 +1136,18 @@ function setEduStoreFilter(filter){
 function renderEduStore(){
  if(!eduStoreState)return;
  const balance=document.getElementById('storeBalance');
- const count=eduStoreState.inventory?.length||0;
+ const catalogById=new Map((eduStoreState.catalog||[]).map(item=>[item.item_id,item]));
+ const visibleInventory=(eduStoreState.inventory||[]).filter(entry=>catalogById.get(entry.item_id)?.category!=='avatar');
+ const count=visibleInventory.length;
  if(balance)balance.textContent=Number(eduStoreState.balance||0).toLocaleString('ru-RU');
  const rank=document.getElementById('storeCollectorRank');if(rank)rank.textContent=getEduCollectorRank(count);
  const ownedCount=document.getElementById('storeOwnedCount');if(ownedCount)ownedCount.textContent=count;
  const invCount=document.getElementById('storeInventoryCount');if(invCount)invCount.textContent=count+' / '+(eduStoreState.catalog?.length||0);
- const owned=new Map((eduStoreState.inventory||[]).map(item=>[item.item_id,item]));
+ const owned=new Map(visibleInventory.map(item=>[item.item_id,item]));
  const catalog=(eduStoreState.catalog||[]).filter(item=>{
   const available=!item.available_until||Date.parse(item.available_until)>Date.now();
   if(!available)return false;
+  if(item.category==='avatar')return false;
   if(eduStoreFilter==='all')return true;
   if(eduStoreFilter==='seasonal')return !!item.season_name;
   return item.category===eduStoreFilter;
@@ -1140,7 +1165,7 @@ function renderEduStore(){
   return '<article class="store-item"><div class="store-item-preview '+(textPreview?'text-preview':'')+'">'+escapeHTML(preview)+'</div>'+(item.season_name?'<div class="store-season-label">'+escapeHTML(item.season_name)+' · ограничено</div>':'')+'<div class="store-item-name">'+escapeHTML(item.name)+'</div><div class="store-item-desc">'+escapeHTML(item.description)+'</div><div class="store-item-meta"><span class="store-rarity '+escapeHTML(item.rarity)+'">'+escapeHTML(eduStoreRarityNames[item.rarity]||'Предмет')+'</span><span class="store-price">'+Number(item.price_xp).toLocaleString('ru-RU')+' XP</span></div>'+action+'</article>';
  }).join('')||'<div class="notice">В этой категории пока нет предметов.</div>';
  const inventory=document.getElementById('storeInventory');
- if(inventory)inventory.innerHTML=count?(eduStoreState.inventory||[]).map(entry=>{
+ if(inventory)inventory.innerHTML=count?visibleInventory.map(entry=>{
   const item=(eduStoreState.catalog||[]).find(x=>x.item_id===entry.item_id);
   if(!item)return '';
   return '<div class="store-owned-row"><div class="store-owned-icon">'+escapeHTML(item.preview)+'</div><div class="store-owned-info"><strong>'+escapeHTML(item.name)+'</strong><small>'+escapeHTML(eduStoreCategoryNames[item.category]||'Предмет')+' · '+escapeHTML(eduStoreRarityNames[item.rarity]||'')+'</small></div><span class="tag">'+(entry.equipped?'Надето':'Куплено')+'</span></div>';
@@ -1174,16 +1199,16 @@ function setEduStoreStatus(message){
  const el=document.getElementById('storeStatus');if(el)el.textContent=message;
 }
 function applyEduStoreCosmetics(){
- if(!eduStoreState)return;
- const owned=eduStoreState.inventory||[],catalog=eduStoreState.catalog||[];
+ const owned=eduStoreState?.inventory||[],catalog=eduStoreState?.catalog||[];
  const equipped=owned.filter(entry=>entry.equipped).map(entry=>catalog.find(item=>item.item_id===entry.item_id)).filter(Boolean);
- const avatar=equipped.find(item=>item.slot==='avatar');
  const frame=equipped.find(item=>item.slot==='frame');
  const title=equipped.find(item=>item.slot==='title');
  const theme=equipped.find(item=>item.slot==='theme');
  const battleEffect=equipped.find(item=>item.slot==='battle_effect');
- const avatarEl=document.querySelector('.profile-initial');
- if(avatarEl){avatarEl.textContent=avatar?.preview||((studentName||'У').trim().slice(0,1).toUpperCase());avatarEl.className='profile-initial'+(frame?' store-frame-'+frame.rarity:'');}
+ const avatarEl=document.getElementById('profileAvatar');
+ const avatarUrl=localStorage.getItem('edu_avatar_url')||'';
+ if(avatarEl){avatarEl.className='profile-initial'+(frame?' store-frame-'+frame.rarity:'');avatarEl.replaceChildren();if(avatarUrl){const img=document.createElement('img');img.src=avatarUrl;img.alt='Аватар профиля';avatarEl.appendChild(img);}else avatarEl.textContent=(studentName||'У').trim().slice(0,1).toUpperCase();}
+ const removeAvatar=document.getElementById('eduAvatarRemove');if(removeAvatar)removeAvatar.hidden=!avatarUrl;
  const titleEl=document.getElementById('profileEquippedTitle');
  if(titleEl){titleEl.textContent=title?title.name:'';titleEl.hidden=!title;}
  const extrasEl=document.getElementById('profileEquippedExtras');
