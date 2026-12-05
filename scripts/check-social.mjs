@@ -7,10 +7,13 @@ const migration = fs.readFileSync('supabase/migrations/20261205233000_friend_bat
 
 for (const [label, source, fragment] of [
   ['friend profile API', friends, 'body.action === "profile"'],
+  ['global leaderboard API', friends, 'body.action === "leaderboard"'],
   ['remove friend API', friends, 'body.action === "remove"'],
   ['public ID search', friends, 'public_id: "eq." + Number(rawSearch)'],
   ['atomic battle finalization', friends, 'rpc/finalize_edu_battle'],
   ['friend profile UI', html, 'function openFriendProfile(targetId)'],
+  ['global leaderboard UI', html, 'async function loadEduLeaderboard()'],
+  ['global leaderboard list', html, 'id="eduLeaderboard"'],
   ['remove friend UI', html, 'async function removeFriend(targetId)'],
   ['public ID search UI', html, 'Telegram username или ID · 000001'],
   ['battle reward display', html, 'battle.myRewardXp'],
