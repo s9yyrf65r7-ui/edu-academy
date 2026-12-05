@@ -306,6 +306,31 @@ if (!streakCalendarSource.includes('getActivityCalendar?.(28)') || !streakCalend
   throw new Error('Streak UI must render the server-synced 28-day calendar and animate the flame');
 }
 
+const calendarElements = {
+  homeActivityCalendar: { innerHTML: '' },
+  homeActivityNote: { textContent: '' }
+};
+const calendarDays = Array.from({ length: 28 }, (_, index) => ({
+  date: new Date(Date.UTC(2026, 11, 1 + index)).toISOString().slice(0, 10),
+  active: index === 0 || index === 7,
+  count: index === 0 ? 2 : index === 7 ? 1 : 0
+}));
+const calendarSandbox = {
+  window: { EDU: { gamification: {
+    getActivityCalendar: days => calendarDays.slice(-days),
+    getStats: () => ({ streak: 7 })
+  } } },
+  document: { getElementById: id => calendarElements[id] || null },
+  escapeHTML: value => String(value)
+};
+vm.runInNewContext(streakCalendarSource + '\\nrenderHomeActivityCalendar();', calendarSandbox);
+if (!calendarElements.homeActivityCalendar.innerHTML.includes('home-calendar-day active')
+  || !calendarElements.homeActivityCalendar.innerHTML.includes('home-calendar-empty')
+  || !calendarElements.homeActivityNote.textContent.includes('2 активных дня')
+  || !calendarElements.homeActivityNote.textContent.includes('7 дней')) {
+  throw new Error('Activity calendar must render active days, align weekdays and show correct streak totals');
+}
+
 const battleWatcher = html.slice(html.indexOf('async function checkIncomingBattleInvites()'), html.indexOf('async function respondBattle(', html.indexOf('async function checkIncomingBattleInvites()')));
 if (!battleWatcher.includes('battleInviteCheckBusy') || !battleWatcher.includes('finally{battleInviteCheckBusy=false;}') || !battleWatcher.includes('setInterval(checkIncomingBattleInvites,20000)')) {
   throw new Error('Battle invite watcher must avoid overlapping calls and poll no faster than every 20 seconds');
