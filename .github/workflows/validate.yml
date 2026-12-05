@@ -20,3 +20,5 @@ jobs:
         run: node scripts/check-syntax.mjs
       - name: Check placement test banks and button binding
         run: node scripts/check-placement.mjs
+      - name: Check AI speech locales
+        run: node scripts/check-ai-voice.mjs
