@@ -734,6 +734,9 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 <div class="card" id="friendList"><div class="friend-empty">Загружаем список…</div></div>
 <div class="friend-section-title">Отправленные заявки</div>
 <div class="card" id="friendOutgoing"><div class="friend-empty">Загружаем…</div></div>
+<div class="friend-section-title">Общий рейтинг EDU <span class="tag">ТОП 50</span></div>
+<div class="card" id="eduLeaderboard"><div class="friend-empty">Загружаем рейтинг…</div></div>
+<button class="secondary" style="width:100%;margin-top:8px" onclick="loadEduLeaderboard()">Обновить рейтинг</button>
 <div class="friend-status" id="friendsStatus" role="status"></div>
 <button class="secondary" style="width:100%" onclick="loadFriends()">Обновить список</button>
 </section>
@@ -3266,6 +3269,23 @@ async function removeFriend(targetId){
  catch(error){const status=document.getElementById('friendsStatus');if(status)status.textContent=error.message;}
 }
 async function removeFriendFromProfile(){if(activeFriendProfileId)await removeFriend(activeFriendProfileId);}
+async function loadEduLeaderboard(){
+ const container=document.getElementById('eduLeaderboard');if(!container)return;
+ container.innerHTML='<div class="friend-empty">Загружаем рейтинг…</div>';
+ try{
+  const data=await friendsApi('leaderboard');
+  const myId=String(tg?.initDataUnsafe?.user?.id||'');
+  if(!data.users?.length){container.innerHTML='<div class="friend-empty">Рейтинг появится, когда ученики начнут набирать XP.</div>';return;}
+  container.innerHTML=data.users.map(user=>{
+   const name=escapeHTML(user.display_name||'Ученик EDU');
+   const publicId=String(user.public_id||0).padStart(6,'0');
+   const target=escapeHTML(user.telegram_id||'');
+   const avatar=String(user.avatar_url||'').startsWith('https://')?'<img src="'+escapeHTML(user.avatar_url)+'" alt="" loading="lazy">':friendInitial(user);
+   const mine=String(user.telegram_id)===myId;
+   return '<div class="friend-row '+(mine?'leaderboard-self':'')+'" role="button" tabindex="0" onclick="openFriendProfile(\''+target+'\')" onkeydown="if(event.key===\'Enter\')openFriendProfile(\''+target+'\')"><span class="tag">#'+Number(user.rank||0)+'</span><div class="friend-avatar">'+(typeof avatar==='string'&&avatar.startsWith('<img')?avatar:avatar)+'</div><div class="friend-info"><strong>'+name+(mine?' · Ты':'')+'</strong><small>ID · '+publicId+' · '+Number(user.xp||0).toLocaleString('ru-RU')+' XP · 🔥 '+Number(user.current_streak||0)+'</small></div></div>';
+  }).join('');
+ }catch(error){container.innerHTML='<div class="friend-empty">'+escapeHTML(error.message||'Не удалось загрузить рейтинг.')+'</div>';}
+}
 async function loadFriends(){
  const incoming=document.getElementById('friendIncoming'),list=document.getElementById('friendList'),outgoing=document.getElementById('friendOutgoing');
  if(!incoming||friendsBusy)return;
@@ -3276,6 +3296,7 @@ async function loadFriends(){
   document.getElementById('friendIncomingCount').textContent=data.incoming.length;
   document.getElementById('friendCount').textContent=data.friends.length;
   try{localStorage.setItem('edu_friends_count',String(data.friends.length));}catch(_){}refreshAchievements();
+  loadEduLeaderboard();
   incoming.innerHTML=data.incoming.length?data.incoming.map(item=>friendUserLine(item.user,'<button class="primary" onclick="respondFriendRequest(\''+item.id+'\',\'accept\')">Принять</button><button class="secondary" onclick="respondFriendRequest(\''+item.id+'\',\'decline\')">Отклонить</button>')).join(''):'<div class="friend-empty">Пока нет входящих заявок.</div>';
   list.innerHTML=data.friends.length?data.friends.map(item=>friendUserLine(item.user,'<button class="secondary" onclick="removeFriend('+Number(item.user.telegram_id)+')">Удалить</button>')).join(''):'<div class="friend-empty">Здесь появятся люди, с которыми ты подружишься в EDU.</div>';
   outgoing.innerHTML=data.outgoing.length?data.outgoing.map(item=>friendUserLine(item.user,'<span class="tag">Ожидает ответа</span>')).join(''):'<div class="friend-empty">Нет отправленных заявок.</div>';
