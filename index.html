@@ -879,7 +879,7 @@ async function loadFriends(){
 async function searchFriends(){
  const input=document.getElementById('friendSearchInput'),results=document.getElementById('friendSearchResults'),status=document.getElementById('friendSearchStatus'),button=document.getElementById('friendSearchButton');
  const username=(input?.value||'').trim().replace(/^@/,'');
- if(username.length<3){status.textContent='Введи минимум 3 символа username.';return;}
+ if(username.length<5){status.textContent='Введи полный Telegram username (не менее 5 символов).';return;}
  button.disabled=true;status.textContent='Ищем учеников…';results.innerHTML='';
  try{
   const data=await friendsApi('search',{username});
