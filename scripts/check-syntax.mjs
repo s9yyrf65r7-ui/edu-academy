@@ -273,4 +273,33 @@ if (!battleWatcher.includes('battleInviteCheckBusy') || !battleWatcher.includes(
   throw new Error('Battle invite watcher must avoid overlapping calls and poll no faster than every 20 seconds');
 }
 
+const friendsSource = fs.readFileSync('supabase/functions/friends/index.ts', 'utf8');
+if (!friendsSource.includes('"battle_cancel"') || !friendsSource.includes('status: "cancelled"')
+  || !friendsSource.includes('challenger_id=eq." + userId + "&status=eq.pending')) {
+  throw new Error('Battle cancellation must be restricted to the challenger and pending invitations');
+}
+if (!html.includes("friendsApi('battle_cancel',{battleId})")
+  || !html.includes("onclick=\"cancelBattle('")) {
+  throw new Error('Pending battle cancellation controls are missing');
+}
+const battleMigration = fs.readFileSync('supabase/migrations/20261205251000_learning_battles_cancelled_status_v1.sql', 'utf8');
+if (!battleMigration.includes("'cancelled'")) {
+  throw new Error('Battle status constraint does not permit cancelled invitations');
+}
+const educationSource = fs.readFileSync('education-engine.js', 'utf8');
+const practiceShortcuts = educationSource.slice(educationSource.indexOf('aria-label="Дополнительная практика"'), educationSource.indexOf('<div class="edu-unit-list">', educationSource.indexOf('aria-label="Дополнительная практика"')));
+if (!practiceShortcuts.includes('data-open-listening') || !practiceShortcuts.includes('data-open-vocabulary') || !practiceShortcuts.includes('data-open-review')
+  || educationSource.indexOf('aria-label="Дополнительная практика"') > educationSource.indexOf('<div class="edu-unit-list">')) {
+  throw new Error('Listening, vocabulary and review shortcuts must appear above the unit list');
+}
+const listeningSource = educationSource.slice(educationSource.indexOf('EDU.listeningPractice ='), educationSource.indexOf('EDU.listeningPractice =') + 12000);
+if (!listeningSource.includes('const seenAudio = new Set()') || !listeningSource.includes('EDU.lessonEngine?.stopSpeaking?.()')
+  || !listeningSource.includes('const key = audioText.toLocaleLowerCase();')) {
+  throw new Error('Listening must deduplicate prompts and stop stale audio between questions');
+}
+const speechSource = educationSource.slice(educationSource.indexOf('function speak(text'), educationSource.indexOf('function recognizeSpeech'));
+if (!speechSource.includes('synth.cancel()') || !speechSource.includes('speechStartTimer = window.setTimeout') || !speechSource.includes('utterance.text = phrase')) {
+  throw new Error('Speech playback must cancel stale queue and speak the exact current phrase');
+}
+
 console.log(`JavaScript syntax OK: ${sourceFiles.join(', ')} + ${inlineScripts.length} inline script(s); curriculum content OK for ${expectedCourses.length} courses with varied, typed exercises`);
