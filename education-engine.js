@@ -570,6 +570,15 @@ EDU.getCurriculum = getCurriculum;
   let speechRequestId = 0;
   let speechStartTimer = null;
 
+  function stopSpeaking() {
+    speechRequestId++;
+    if (speechStartTimer !== null) {
+      window.clearTimeout(speechStartTimer);
+      speechStartTimer = null;
+    }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  }
+
   function speak(text, lang = 'en-US') {
     const phrase = String(text ?? '').replace(/\\s+/g, ' ').trim();
     if (!phrase || !('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) {
@@ -691,6 +700,7 @@ EDU.getCurriculum = getCurriculum;
     getReviewQueue,
     updateReview,
     speak,
+    stopSpeaking,
     recognizeSpeech,
     normalize
   };
@@ -2126,7 +2136,7 @@ EDU.getCurriculum = getCurriculum;
           </div>
         `;
         const levelLabel = hintButton.querySelector('[data-hint-level]');
-        if (levelLabel) levelLabel.textContent = hintLevel >= 2 ? 'готово' : '2/2';
+        if (levelLabel) levelLabel.textContent = hintLevel + '/2';
         if (hintLevel >= 2) hintButton.disabled = true;
       });
 
