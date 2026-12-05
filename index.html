@@ -717,7 +717,7 @@ function getSelectedLanguageProgress(){
  const api=window.EDU?.learningProgress;
  if(api?.getFullCourseOverview){
   Object.entries(selectedLevels||{}).forEach(([language,level])=>{
-   const levelKey=language.toUpperCase()+'_'+String(level).replace(/\s+/g,'').toUpperCase();
+   const levelKey=language==='en'&&level==='A1'?'A1':language.toUpperCase()+'_'+String(level).replace(/\s+/g,'').toUpperCase();
    const overview=api.getFullCourseOverview(levelKey);
    if(!overview)return;
    total+=overview.units.length;
