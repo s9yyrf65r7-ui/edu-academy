@@ -183,8 +183,8 @@ for (const locale of ["en:'en-US'", "de:'de-DE'", "es:'es-ES'", "fr:'fr-FR'", "z
   if (!engineSource.includes(locale)) throw new Error(`Listening practice is missing language locale ${locale}`);
 }
 
-const indexHtml = fs.readFileSync('index.html', 'utf8');
-if (/ОГЭ|ЕГЭ|openExam|renderExamCourses|loadCourses/.test(indexHtml)) {
+const html = fs.readFileSync('index.html', 'utf8');
+if (/ОГЭ|ЕГЭ|openExam|renderExamCourses|loadCourses/.test(html)) {
   throw new Error('Legacy exam preparation UI or loader remains in index.html');
 }
 
@@ -239,7 +239,7 @@ for (const expected of expectedCourses) {
 
 
 // Placement test: every language must render exactly five text inputs and five MCQs.
-const placementMatch = indexHtml.match(/const placementQuestionBank=(\{[\s\S]*?\n\});\s*const placementOpenQuestions=(\{[\s\S]*?\n\});\s*function getShortPlacementQuestions/);
+const placementMatch = html.match(/const placementQuestionBank=(\{[\s\S]*?\n\});\s*const placementOpenQuestions=(\{[\s\S]*?\n\});\s*function getShortPlacementQuestions/);
 if (!placementMatch) throw new Error('Placement question banks could not be inspected');
 const placementMcqBank = vm.runInNewContext('(' + placementMatch[1] + ')');
 const placementOpenBank = vm.runInNewContext('(' + placementMatch[2] + ')');
@@ -262,10 +262,10 @@ for (const language of ['en', 'de', 'es', 'fr', 'zh']) {
     throw new Error(`Placement test for ${language} does not cover all six difficulty bands`);
   }
 }
-if (!indexHtml.includes('data-action="start-placement"') || !indexHtml.includes("closest('[data-action=\"start-placement\"]')") || !indexHtml.includes('window.startPlacement=startPlacement')) {
+if (!html.includes('data-action="start-placement"') || !html.includes("closest('[data-action=\"start-placement\"]')") || !html.includes('window.startPlacement=startPlacement')) {
   throw new Error('Placement test start button is missing its delegated click handler');
 }
-if (!indexHtml.includes("accept:['habría dicho','hubiera dicho']")) {
+if (!html.includes("accept:['habría dicho','hubiera dicho']")) {
   throw new Error('Spanish C1 placement accepts an incomplete conditional answer');
 }
 
