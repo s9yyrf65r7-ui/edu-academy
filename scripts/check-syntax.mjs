@@ -275,8 +275,9 @@ if (!battleWatcher.includes('battleInviteCheckBusy') || !battleWatcher.includes(
 
 const friendsSource = fs.readFileSync('supabase/functions/friends/index.ts', 'utf8');
 if (!friendsSource.includes('"battle_cancel"') || !friendsSource.includes('status: "cancelled"')
-  || !friendsSource.includes('challenger_id=eq." + userId + "&status=eq.pending')) {
-  throw new Error('Battle cancellation must be restricted to the challenger and pending invitations');
+  || !friendsSource.includes('opponent_id.eq." + userId')
+  || !friendsSource.includes('&status=in.(pending,active)')) {
+  throw new Error('Battle cancellation must be restricted to either participant and only pending or active battles');
 }
 if (!html.includes("friendsApi('battle_cancel',{battleId})")
   || !html.includes('Отменить вызов') || !html.includes('cancelBattle(')) {
