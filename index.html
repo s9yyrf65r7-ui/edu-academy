@@ -1075,14 +1075,25 @@ document.addEventListener('click',function(event){
 });
 function selectPlacementAnswer(question,value){placementAnswers[question]=value;for(let i=0;i<placementQuestions[question].o.length;i++)document.getElementById('answer-'+question+'-'+i)?.classList.toggle('selected',i===value);}
 function isPlacementCorrect(q,response){return q.t?(q.accept||[]).some(a=>normalizePlacementAnswer(a)===normalizePlacementAnswer(response)):Number(response)===Number(q.a);}
+function getPlacementLevelIndex(stats){
+ let index=0;
+ for(let level=0;level<6;level++){
+  const block=stats[level];
+  if(!block?.total)break;
+  const requiredRate=block.total===1?1:0.5;
+  if(block.rate>=requiredRate)index=level;else break;
+ }
+ return index;
+}
+
 function finishPlacement(){
  if(placementAnswers.some(a=>a===null||String(a).trim()==='')){alert('Ответь на все 10 вопросов теста.');return;}
  const lang=getLanguage(currentLanguage),stats=Array.from({length:6},(_,level)=>{const items=placementQuestions.filter(q=>q.l===level);const correct=items.filter(q=>isPlacementCorrect(q,placementAnswers[q.id])).length;return {total:items.length,correct,rate:items.length?correct/items.length:0};});
- let index=0;for(let level=0;level<6;level++){if(stats[level].total&&stats[level].rate>=0.7)index=level;else break;}
+ const index=getPlacementLevelIndex(stats);
  const total=placementQuestions.length,correct=placementQuestions.filter(q=>isPlacementCorrect(q,placementAnswers[q.id])).length,level=lang.levels[index];
  selectedLevels[currentLanguage]=level;localStorage.setItem('edu_language_levels',JSON.stringify(selectedLevels));
  const breakdown=stats.map((s,i)=>s.total?'<div class="cardrow"><span>'+(currentLanguage==='zh'?'Блок '+(i+1):['A1','A2','B1','B2','C1','C2'][i])+'</span><strong>'+s.correct+'/'+s.total+'</strong></div>':'').join('');
- document.getElementById('placementResult').innerHTML='<div class="card" style="border-color:#6688a1;margin-top:18px"><div class="eyebrow">РЕЗУЛЬТАТ ТЕСТИРОВАНИЯ</div><h2 style="font-size:30px;margin:10px 0">'+level+'</h2><p>'+escapeHTML(levelDescriptions[level])+'</p><div class="cardrow"><span>Правильных ответов</span><strong>'+correct+' из '+total+'</strong></div><h3>Результаты по блокам</h3>'+breakdown+'<p class="muted">Уровень определяется по правильным ответам в блоках возрастающей сложности. Это входная диагностика, не официальный сертификат.</p><button class="primary" style="width:100%" onclick="openLanguageLevel(\''+currentLanguage+'\',\''+level+'\')">Начать с '+level+' →</button></div>';
+ document.getElementById('placementResult').innerHTML='<div class="card" style="border-color:#6688a1;margin-top:18px"><div class="eyebrow">РЕЗУЛЬТАТ ТЕСТИРОВАНИЯ</div><h2 style="font-size:30px;margin:10px 0">'+level+'</h2><p>'+escapeHTML(levelDescriptions[level])+'</p><div class="cardrow"><span>Правильных ответов</span><strong>'+correct+' из '+total+'</strong></div><h3>Результаты по блокам</h3>'+breakdown+'<p class="muted">Уровень определяется последовательно по блокам сложности: в блоке из двух заданий достаточно одного правильного ответа, одиночный контрольный вопрос нужно выполнить верно. Это предварительная диагностика, не официальный сертификат.</p><button class="primary" style="width:100%" onclick="openLanguageLevel(\''+currentLanguage+'\',\''+level+'\')">Начать с '+level+' →</button></div>';
  document.getElementById('placementFinish').style.display='none';
 }
 
