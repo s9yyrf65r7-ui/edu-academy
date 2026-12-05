@@ -392,7 +392,7 @@ button:active{filter:brightness(1.12)}
 <div class="card">
  <strong>Найти ученика</strong>
  <div class="friends-search"><input id="friendSearchInput" maxlength="32" autocomplete="off" autocapitalize="none" placeholder="Telegram username"><button class="primary" id="friendSearchButton" onclick="searchFriends()">Найти</button></div>
- <div class="muted">Вводи username без @. Например: alex_edu. Пользователь появится в поиске после первого открытия EDU Academy.</div>
+ <div class="muted">Вводи username без @. Например: alex_edu. Пользователь появится в поиске после того, как откроет раздел «Друзья» в EDU Academy. У него должен быть Telegram username.</div>
  <div id="friendSearchStatus" class="friend-status" role="status"></div>
  <div id="friendSearchResults"></div>
 </div>
@@ -666,7 +666,7 @@ function renderLanguageCourses(){
  container.innerHTML=languagePrograms.map(l=>{
   const saved=selectedLevels[l.id];
   const available=['en','de','es','fr','zh'].includes(l.id);
-  const subtitle=l.id==='en'?'Английский A1–C2 · 45 тем · 360 упражнений':l.id==='zh'?'Китайский HSK 1–6 · 34 темы · 272 упражнения':l.name+' A1–C2 · 34 темы · 272 упражнения';
+  const subtitle=l.id==='en'?'Английский A1 · 13 тем · 78 упражнений':l.id==='zh'?'Китайский HSK 1–6 · 34 темы · 272 упражнения':l.name+' A1–C2 · 34 темы · 272 упражнения';
   const status=available?'ДОСТУПЕН':'СКОРО';
   return `<button class="language-card ${available?'is-available':'is-coming'}" onclick="openLanguage('${l.id}')" aria-label="${l.name}. ${status}">
    <span class="language-flag">${l.flag}</span>
