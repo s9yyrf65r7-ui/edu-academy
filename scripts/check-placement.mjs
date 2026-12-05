@@ -25,4 +25,11 @@ for (const language of languages) {
 }
 assert.match(html, /data-action="start-placement"/, 'Placement button must expose delegated action');
 assert.match(html, /closest\('\[data-action="start-placement"\]'\)/, 'Delegated placement click handler missing');
+
+const scoringSource = html.slice(html.indexOf('function getPlacementLevelIndex('), html.indexOf('function finishPlacement()', html.indexOf('function getPlacementLevelIndex(')));
+assert.ok(scoringSource.includes('const requiredRate=block.total===1?1:0.5'), 'Placement scoring must account for the small number of questions per band');
+const getIndex = new Function(scoringSource + '; return getPlacementLevelIndex;')();
+assert.equal(getIndex([{total:2,rate:0.5},{total:2,rate:0.5},{total:2,rate:0.5},{total:1,rate:1},{total:2,rate:0.5},{total:1,rate:1}]), 5, 'A learner who passes every band should reach the highest level');
+assert.equal(getIndex([{total:2,rate:0.5},{total:2,rate:0.5},{total:2,rate:0},{total:1,rate:0},{total:2,rate:0},{total:1,rate:0}]), 1, 'A failed band must stop progression');
+
 console.log('Placement test OK: 5 languages, 10 questions each, 5 open + 5 multiple-choice.');
