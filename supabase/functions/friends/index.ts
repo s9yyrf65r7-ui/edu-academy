@@ -132,6 +132,8 @@ function battleView(battle: any, answers: any[], userId: string) {
     id: battle.id, status: battle.status, language: battle.language, level: battle.level,
     createdAt: battle.created_at, acceptedAt: battle.accepted_at, completedAt: battle.completed_at,
     expiresAt: battle.expires_at, questionCount: (battle.questions || []).length,
+    myRewardXp: battle.challenger_id === userId ? Number(battle.challenger_reward_xp || 0) : Number(battle.opponent_reward_xp || 0),
+    opponentRewardXp: battle.challenger_id === userId ? Number(battle.opponent_reward_xp || 0) : Number(battle.challenger_reward_xp || 0),
     questions,
     myAnswers: own.map((row: any) => ({ index: row.question_index, correct: row.is_correct, points: row.points })),
     myScore: own.reduce((sum: number, row: any) => sum + Number(row.points || 0), 0),
