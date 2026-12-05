@@ -22,3 +22,5 @@ jobs:
         run: node scripts/check-placement.mjs
       - name: Check AI speech locales
         run: node scripts/check-ai-voice.mjs
+      - name: Check Telegram payments and support
+        run: node scripts/check-payments.mjs
