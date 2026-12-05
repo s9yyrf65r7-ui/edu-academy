@@ -169,7 +169,7 @@
           choice('Je ___ Anna.','suis',['suis','es','est','sommes'],'Être: je suis.','Найди местоимение je.','Выбери форму être для первого лица.'),
           choice('Comment tu t’___ ?','appelles',['appelle','appelles','appelons','appelez'],'Tu t’appelles — тебя зовут.','Вопрос обращён к tu.','Глагол s’appeler для tu оканчивается на -es.'),
           fill('Je ___ de Russie. (приезжаю/родом)','viens','Venir с je: je viens.','Подлежащее je.','Вспомни неправильную форму venir для je.'),
-          translate('Переведите: Меня зовут Анна.','Je m’appelle Anna.',['Je m’appelle Anna.','Je m appelle Anna.'],'Je m’appelle — стандартное представление.','Используй возвратную конструкцию s’appeler.','Начни с Je m’, затем глагол appeller в форме je.'),
+          translate('Переведите: Меня зовут Анна.','Je m’appelle Anna.',['Je m’appelle Anna.','Je m appelle Anna.'],'Je m’appelle — стандартное представление.','Используй возвратную конструкцию s’appeler.','Начни с Je m’, затем глагол appeler в форме je.'),
           order('Составьте предложение: Я из Франции.','Je viens de France.',['Je','viens','de','France'],'Venir de обозначает происхождение.','Начни с Je.','После формы viens поставь de и страну.'),
           speak('Скажи: «Здравствуйте! Меня зовут Анна».','Bonjour ! Je m’appelle Anna.',['Bonjour ! Je m’appelle Anna.','Bonjour, je m’appelle Anna.'],'Bonjour — нейтральное вежливое приветствие.','Сначала поздоровайся, затем представься.','Используй Je m’appelle перед именем.')
         ]},
