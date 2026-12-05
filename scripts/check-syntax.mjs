@@ -96,6 +96,24 @@ for (const expected of expectedCourses) {
       if (exercise.type === 'listening' && (!exercise.audioText || !Array.isArray(exercise.options) || exercise.options.length < 3)) {
         throw new Error(`${location}: listening task needs audioText and at least three answer options`);
       }
+      if (exercise.type === 'listening') {
+        const audioText = String(exercise.audioText).toLocaleLowerCase().replace(/\\s+/g, ' ').trim();
+        const vocabularyPairs = (unit.vocab || []).map(item => {
+          const parts = String(item || '').split(/\\s+[—–-]\\s+/);
+          return parts.length >= 2 ? {
+            term: parts.shift().toLocaleLowerCase().replace(/\\s+/g, ' ').trim(),
+            translation: parts.join(' — ').toLocaleLowerCase().replace(/\\s+/g, ' ').trim()
+          } : null;
+        }).filter(Boolean);
+        const matchingPair = vocabularyPairs.find(pair => pair.term === audioText);
+        if (!matchingPair || matchingPair.translation !== String(exercise.answer).toLocaleLowerCase().replace(/\\s+/g, ' ').trim()) {
+          throw new Error(`${location}: listening audio does not match the authored vocabulary translation`);
+        }
+        const normalizedOptions = exercise.options.map(option => String(option).toLocaleLowerCase().replace(/\\s+/g, ' ').trim());
+        if (new Set(normalizedOptions).size !== normalizedOptions.length) {
+          throw new Error(`${location}: listening task contains duplicate options after whitespace normalization`);
+        }
+      }
       if (exercise.type === 'speaking' && !Array.isArray(exercise.accept) && !exercise.answer) {
         throw new Error(`${location}: speaking task has no accepted answer`);
       }
