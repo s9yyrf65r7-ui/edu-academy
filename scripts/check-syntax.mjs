@@ -417,7 +417,7 @@ const achievementStatsFn = vm.runInNewContext('(()=>{' + achievementStatsSource 
   Object, Math, Number, JSON
 });
 const reviewSource = educationSource.slice(
-  educationSource.indexOf('EDU.reviewPractice ='),
+  educationSource.indexOf('/* EDU ACADEMY — lightweight spaced vocabulary review */'),
   educationSource.indexOf('/* EDU ACADEMY — browser-native listening practice')
 );
 if (!reviewSource.includes('learnedWords: cards.filter(card => Number(card.reps) > 0).length')
