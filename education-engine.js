@@ -4319,8 +4319,15 @@ EDU.getCurriculum = getCurriculum;
   }
 
   async function syncLearningStage(stage, result) {
-    if (String(stage?.level || '').toUpperCase() !== 'A1') {
-      return { success: false, error: 'Сейчас доступен только полноценный курс английского A1.' };
+    const levelKey = String(stage?.level || '').toUpperCase();
+    const composite = levelKey.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK1|HSK2|HSK3|HSK4|HSK5|HSK6)$/);
+    const language = composite ? composite[1].toLowerCase() : 'en';
+    const courseLevel = composite
+      ? (composite[2].startsWith('HSK') ? 'HSK ' + composite[2].slice(3) : composite[2])
+      : levelKey;
+    const units = EDU.authoredCurriculum?.getCourse?.(language, courseLevel);
+    if (!Array.isArray(units) || !units.length) {
+      return { success: false, error: 'Не удалось определить программу этого уровня.' };
     }
     const app = window.Telegram?.WebApp;
     if (!app?.initData || typeof supabaseClient === 'undefined' || !supabaseClient) {
@@ -4330,7 +4337,7 @@ EDU.getCurriculum = getCurriculum;
       body: {
         action: 'complete_stage',
         initData: app.initData,
-        courseKey: 'en:A1',
+        courseKey: language + ':' + courseLevel,
         unitIndex: stage.unitIndex,
         stageId: stage.stageId,
         answers: result.answers || [],
@@ -4348,7 +4355,7 @@ EDU.getCurriculum = getCurriculum;
     const composite = courseKey.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK1|HSK2|HSK3|HSK4|HSK5|HSK6)$/);
     const language = composite ? composite[1].toLowerCase() : 'en';
     const courseLevel = composite ? (composite[2].startsWith('HSK') ? 'HSK ' + composite[2].slice(3) : composite[2]) : courseKey;
-    const serverAuthoritative = language === 'en' && courseLevel === 'A1';
+    const serverAuthoritative = true;
     if (!EDU.authoredCurriculum?.hasCourse?.(language, courseLevel)) {
       const root = document.getElementById('eduEngineCourseMap');
       if (root) {
