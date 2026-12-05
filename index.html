@@ -88,6 +88,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .test-option{width:100%;text-align:left;padding:14px;border:1px solid #3a4c59;background:#182630;border-radius:11px;margin:6px 0}
 .test-option.selected{border-color:#8eb8d6;background:#243c4d}
 .test-question{padding:15px;border:1px solid var(--line);border-radius:13px;background:#151f29;margin:12px 0}
+.placement-answer-input{display:block;width:100%;min-height:48px;margin-top:12px;padding:12px 14px;border:1px solid #465b69;border-radius:11px;background:#101a23;color:var(--text);font:inherit;font-size:16px;box-sizing:border-box;outline:none}
+.placement-answer-input:focus{border-color:#9fc1db;box-shadow:0 0 0 2px rgba(159,193,219,.14)}
+.placement-answer-input::placeholder{color:var(--muted);opacity:1}
 .word-card{padding:17px;border:1px solid #405665;background:#1a2a35;border-radius:13px;margin:10px 0}
 .word-card .foreign{font-size:25px;font-weight:800;color:#b9d8ec}
 .word-card .translation{font-size:16px;margin-top:7px}
@@ -954,8 +957,7 @@ function isPlacementCorrect(q,response){return q.t?(q.accept||[]).some(a=>normal
 function finishPlacement(){
  if(placementAnswers.some(a=>a===null||String(a).trim()==='')){alert('Ответь на все вопросы теста.');return;}
  const lang=getLanguage(currentLanguage),stats=Array.from({length:6},(_,level)=>{const items=placementQuestions.filter(q=>q.l===level);const correct=items.filter(q=>isPlacementCorrect(q,placementAnswers[q.id])).length;return {total:items.length,correct,rate:items.length?correct/items.length:0};});
- let index=0;for(let level=0;level<6;level++){if(stats[level].total&&stats[level].rate>=0.6)index=level;else break;}
- if(currentLanguage==='zh'){index=0;for(let level=0;level<3;level++){if(stats[level].total&&stats[level].rate>=0.6)index=level;else break;}}
+ let index=0;for(let level=0;level<6;level++){if(stats[level].total&&stats[level].rate>=0.7)index=level;else break;}
  const total=placementQuestions.length,correct=placementQuestions.filter(q=>isPlacementCorrect(q,placementAnswers[q.id])).length,level=lang.levels[index];
  selectedLevels[currentLanguage]=level;localStorage.setItem('edu_language_levels',JSON.stringify(selectedLevels));
  const breakdown=stats.map((s,i)=>s.total?'<div class="cardrow"><span>'+(currentLanguage==='zh'?'Блок '+(i+1):['A1','A2','B1','B2','C1','C2'][i])+'</span><strong>'+s.correct+'/'+s.total+'</strong></div>':'').join('');
