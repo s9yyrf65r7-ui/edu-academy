@@ -921,12 +921,12 @@ function openLanguage(id){
  const lang=getLanguage(id),saved=selectedLevels[id],levels=lang.levels;
  document.getElementById('languageDetailContent').innerHTML=`
  <div class="eyebrow">${lang.flag} ${lang.symbol} · ЯЗЫКОВОЙ КУРС</div><h1>${lang.name}</h1><p>${lang.description}</p>
- <div class="card"><div class="cardrow"><strong>Твой текущий уровень</strong><span class="tag">${saved?escapeHTML(saved):'Пока не выбран'}</span></div><p class="muted">${saved?'Ты можешь продолжить обучение или изменить уровень.':'Пройди тест или выбери стартовый уровень самостоятельно.'}</p><button id="startPlacementButton" class="primary" style="width:100%" type="button">Определить уровень тестом →</button></div>
+ <div class="card"><div class="cardrow"><strong>Твой текущий уровень</strong><span class="tag">${saved?escapeHTML(saved):'Пока не выбран'}</span></div><p class="muted">${saved?'Ты можешь продолжить обучение или изменить уровень.':'Пройди тест или выбери стартовый уровень самостоятельно.'}</p><button id="startPlacementButton" class="primary" style="width:100%" type="button" onclick="startPlacement()">Определить уровень тестом →</button></div>
  <h2>Путь обучения</h2><p>${lang.system==='HSK'?'Курс китайского языка охватывает уровни HSK 1–6.':'Программа построена по международной системе CEFR.'}</p>
  <div class="level-grid">${levels.map(level=>`<button class="level-card ${saved===level?'selected':''}" onclick="openLanguageLevel('${id}','${level}')"><strong>${level}</strong><small>${escapeHTML(levelDescriptions[level])}</small><span class="level-status">${saved===level?'ТВОЙ УРОВЕНЬ':'Открыть уровень →'}</span></button>`).join('')}</div>
  <div class="notice">Выбери любой уровень, чтобы посмотреть программу и начать доступный урок.</div>`;
  const placementButton=document.getElementById('startPlacementButton');
- if(placementButton)placementButton.addEventListener('click',()=>startPlacement());
+ if(placementButton)placementButton.onclick=()=>startPlacement();
  renderLanguageCourses();showPage('languageDetail');
 }
 
@@ -1034,6 +1034,8 @@ function shufflePlacement(items){const out=[...items];for(let i=out.length-1;i>0
 function normalizePlacementAnswer(value){return String(value??'').toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").replace(/[.,!?;:()[\]"]/g,'').replace(/\s+/g,' ').replace(/[,/]/g,' ').trim();}
 function startPlacement(){
  try{
+  const placementScreen=document.getElementById('placement');
+  if(!placementScreen)throw new Error('Экран теста не найден. Обнови приложение.');
   const lang=getLanguage(currentLanguage),source=getShortPlacementQuestions();
   if(!Array.isArray(source)||source.length!==10)throw new Error('Для выбранного языка подготовлено '+(source?.length||0)+' из 10 вопросов. Обнови курс или выбери другой язык.');
   placementQuestions=shufflePlacement(source).map((q,i)=>({...q,id:i}));
