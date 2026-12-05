@@ -932,7 +932,9 @@ function eduAiAddMessage(role,text,isError=false){
  const item=document.createElement('div');item.className='ai-msg '+(isError?'error':role);
  const meta=document.createElement('div');meta.className='ai-msg-meta';meta.textContent=role==='user'?'Ты':'EDU AI · репетитор';
  const body=document.createElement('div');body.textContent=text;
- item.append(meta,body);chat.appendChild(item);chat.scrollTop=chat.scrollHeight;
+ item.append(meta,body);chat.appendChild(item);
+ if(role==='assistant'&&!isError&&eduAiVoiceEnabled){const speak=document.createElement('button');speak.type='button';speak.className='ai-speak';speak.textContent='🔊 Прослушать';speak.addEventListener('click',()=>eduAiSpeak(text));item.appendChild(speak);}
+ chat.scrollTop=chat.scrollHeight;
 }
 async function eduAiSend(raw){
  const message=String(raw||'').trim();if(!message||eduAiBusy)return;
