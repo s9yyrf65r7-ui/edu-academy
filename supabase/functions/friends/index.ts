@@ -61,7 +61,7 @@ async function ensureProfile(user: any) {
   const displayName = [user.first_name, user.last_name].filter(Boolean).join(" ").slice(0, 100) || "Ученик EDU";
   const record: Record<string, unknown> = { telegram_id: String(user.id), display_name: displayName };
   const username = safeUsername(user.username);
-  if (username) record.username = username;
+  record.username = username || null;
   await db("learning_profiles?on_conflict=telegram_id", {
     method: "POST",
     headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
@@ -120,7 +120,7 @@ Deno.serve(async (req: Request) => {
       if (username.length < 3) return reply({ success: false, error: "Введи минимум 3 символа Telegram username." }, 400);
       const query = new URLSearchParams({
         select: "telegram_id,username,display_name",
-        username: "ilike." + username + "*",
+        username: "ilike." + username,
         telegram_id: "neq." + userId,
         limit: "10",
       });
