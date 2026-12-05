@@ -941,54 +941,1778 @@ function openLanguage(id){
 
 /* PLACEMENT TEST — objective, progressive assessment */
 const placementQuestionBank={
- en:[
- {l:0,q:'She ___ from Spain.',o:['are','is','am','be'],a:1},{l:0,q:'I ___ coffee every morning.',o:['drink','drinks','drinking','am drink'],a:0},{l:0,q:'There ___ two books on the table.',o:['is','are','am','be'],a:1},{l:0,q:'Choose the correct sentence.',o:['He can to swim.','He cans swim.','He can swim.','He can swimming.'],a:2},{l:0,q:'Yesterday I ___ at home.',o:['was','were','am','be'],a:0},
- {l:1,q:'Look! The children ___ in the garden.',o:['play','plays','are playing','played'],a:2},{l:1,q:'We ___ to the cinema last night.',o:['go','have gone','went','gone'],a:2},{l:1,q:'This is ___ best film I have ever seen.',o:['a','an','the','—'],a:2},{l:1,q:'My new phone is ___ than my old one.',o:['expensive','more expensive','most expensive','the more expensive'],a:1},{l:1,q:'I have lived here ___ 2020.',o:['for','since','from','during'],a:1},
- {l:2,q:'By the time we arrived, the train ___.',o:['left','has left','had left','was leave'],a:2},{l:2,q:'If I ___ more time, I would learn Japanese.',o:['have','had','will have','would have'],a:1},{l:2,q:'The emails ___ yesterday.',o:['sent','were sent','have send','are sending'],a:1},{l:2,q:'She suggested ___ a taxi.',o:['take','to take','taking','took'],a:2},{l:2,q:'He said he ___ busy the following day.',o:['is','will be','would be','has been'],a:2},
- {l:3,q:'I ___ for three hours when you called.',o:['studied','had been studying','have studied','am studying'],a:1},{l:3,q:'Hardly ___ the meeting started when the alarm rang.',o:['had','has','did','was'],a:0},{l:3,q:'If she had taken the job, she ___ in London now.',o:['would live','will live','would be living','had lived'],a:2},{l:3,q:'You ___ have told me earlier; I could have helped.',o:['must','should','can','may'],a:1},{l:3,q:'The proposal needs ___ before Friday.',o:['to review','review','reviewing','reviewed'],a:2},
- {l:4,q:'Not until the data was published ___ the scale of the problem.',o:['we realised','did we realise','we had realised','we have realised'],a:1},{l:4,q:'I would rather you ___ this matter confidential.',o:['keep','kept','will keep','to keep'],a:1},{l:4,q:'The manager, along with two assistants, ___ attending.',o:['are','were','is','have'],a:2},{l:4,q:'No sooner ___ than the audience applauded.',o:['the speaker finished','had the speaker finished','the speaker had finish','did the speaker finished'],a:1},{l:4,q:'Her explanation was so ___ that nobody questioned it.',o:['convincing','convinced','convince','convincingly'],a:0},
- {l:5,q:'Were it not for your help, I ___ the deadline.',o:['would miss','would have missed','will miss','had missed'],a:1},{l:5,q:'Little ___ that the decision would change the company.',o:['they knew','did they know','they had known','had they knew'],a:1},{l:5,q:'The evidence is not merely incomplete; it is ___ contradictory.',o:['actively','outright','deeply','heavily'],a:1},{l:5,q:'Choose the correct sentence.',o:['I recommend that he goes.','I recommend that he go.','I recommend him to goes.','I recommend he going.'],a:1},{l:5,q:'Rarely ___ such a carefully argued conclusion.',o:['I have read','have I read','I read','did I have read'],a:1},
- {l:1,q:'Write the past simple of “go”.',t:1,accept:['went']},{l:1,q:'Write the past participle (V3) of “see”.',t:1,accept:['seen']},{l:2,q:'Complete: She has ___ (write) three emails today.',t:1,accept:['written']},{l:2,q:'Write V1, V2 and V3 of “take”.',t:1,accept:['take took taken','take, took, taken','take/took/taken']},{l:3,q:'If I had known, I would have ___ (come).',t:1,accept:['come']},{l:3,q:'Write the past simple of “lie” (to recline).',t:1,accept:['lay']},{l:4,q:'The results have ___ (arise) from several factors.',t:1,accept:['arisen']},{l:4,q:'Write V2 and V3 of “seek”.',t:1,accept:['sought sought','sought, sought','sought/sought']},{l:5,q:'Had I ___ (know) about the issue, I would have acted.',t:1,accept:['known']},{l:5,q:'Write V1, V2 and V3 of “overcome”.',t:1,accept:['overcome overcame overcome','overcome, overcame, overcome','overcome/overcame/overcome']},{l:2,q:'Complete: She has ___ (get) much better at English.',t:1,accept:['got','gotten']},{l:3,q:'Write the past form of “learn”. Both standard variants are accepted.',t:1,accept:['learned','learnt']},{l:4,q:'Complete: I have ___ (dream) about this opportunity for years.',t:1,accept:['dreamed','dreamt']}
+ "en": [
+  {
+   "l": 0,
+   "q": "She ___ from Spain.",
+   "o": [
+    "are",
+    "is",
+    "am",
+    "be"
+   ],
+   "a": 1
+  },
+  {
+   "l": 0,
+   "q": "I ___ coffee every morning.",
+   "o": [
+    "drink",
+    "drinks",
+    "drinking",
+    "am drink"
+   ],
+   "a": 0
+  },
+  {
+   "l": 0,
+   "q": "There ___ two books on the table.",
+   "o": [
+    "is",
+    "are",
+    "am",
+    "be"
+   ],
+   "a": 1
+  },
+  {
+   "l": 0,
+   "q": "Choose the correct sentence.",
+   "o": [
+    "He can to swim.",
+    "He cans swim.",
+    "He can swim.",
+    "He can swimming."
+   ],
+   "a": 2
+  },
+  {
+   "l": 0,
+   "q": "Yesterday I ___ at home.",
+   "o": [
+    "was",
+    "were",
+    "am",
+    "be"
+   ],
+   "a": 0
+  },
+  {
+   "l": 1,
+   "q": "Look! The children ___ in the garden.",
+   "o": [
+    "play",
+    "plays",
+    "are playing",
+    "played"
+   ],
+   "a": 2
+  },
+  {
+   "l": 1,
+   "q": "We ___ to the cinema last night.",
+   "o": [
+    "go",
+    "have gone",
+    "went",
+    "gone"
+   ],
+   "a": 2
+  },
+  {
+   "l": 1,
+   "q": "This is ___ best film I have ever seen.",
+   "o": [
+    "a",
+    "an",
+    "the",
+    "—"
+   ],
+   "a": 2
+  },
+  {
+   "l": 1,
+   "q": "My new phone is ___ than my old one.",
+   "o": [
+    "expensive",
+    "more expensive",
+    "most expensive",
+    "the more expensive"
+   ],
+   "a": 1
+  },
+  {
+   "l": 1,
+   "q": "I have lived here ___ 2020.",
+   "o": [
+    "for",
+    "since",
+    "from",
+    "during"
+   ],
+   "a": 1
+  },
+  {
+   "l": 2,
+   "q": "By the time we arrived, the train ___.",
+   "o": [
+    "left",
+    "has left",
+    "had left",
+    "was leave"
+   ],
+   "a": 2
+  },
+  {
+   "l": 2,
+   "q": "If I ___ more time, I would learn Japanese.",
+   "o": [
+    "have",
+    "had",
+    "will have",
+    "would have"
+   ],
+   "a": 1
+  },
+  {
+   "l": 2,
+   "q": "The emails ___ yesterday.",
+   "o": [
+    "sent",
+    "were sent",
+    "have send",
+    "are sending"
+   ],
+   "a": 1
+  },
+  {
+   "l": 2,
+   "q": "She suggested ___ a taxi.",
+   "o": [
+    "take",
+    "to take",
+    "taking",
+    "took"
+   ],
+   "a": 2
+  },
+  {
+   "l": 2,
+   "q": "He said he ___ busy the following day.",
+   "o": [
+    "is",
+    "will be",
+    "would be",
+    "has been"
+   ],
+   "a": 2
+  },
+  {
+   "l": 3,
+   "q": "I ___ for three hours when you called.",
+   "o": [
+    "studied",
+    "had been studying",
+    "have studied",
+    "am studying"
+   ],
+   "a": 1
+  },
+  {
+   "l": 3,
+   "q": "Hardly ___ the meeting started when the alarm rang.",
+   "o": [
+    "had",
+    "has",
+    "did",
+    "was"
+   ],
+   "a": 0
+  },
+  {
+   "l": 3,
+   "q": "If she had taken the job, she ___ in London now.",
+   "o": [
+    "would live",
+    "will live",
+    "would be living",
+    "had lived"
+   ],
+   "a": 2
+  },
+  {
+   "l": 3,
+   "q": "You ___ have told me earlier; I could have helped.",
+   "o": [
+    "must",
+    "should",
+    "can",
+    "may"
+   ],
+   "a": 1
+  },
+  {
+   "l": 3,
+   "q": "The proposal needs ___ before Friday.",
+   "o": [
+    "to review",
+    "review",
+    "reviewing",
+    "reviewed"
+   ],
+   "a": 2
+  },
+  {
+   "l": 4,
+   "q": "Not until the data was published ___ the scale of the problem.",
+   "o": [
+    "we realised",
+    "did we realise",
+    "we had realised",
+    "we have realised"
+   ],
+   "a": 1
+  },
+  {
+   "l": 4,
+   "q": "I would rather you ___ this matter confidential.",
+   "o": [
+    "keep",
+    "kept",
+    "will keep",
+    "to keep"
+   ],
+   "a": 1
+  },
+  {
+   "l": 4,
+   "q": "The manager, along with two assistants, ___ attending.",
+   "o": [
+    "are",
+    "were",
+    "is",
+    "have"
+   ],
+   "a": 2
+  },
+  {
+   "l": 4,
+   "q": "No sooner ___ than the audience applauded.",
+   "o": [
+    "the speaker finished",
+    "had the speaker finished",
+    "the speaker had finish",
+    "did the speaker finished"
+   ],
+   "a": 1
+  },
+  {
+   "l": 4,
+   "q": "Her explanation was so ___ that nobody questioned it.",
+   "o": [
+    "convincing",
+    "convinced",
+    "convince",
+    "convincingly"
+   ],
+   "a": 0
+  },
+  {
+   "l": 5,
+   "q": "Were it not for your help, I ___ the deadline.",
+   "o": [
+    "would miss",
+    "would have missed",
+    "will miss",
+    "had missed"
+   ],
+   "a": 1
+  },
+  {
+   "l": 5,
+   "q": "Little ___ that the decision would change the company.",
+   "o": [
+    "they knew",
+    "did they know",
+    "they had known",
+    "had they knew"
+   ],
+   "a": 1
+  },
+  {
+   "l": 5,
+   "q": "The evidence is not merely incomplete; it is ___ contradictory.",
+   "o": [
+    "actively",
+    "outright",
+    "deeply",
+    "heavily"
+   ],
+   "a": 1
+  },
+  {
+   "l": 5,
+   "q": "Choose the correct sentence.",
+   "o": [
+    "I recommend that he goes.",
+    "I recommend that he go.",
+    "I recommend him to goes.",
+    "I recommend he going."
+   ],
+   "a": 1
+  },
+  {
+   "l": 5,
+   "q": "Rarely ___ such a carefully argued conclusion.",
+   "o": [
+    "I have read",
+    "have I read",
+    "I read",
+    "did I have read"
+   ],
+   "a": 1
+  },
+  {
+   "l": 1,
+   "q": "Write the past simple of “go”.",
+   "t": 1,
+   "accept": [
+    "went"
+   ]
+  },
+  {
+   "l": 1,
+   "q": "Write the past participle (V3) of “see”.",
+   "t": 1,
+   "accept": [
+    "seen"
+   ]
+  },
+  {
+   "l": 2,
+   "q": "Complete: She has ___ (write) three emails today.",
+   "t": 1,
+   "accept": [
+    "written"
+   ]
+  },
+  {
+   "l": 2,
+   "q": "Write V1, V2 and V3 of “take”.",
+   "t": 1,
+   "accept": [
+    "take took taken",
+    "take, took, taken",
+    "take/took/taken"
+   ]
+  },
+  {
+   "l": 3,
+   "q": "If I had known, I would have ___ (come).",
+   "t": 1,
+   "accept": [
+    "come"
+   ]
+  },
+  {
+   "l": 3,
+   "q": "Write the past simple of “lie” (to recline).",
+   "t": 1,
+   "accept": [
+    "lay"
+   ]
+  },
+  {
+   "l": 4,
+   "q": "The results have ___ (arise) from several factors.",
+   "t": 1,
+   "accept": [
+    "arisen"
+   ]
+  },
+  {
+   "l": 4,
+   "q": "Write V2 and V3 of “seek”.",
+   "t": 1,
+   "accept": [
+    "sought sought",
+    "sought, sought",
+    "sought/sought"
+   ]
+  },
+  {
+   "l": 5,
+   "q": "Had I ___ (know) about the issue, I would have acted.",
+   "t": 1,
+   "accept": [
+    "known"
+   ]
+  },
+  {
+   "l": 5,
+   "q": "Write V1, V2 and V3 of “overcome”.",
+   "t": 1,
+   "accept": [
+    "overcome overcame overcome",
+    "overcome, overcame, overcome",
+    "overcome/overcame/overcome"
+   ]
+  },
+  {
+   "l": 2,
+   "q": "Complete: She has ___ (get) much better at English.",
+   "t": 1,
+   "accept": [
+    "got",
+    "gotten"
+   ]
+  },
+  {
+   "l": 3,
+   "q": "Write the past form of “learn”. Both standard variants are accepted.",
+   "t": 1,
+   "accept": [
+    "learned",
+    "learnt"
+   ]
+  },
+  {
+   "l": 4,
+   "q": "Complete: I have ___ (dream) about this opportunity for years.",
+   "t": 1,
+   "accept": [
+    "dreamed",
+    "dreamt"
+   ]
+  }
  ],
- de:[
- {l:0,q:'Ich ___ Anna.',o:['heiße','heißt','heißen','heiß'],a:0},{l:0,q:'Wir ___ aus Berlin.',o:['kommt','kommen','komme','kommst'],a:1},{l:0,q:'Er ___ einen Bruder.',o:['haben','hast','hat','habt'],a:2},{l:0,q:'___ du Englisch?',o:['Sprichst','Spreche','Sprechen','Spricht'],a:0},{l:0,q:'Gestern ___ ich krank.',o:['bin','war','ist','sein'],a:1},
- {l:1,q:'Wir sind nach Hause ___.',o:['gegangen','gehen','ging','gegeht'],a:0},{l:1,q:'Wenn ich Zeit ___, komme ich.',o:['habe','hatte','hätte','haben'],a:0},{l:1,q:'Das ist ___ als vorher.',o:['gut','besser','am besten','mehr gut'],a:1},{l:1,q:'Ich warte ___ den Bus.',o:['an','auf','für','mit'],a:1},{l:1,q:'Ich ___ gerade meine Hausaufgaben.',o:['mache','gemacht','machte','machen'],a:0},
- {l:2,q:'Wenn ich reich wäre, ___ ich reisen.',o:['werde','würde','wurde','bin'],a:1},{l:2,q:'Nachdem er gegessen hatte, ___ er los.',o:['ging','geht','gegangen','gehen'],a:0},{l:2,q:'Das Buch ___ von Kafka geschrieben.',o:['hat','wird','wurde','ist schreiben'],a:2},{l:2,q:'Sie bat mich, ihr zu ___.',o:['helfen','hilft','half','geholfen'],a:0},{l:2,q:'Er sagte, dass er keine Zeit ___.',o:['hat','hatte','haben','hätte'],a:1}
- ,
- {l:3,q:'Obwohl er krank war, ___ er zur Arbeit.',o:['ging','geht','gegangen','gehen'],a:0},{l:3,q:'Je länger ich lerne, ___ werde ich.',o:['desto besser','so gut','am besten','besser als'],a:0},{l:3,q:'Das hätte früher ___ müssen.',o:['passieren','passiert','passierte','gepasst'],a:1},{l:3,q:'Er tut so, als ___ er alles.',o:['weiß','wüsste','gewusst','wissen'],a:1},{l:3,q:'Nachdem der Vertrag ___ worden war, begann das Projekt.',o:['unterzeichnet','unterzeichnen','unterzeichnete','unterzeichneten'],a:0},
- {l:4,q:'Kaum ___ sie angekommen, begann die Sitzung.',o:['war','wäre','ist','hat'],a:0},{l:4,q:'Es ist wichtig, dass jeder pünktlich ___.',o:['erscheint','erscheinen','erschien','erscheintet'],a:0},{l:4,q:'Er besteht darauf, ___ informiert zu werden.',o:['sofort','sofortig','sofortigen','sofortige'],a:0},{l:4,q:'Die Entscheidung dürfte bereits ___ sein.',o:['gefallen','fallen','fällt','gefallt'],a:0},{l:4,q:'Wäre der Zug pünktlich gewesen, ___ wir den Anschluss erreicht.',o:['hätten','haben','würden','hatten'],a:0},
- {l:5,q:'Nicht dass ich ___, aber der Vorschlag ist riskant.',o:['widersprechen möchte','möchte widersprechen','widerspreche möchte','widersprochen möchte'],a:0},{l:5,q:'Er sprach, als ___ er den Ausgang längst.',o:['kenne','kannte','gekannt hätte','kennen'],a:2},{l:5,q:'Die Studie lässt Zweifel ___, ob die Methode tragfähig ist.',o:['aufkommen','entstehen lassen','aufkommen lassen','aufzukommen'],a:2},{l:5,q:'So überzeugend ___ seine Argumente auch sein mögen, es fehlen Belege.',o:['dass','wie','als','ob'],a:1},{l:5,q:'Die Maßnahme ist keineswegs unumstritten, ___ sie oft dargestellt wird.',o:['wie','als','ob','dass'],a:1}
-
+ "de": [
+  {
+   "l": 0,
+   "q": "Ich ___ Anna.",
+   "o": [
+    "heiße",
+    "heißt",
+    "heißen",
+    "heiß"
+   ],
+   "a": 0
+  },
+  {
+   "l": 0,
+   "q": "Wir ___ aus Berlin.",
+   "o": [
+    "kommt",
+    "kommen",
+    "komme",
+    "kommst"
+   ],
+   "a": 1
+  },
+  {
+   "l": 0,
+   "q": "Er ___ einen Bruder.",
+   "o": [
+    "haben",
+    "hast",
+    "hat",
+    "habt"
+   ],
+   "a": 2
+  },
+  {
+   "l": 0,
+   "q": "___ du Englisch?",
+   "o": [
+    "Sprichst",
+    "Spreche",
+    "Sprechen",
+    "Spricht"
+   ],
+   "a": 0
+  },
+  {
+   "l": 0,
+   "q": "Gestern ___ ich krank.",
+   "o": [
+    "bin",
+    "war",
+    "ist",
+    "sein"
+   ],
+   "a": 1
+  },
+  {
+   "l": 1,
+   "q": "Wir sind nach Hause ___.",
+   "o": [
+    "gegangen",
+    "gehen",
+    "ging",
+    "gegeht"
+   ],
+   "a": 0
+  },
+  {
+   "l": 1,
+   "q": "Wenn ich Zeit ___, komme ich.",
+   "o": [
+    "habe",
+    "hatte",
+    "hätte",
+    "haben"
+   ],
+   "a": 0
+  },
+  {
+   "l": 1,
+   "q": "Das ist ___ als vorher.",
+   "o": [
+    "gut",
+    "besser",
+    "am besten",
+    "mehr gut"
+   ],
+   "a": 1
+  },
+  {
+   "l": 1,
+   "q": "Ich warte ___ den Bus.",
+   "o": [
+    "an",
+    "auf",
+    "für",
+    "mit"
+   ],
+   "a": 1
+  },
+  {
+   "l": 1,
+   "q": "Ich ___ gerade meine Hausaufgaben.",
+   "o": [
+    "mache",
+    "gemacht",
+    "machte",
+    "machen"
+   ],
+   "a": 0
+  },
+  {
+   "l": 2,
+   "q": "Wenn ich reich wäre, ___ ich reisen.",
+   "o": [
+    "werde",
+    "würde",
+    "wurde",
+    "bin"
+   ],
+   "a": 1
+  },
+  {
+   "l": 2,
+   "q": "Nachdem er gegessen hatte, ___ er los.",
+   "o": [
+    "ging",
+    "geht",
+    "gegangen",
+    "gehen"
+   ],
+   "a": 0
+  },
+  {
+   "l": 2,
+   "q": "Das Buch ___ von Kafka geschrieben.",
+   "o": [
+    "hat",
+    "wird",
+    "wurde",
+    "ist schreiben"
+   ],
+   "a": 2
+  },
+  {
+   "l": 2,
+   "q": "Sie bat mich, ihr zu ___.",
+   "o": [
+    "helfen",
+    "hilft",
+    "half",
+    "geholfen"
+   ],
+   "a": 0
+  },
+  {
+   "l": 2,
+   "q": "Er sagte, dass er keine Zeit ___.",
+   "o": [
+    "hat",
+    "hatte",
+    "haben",
+    "hätte"
+   ],
+   "a": 1
+  },
+  {
+   "l": 3,
+   "q": "Obwohl er krank war, ___ er zur Arbeit.",
+   "o": [
+    "ging",
+    "geht",
+    "gegangen",
+    "gehen"
+   ],
+   "a": 0
+  },
+  {
+   "l": 3,
+   "q": "Je länger ich lerne, ___ werde ich.",
+   "o": [
+    "desto besser",
+    "so gut",
+    "am besten",
+    "besser als"
+   ],
+   "a": 0
+  },
+  {
+   "l": 3,
+   "q": "Das hätte früher ___ müssen.",
+   "o": [
+    "passieren",
+    "passiert",
+    "passierte",
+    "gepasst"
+   ],
+   "a": 1
+  },
+  {
+   "l": 3,
+   "q": "Er tut so, als ___ er alles.",
+   "o": [
+    "weiß",
+    "wüsste",
+    "gewusst",
+    "wissen"
+   ],
+   "a": 1
+  },
+  {
+   "l": 3,
+   "q": "Nachdem der Vertrag ___ worden war, begann das Projekt.",
+   "o": [
+    "unterzeichnet",
+    "unterzeichnen",
+    "unterzeichnete",
+    "unterzeichneten"
+   ],
+   "a": 0
+  },
+  {
+   "l": 4,
+   "q": "Kaum ___ sie angekommen, begann die Sitzung.",
+   "o": [
+    "war",
+    "wäre",
+    "ist",
+    "hat"
+   ],
+   "a": 0
+  },
+  {
+   "l": 4,
+   "q": "Es ist wichtig, dass jeder pünktlich ___.",
+   "o": [
+    "erscheint",
+    "erscheinen",
+    "erschien",
+    "erscheintet"
+   ],
+   "a": 0
+  },
+  {
+   "l": 4,
+   "q": "Er besteht darauf, ___ informiert zu werden.",
+   "o": [
+    "sofort",
+    "sofortig",
+    "sofortigen",
+    "sofortige"
+   ],
+   "a": 0
+  },
+  {
+   "l": 4,
+   "q": "Die Entscheidung dürfte bereits ___ sein.",
+   "o": [
+    "gefallen",
+    "fallen",
+    "fällt",
+    "gefallt"
+   ],
+   "a": 0
+  },
+  {
+   "l": 4,
+   "q": "Wäre der Zug pünktlich gewesen, ___ wir den Anschluss erreicht.",
+   "o": [
+    "hätten",
+    "haben",
+    "würden",
+    "hatten"
+   ],
+   "a": 0
+  },
+  {
+   "l": 5,
+   "q": "Nicht dass ich ___, aber der Vorschlag ist riskant.",
+   "o": [
+    "widersprechen möchte",
+    "möchte widersprechen",
+    "widerspreche möchte",
+    "widersprochen möchte"
+   ],
+   "a": 0
+  },
+  {
+   "l": 5,
+   "q": "Er sprach, als ___ er den Ausgang längst.",
+   "o": [
+    "kenne",
+    "kannte",
+    "gekannt hätte",
+    "kennen"
+   ],
+   "a": 2
+  },
+  {
+   "l": 5,
+   "q": "Die Studie lässt Zweifel ___, ob die Methode tragfähig ist.",
+   "o": [
+    "aufkommen",
+    "entstehen lassen",
+    "aufkommen lassen",
+    "aufzukommen"
+   ],
+   "a": 2
+  },
+  {
+   "l": 5,
+   "q": "So überzeugend ___ seine Argumente auch sein mögen, es fehlen Belege.",
+   "o": [
+    "dass",
+    "wie",
+    "als",
+    "ob"
+   ],
+   "a": 1
+  },
+  {
+   "l": 5,
+   "q": "Die Maßnahme ist keineswegs unumstritten, ___ sie oft dargestellt wird.",
+   "o": [
+    "wie",
+    "als",
+    "ob",
+    "dass"
+   ],
+   "a": 1
+  }
  ],
- es:[
- {l:0,q:'Yo ___ estudiante.',o:['soy','eres','es','somos'],a:0},{l:0,q:'Ella ___ en Madrid.',o:['vivo','vives','vive','vivimos'],a:2},{l:0,q:'Nosotros ___ español.',o:['habla','hablan','hablamos','hablo'],a:2},{l:0,q:'Ayer ___ al cine.',o:['voy','fui','iba','ido'],a:1},{l:0,q:'¿Cuántos años ___?',o:['tienes','tiene','tener','tenéis'],a:0},
- {l:1,q:'Ahora estoy ___ un libro.',o:['leer','leo','leyendo','leído'],a:2},{l:1,q:'Cuando era niño, ___ al fútbol.',o:['jugué','jugaba','jugaré','he jugado'],a:1},{l:1,q:'Mañana ___ a visitarte.',o:['voy','fui','iré','iba'],a:2},{l:1,q:'Este coche es ___ que el mío.',o:['más rápido','muy rápido','rapidísimo de','el más rápido que'],a:0},{l:1,q:'Nunca ___ en Japón.',o:['estuve','he estado','estaba','estaré'],a:1},
- {l:2,q:'Si tuviera dinero, ___ una casa.',o:['compraré','compraría','compré','compro'],a:1},{l:2,q:'Cuando llegué, ellos ya ___.',o:['salieron','habían salido','han salido','saldrán'],a:1},{l:2,q:'Espero que ___ pronto.',o:['vienes','vendrás','vengas','viniste'],a:2},{l:2,q:'La carta ___ ayer.',o:['envió','fue enviada','ha enviando','es enviar'],a:1},{l:2,q:'Dijo que no ___ tiempo.',o:['tiene','tendrá','tenía','tenga'],a:2}
- ,
- {l:3,q:'Si j’avais su, je ___ plus tôt.',o:['serais venu','viens','viendrai','venais'],a:0},{l:3,q:'Bien qu’il ___ fatigué, il continue.',o:['est','soit','sera','était'],a:1},{l:3,q:'Cela fait trois ans que je ___ ici.',o:['vis','vivais','ai vécu','vivrai'],a:0},{l:3,q:'Le rapport doit ___ avant lundi.',o:['être terminé','terminer','terminé','a terminé'],a:0},{l:3,q:'Elle m’a demandé si je ___ disponible.',o:['suis','serai','étais','sois'],a:2},
- {l:4,q:'À peine ___-il parti que le téléphone a sonné.',o:['était','était-il','est-il','avait'],a:1},{l:4,q:'Il aurait mieux valu que vous ___ plus tôt.',o:['venez','veniez','viendrez','êtes venus'],a:1},{l:4,q:'Non seulement il a refusé, ___ il a critiqué le projet.',o:['mais encore','parce que','donc','alors que'],a:0},{l:4,q:'Cette hypothèse mérite ___ examinée.',o:['d’être','être','à être','de être'],a:0},{l:4,q:'Il agit comme s’il ___ tout.',o:['sait','savait','saura','a su'],a:1},
- {l:5,q:'Encore ___ que cette solution soit réalisable.',o:['faut-il','faudrait-il','faut','il faut'],a:0},{l:5,q:'Si tant est qu’il ___ raison, cela ne change rien.',o:['a','ait','avait','aura'],a:1},{l:5,q:'Il ne saurait être question ___ abandonner.',o:['de','à','pour','que'],a:0},{l:5,q:'Quelque convaincants que ___ ces arguments, ils restent insuffisants.',o:['sont','soient','seront','étaient'],a:1},{l:5,q:'Il s’en est fallu de peu que nous ___ l’occasion.',o:['manquions','manquons','manquerons','manqué'],a:0}
-
+ "es": [
+  {
+   "l": 0,
+   "q": "Yo ___ estudiante.",
+   "o": [
+    "soy",
+    "eres",
+    "es",
+    "somos"
+   ],
+   "a": 0
+  },
+  {
+   "l": 0,
+   "q": "Ella ___ en Madrid.",
+   "o": [
+    "vivo",
+    "vives",
+    "vive",
+    "vivimos"
+   ],
+   "a": 2
+  },
+  {
+   "l": 0,
+   "q": "Nosotros ___ español.",
+   "o": [
+    "habla",
+    "hablan",
+    "hablamos",
+    "hablo"
+   ],
+   "a": 2
+  },
+  {
+   "l": 0,
+   "q": "Ayer ___ al cine.",
+   "o": [
+    "voy",
+    "fui",
+    "iba",
+    "ido"
+   ],
+   "a": 1
+  },
+  {
+   "l": 0,
+   "q": "¿Cuántos años ___?",
+   "o": [
+    "tienes",
+    "tiene",
+    "tener",
+    "tenéis"
+   ],
+   "a": 0
+  },
+  {
+   "l": 1,
+   "q": "Ahora estoy ___ un libro.",
+   "o": [
+    "leer",
+    "leo",
+    "leyendo",
+    "leído"
+   ],
+   "a": 2
+  },
+  {
+   "l": 1,
+   "q": "Cuando era niño, ___ al fútbol.",
+   "o": [
+    "jugué",
+    "jugaba",
+    "jugaré",
+    "he jugado"
+   ],
+   "a": 1
+  },
+  {
+   "l": 1,
+   "q": "Mañana ___ a visitarte.",
+   "o": [
+    "voy",
+    "fui",
+    "iré",
+    "iba"
+   ],
+   "a": 2
+  },
+  {
+   "l": 1,
+   "q": "Este coche es ___ que el mío.",
+   "o": [
+    "más rápido",
+    "muy rápido",
+    "rapidísimo de",
+    "el más rápido que"
+   ],
+   "a": 0
+  },
+  {
+   "l": 1,
+   "q": "Nunca ___ en Japón.",
+   "o": [
+    "estuve",
+    "he estado",
+    "estaba",
+    "estaré"
+   ],
+   "a": 1
+  },
+  {
+   "l": 2,
+   "q": "Si tuviera dinero, ___ una casa.",
+   "o": [
+    "compraré",
+    "compraría",
+    "compré",
+    "compro"
+   ],
+   "a": 1
+  },
+  {
+   "l": 2,
+   "q": "Cuando llegué, ellos ya ___.",
+   "o": [
+    "salieron",
+    "habían salido",
+    "han salido",
+    "saldrán"
+   ],
+   "a": 1
+  },
+  {
+   "l": 2,
+   "q": "Espero que ___ pronto.",
+   "o": [
+    "vienes",
+    "vendrás",
+    "vengas",
+    "viniste"
+   ],
+   "a": 2
+  },
+  {
+   "l": 2,
+   "q": "La carta ___ ayer.",
+   "o": [
+    "envió",
+    "fue enviada",
+    "ha enviando",
+    "es enviar"
+   ],
+   "a": 1
+  },
+  {
+   "l": 2,
+   "q": "Dijo que no ___ tiempo.",
+   "o": [
+    "tiene",
+    "tendrá",
+    "tenía",
+    "tenga"
+   ],
+   "a": 2
+  },
+  {
+   "l": 3,
+   "q": "Si tuviera más tiempo, ___ otro idioma.",
+   "o": [
+    "estudiaría",
+    "estudiaré",
+    "estudié",
+    "estudio"
+   ],
+   "a": 0
+  },
+  {
+   "l": 3,
+   "q": "No creo que él ___ la respuesta.",
+   "o": [
+    "sabe",
+    "sepa",
+    "sabrá",
+    "sabía"
+   ],
+   "a": 1
+  },
+  {
+   "l": 3,
+   "q": "Cuando llegamos, la película ya ___.",
+   "o": [
+    "empezó",
+    "había empezado",
+    "ha empezado",
+    "empezará"
+   ],
+   "a": 1
+  },
+  {
+   "l": 3,
+   "q": "La propuesta ___ por el comité ayer.",
+   "o": [
+    "aprobó",
+    "fue aprobada",
+    "ha aprobar",
+    "aprueba"
+   ],
+   "a": 1
+  },
+  {
+   "l": 3,
+   "q": "Lleva dos años ___ en esta empresa.",
+   "o": [
+    "trabajar",
+    "trabajando",
+    "trabajado",
+    "trabaja"
+   ],
+   "a": 1
+  },
+  {
+   "l": 4,
+   "q": "Por mucho que ___, no cambiará de opinión.",
+   "o": [
+    "insistes",
+    "insistas",
+    "insistirás",
+    "insististe"
+   ],
+   "a": 1
+  },
+  {
+   "l": 4,
+   "q": "De haberlo sabido, te ___ llamado.",
+   "o": [
+    "habría",
+    "hubiera",
+    "habré",
+    "había"
+   ],
+   "a": 0
+  },
+  {
+   "l": 4,
+   "q": "No fue hasta entonces cuando ___ el problema.",
+   "o": [
+    "entendí",
+    "entendía",
+    "había entendido",
+    "entiendo"
+   ],
+   "a": 0
+  },
+  {
+   "l": 4,
+   "q": "Se comporta como si no ___ nada.",
+   "o": [
+    "pasa",
+    "pasó",
+    "pasara",
+    "pasará"
+   ],
+   "a": 2
+  },
+  {
+   "l": 4,
+   "q": "La cuestión no es tanto qué hacer, ___ cómo hacerlo.",
+   "o": [
+    "sino",
+    "pero",
+    "aunque",
+    "porque"
+   ],
+   "a": 0
+  },
+  {
+   "l": 5,
+   "q": "De ahí que ___ necesario revisar el acuerdo.",
+   "o": [
+    "es",
+    "sea",
+    "será",
+    "fue"
+   ],
+   "a": 1
+  },
+  {
+   "l": 5,
+   "q": "No bien ___ terminado el discurso, comenzaron las preguntas.",
+   "o": [
+    "había",
+    "hubo",
+    "ha",
+    "haya"
+   ],
+   "a": 1
+  },
+  {
+   "l": 5,
+   "q": "Cuanto más lo pienso, menos sentido ___.",
+   "o": [
+    "tiene",
+    "tendrá",
+    "tuvo",
+    "tenga"
+   ],
+   "a": 0
+  },
+  {
+   "l": 5,
+   "q": "No es que ___ en desacuerdo; necesito más datos.",
+   "o": [
+    "estoy",
+    "esté",
+    "estaré",
+    "estuve"
+   ],
+   "a": 1
+  },
+  {
+   "l": 5,
+   "q": "Aun cuando ___ razón, conviene escuchar a los demás.",
+   "o": [
+    "tienes",
+    "tengas",
+    "tendrás",
+    "tuviste"
+   ],
+   "a": 1
+  }
  ],
- fr:[
- {l:0,q:'Je ___ étudiant.',o:['suis','es','est','sommes'],a:0},{l:0,q:'Nous ___ à Paris.',o:['habite','habites','habitons','habitent'],a:2},{l:0,q:'Elle ___ un frère.',o:['as','a','ai','avons'],a:1},{l:0,q:'Hier, je ___ au cinéma.',o:['vais','suis allé','irai','allais'],a:1},{l:0,q:'Tu ___ français ?',o:['parle','parles','parlons','parlez'],a:1},
- {l:1,q:'En ce moment, elle ___.',o:['travaille','a travaillé','travaillait','travaillera'],a:0},{l:1,q:'Quand j’étais petit, je ___ souvent ici.',o:['viens','suis venu','venais','viendrai'],a:2},{l:1,q:'Demain, nous ___.',o:['partons hier','partirons','sommes partis','partions'],a:1},{l:1,q:'C’est le livre ___ j’ai acheté.',o:['que','qui','dont','où'],a:0},{l:1,q:'Je n’ai pas ___ ce film.',o:['voir','vu','vois','voyant'],a:1},
- {l:2,q:'Si j’avais su, je ___ venu.',o:['serais','serai','suis','étais'],a:0},{l:2,q:'Il faut que tu ___.',o:['viens','viendras','viennes','venais'],a:2},{l:2,q:'Quand il est arrivé, elle ___ déjà partie.',o:['est','était','a','sera'],a:1},{l:2,q:'La décision ___ prise hier.',o:['a été','est être','avait prendre','sera'],a:0},{l:2,q:'Il a dit qu’il ___ malade.',o:['est','sera','était','soit'],a:2}
- ,
- {l:3,q:'Si tuviera más tiempo, ___ otro idioma.',o:['estudiaría','estudiaré','estudié','estudio'],a:0},{l:3,q:'No creo que él ___ la respuesta.',o:['sabe','sepa','sabrá','sabía'],a:1},{l:3,q:'Cuando llegamos, la película ya ___.',o:['empezó','había empezado','ha empezado','empezará'],a:1},{l:3,q:'La propuesta ___ por el comité ayer.',o:['aprobó','fue aprobada','ha aprobar','aprueba'],a:1},{l:3,q:'Lleva dos años ___ en esta empresa.',o:['trabajar','trabajando','trabajado','trabaja'],a:1},
- {l:4,q:'Por mucho que ___, no cambiará de opinión.',o:['insistes','insistas','insistirás','insististe'],a:1},{l:4,q:'De haberlo sabido, te ___ llamado.',o:['habría','hubiera','habré','había'],a:0},{l:4,q:'No fue hasta entonces cuando ___ el problema.',o:['entendí','entendía','había entendido','entiendo'],a:0},{l:4,q:'Se comporta como si no ___ nada.',o:['pasa','pasó','pasara','pasará'],a:2},{l:4,q:'La cuestión no es tanto qué hacer, ___ cómo hacerlo.',o:['sino','pero','aunque','porque'],a:0},
- {l:5,q:'De ahí que ___ necesario revisar el acuerdo.',o:['es','sea','será','fue'],a:1},{l:5,q:'No bien ___ terminado el discurso, comenzaron las preguntas.',o:['había','hubo','ha','haya'],a:1},{l:5,q:'Cuanto más lo pienso, menos sentido ___.',o:['tiene','tendrá','tuvo','tenga'],a:0},{l:5,q:'No es que ___ en desacuerdo; necesito más datos.',o:['estoy','esté','estaré','estuve'],a:1},{l:5,q:'Aun cuando ___ razón, conviene escuchar a los demás.',o:['tienes','tengas','tendrás','tuviste'],a:1}
-
+ "fr": [
+  {
+   "l": 0,
+   "q": "Je ___ étudiant.",
+   "o": [
+    "suis",
+    "es",
+    "est",
+    "sommes"
+   ],
+   "a": 0
+  },
+  {
+   "l": 0,
+   "q": "Nous ___ à Paris.",
+   "o": [
+    "habite",
+    "habites",
+    "habitons",
+    "habitent"
+   ],
+   "a": 2
+  },
+  {
+   "l": 0,
+   "q": "Elle ___ un frère.",
+   "o": [
+    "as",
+    "a",
+    "ai",
+    "avons"
+   ],
+   "a": 1
+  },
+  {
+   "l": 0,
+   "q": "Hier, je ___ au cinéma.",
+   "o": [
+    "vais",
+    "suis allé",
+    "irai",
+    "allais"
+   ],
+   "a": 1
+  },
+  {
+   "l": 0,
+   "q": "Tu ___ français ?",
+   "o": [
+    "parle",
+    "parles",
+    "parlons",
+    "parlez"
+   ],
+   "a": 1
+  },
+  {
+   "l": 1,
+   "q": "En ce moment, elle ___.",
+   "o": [
+    "travaille",
+    "a travaillé",
+    "travaillait",
+    "travaillera"
+   ],
+   "a": 0
+  },
+  {
+   "l": 1,
+   "q": "Quand j’étais petit, je ___ souvent ici.",
+   "o": [
+    "viens",
+    "suis venu",
+    "venais",
+    "viendrai"
+   ],
+   "a": 2
+  },
+  {
+   "l": 1,
+   "q": "Demain, nous ___.",
+   "o": [
+    "partons hier",
+    "partirons",
+    "sommes partis",
+    "partions"
+   ],
+   "a": 1
+  },
+  {
+   "l": 1,
+   "q": "C’est le livre ___ j’ai acheté.",
+   "o": [
+    "que",
+    "qui",
+    "dont",
+    "où"
+   ],
+   "a": 0
+  },
+  {
+   "l": 1,
+   "q": "Je n’ai pas ___ ce film.",
+   "o": [
+    "voir",
+    "vu",
+    "vois",
+    "voyant"
+   ],
+   "a": 1
+  },
+  {
+   "l": 2,
+   "q": "Si j’avais su, je ___ venu.",
+   "o": [
+    "serais",
+    "serai",
+    "suis",
+    "étais"
+   ],
+   "a": 0
+  },
+  {
+   "l": 2,
+   "q": "Il faut que tu ___.",
+   "o": [
+    "viens",
+    "viendras",
+    "viennes",
+    "venais"
+   ],
+   "a": 2
+  },
+  {
+   "l": 2,
+   "q": "Quand il est arrivé, elle ___ déjà partie.",
+   "o": [
+    "est",
+    "était",
+    "a",
+    "sera"
+   ],
+   "a": 1
+  },
+  {
+   "l": 2,
+   "q": "La décision ___ prise hier.",
+   "o": [
+    "a été",
+    "est être",
+    "avait prendre",
+    "sera"
+   ],
+   "a": 0
+  },
+  {
+   "l": 2,
+   "q": "Il a dit qu’il ___ malade.",
+   "o": [
+    "est",
+    "sera",
+    "était",
+    "soit"
+   ],
+   "a": 2
+  },
+  {
+   "l": 3,
+   "q": "Si j’avais su, je ___ plus tôt.",
+   "o": [
+    "serais venu",
+    "viens",
+    "viendrai",
+    "venais"
+   ],
+   "a": 0
+  },
+  {
+   "l": 3,
+   "q": "Bien qu’il ___ fatigué, il continue.",
+   "o": [
+    "est",
+    "soit",
+    "sera",
+    "était"
+   ],
+   "a": 1
+  },
+  {
+   "l": 3,
+   "q": "Cela fait trois ans que je ___ ici.",
+   "o": [
+    "vis",
+    "vivais",
+    "ai vécu",
+    "vivrai"
+   ],
+   "a": 0
+  },
+  {
+   "l": 3,
+   "q": "Le rapport doit ___ avant lundi.",
+   "o": [
+    "être terminé",
+    "terminer",
+    "terminé",
+    "a terminé"
+   ],
+   "a": 0
+  },
+  {
+   "l": 3,
+   "q": "Elle m’a demandé si je ___ disponible.",
+   "o": [
+    "suis",
+    "serai",
+    "étais",
+    "sois"
+   ],
+   "a": 2
+  },
+  {
+   "l": 4,
+   "q": "À peine ___-il parti que le téléphone a sonné.",
+   "o": [
+    "était",
+    "était-il",
+    "est-il",
+    "avait"
+   ],
+   "a": 1
+  },
+  {
+   "l": 4,
+   "q": "Il aurait mieux valu que vous ___ plus tôt.",
+   "o": [
+    "venez",
+    "veniez",
+    "viendrez",
+    "êtes venus"
+   ],
+   "a": 1
+  },
+  {
+   "l": 4,
+   "q": "Non seulement il a refusé, ___ il a critiqué le projet.",
+   "o": [
+    "mais encore",
+    "parce que",
+    "donc",
+    "alors que"
+   ],
+   "a": 0
+  },
+  {
+   "l": 4,
+   "q": "Cette hypothèse mérite ___ examinée.",
+   "o": [
+    "d’être",
+    "être",
+    "à être",
+    "de être"
+   ],
+   "a": 0
+  },
+  {
+   "l": 4,
+   "q": "Il agit comme s’il ___ tout.",
+   "o": [
+    "sait",
+    "savait",
+    "saura",
+    "a su"
+   ],
+   "a": 1
+  },
+  {
+   "l": 5,
+   "q": "Encore ___ que cette solution soit réalisable.",
+   "o": [
+    "faut-il",
+    "faudrait-il",
+    "faut",
+    "il faut"
+   ],
+   "a": 0
+  },
+  {
+   "l": 5,
+   "q": "Si tant est qu’il ___ raison, cela ne change rien.",
+   "o": [
+    "a",
+    "ait",
+    "avait",
+    "aura"
+   ],
+   "a": 1
+  },
+  {
+   "l": 5,
+   "q": "Il ne saurait être question ___ abandonner.",
+   "o": [
+    "de",
+    "à",
+    "pour",
+    "que"
+   ],
+   "a": 0
+  },
+  {
+   "l": 5,
+   "q": "Quelque convaincants que ___ ces arguments, ils restent insuffisants.",
+   "o": [
+    "sont",
+    "soient",
+    "seront",
+    "étaient"
+   ],
+   "a": 1
+  },
+  {
+   "l": 5,
+   "q": "Il s’en est fallu de peu que nous ___ l’occasion.",
+   "o": [
+    "manquions",
+    "manquons",
+    "manquerons",
+    "manqué"
+   ],
+   "a": 0
+  }
  ],
- zh:[
- {l:0,q:'“你好”是什么意思？',o:['谢谢','你好','再见','对不起'],a:1},{l:0,q:'我___学生。',o:['是','有','在','去'],a:0},{l:0,q:'“谢谢”怎么说？',o:['你好','再见','谢谢','不客气'],a:2},{l:0,q:'“我”是什么意思？',o:['ты','я','он','мы'],a:1},{l:0,q:'你___什么名字？',o:['叫','是','有','在'],a:0},
- {l:1,q:'我昨天___了商店。',o:['去','去了','去过','要去'],a:1},{l:1,q:'“因为……所以……”表示什么？',o:['условие','причина и результат','сравнение','время'],a:1},{l:1,q:'我比他___。',o:['高','很高','最高','高了'],a:0},{l:1,q:'你去过中国___？',o:['吗','呢','吧','的'],a:0},{l:1,q:'“已经”通常表示…',o:['ещё не','уже','завтра','иногда'],a:1},
- {l:2,q:'如果明天下雨，我___在家。',o:['会','了','过','着'],a:0},{l:2,q:'虽然很累，___他继续工作。',o:['但是','因为','所以','如果'],a:0},{l:2,q:'他让我___等一会儿。',o:['在','再','把','被'],a:1},{l:2,q:'这本书是我昨天买___。',o:['的','得','地','了'],a:0},{l:2,q:'“不但……而且……”表达…',o:['причину','добавление/усиление','условие','уступку'],a:1}
- ,
- {l:3,q:'他本来应该早点告诉我。选择正确表达。',o:['他应该早点告诉我。','他本来应该早点告诉我。','他告诉我早点。','他早告诉我了。'],a:1},{l:3,q:'如果我知道这件事，我就不会来了。',o:['如果我知道这件事，我就不会来了。','如果我知道这件事，我来了。','我不知道这件事。','我以后会来。'],a:0},{l:3,q:'“尽管……还是……”表示什么？',o:['причина','уступка','цель','условие'],a:1},{l:3,q:'他把报告___好了。',o:['写','写得','写地','写着'],a:0},{l:3,q:'这件事已经被大家___了。',o:['知道','知道着','知道过','知道得'],a:0},
- {l:4,q:'与其现在做决定，___再考虑一下。',o:['不如','所以','因此','虽然'],a:0},{l:4,q:'他不仅完成了任务，___帮助了别人。',o:['而且','但是','否则','尽管'],a:0},{l:4,q:'“无论如何”最接近的意思是…',o:['в любом случае','возможно','в прошлом','едва ли'],a:0},{l:4,q:'这项工作___三个月才能完成。',o:['至少','难免','未必','何必'],a:0},{l:4,q:'他说得很快，___我还是听懂了。',o:['然而','因此','于是','况且'],a:0},
- {l:5,q:'尽管证据不足，结论___不能完全排除。',o:['仍然','反而','未免','何况'],a:0},{l:5,q:'与其说这是失败，___说是一次必要的调整。',o:['不如','不但','即使','以免'],a:0},{l:5,q:'他并非不愿意帮忙，___目前确实抽不出时间。',o:['只是','因此','况且','否则'],a:0},{l:5,q:'这一理论看似合理，实则___严谨。',o:['未必','必定','从而','以至'],a:0},{l:5,q:'凡是涉及个人信息的内容，___必须谨慎处理。',o:['一律','偶尔','未免','难怪'],a:0}
-
+ "zh": [
+  {
+   "l": 0,
+   "q": "“你好”是什么意思？",
+   "o": [
+    "谢谢",
+    "你好",
+    "再见",
+    "对不起"
+   ],
+   "a": 1
+  },
+  {
+   "l": 0,
+   "q": "我___学生。",
+   "o": [
+    "是",
+    "有",
+    "在",
+    "去"
+   ],
+   "a": 0
+  },
+  {
+   "l": 0,
+   "q": "“谢谢”怎么说？",
+   "o": [
+    "你好",
+    "再见",
+    "谢谢",
+    "不客气"
+   ],
+   "a": 2
+  },
+  {
+   "l": 0,
+   "q": "“我”是什么意思？",
+   "o": [
+    "ты",
+    "я",
+    "он",
+    "мы"
+   ],
+   "a": 1
+  },
+  {
+   "l": 0,
+   "q": "你___什么名字？",
+   "o": [
+    "叫",
+    "是",
+    "有",
+    "在"
+   ],
+   "a": 0
+  },
+  {
+   "l": 1,
+   "q": "我昨天___了商店。",
+   "o": [
+    "去",
+    "去了",
+    "去过",
+    "要去"
+   ],
+   "a": 1
+  },
+  {
+   "l": 1,
+   "q": "“因为……所以……”表示什么？",
+   "o": [
+    "условие",
+    "причина и результат",
+    "сравнение",
+    "время"
+   ],
+   "a": 1
+  },
+  {
+   "l": 1,
+   "q": "我比他___。",
+   "o": [
+    "高",
+    "很高",
+    "最高",
+    "高了"
+   ],
+   "a": 0
+  },
+  {
+   "l": 1,
+   "q": "你去过中国___？",
+   "o": [
+    "吗",
+    "呢",
+    "吧",
+    "的"
+   ],
+   "a": 0
+  },
+  {
+   "l": 1,
+   "q": "“已经”通常表示…",
+   "o": [
+    "ещё не",
+    "уже",
+    "завтра",
+    "иногда"
+   ],
+   "a": 1
+  },
+  {
+   "l": 2,
+   "q": "如果明天下雨，我___在家。",
+   "o": [
+    "会",
+    "了",
+    "过",
+    "着"
+   ],
+   "a": 0
+  },
+  {
+   "l": 2,
+   "q": "虽然很累，___他继续工作。",
+   "o": [
+    "但是",
+    "因为",
+    "所以",
+    "如果"
+   ],
+   "a": 0
+  },
+  {
+   "l": 2,
+   "q": "他让我___等一会儿。",
+   "o": [
+    "在",
+    "再",
+    "把",
+    "被"
+   ],
+   "a": 1
+  },
+  {
+   "l": 2,
+   "q": "这本书是我昨天买___。",
+   "o": [
+    "的",
+    "得",
+    "地",
+    "了"
+   ],
+   "a": 0
+  },
+  {
+   "l": 2,
+   "q": "“不但……而且……”表达…",
+   "o": [
+    "причину",
+    "добавление/усиление",
+    "условие",
+    "уступку"
+   ],
+   "a": 1
+  },
+  {
+   "l": 3,
+   "q": "他本来应该早点告诉我。选择正确表达。",
+   "o": [
+    "他应该早点告诉我。",
+    "他本来应该早点告诉我。",
+    "他告诉我早点。",
+    "他早告诉我了。"
+   ],
+   "a": 1
+  },
+  {
+   "l": 3,
+   "q": "如果我知道这件事，我就不会来了。",
+   "o": [
+    "如果我知道这件事，我就不会来了。",
+    "如果我知道这件事，我来了。",
+    "我不知道这件事。",
+    "我以后会来。"
+   ],
+   "a": 0
+  },
+  {
+   "l": 3,
+   "q": "“尽管……还是……”表示什么？",
+   "o": [
+    "причина",
+    "уступка",
+    "цель",
+    "условие"
+   ],
+   "a": 1
+  },
+  {
+   "l": 3,
+   "q": "他把报告___好了。",
+   "o": [
+    "写",
+    "写得",
+    "写地",
+    "写着"
+   ],
+   "a": 0
+  },
+  {
+   "l": 3,
+   "q": "这件事已经被大家___了。",
+   "o": [
+    "知道",
+    "知道着",
+    "知道过",
+    "知道得"
+   ],
+   "a": 0
+  },
+  {
+   "l": 4,
+   "q": "与其现在做决定，___再考虑一下。",
+   "o": [
+    "不如",
+    "所以",
+    "因此",
+    "虽然"
+   ],
+   "a": 0
+  },
+  {
+   "l": 4,
+   "q": "他不仅完成了任务，___帮助了别人。",
+   "o": [
+    "而且",
+    "但是",
+    "否则",
+    "尽管"
+   ],
+   "a": 0
+  },
+  {
+   "l": 4,
+   "q": "“无论如何”最接近的意思是…",
+   "o": [
+    "в любом случае",
+    "возможно",
+    "в прошлом",
+    "едва ли"
+   ],
+   "a": 0
+  },
+  {
+   "l": 4,
+   "q": "这项工作___三个月才能完成。",
+   "o": [
+    "至少",
+    "难免",
+    "未必",
+    "何必"
+   ],
+   "a": 0
+  },
+  {
+   "l": 4,
+   "q": "他说得很快，___我还是听懂了。",
+   "o": [
+    "然而",
+    "因此",
+    "于是",
+    "况且"
+   ],
+   "a": 0
+  },
+  {
+   "l": 5,
+   "q": "尽管证据不足，结论___不能完全排除。",
+   "o": [
+    "仍然",
+    "反而",
+    "未免",
+    "何况"
+   ],
+   "a": 0
+  },
+  {
+   "l": 5,
+   "q": "与其说这是失败，___说是一次必要的调整。",
+   "o": [
+    "不如",
+    "不但",
+    "即使",
+    "以免"
+   ],
+   "a": 0
+  },
+  {
+   "l": 5,
+   "q": "他并非不愿意帮忙，___目前确实抽不出时间。",
+   "o": [
+    "只是",
+    "因此",
+    "况且",
+    "否则"
+   ],
+   "a": 0
+  },
+  {
+   "l": 5,
+   "q": "这一理论看似合理，实则___严谨。",
+   "o": [
+    "未必",
+    "必定",
+    "从而",
+    "以至"
+   ],
+   "a": 0
+  },
+  {
+   "l": 5,
+   "q": "凡是涉及个人信息的内容，___必须谨慎处理。",
+   "o": [
+    "一律",
+    "偶尔",
+    "未免",
+    "难怪"
+   ],
+   "a": 0
+  }
  ]
 };
 
