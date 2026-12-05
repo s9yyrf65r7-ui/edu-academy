@@ -167,7 +167,7 @@ body{background:#111820}
 .edu-calendar-day{height:22px;border-radius:3px;background:#303b44}
 .edu-calendar-day.active{background:#789b8e}
 .edu-profile-note{font-size:12px;color:var(--muted);margin:7px 0}
-#achievements{display:none!important}
+#achievements{display:grid!important}.edu-achievements-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 20px}.edu-achievement-card{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0;background:var(--panel)}.edu-achievement-card.locked{opacity:.55}.edu-achievement-card.unlocked{border-color:var(--good)}.edu-achievement-card .achievement-icon{font-size:20px;margin-bottom:8px}.edu-achievement-card strong{display:block;font-size:12px}.edu-achievement-card small{display:block;font-size:10px;color:var(--muted);line-height:1.4;margin-top:4px}.edu-achievement-card .achievement-state{display:block;font-size:9px;margin-top:8px;color:var(--muted)}.edu-achievement-card.unlocked .achievement-state{color:var(--good)}
 @media(max-width:380px){.edu-profile-stats{gap:6px}.edu-profile-stat strong{font-size:17px}}
 
 
@@ -674,7 +674,8 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
  <p class="muted" style="font-size:10px;margin:12px 0 0">Время использования собирается с момента включения статистики. Время фоновой работы не засчитывается.</p>
 </section>
 <div id="eduProgressHub"></div>
-<div id="achievements" hidden></div>
+<div class="card" style="margin:15px 0"><div class="cardrow"><div><strong>Достижения</strong><p class="muted" id="eduAchievementSummary" style="margin:4px 0 0">Открывай награды за обучение и активность</p></div><span class="tag" id="eduAchievementCount">0 / 16</span></div></div>
+<div id="achievements" class="edu-achievements-grid"></div>
 </section>
 
 <section id="store" class="page">
@@ -890,9 +891,8 @@ function renderStats(){
  const label=document.getElementById('progressLabel'),bar=document.getElementById('progressBar'),sub=document.getElementById('progressSub');
  if(label)label.textContent=percent+'%';if(bar)bar.style.width=percent+'%';
  if(sub)sub.textContent=progress.total?totalDone+' из '+progress.total+' завершённых тем':'Выбери язык и уровень, чтобы отслеживать прогресс';
- const achievements=document.getElementById('achievements');
- if(achievements)achievements.innerHTML=`<div class="card"><strong>◆ Первый шаг</strong><p class="muted">Начни обучение</p></div><div class="card"><strong>★ Практика</strong><p class="muted">${totalDone} завершённых тем</p></div><div class="card"><strong>▲ Опыт</strong><p class="muted">${xp} заработанных XP</p></div>`;
  updateContinueCard();
+ refreshAchievements();
 }
 
 function updateContinueCard(){
@@ -3581,15 +3581,45 @@ const EDU_ACHIEVEMENTS=[
  {id:'first_lesson',title:'Первый шаг',description:'Заверши первый урок',icon:'✦',test:s=>s.lessons>=1},
  {id:'five_lessons',title:'В ритме',description:'Заверши 5 уроков',icon:'◆',test:s=>s.lessons>=5},
  {id:'ten_lessons',title:'Уверенный старт',description:'Заверши 10 уроков',icon:'★',test:s=>s.lessons>=10},
+ {id:'twenty_lessons',title:'Постоянство',description:'Заверши 20 уроков',icon:'✧',test:s=>s.lessons>=20},
+ {id:'fifty_lessons',title:'Серьёзный темп',description:'Заверши 50 уроков',icon:'◆',test:s=>s.lessons>=50},
+ {id:'hundred_lessons',title:'Мастер обучения',description:'Заверши 100 уроков',icon:'♛',test:s=>s.lessons>=100},
  {id:'xp_100',title:'Первые 100 XP',description:'Набери 100 XP',icon:'⚡',test:s=>s.xp>=100},
  {id:'xp_500',title:'Опытный ученик',description:'Набери 500 XP',icon:'🏆',test:s=>s.xp>=500},
- {id:'streak_7',title:'Неделя без пауз',description:'Занимайся 7 дней подряд',icon:'🔥',test:s=>s.streak>=7}
+ {id:'xp_1000',title:'Тысяча опыта',description:'Набери 1 000 XP',icon:'✪',test:s=>s.xp>=1000},
+ {id:'xp_5000',title:'Коллекционер опыта',description:'Набери 5 000 XP',icon:'♜',test:s=>s.xp>=5000},
+ {id:'streak_7',title:'Неделя без пауз',description:'Занимайся 7 дней подряд',icon:'🔥',test:s=>s.streak>=7},
+ {id:'streak_30',title:'Месяц в ритме',description:'Занимайся 30 дней подряд',icon:'☀',test:s=>s.streak>=30},
+ {id:'streak_100',title:'Стальная привычка',description:'Занимайся 100 дней подряд',icon:'✹',test:s=>s.streak>=100},
+ {id:'first_friend',title:'Не один',description:'Добавь первого друга',icon:'♧',test:s=>s.friends>=1},
+ {id:'first_battle',title:'Первый вызов',description:'Заверши первый батл',icon:'⚔',test:s=>s.battles>=1},
+ {id:'five_battles',title:'Боец EDU',description:'Заверши 5 батлов',icon:'⚔',test:s=>s.battles>=5}
 ];
 let achievementToastQueue=[],achievementToastShowing=false;
 function getAchievementStats(){
  let completed=[];try{completed=JSON.parse(localStorage.getItem('edu_completed')||'[]');}catch(_){}
  const lessonKeys=Object.keys(localStorage).filter(k=>k.startsWith('edu_lang_done_')&&localStorage.getItem(k)==='1');
- return {lessons:Math.max(Array.isArray(completed)?completed.length:0,lessonKeys.length),xp:Number(localStorage.getItem('edu_xp')||0),streak:Number(localStorage.getItem('edu_streak')||0)};
+ return {
+  lessons:Math.max(Array.isArray(completed)?completed.length:0,lessonKeys.length),
+  xp:Number(localStorage.getItem('edu_xp')||0),
+  streak:Number(localStorage.getItem('edu_streak')||0),
+  friends:Number(localStorage.getItem('edu_friends_count')||0),
+  battles:Number(localStorage.getItem('edu_battles_completed')||0)
+ };
+}
+function refreshAchievements(){checkAchievementUnlocks();renderAchievementCards();}
+function renderAchievementCards(){
+ const container=document.getElementById('achievements');if(!container)return;
+ let unlocked=[];try{unlocked=JSON.parse(localStorage.getItem('edu_achievements_unlocked_v1')||'[]');}catch(_){}
+ if(!Array.isArray(unlocked))unlocked=[];
+ const count=unlocked.filter(id=>EDU_ACHIEVEMENTS.some(a=>a.id===id)).length;
+ const summary=document.getElementById('eduAchievementSummary'),counter=document.getElementById('eduAchievementCount');
+ if(summary)summary.textContent=count+' из '+EDU_ACHIEVEMENTS.length+' достижений открыто';
+ if(counter)counter.textContent=count+' / '+EDU_ACHIEVEMENTS.length;
+ container.innerHTML=EDU_ACHIEVEMENTS.map(a=>{
+  const earned=unlocked.includes(a.id);
+  return '<article class="edu-achievement-card '+(earned?'unlocked':'locked')+'"><div class="achievement-icon">'+a.icon+'</div><strong>'+escapeHTML(a.title)+'</strong><small>'+escapeHTML(a.description)+'</small><span class="achievement-state">'+(earned?'✓ Открыто':'🔒 Не открыто')+'</span></article>';
+ }).join('');
 }
 function showAchievementToast(achievement){
  let toast=document.getElementById('eduAchievementToast');
@@ -3612,7 +3642,15 @@ function showNextAchievementToast(){if(achievementToastShowing||!achievementToas
 function checkAchievementUnlocks(){
  let unlocked=[];try{unlocked=JSON.parse(localStorage.getItem('edu_achievements_unlocked_v1')||'[]');}catch(_){}
  if(!Array.isArray(unlocked))unlocked=[];
- const stats=getAchievementStats(),newOnes=EDU_ACHIEVEMENTS.filter(a=>!unlocked.includes(a.id)&&a.test(stats));
+ const stats=getAchievementStats();
+ const initialized=localStorage.getItem('edu_achievements_initialized_v1')==='1';
+ if(!initialized){
+  const earned=EDU_ACHIEVEMENTS.filter(a=>a.test(stats)).map(a=>a.id);
+  const merged=new Set([...unlocked,...earned]);
+  try{localStorage.setItem('edu_achievements_unlocked_v1',JSON.stringify([...merged]));localStorage.setItem('edu_achievements_initialized_v1','1');}catch(_){}
+  return;
+ }
+ const newOnes=EDU_ACHIEVEMENTS.filter(a=>!unlocked.includes(a.id)&&a.test(stats));
  if(!newOnes.length)return;
  const ids=new Set(unlocked);newOnes.forEach(a=>{ids.add(a.id);achievementToastQueue.push(a);});
  try{localStorage.setItem('edu_achievements_unlocked_v1',JSON.stringify([...ids]));}catch(_){}
