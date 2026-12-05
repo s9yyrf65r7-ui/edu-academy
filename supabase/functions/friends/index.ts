@@ -51,6 +51,14 @@ async function db(path: string, options: RequestInit = {}) {
   return body ? JSON.parse(body) : null;
 }
 
+async function consumeFriendsQuota(userId: string, action: string) {
+  const result = await db("rpc/consume_friends_quota", {
+    method: "POST",
+    body: JSON.stringify({ p_telegram_id: userId, p_action: action }),
+  });
+  return result === true;
+}
+
 function safeUsername(value: unknown) {
   const username = String(value || "").replace(/^@/, "").trim().toLowerCase();
   return /^[a-z0-9_]{5,32}$/.test(username) ? username : "";
@@ -103,12 +111,19 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return reply({ success: false, error: "POST required" }, 405);
   try {
-    const body = await req.json();
+    const contentLength = Number(req.headers.get("content-length") || 0);
+    if (contentLength > 12000) return reply({ success: false, error: "Запрос слишком большой." }, 413);
+    const rawBody = await req.text();
+    if (rawBody.length > 12000) return reply({ success: false, error: "Запрос слишком большой." }, 413);
+    const body = JSON.parse(rawBody);
     const botToken = Deno.env.get("TELEGRAM_BOT_TOKEN");
     if (!botToken) return reply({ success: false, error: "Telegram bot is not configured" }, 503);
     const user = await verifyTelegram(body?.initData || "", botToken);
     if (!user?.id) return reply({ success: false, error: "Открой EDU Academy через Telegram и повтори." }, 401);
     const userId = String(user.id);
+    const action = String(body.action || "");
+    if (!["list", "search", "send", "respond"].includes(action)) return reply({ success: false, error: "Unknown action" }, 400);
+    if (!await consumeFriendsQuota(userId, action)) return reply({ success: false, error: "Слишком много действий. Попробуй немного позже." }, 429);
     await ensureProfile(user);
 
     if (body.action === "list") {
