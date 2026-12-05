@@ -12,3 +12,6 @@ verify_jwt = false
 
 [functions.edu-reminders]
 verify_jwt = false
+
+[functions.edu-broadcast]
+verify_jwt = false
