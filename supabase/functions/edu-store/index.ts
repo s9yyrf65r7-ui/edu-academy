@@ -116,7 +116,7 @@ Deno.serve(async (req: Request) => {
 
     if (action === "avatar_upload") {
       const image = String(body.image || "");
-      const match = image.match(/^data:image\\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
+      const match = image.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
       if (!match || match[1].length > 2100000) return reply({ success: false, error: "Некорректное или слишком большое изображение." }, 400);
       let bytes: Uint8Array;
       try {
