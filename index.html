@@ -887,43 +887,59 @@ function openLanguage(id){
  renderLanguageCourses();showPage('languageDetail');
 }
 
-/* PLACEMENT TEST */
-const placementPrompts=[
-'Я могу представиться и рассказать несколько простых фактов о себе.',
-'Я понимаю простые фразы и вопросы на знакомые темы.',
-'Я могу поддержать короткий разговор без постоянного переводчика.',
-'Я понимаю основную мысль видео, статьи или разговора на знакомую тему.',
-'Я могу подробно объяснить своё мнение и аргументировать его.',
-'Я понимаю сложную речь и могу свободно выражать тонкие мысли.'
-];
-
+/* PLACEMENT TEST — objective, progressive assessment */
+const placementQuestionBank={
+ en:[
+ {l:0,q:'She ___ from Spain.',o:['are','is','am','be'],a:1},{l:0,q:'I ___ coffee every morning.',o:['drink','drinks','drinking','am drink'],a:0},{l:0,q:'There ___ two books on the table.',o:['is','are','am','be'],a:1},{l:0,q:'Choose the correct sentence.',o:['He can to swim.','He cans swim.','He can swim.','He can swimming.'],a:2},{l:0,q:'Yesterday I ___ at home.',o:['was','were','am','be'],a:0},
+ {l:1,q:'Look! The children ___ in the garden.',o:['play','plays','are playing','played'],a:2},{l:1,q:'We ___ to the cinema last night.',o:['go','have gone','went','gone'],a:2},{l:1,q:'This is ___ best film I have ever seen.',o:['a','an','the','—'],a:2},{l:1,q:'My new phone is ___ than my old one.',o:['expensive','more expensive','most expensive','the more expensive'],a:1},{l:1,q:'I have lived here ___ 2020.',o:['for','since','from','during'],a:1},
+ {l:2,q:'By the time we arrived, the train ___.',o:['left','has left','had left','was leave'],a:2},{l:2,q:'If I ___ more time, I would learn Japanese.',o:['have','had','will have','would have'],a:1},{l:2,q:'The emails ___ yesterday.',o:['sent','were sent','have send','are sending'],a:1},{l:2,q:'She suggested ___ a taxi.',o:['take','to take','taking','took'],a:2},{l:2,q:'He said he ___ busy the following day.',o:['is','will be','would be','has been'],a:2},
+ {l:3,q:'I ___ for three hours when you called.',o:['studied','had been studying','have studied','am studying'],a:1},{l:3,q:'Hardly ___ the meeting started when the alarm rang.',o:['had','has','did','was'],a:0},{l:3,q:'If she had taken the job, she ___ in London now.',o:['would live','will live','would be living','had lived'],a:2},{l:3,q:'You ___ have told me earlier; I could have helped.',o:['must','should','can','may'],a:1},{l:3,q:'The proposal needs ___ before Friday.',o:['to review','review','reviewing','reviewed'],a:2},
+ {l:4,q:'Not until the data was published ___ the scale of the problem.',o:['we realised','did we realise','we had realised','we have realised'],a:1},{l:4,q:'I would rather you ___ this matter confidential.',o:['keep','kept','will keep','to keep'],a:1},{l:4,q:'The manager, along with two assistants, ___ attending.',o:['are','were','is','have'],a:2},{l:4,q:'No sooner ___ than the audience applauded.',o:['the speaker finished','had the speaker finished','the speaker had finish','did the speaker finished'],a:1},{l:4,q:'Her explanation was so ___ that nobody questioned it.',o:['convincing','convinced','convince','convincingly'],a:0},
+ {l:5,q:'Were it not for your help, I ___ the deadline.',o:['would miss','would have missed','will miss','had missed'],a:1},{l:5,q:'Little ___ that the decision would change the company.',o:['they knew','did they know','they had known','had they knew'],a:1},{l:5,q:'The evidence is not merely incomplete; it is ___ contradictory.',o:['actively','outright','deeply','heavily'],a:1},{l:5,q:'Choose the correct sentence.',o:['I recommend that he goes.','I recommend that he go.','I recommend him to goes.','I recommend he going.'],a:1},{l:5,q:'Rarely ___ such a carefully argued conclusion.',o:['I have read','have I read','I read','did I have read'],a:1},
+ {l:1,q:'Write the past simple of “go”.',t:1,accept:['went']},{l:1,q:'Write the past participle (V3) of “see”.',t:1,accept:['seen']},{l:2,q:'Complete: She has ___ (write) three emails today.',t:1,accept:['written']},{l:2,q:'Write V1, V2 and V3 of “take”.',t:1,accept:['take took taken','take, took, taken','take/took/taken']},{l:3,q:'If I had known, I would have ___ (come).',t:1,accept:['come']},{l:3,q:'Write the past simple of “lie” (to recline).',t:1,accept:['lay']},{l:4,q:'The results have ___ (arise) from several factors.',t:1,accept:['arisen']},{l:4,q:'Write V2 and V3 of “seek”.',t:1,accept:['sought sought','sought, sought','sought/sought']},{l:5,q:'Had I ___ (know) about the issue, I would have acted.',t:1,accept:['known']},{l:5,q:'Write V1, V2 and V3 of “overcome”.',t:1,accept:['overcome overcame overcome','overcome, overcame, overcome','overcome/overcame/overcome']}
+ ],
+ de:[
+ {l:0,q:'Ich ___ Anna.',o:['heiße','heißt','heißen','heiß'],a:0},{l:0,q:'Wir ___ aus Berlin.',o:['kommt','kommen','komme','kommst'],a:1},{l:0,q:'Er ___ einen Bruder.',o:['haben','hast','hat','habt'],a:2},{l:0,q:'___ du Englisch?',o:['Sprichst','Spreche','Sprechen','Spricht'],a:0},{l:0,q:'Gestern ___ ich krank.',o:['bin','war','ist','sein'],a:1},
+ {l:1,q:'Wir sind nach Hause ___.',o:['gegangen','gehen','ging','gegeht'],a:0},{l:1,q:'Wenn ich Zeit ___, komme ich.',o:['habe','hatte','hätte','haben'],a:0},{l:1,q:'Das ist ___ als vorher.',o:['gut','besser','am besten','mehr gut'],a:1},{l:1,q:'Ich warte ___ den Bus.',o:['an','auf','für','mit'],a:1},{l:1,q:'Ich ___ gerade meine Hausaufgaben.',o:['mache','gemacht','machte','machen'],a:0},
+ {l:2,q:'Wenn ich reich wäre, ___ ich reisen.',o:['werde','würde','wurde','bin'],a:1},{l:2,q:'Nachdem er gegessen hatte, ___ er los.',o:['ging','geht','gegangen','gehen'],a:0},{l:2,q:'Das Buch ___ von Kafka geschrieben.',o:['hat','wird','wurde','ist schreiben'],a:2},{l:2,q:'Sie bat mich, ihr zu ___.',o:['helfen','hilft','half','geholfen'],a:0},{l:2,q:'Er sagte, dass er keine Zeit ___.',o:['hat','hatte','haben','hätte'],a:1}
+ ],
+ es:[
+ {l:0,q:'Yo ___ estudiante.',o:['soy','eres','es','somos'],a:0},{l:0,q:'Ella ___ en Madrid.',o:['vivo','vives','vive','vivimos'],a:2},{l:0,q:'Nosotros ___ español.',o:['habla','hablan','hablamos','hablo'],a:2},{l:0,q:'Ayer ___ al cine.',o:['voy','fui','iba','ido'],a:1},{l:0,q:'¿Cuántos años ___?',o:['tienes','tiene','tener','tenéis'],a:0},
+ {l:1,q:'Ahora estoy ___ un libro.',o:['leer','leo','leyendo','leído'],a:2},{l:1,q:'Cuando era niño, ___ al fútbol.',o:['jugué','jugaba','jugaré','he jugado'],a:1},{l:1,q:'Mañana ___ a visitarte.',o:['voy','fui','iré','iba'],a:2},{l:1,q:'Este coche es ___ que el mío.',o:['más rápido','muy rápido','rapidísimo de','el más rápido que'],a:0},{l:1,q:'Nunca ___ en Japón.',o:['estuve','he estado','estaba','estaré'],a:1},
+ {l:2,q:'Si tuviera dinero, ___ una casa.',o:['compraré','compraría','compré','compro'],a:1},{l:2,q:'Cuando llegué, ellos ya ___.',o:['salieron','habían salido','han salido','saldrán'],a:1},{l:2,q:'Espero que ___ pronto.',o:['vienes','vendrás','vengas','viniste'],a:2},{l:2,q:'La carta ___ ayer.',o:['envió','fue enviada','ha enviando','es enviar'],a:1},{l:2,q:'Dijo que no ___ tiempo.',o:['tiene','tendrá','tenía','tenga'],a:2}
+ ],
+ fr:[
+ {l:0,q:'Je ___ étudiant.',o:['suis','es','est','sommes'],a:0},{l:0,q:'Nous ___ à Paris.',o:['habite','habites','habitons','habitent'],a:2},{l:0,q:'Elle ___ un frère.',o:['as','a','ai','avons'],a:1},{l:0,q:'Hier, je ___ au cinéma.',o:['vais','suis allé','irai','allais'],a:1},{l:0,q:'Tu ___ français ?',o:['parle','parles','parlons','parlez'],a:1},
+ {l:1,q:'En ce moment, elle ___.',o:['travaille','a travaillé','travaillait','travaillera'],a:0},{l:1,q:'Quand j’étais petit, je ___ souvent ici.',o:['viens','suis venu','venais','viendrai'],a:2},{l:1,q:'Demain, nous ___.',o:['partons hier','partirons','sommes partis','partions'],a:1},{l:1,q:'C’est le livre ___ j’ai acheté.',o:['que','qui','dont','où'],a:0},{l:1,q:'Je n’ai pas ___ ce film.',o:['voir','vu','vois','voyant'],a:1},
+ {l:2,q:'Si j’avais su, je ___ venu.',o:['serais','serai','suis','étais'],a:0},{l:2,q:'Il faut que tu ___.',o:['viens','viendras','viennes','venais'],a:2},{l:2,q:'Quand il est arrivé, elle ___ déjà partie.',o:['est','était','a','sera'],a:1},{l:2,q:'La décision ___ prise hier.',o:['a été','est être','avait prendre','sera'],a:0},{l:2,q:'Il a dit qu’il ___ malade.',o:['est','sera','était','soit'],a:2}
+ ],
+ zh:[
+ {l:0,q:'“你好”是什么意思？',o:['谢谢','你好','再见','对不起'],a:1},{l:0,q:'我___学生。',o:['是','有','在','去'],a:0},{l:0,q:'“谢谢”怎么说？',o:['你好','再见','谢谢','不客气'],a:2},{l:0,q:'“我”是什么意思？',o:['ты','я','он','мы'],a:1},{l:0,q:'你___什么名字？',o:['叫','是','有','在'],a:0},
+ {l:1,q:'我昨天___了商店。',o:['去','去了','去过','要去'],a:1},{l:1,q:'“因为……所以……”表示什么？',o:['условие','причина и результат','сравнение','время'],a:1},{l:1,q:'我比他___。',o:['高','很高','最高','高了'],a:0},{l:1,q:'你去过中国___？',o:['吗','呢','吧','的'],a:0},{l:1,q:'“已经”通常表示…',o:['ещё не','уже','завтра','иногда'],a:1},
+ {l:2,q:'如果明天下雨，我___在家。',o:['会','了','过','着'],a:0},{l:2,q:'虽然很累，___他继续工作。',o:['但是','因为','所以','如果'],a:0},{l:2,q:'他让我___等一会儿。',o:['在','再','把','被'],a:1},{l:2,q:'这本书是我昨天买___。',o:['的','得','地','了'],a:0},{l:2,q:'“不但……而且……”表达…',o:['причину','добавление/усиление','условие','уступку'],a:1}
+ ]
+};
+let placementAnswers=[],placementQuestions=[];
+function shufflePlacement(items){const out=[...items];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
+function normalizePlacementAnswer(value){return String(value??'').toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").replace(/[.,!?;:()[\]"]/g,'').replace(/\s+/g,' ').replace(/[,/]/g,' ').trim();}
 function startPlacement(){
- placementAnswers=new Array(placementPrompts.length).fill(null);
- const lang=getLanguage(currentLanguage);
- document.getElementById('placementTitle').textContent='Тест: '+lang.name;
- document.getElementById('placementResult').innerHTML='';
- document.getElementById('placementFinish').style.display='block';
- document.getElementById('placementQuestions').innerHTML=placementPrompts.map((question,index)=>`<div class="test-question"><strong>${index+1}. ${question}</strong><button class="test-option" id="answer-${index}-0" onclick="selectPlacementAnswer(${index},0)">Пока не умею</button><button class="test-option" id="answer-${index}-1" onclick="selectPlacementAnswer(${index},1)">Получается частично</button><button class="test-option" id="answer-${index}-2" onclick="selectPlacementAnswer(${index},2)">Да, умею уверенно</button></div>`).join('');
+ const lang=getLanguage(currentLanguage),source=placementQuestionBank[currentLanguage]||placementQuestionBank.en;
+ placementQuestions=shufflePlacement(source).map((q,i)=>({...q,id:i}));placementAnswers=new Array(placementQuestions.length).fill(null);
+ document.getElementById('placementTitle').textContent='Тест уровня: '+lang.name;document.getElementById('placementResult').innerHTML='';document.getElementById('placementFinish').style.display='block';
+ document.getElementById('placementQuestions').innerHTML=placementQuestions.map((q,i)=>'<div class="test-question"><strong>'+(i+1)+'. '+escapeHTML(q.q)+'</strong>'+(q.t?'<input id="placement-input-'+i+'" class="placement-answer-input" type="text" autocomplete="off" placeholder="Введи ответ" oninput="placementAnswers['+i+']=this.value">':'<div class="placement-options">'+q.o.map((v,j)=>'<button class="test-option" id="answer-'+i+'-'+j+'" onclick="selectPlacementAnswer('+i+','+j+')">'+String.fromCharCode(65+j)+'. '+escapeHTML(v)+'</button>').join('')+'</div>')+'</div>').join('')+'<p class="muted">Всего '+placementQuestions.length+' заданий. Порядок вопросов меняется при каждом запуске.</p>';
  showPage('placement');
 }
-
-function selectPlacementAnswer(question,value){
- placementAnswers[question]=value;
- for(let i=0;i<3;i++)document.getElementById(`answer-${question}-${i}`).classList.toggle('selected',i===value);
-}
-
+function selectPlacementAnswer(question,value){placementAnswers[question]=value;for(let i=0;i<placementQuestions[question].o.length;i++)document.getElementById('answer-'+question+'-'+i)?.classList.toggle('selected',i===value);}
+function isPlacementCorrect(q,response){return q.t?(q.accept||[]).some(a=>normalizePlacementAnswer(a)===normalizePlacementAnswer(response)):Number(response)===Number(q.a);}
 function finishPlacement(){
- if(placementAnswers.some(answer=>answer===null)){alert('Ответь на все шесть вопросов, чтобы определить уровень.');return;}
- const score=placementAnswers.reduce((sum,value)=>sum+value,0),lang=getLanguage(currentLanguage);
- let index;
- if(lang.system==='HSK'){
-  if(score<=2)index=0;else if(score<=4)index=1;else if(score<=6)index=2;else if(score<=8)index=3;else if(score<=10)index=4;else index=5;
- }else{
-  if(score<=2)index=0;else if(score<=4)index=1;else if(score<=6)index=2;else if(score<=8)index=3;else if(score<=10)index=4;else index=5;
- }
- const level=lang.levels[index];
+ if(placementAnswers.some(a=>a===null||String(a).trim()==='')){alert('Ответь на все вопросы теста.');return;}
+ const lang=getLanguage(currentLanguage),stats=Array.from({length:6},(_,level)=>{const items=placementQuestions.filter(q=>q.l===level);const correct=items.filter(q=>isPlacementCorrect(q,placementAnswers[q.id])).length;return {total:items.length,correct,rate:items.length?correct/items.length:0};});
+ let index=0;for(let level=0;level<6;level++){if(stats[level].total&&stats[level].rate>=0.6)index=level;else break;}
+ if(currentLanguage==='zh'){index=0;for(let level=0;level<3;level++){if(stats[level].total&&stats[level].rate>=0.6)index=level;else break;}}
+ const total=placementQuestions.length,correct=placementQuestions.filter(q=>isPlacementCorrect(q,placementAnswers[q.id])).length,level=lang.levels[index];
  selectedLevels[currentLanguage]=level;localStorage.setItem('edu_language_levels',JSON.stringify(selectedLevels));
- document.getElementById('placementResult').innerHTML=`<div class="card" style="border-color:#6688a1;margin-top:18px"><div class="eyebrow">ТВОЙ ПРЕДВАРИТЕЛЬНЫЙ РЕЗУЛЬТАТ</div><h2 style="font-size:30px;margin:10px 0">${level}</h2><p>${escapeHTML(levelDescriptions[level])}</p><p class="muted">Это ориентировочная оценка по самооценке навыков. Для точного определения позже добавим задания по грамматике, чтению, аудированию и речи.</p><button class="primary" style="width:100%" onclick="openLanguageLevel('${currentLanguage}','${level}')">Начать с ${level} →</button></div>`;
+ const breakdown=stats.map((s,i)=>s.total?'<div class="cardrow"><span>'+(currentLanguage==='zh'?'Блок '+(i+1):['A1','A2','B1','B2','C1','C2'][i])+'</span><strong>'+s.correct+'/'+s.total+'</strong></div>':'').join('');
+ document.getElementById('placementResult').innerHTML='<div class="card" style="border-color:#6688a1;margin-top:18px"><div class="eyebrow">РЕЗУЛЬТАТ ТЕСТИРОВАНИЯ</div><h2 style="font-size:30px;margin:10px 0">'+level+'</h2><p>'+escapeHTML(levelDescriptions[level])+'</p><div class="cardrow"><span>Правильных ответов</span><strong>'+correct+' из '+total+'</strong></div><h3>Результаты по блокам</h3>'+breakdown+'<p class="muted">Уровень определяется по правильным ответам в блоках возрастающей сложности. Это входная диагностика, не официальный сертификат.</p><button class="primary" style="width:100%" onclick="openLanguageLevel(\''+currentLanguage+'\',\''+level+'\')">Начать с '+level+' →</button></div>';
  document.getElementById('placementFinish').style.display='none';
 }
 
