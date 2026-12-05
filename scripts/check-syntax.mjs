@@ -407,6 +407,21 @@ if (!educationSource.includes('for (let i = result.length - 1; i > 0; i--)')) {
   throw new Error('Listening questions must use unbiased Fisher-Yates shuffling');
 }
 
+const achievementStatsSource = html.match(/function getAchievementStats\(\)\{[\\s\\S]*?\n\}/)?.[0];
+if (!achievementStatsSource) throw new Error('Achievement metrics function is missing');
+const achievementStatsFn = vm.runInNewContext('(()=>{' + achievementStatsSource + ';return getAchievementStats;})()', {
+  window: { EDU: { gamification: { getStats: () => ({ totalLessons: 12, xp: 850, streak: 9 }) } } },
+  localStorage: {
+    getItem: key => ({ edu_completed: '["old-lesson"]', edu_xp: '400', edu_streak: '4', edu_friends_count: '3', edu_battles_completed: '2' })[key] ?? null
+  },
+  Object, Math, Number, JSON
+});
+const achievementMetrics = achievementStatsFn();
+if (achievementMetrics.lessons !== 12 || achievementMetrics.xp !== 850 || achievementMetrics.streak !== 9
+  || achievementMetrics.friends !== 3 || achievementMetrics.battles !== 2) {
+  throw new Error('Achievements must merge live gamification totals with social counters instead of relying only on legacy storage');
+}
+
 console.log(`JavaScript syntax OK: ${sourceFiles.join(', ')} + ${inlineScripts.length} inline script(s); curriculum content OK for ${expectedCourses.length} courses with varied, typed exercises`);
 
 if (html.includes('id="eduStreakFreezeCard"') || !html.includes('Бесплатная подписка закончилась')
