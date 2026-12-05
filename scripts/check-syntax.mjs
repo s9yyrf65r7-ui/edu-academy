@@ -105,6 +105,9 @@ for (const expected of expectedCourses) {
       if (!['choice', 'fill', 'translate', 'word_order', 'speaking', 'listening'].includes(exercise.type)) {
         throw new Error(`${location}: unsupported exercise type ${exercise.type}`);
       }
+      if (exercise.type === 'choice' && (!Array.isArray(exercise.options) || exercise.options.length < 3)) {
+        throw new Error(`${location}: multiple-choice task needs at least three answer options`);
+      }
       if (exercise.type === 'listening' && (!exercise.audioText || !Array.isArray(exercise.options) || exercise.options.length < 3)) {
         throw new Error(`${location}: listening task needs audioText and at least three answer options`);
       }
@@ -167,6 +170,14 @@ for (const expected of expectedCourses) {
 const multilingualSource = fs.readFileSync('multilingual-curriculum.js', 'utf8');
 if (multilingualSource.includes('replace(/\\\\\\s+/g')) {
   throw new Error('Listening vocabulary normalization uses an escaped literal instead of whitespace matching');
+}
+
+const engineSource = fs.readFileSync('education-engine.js', 'utf8');
+if (!engineSource.includes('let speechStartTimer = null;') || !engineSource.includes('requestId !== speechRequestId')) {
+  throw new Error('Speech playback must cancel stale requests before playing the latest exact phrase');
+}
+for (const locale of ["en:'en-US'", "de:'de-DE'", "es:'es-ES'", "fr:'fr-FR'", "zh:'zh-CN'"]) {
+  if (!engineSource.includes(locale)) throw new Error(`Listening practice is missing language locale ${locale}`);
 }
 
 const indexHtml = fs.readFileSync('index.html', 'utf8');
