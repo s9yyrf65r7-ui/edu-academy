@@ -121,9 +121,9 @@ if (/ОГЭ|ЕГЭ|openExam|renderExamCourses|loadCourses/.test(indexHtml)) {
 const englishBattleSource = fs.readFileSync('english-a1-curriculum.js', 'utf8')
   .replace('const EDU=window.EDU=window.EDU||{};', 'const EDU = globalThis.EDU = globalThis.EDU || {};');
 const multilingualBattleSource = fs.readFileSync('multilingual-curriculum.js', 'utf8')
-  .replace('const EDU = window.EDU = window.EDU || {};', 'const root = globalThis as typeof globalThis & { EDU?: any };\\n  const EDU = root.EDU = root.EDU || {};');
-const expectedBattleModule = englishBattleSource + '\\n\\n/* Additional authored language courses and level expansions. */\\n'
-  + multilingualBattleSource + '\\n\\nexport const authoredCurriculum = (globalThis as typeof globalThis & { EDU: any }).EDU.authoredCurriculum;\\n';
+  .replace('const EDU = window.EDU = window.EDU || {};', 'const root = globalThis as typeof globalThis & { EDU?: any };\n  const EDU = root.EDU = root.EDU || {};');
+const expectedBattleModule = englishBattleSource + '\n\n/* Additional authored language courses and level expansions. */\n'
+  + multilingualBattleSource + '\n\nexport const authoredCurriculum = (globalThis as typeof globalThis & { EDU: any }).EDU.authoredCurriculum;\n';
 const battleModuleSource = fs.readFileSync('supabase/functions/friends/battle-curriculum.ts', 'utf8');
 if (battleModuleSource !== expectedBattleModule) {
   throw new Error('Server battle curriculum is out of sync with the browser curriculum sources');
