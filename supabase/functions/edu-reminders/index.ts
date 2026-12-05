@@ -62,7 +62,7 @@ function localParts(timezone: string) {
 
 async function sendReminder(telegramId: string, streak: number) {
   const message = streak > 0
-    ? "Сегодня ещё не было занятия. Сохрани свою серию в EDU Academy — короткий урок займёт несколько минут.\\n\\nТвоя серия: " + streak + " дн."
+    ? "Сегодня ещё не было занятия. Сохрани свою серию в EDU Academy — короткий урок займёт несколько минут.\n\nТвоя серия: " + streak + " дн."
     : "Сегодня тебя ждёт новый урок в EDU Academy. Найди несколько минут для языка — даже короткое занятие помогает двигаться вперёд.";
   try {
     const response = await fetch("https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage", {
@@ -90,38 +90,46 @@ Deno.serve(async (req: Request) => {
     const expected = await getCronSecret();
     if (!supplied || !constantTimeEqual(supplied, expected)) return reply({ success: false, error: "Unauthorized" }, 401);
 
-    const profiles = await db("learning_profiles?reminders_enabled=eq.true&select=telegram_id,timezone,reminder_hour,last_reminder_date,last_activity_date,current_streak&limit=2000") || [];
+    const profiles = await db("learning_profiles?reminders_enabled=eq.true&select=telegram_id,timezone,reminder_hour,last_reminder_date,last_activity_date,current_streak&order=telegram_id.asc&limit=2000") || [];
     let sent = 0, skipped = 0, failed = 0, disabled = 0;
-    for (const profile of profiles) {
-      let parts;
-      try { parts = localParts(String(profile.timezone || "Europe/Moscow")); }
-      catch { skipped++; continue; }
-      if (parts.hour !== Number(profile.reminder_hour)) { skipped++; continue; }
-      if (String(profile.last_reminder_date || "") === parts.date) { skipped++; continue; }
-      if (String(profile.last_activity_date || "") === parts.date) { skipped++; continue; }
+    const processProfile = async (profile: any) => {
+      try {
+        let parts;
+        try { parts = localParts(String(profile.timezone || "Europe/Moscow")); }
+        catch { skipped++; return; }
+        if (parts.hour !== Number(profile.reminder_hour)) { skipped++; return; }
+        if (String(profile.last_reminder_date || "") === parts.date) { skipped++; return; }
+        if (String(profile.last_activity_date || "") === parts.date) { skipped++; return; }
 
-      const result = await sendReminder(String(profile.telegram_id), Number(profile.current_streak || 0));
-      if (result.ok) {
-        await db("learning_profiles?telegram_id=eq." + encodeURIComponent(String(profile.telegram_id)), {
-          method: "PATCH",
-          headers: { Prefer: "return=minimal" },
-          body: JSON.stringify({ last_reminder_date: parts.date, updated_at: new Date().toISOString() })
-        });
-        sent++;
-      } else {
-        failed++;
-        if (result.blocked) {
+        const result = await sendReminder(String(profile.telegram_id), Number(profile.current_streak || 0));
+        if (result.ok) {
           await db("learning_profiles?telegram_id=eq." + encodeURIComponent(String(profile.telegram_id)), {
             method: "PATCH",
             headers: { Prefer: "return=minimal" },
-            body: JSON.stringify({ reminders_enabled: false, updated_at: new Date().toISOString() })
+            body: JSON.stringify({ last_reminder_date: parts.date, updated_at: new Date().toISOString() })
           });
-          disabled++;
+          sent++;
+        } else {
+          failed++;
+          if (result.blocked) {
+            await db("learning_profiles?telegram_id=eq." + encodeURIComponent(String(profile.telegram_id)), {
+              method: "PATCH",
+              headers: { Prefer: "return=minimal" },
+              body: JSON.stringify({ reminders_enabled: false, updated_at: new Date().toISOString() })
+            });
+            disabled++;
+          }
+          console.warn("EDU reminder delivery failed", { telegramId: String(profile.telegram_id), error: result.error });
         }
-        console.warn("EDU reminder delivery failed", { telegramId: String(profile.telegram_id), error: result.error });
+      } catch (error) {
+        failed++;
+        console.error("EDU reminder profile failed", { telegramId: String(profile.telegram_id), error: String(error) });
       }
+    };
+    for (let offset = 0; offset < profiles.length; offset += 20) {
+      await Promise.all(profiles.slice(offset, offset + 20).map(processProfile));
     }
-    return reply({ success: true, scanned: profiles.length, sent, skipped, failed, disabled });
+    return reply({ success: true, scanned: profiles.length, sent, skipped, failed, disabled, capped: profiles.length === 2000 });
   } catch (error) {
     console.error("edu-reminders:", error);
     return reply({ success: false, error: "Reminder dispatch failed" }, 500);
