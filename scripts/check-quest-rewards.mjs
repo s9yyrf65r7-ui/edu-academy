@@ -31,3 +31,10 @@ assert.ok(!taskSource.includes('addXP('), 'Daily task claim must not award XP in
 assert.ok(!engine.includes("id: 'daily_words'") && !engine.includes("id: 'daily_speaking'") && !engine.includes("id: 'weekly_words'"), 'Unverified local-only quest types must not be rewardable');
 assert.ok(engine.includes('supportedDaily') && engine.includes('supportedWeekly'), 'Old unsupported local quest states must be reset');
 console.log('Quest rewards OK: server-verified progress, idempotent claims, and XP credited to the spendable wallet.');
+
+assert.ok(sync.includes('body.action === "quest_state"'), 'Learning sync must expose authenticated quest-state hydration');
+assert.ok(sync.includes('rpc/get_edu_quest_state'), 'Quest state must be loaded from the server RPC');
+assert.ok(migration.includes('get_edu_quest_state') && migration.includes('learning_quest_claims'), 'Quest state RPC must return server metrics and claimed rewards');
+assert.ok(migration.includes('revoke all on function public.get_edu_quest_state') && migration.includes('to service_role'), 'Quest state RPC must be service-role only');
+assert.ok(engine.includes('function applyServerQuestState'), 'Client must hydrate quest progress from server metrics');
+assert.ok(engine.includes("action: 'quest_state'") && engine.includes('EDU.quests.applyServerState'), 'Initial learning sync must hydrate server quest state');
