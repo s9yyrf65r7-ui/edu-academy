@@ -276,6 +276,32 @@ button:active{filter:brightness(1.12)}
 .edu-practice-shortcuts .edu-review-entry:disabled{opacity:.48;filter:saturate(.55)}
 .edu-practice-lock-note{margin:5px 2px 0;font-size:11px;color:#aab8dc;line-height:1.4}
 @media(max-width:360px){.edu-practice-shortcuts{gap:6px}.edu-practice-shortcuts .edu-review-entry{padding:9px 7px}.edu-practice-shortcuts .edu-review-entry strong{font-size:10px}}
+
+/* EDU AI tutor */
+.ai-shell{display:flex;flex-direction:column;gap:12px}
+.ai-hero{padding:17px;border:1px solid #485b99;border-radius:20px;background:linear-gradient(135deg,#27396b,#1a2a4d);box-shadow:inset 0 1px #ffffff20,0 12px 28px #050b1e66}
+.ai-hero-top{display:flex;align-items:center;gap:12px}
+.ai-orb{width:46px;height:46px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#b3a5ff,#6f68d8);color:#171333;font-size:24px;box-shadow:inset 0 2px #ffffff77,0 5px 0 #45418e}
+.ai-hero h1{font-size:27px;margin:12px 0 6px}
+.ai-hero p{margin:0;color:#d0d9f4;font-size:12px}
+.ai-context{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.ai-context span{font-size:10px;padding:5px 8px;border-radius:99px;background:#ffffff16;border:1px solid #ffffff20;color:#dce4ff}
+.ai-chat{min-height:290px;max-height:48vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid #344775;border-radius:18px;background:linear-gradient(160deg,#121d37,#10182d)}
+.ai-msg{max-width:90%;padding:11px 13px;border-radius:15px;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-msg.assistant{align-self:flex-start;background:linear-gradient(145deg,#27385e,#1d2b4a);border:1px solid #455b8d;border-bottom-left-radius:5px;color:#eef1ff}
+.ai-msg.user{align-self:flex-end;background:linear-gradient(145deg,#7568d6,#554db0);border:1px solid #9a8ee9;border-bottom-right-radius:5px;color:white}
+.ai-msg.error{border-color:#a85c76;background:#482b43}
+.ai-msg-meta{font-size:9px;color:#9eadd1;margin-bottom:4px}
+.ai-typing{color:#aebce0;font-size:12px;padding:5px 3px}
+.ai-prompts{display:flex;gap:7px;overflow-x:auto;padding:2px 0 5px}
+.ai-prompt{white-space:nowrap;flex-shrink:0;border:1px solid #435786;border-radius:99px;background:#1a2948;color:#dce5ff;padding:8px 11px;font-size:11px}
+.ai-compose{display:flex;align-items:flex-end;gap:8px;padding:9px;border:1px solid #465b8d;border-radius:17px;background:#172440}
+.ai-compose textarea{flex:1;min-width:0;min-height:43px;max-height:110px;resize:vertical;border:0;outline:0;background:transparent;color:#f4f6ff;padding:10px 7px;font:inherit;font-size:13px}
+.ai-compose textarea::placeholder{color:#8495bd}
+.ai-send{width:44px;height:44px;flex-shrink:0;border:1px solid #c5baff;border-radius:13px;background:linear-gradient(180deg,#c1b4ff,#8b7ae8);color:#171333;font-size:20px;font-weight:900;box-shadow:inset 0 2px #ffffff70,0 4px 0 #51469e}
+.ai-send:disabled{opacity:.5}
+.ai-footnote{font-size:10px;color:#8798bd;text-align:center;margin:0}
+
 </style>
 </head>
 <body>
@@ -341,7 +367,31 @@ button:active{filter:brightness(1.12)}
 <div class="notice">Оплата проводится через Telegram Stars. Недельный и годовой тарифы — разовая покупка. Месячный тариф — подписка с автоматическим продлением каждые 30 дней. Автопродление можно отключить в профиле; оплаченный период сохранится.</div><p class="muted" id="premiumMessage">После подтверждения оплаты сервер активирует Premium.</p>
 <div class="card" id="subscriptionManagement"><div class="eyebrow gold">УПРАВЛЕНИЕ ПОДПИСКОЙ</div><h2 style="margin:12px 0">Автопродление</h2><p>Отключение остановит следующее списание. Уже оплаченный Premium останется активным до конца периода.</p><button class="secondary" id="cancelPremiumButton" style="width:100%">Отменить автопродление</button><p class="muted" id="cancelPremiumMessage">Доступно для активной месячной подписки.</p></div></section>
 
-<section id="ai" class="page"><button class="back" onclick="showPage('home')">← Главная</button><div class="eyebrow">EDU AI</div><h1>Помощник по учёбе</h1><p>ИИ-репетитор сможет объяснять темы, разбирать ошибки и подбирать задания под твой уровень.</p><div class="notice">Подключение ИИ-модели ещё предстоит выполнить через сервер.</div><div class="card"><strong>Примеры вопросов</strong><p>«Объясни грамматику на простом примере»</p><p>«Помоги разобраться с ошибками»</p><p>«Дай ещё три задания по этой теме»</p></div></section>
+<section id="ai" class="page">
+<button class="back" onclick="showPage('home')">← Главная</button>
+<div class="ai-shell">
+ <div class="ai-hero">
+  <div class="ai-hero-top"><div class="ai-orb">✧</div><div><div class="eyebrow">PERSONAL AI TUTOR</div><strong>EDU AI · твой репетитор</strong></div></div>
+  <h1>Разберёмся вместе.</h1>
+  <p>Спрашивай о грамматике, словах и произношении. Я объясню тему простыми словами и помогу закрепить её на практике.</p>
+  <div class="ai-context"><span id="aiLanguageTag">Английский</span><span id="aiLevelTag">Начальный уровень</span><span>Объяснения на русском</span></div>
+ </div>
+ <div class="ai-prompts" aria-label="Быстрые вопросы">
+  <button class="ai-prompt" type="button" data-ai-prompt="Объясни разницу между am, is и are на простых примерах.">am / is / are</button>
+  <button class="ai-prompt" type="button" data-ai-prompt="Проведи со мной короткий диалог на английском уровня A1. Исправляй мои ошибки.">Практика диалога</button>
+  <button class="ai-prompt" type="button" data-ai-prompt="Дай мне 5 новых слов по теме и проверь, запомнил ли я их.">Новые слова</button>
+  <button class="ai-prompt" type="button" data-ai-prompt="Составь короткое упражнение по моей текущей теме и проверь мои ответы.">Мини-упражнение</button>
+ </div>
+ <div id="aiChat" class="ai-chat" role="log" aria-live="polite">
+  <div class="ai-msg assistant"><div class="ai-msg-meta">EDU AI · репетитор</div>Привет! Я твой AI-репетитор. Можем разобрать тему из курса, потренировать разговор или начать с любого вопроса. С чего начнём?</div>
+ </div>
+ <form id="aiForm" class="ai-compose">
+  <textarea id="aiInput" rows="1" maxlength="1600" placeholder="Напиши вопрос или задание…" aria-label="Сообщение репетитору"></textarea>
+  <button class="ai-send" id="aiSend" type="submit" aria-label="Отправить">↑</button>
+ </form>
+ <p class="ai-footnote">Репетитор может ошибаться — проверяй важные правила по материалам курса.</p>
+</div>
+</section>
 </div>
 
 <nav class="nav"><div class="navinner">
@@ -412,6 +462,7 @@ function showPage(page){
  document.querySelectorAll('.nav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.page===navPage));
  window.scrollTo({top:0,behavior:'smooth'});renderStats();
  if(page==='premium')checkPremiumStatus();
+ if(page==='ai')initEduAi();
  if(page==='review')openReviewTab();
 }
 
@@ -804,6 +855,57 @@ document.getElementById('cancelPremiumButton').addEventListener('click',async fu
   button.textContent='Автопродление отключено';message.textContent='Premium действует до '+new Date(data.expires_at).toLocaleString('ru-RU')+'. Следующее списание отключено.';
  }catch(error){console.error('Cancellation error:',error);button.disabled=false;button.textContent='Отменить автопродление';message.textContent=error.message||'Ошибка отмены. Попробуй позже.';}
 });
+
+
+/* EDU AI tutor chat */
+const eduAiHistory=[];
+let eduAiBusy=false;
+function eduAiContext(){
+ const names={en:'Английский',de:'Немецкий',es:'Испанский',fr:'Французский',zh:'Китайский'};
+ const level=(typeof selectedLevels!=='undefined'&&selectedLevels[currentLanguage])||((typeof currentLanguageLevel!=='undefined'&&currentLanguageLevel)||'A1');
+ const lang=(typeof currentLanguage!=='undefined'&&currentLanguage)||'en';
+ const levelText=String(level||'A1');
+ const languageEl=document.getElementById('aiLanguageTag');
+ const levelEl=document.getElementById('aiLevelTag');
+ if(languageEl)languageEl.textContent=names[lang]||'Английский';
+ if(levelEl)levelEl.textContent='Уровень '+levelText;
+ return {language:lang,level:levelText,completedLessons:Array.isArray(completedLessons)?completedLessons.length:0,xp:Number(xp)||0};
+}
+function eduAiAddMessage(role,text,isError=false){
+ const chat=document.getElementById('aiChat');if(!chat)return;
+ const item=document.createElement('div');item.className='ai-msg '+(isError?'error':role);
+ const meta=document.createElement('div');meta.className='ai-msg-meta';meta.textContent=role==='user'?'Ты':'EDU AI · репетитор';
+ const body=document.createElement('div');body.textContent=text;
+ item.append(meta,body);chat.appendChild(item);chat.scrollTop=chat.scrollHeight;
+}
+async function eduAiSend(raw){
+ const message=String(raw||'').trim();if(!message||eduAiBusy)return;
+ const input=document.getElementById('aiInput'),send=document.getElementById('aiSend'),chat=document.getElementById('aiChat');
+ if(!window.Telegram?.WebApp?.initData){eduAiAddMessage('assistant','Открой EDU Academy через Telegram, чтобы пользоваться репетитором.',true);return;}
+ eduAiBusy=true;if(input)input.value='';if(send)send.disabled=true;
+ eduAiAddMessage('user',message);eduAiHistory.push({role:'user',content:message});
+ const typing=document.createElement('div');typing.className='ai-typing';typing.textContent='EDU AI думает…';typing.id='aiTyping';chat?.appendChild(typing);if(chat)chat.scrollTop=chat.scrollHeight;
+ try{
+  const context=eduAiContext();
+  const {data,error}=await supabaseClient.functions.invoke('ai-tutor',{body:{initData:window.Telegram.WebApp.initData,message,history:eduAiHistory.slice(-10),context}});
+  if(error)throw new Error(error.message||'Не удалось связаться с репетитором.');
+  if(!data?.success)throw new Error(data?.error||'Репетитор временно недоступен.');
+  const answer=String(data.reply||'Не получилось сформировать ответ.');
+  eduAiHistory.push({role:'assistant',content:answer});eduAiAddMessage('assistant',answer);
+ }catch(error){
+  eduAiHistory.pop();
+  const text=error?.message||'Произошла ошибка. Попробуй ещё раз.';
+  eduAiAddMessage('assistant',text.includes('OPENAI_API_KEY')?'AI-модель ещё не подключена. Нужно добавить ключ OpenAI в защищённые секреты Supabase.':text,true);
+ }finally{
+  document.getElementById('aiTyping')?.remove();eduAiBusy=false;if(send)send.disabled=false;input?.focus();
+ }
+}
+function initEduAi(){
+ const form=document.getElementById('aiForm');if(!form||form.dataset.ready)return;form.dataset.ready='1';
+ eduAiContext();
+ form.addEventListener('submit',event=>{event.preventDefault();eduAiSend(document.getElementById('aiInput')?.value);});
+ document.querySelectorAll('[data-ai-prompt]').forEach(button=>button.addEventListener('click',()=>eduAiSend(button.dataset.aiPrompt)));
+}
 
 function escapeHTML(value){
  return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
