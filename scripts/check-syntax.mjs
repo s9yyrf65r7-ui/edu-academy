@@ -179,6 +179,17 @@ const engineSource = fs.readFileSync('education-engine.js', 'utf8');
 if (!engineSource.includes('let speechStartTimer = null;') || !engineSource.includes('requestId !== speechRequestId')) {
   throw new Error('Speech playback must cancel stale requests before playing the latest exact phrase');
 }
+const audioKeySource = engineSource.match(/const normalizeAudioKey = value => [^\\n]+/)?.[0];
+if (!audioKeySource) throw new Error('Listening word deduplication normalizer is missing');
+const normalizeAudioKey = new Function(audioKeySource + '; return normalizeAudioKey;')();
+if (normalizeAudioKey('Hello!') !== normalizeAudioKey('hello')
+  || normalizeAudioKey('你好。') !== normalizeAudioKey('你好')
+  || normalizeAudioKey('Ｈｅｌｌｏ') !== normalizeAudioKey('hello')) {
+  throw new Error('Listening practice must deduplicate case, punctuation and full-width variants');
+}
+if (!engineSource.includes('const key = normalizeAudioKey(audioText)') || !engineSource.includes('normalizeAudioKey(other.audioText) !== normalizeAudioKey(item.audioText)')) {
+  throw new Error('Listening questions must use normalized keys for unique prompts and distractors');
+}
 for (const locale of ["en:'en-US'", "de:'de-DE'", "es:'es-ES'", "fr:'fr-FR'", "zh:'zh-CN'"]) {
   if (!engineSource.includes(locale)) throw new Error(`Listening practice is missing language locale ${locale}`);
 }
