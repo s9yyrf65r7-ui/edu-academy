@@ -881,6 +881,10 @@ zh:{title:'Знакомство: первые фразы',word:'你好',pronunci
 };
 
 function showPage(page){
+ if(eduPremiumRestrictedPages.has(page)&&!eduPremiumAccessActive){
+  checkPremiumStatus().then(active=>{if(active){showPage(page);}else{showPage('premium');showPremiumExpiredModal();}});
+  return;
+ }
  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
  document.getElementById(page)?.classList.add('active');
  let navPage=page;
@@ -3557,9 +3561,11 @@ function showPremiumExpiredModal(){
 }
 function hidePremiumExpiredModal(){document.getElementById('eduPremiumExpiredOverlay')?.remove();}
 function requireEduPremiumForLearning(){
- if(!eduTrialExpired)return true;
+ if(eduPremiumAccessActive)return true;
  showPremiumExpiredModal();return false;
 }
+const eduPremiumRestrictedPages=new Set(['learn','battleGame','review','ai','languages','languageDetail','languageLevel','placement','languageLesson']);
+
 async function checkPremiumStatus(){
  const status=document.getElementById('premiumStatus'),message=document.getElementById('premiumMessage'),trialMessage=document.getElementById('trialMessage'),button=document.getElementById('trialButton'),cancelCard=document.getElementById('subscriptionManagement');
  if(!tg||!tg.initData||!supabaseClient){if(message)message.textContent='Открой приложение через Telegram для проверки Premium.';return false;}
