@@ -8,6 +8,8 @@ assert.ok(start >= 0 && end > start, 'Placement question banks must exist');
 const source = html.slice(start, end);
 const banks = new Function(source + '; return { placementQuestionBank, placementOpenQuestions };')();
 const languages = ['en', 'de', 'es', 'fr', 'zh'];
+assert.ok(!banks.placementQuestionBank.es.some(q => /\\b(?:je|il|elle|nous|vous|j['’])/i.test(q.q)), 'Spanish placement bank contains French questions');
+assert.ok(!banks.placementQuestionBank.fr.some(q => /\\b(?:yo|nosotros|ella|usted|tuviera|de ahí que|no bien)/i.test(q.q)), 'French placement bank contains Spanish questions');
 const mcqLevels = [0, 1, 2, 4, 5];
 for (const language of languages) {
   const open = banks.placementOpenQuestions[language];
