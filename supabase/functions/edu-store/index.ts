@@ -148,7 +148,21 @@ Deno.serve(async (req: Request) => {
         return reply({ success: false, error: "Не удалось сохранить изображение. Попробуй ещё раз." }, 502);
       }
       const avatarUrl = storageUrl + "/storage/v1/object/public/edu-avatars/" + objectPath + "?v=" + Date.now();
+      await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId), {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ avatar_url: avatarUrl }),
+      });
       return reply({ success: true, avatarUrl });
+    }
+
+    if (action === "avatar_remove") {
+      await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId), {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ avatar_url: null }),
+      });
+      return reply({ success: true });
     }
 
     const itemId = String(body.itemId || "");
