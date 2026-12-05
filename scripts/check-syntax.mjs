@@ -183,7 +183,6 @@ for (const locale of ["en:'en-US'", "de:'de-DE'", "es:'es-ES'", "fr:'fr-FR'", "z
   if (!engineSource.includes(locale)) throw new Error(`Listening practice is missing language locale ${locale}`);
 }
 
-const html = fs.readFileSync('index.html', 'utf8');
 if (/ОГЭ|ЕГЭ|openExam|renderExamCourses|loadCourses/.test(html)) {
   throw new Error('Legacy exam preparation UI or loader remains in index.html');
 }
