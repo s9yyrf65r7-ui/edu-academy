@@ -24,7 +24,9 @@ for (const language of languages) {
   assert.ok(selected.every(q => Array.isArray(q.o) && q.o.length >= 2 && Number.isInteger(q.a) && q.a >= 0 && q.a < q.o.length), language + ': invalid multiple choice');
 }
 assert.match(html, /data-action="start-placement"/, 'Placement button must expose delegated action');
-assert.match(html, /closest\('\[data-action="start-placement"\]'\)/, 'Delegated placement click handler missing');
+assert.ok(html.includes('placementButton.onclick=()=>startPlacement()'), 'Placement button must have a direct click handler after rendering');
+assert.ok(html.includes('window.startPlacement=startPlacement;'), 'Placement start function must be exposed to the page');
+assert.ok(html.includes('const chosenOpen=open.map(q=>({...q,t:1}))'), 'Open-answer questions must render text inputs');
 
 const scoringSource = html.slice(html.indexOf('function getPlacementLevelIndex('), html.indexOf('function finishPlacement()', html.indexOf('function getPlacementLevelIndex(')));
 assert.ok(scoringSource.includes('const requiredRate=block.total===1?1:0.5'), 'Placement scoring must account for the small number of questions per band');
