@@ -272,11 +272,23 @@ Deno.serve(async (req: Request) => {
       if (!profiles?.length) return reply({ success: false, error: "Профиль не найден." }, 404);
       const [userA, userB] = pairFor(userId, targetId);
       const friendship = await db("learning_friendships?user_a=eq." + userA + "&user_b=eq." + userB + "&select=status&limit=1");
+      const isFriend = friendship?.[0]?.status === "accepted";
       const battles = await db("learning_battles?or=(challenger_id.eq." + targetId + ",opponent_id.eq." + targetId + ")&status=eq.completed&select=id,winner_id&limit=100");
+      const activitySince = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+      const activityRows = isFriend
+        ? await db("learning_activity_days?telegram_id=eq." + targetId + "&activity_date=gte." + activitySince + "&select=activity_date,lessons_completed,xp_earned,minutes_studied&order=activity_date.desc&limit=8") || []
+        : [];
+      const recentActivity = isFriend ? {
+        activeDays: activityRows.length,
+        lessons: activityRows.reduce((sum: number, row: any) => sum + Number(row.lessons_completed || 0), 0),
+        xp: activityRows.reduce((sum: number, row: any) => sum + Number(row.xp_earned || 0), 0),
+        minutes: activityRows.reduce((sum: number, row: any) => sum + Number(row.minutes_studied || 0), 0),
+      } : null;
       return reply({
         success: true,
         profile: profiles[0],
-        isFriend: friendship?.[0]?.status === "accepted",
+        isFriend,
+        recentActivity,
         battlesPlayed: battles?.length || 0,
         battlesWon: (battles || []).filter((battle: any) => battle.winner_id === targetId).length,
       });
