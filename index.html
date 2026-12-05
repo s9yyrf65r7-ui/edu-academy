@@ -2810,12 +2810,14 @@ window.startPlacement=startPlacement;
 function selectPlacementAnswer(question,value){placementAnswers[question]=value;for(let i=0;i<placementQuestions[question].o.length;i++)document.getElementById('answer-'+question+'-'+i)?.classList.toggle('selected',i===value);}
 function isPlacementCorrect(q,response){return q.t?(q.accept||[]).some(a=>normalizePlacementAnswer(a)===normalizePlacementAnswer(response)):Number(response)===Number(q.a);}
 function getPlacementLevelIndex(stats){
- let index=0;
+ let index=0,answered=0,correct=0;
+ const requiredRate=0.7;
  for(let level=0;level<6;level++){
   const block=stats[level];
   if(!block?.total)break;
-  const requiredRate=0.7;
-  if(block.rate>=requiredRate)index=level;else break;
+  answered+=block.total;
+  correct+=block.correct;
+  if(correct/answered>=requiredRate)index=level;else break;
  }
  return index;
 }
