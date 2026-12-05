@@ -157,6 +157,16 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "avatar_remove") {
+      const storageUrl = Deno.env.get("SUPABASE_URL");
+      const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+      if (storageUrl && serviceKey) {
+        const objectPath = encodeURIComponent(telegramId) + "/avatar.jpg";
+        const removal = await fetch(storageUrl + "/storage/v1/object/edu-avatars/" + objectPath, {
+          method: "DELETE",
+          headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey },
+        });
+        if (!removal.ok && removal.status !== 404) console.warn("EDU avatar object removal returned", removal.status);
+      }
       await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId), {
         method: "PATCH",
         headers: { Prefer: "return=minimal" },
