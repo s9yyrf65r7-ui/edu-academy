@@ -398,7 +398,7 @@ if (!educationSource.includes('const seenAudio = new Set()') || !educationSource
   || !educationSource.includes('const key = audioText.toLocaleLowerCase();')) {
   throw new Error('Listening must deduplicate prompts and stop stale audio between questions');
 }
-const wordBankSource = educationSource.match(/function shuffleWordBank\\(items\\)\\s*\\{[\s\S]*?\n  \}/)?.[0];
+const wordBankSource = educationSource.match(/function shuffleWordBank\(items\)\s*\{[\s\S]*?\n  \}/)?.[0];
 if (!wordBankSource) throw new Error('Word-order shuffle function is missing');
 const shuffleWordBank = vm.runInNewContext('(()=>{' + wordBankSource + ';return shuffleWordBank;})()', {
   shuffle: values => [...values]
