@@ -178,7 +178,7 @@ Deno.serve(async(req:Request)=>{
       if(!message){await releasePersistentQuota(telegramId,quotaReservedAt);quotaReservedAt=null;return reply({success:false,error:"В записи не удалось разобрать речь. Попробуй говорить чуть медленнее и ближе к микрофону."},422);}
       if(message.length>1600)message=message.slice(0,1600);
     }
-    const model=Deno.env.get("OPENAI_MODEL")||"gpt-6.2-astra";
+    const model=Deno.env.get("OPENAI_MODEL")||"gpt-6.2-sol";
     const context=body?.context&&typeof body.context==="object"?body.context:{};
     const language=String(context.language||"en").slice(0,8);
     const level=String(context.level||"A1").slice(0,20);
