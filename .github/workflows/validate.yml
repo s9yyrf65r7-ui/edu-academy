@@ -20,6 +20,8 @@ jobs:
         run: node scripts/check-syntax.mjs
       - name: Check placement test banks and button binding
         run: node scripts/check-placement.mjs
+      - name: Check word-order exercise shuffling
+        run: node scripts/check-word-order.mjs
       - name: Check AI speech locales
         run: node scripts/check-ai-voice.mjs
       - name: Check AI provider error handling
