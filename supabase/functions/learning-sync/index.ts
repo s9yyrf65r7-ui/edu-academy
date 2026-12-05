@@ -57,7 +57,10 @@ async function verifyTelegram(initData: string, botToken: string) {
 
 function normalize(value: unknown) {
   const text = Array.isArray(value) ? value.join(" ") : String(value ?? "");
-  return text.toLowerCase().trim().replace(/[.!?]+$/g, "").replace(/\s+/g, " ");
+  return text.toLowerCase().trim()
+    .replace(/[’‘]/g, "'")
+    .replace(/[.,!?;:()[\]"]/g, "")
+    .replace(/\s+/g, " ");
 }
 
 function validateTimezone(value: unknown) {
