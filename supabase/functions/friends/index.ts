@@ -363,13 +363,16 @@ Deno.serve(async (req: Request) => {
     if (body.action === "battle_cancel") {
       const battleId = String(body.battleId || "");
       if (!/^[0-9a-f-]{36}$/i.test(battleId)) return reply({ success: false, error: "Некорректный батл." }, 400);
-      // Only the player who sent the invitation may cancel it, and only before it is accepted.
-      const changed = await db("learning_battles?id=eq." + battleId + "&challenger_id=eq." + userId + "&status=eq.pending&expires_at=gt." + encodeURIComponent(new Date().toISOString()), {
+      // Either participant may cancel a pending invitation or an active battle.
+      // Cancellation never finalizes rewards and is unavailable after completion.
+      const changed = await db("learning_battles?id=eq." + battleId
+        + "&or=(challenger_id.eq." + userId + ",opponent_id.eq." + userId + ")"
+        + "&status=in.(pending,active)", {
         method: "PATCH", headers: { Prefer: "return=representation" },
         body: JSON.stringify({ status: "cancelled", updated_at: new Date().toISOString() }),
       });
-      if (!changed?.length) return reply({ success: false, error: "Отменить можно только свой вызов, который ещё не принят." }, 409);
-      return reply({ success: true, message: "Вызов отменён." });
+      if (!changed?.length) return reply({ success: false, error: "Батл уже завершён или у тебя нет доступа к его отмене." }, 409);
+      return reply({ success: true, message: "Батл отменён. Награды за него не начисляются." });
     }
 
     if (body.action === "battle_list") {
