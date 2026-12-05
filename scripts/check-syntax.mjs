@@ -416,6 +416,15 @@ const achievementStatsFn = vm.runInNewContext('(()=>{' + achievementStatsSource 
   },
   Object, Math, Number, JSON
 });
+const reviewSource = educationSource.slice(
+  educationSource.indexOf('EDU.reviewPractice ='),
+  educationSource.indexOf('/* EDU ACADEMY — browser-native listening practice')
+);
+if (!reviewSource.includes('learnedWords: cards.filter(card => Number(card.reps) > 0).length')
+  || !reviewSource.includes("EDU.achievements.updateMetrics({ words: cards.filter(item => Number(item.reps) > 0).length })")
+  || !reviewSource.includes('getStats, open')) {
+  throw new Error('Vocabulary achievements must count successfully reviewed unique cards');
+}
 const serverCourseMetricsSource = educationSource.slice(
   educationSource.indexOf('function applyServerLearningStats'),
   educationSource.indexOf('async function syncLearningState')
