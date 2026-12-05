@@ -870,6 +870,7 @@ function showPage(page){
  if(page==='review')openReviewTab();
  if(page==='store')loadEduStore();
  if(page==='profile'){
+  if(!eduStoreState)loadEduStore();
   if(['owner','admin'].includes(publicStudentRole))loadEduAdminUsers();
   loadEduReminderSettings();loadEduStreakFreezeState();
  }
