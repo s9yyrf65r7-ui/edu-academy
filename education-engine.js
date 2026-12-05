@@ -580,7 +580,7 @@ EDU.getCurriculum = getCurriculum;
   }
 
   function speak(text, lang = 'en-US') {
-    const phrase = String(text ?? '').replace(/\\s+/g, ' ').trim();
+    const phrase = String(text ?? '').replace(/\s+/g, ' ').trim();
     if (!phrase || !('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) {
       return false;
     }
@@ -1897,6 +1897,8 @@ EDU.getCurriculum = getCurriculum;
     const progress = overview.progress;
     let nextStageFound = false;
 
+    const practiceUnlocked = !!(overview.units[0]?.stages?.some(stage => stage.id === 'learn' && stage.completed)
+      || (String(level).toUpperCase() === 'A1' && localStorage.getItem('edu_lang_done_en_A1') === '1'));
     const unitsHTML = overview.units.map(unit => {
       const completedStages = unit.stages.filter(stage => stage.completed).length;
       const isComplete = unit.completed;
@@ -1947,17 +1949,17 @@ EDU.getCurriculum = getCurriculum;
         </header>
         <div class="edu-unit-list">${unitsHTML}</div>
         <div class="edu-practice-shortcuts" aria-label="Дополнительная практика">
-          <button class="edu-review-entry" type="button" data-open-review ${overview.units[0]?.stages?.some(stage => stage.id === 'learn' && stage.completed) || localStorage.getItem('edu_lang_done_en_A1') === '1' ? '' : 'disabled'}>
+          <button class="edu-review-entry" type="button" data-open-review ${practiceUnlocked ? '' : 'disabled'}>
             <span class="edu-review-entry-icon">↻</span><span><strong>Повторение</strong><small>Закрепляй лексику</small></span><b data-review-due>0</b>
           </button>
-          <button class="edu-review-entry" type="button" data-open-listening ${overview.units[0]?.stages?.some(stage => stage.id === 'learn' && stage.completed) || localStorage.getItem('edu_lang_done_en_A1') === '1' ? '' : 'disabled'}>
+          <button class="edu-review-entry" type="button" data-open-listening ${practiceUnlocked ? '' : 'disabled'}>
             <span class="edu-review-entry-icon">♫</span><span><strong>Аудирование</strong><small>Слушай и выбирай</small></span><b>▶</b>
           </button>
-          <button class="edu-review-entry" type="button" data-open-vocabulary ${overview.units[0]?.stages?.some(stage => stage.id === 'learn' && stage.completed) || localStorage.getItem('edu_lang_done_en_A1') === '1' ? '' : 'disabled'}>
+          <button class="edu-review-entry" type="button" data-open-vocabulary ${practiceUnlocked ? '' : 'disabled'}>
             <span class="edu-review-entry-icon">Aa</span><span><strong>Мой словарь</strong><small>Слова по темам</small></span><b>⌕</b>
           </button>
         </div>
-        ${overview.units[0]?.stages?.some(stage => stage.id === 'learn' && stage.completed) || localStorage.getItem('edu_lang_done_en_A1') === '1' ? '' : '<p class="edu-practice-lock-note">Откроется после первого урока «Знакомство»</p>'}
+        ${practiceUnlocked ? '' : '<p class="edu-practice-lock-note">Откроется после первого урока «Знакомство»</p>'}
       </section>
     `;
 
@@ -4801,7 +4803,9 @@ EDU.getCurriculum = getCurriculum;
       search?.addEventListener('input',()=>{const value=search.value;const cursor=value.length;draw(value);const next=container.querySelector('.edu-vocab-search');next?.focus();next?.setSelectionRange(cursor,cursor);});
       container.querySelectorAll('[data-vocab-speak]').forEach(button=>button.addEventListener('click',()=>{
         const word=matches[Number(button.dataset.vocabSpeak)];
-        if(!word||!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance)return;
+        if(!word)return;
+        if(EDU.lessonEngine?.speak){EDU.lessonEngine.speak(word.english,locale);return;}
+        if(!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance)return;
         window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(word.english);utterance.lang=locale;utterance.rate=.88;window.speechSynthesis.speak(utterance);
       }));
       container.querySelector('[data-vocab-add]')?.addEventListener('click',()=>{
