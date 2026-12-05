@@ -699,18 +699,8 @@ function openReviewTab(){
 }
 
 function updateStreak(){
- const today=new Date().toLocaleDateString('en-CA');
- if(lastVisit!==today){
-  if(lastVisit){
-   const previous=new Date(lastVisit+'T00:00:00');
-   const current=new Date(today+'T00:00:00');
-   const difference=Math.round((current-previous)/86400000);
-   streak=difference===1?streak+1:1;
-  }else streak=1;
-  lastVisit=today;
-  localStorage.setItem('edu_streak',streak);
-  localStorage.setItem('edu_last_visit',lastVisit);
- }
+ // A visit alone is not a study day. The server updates streaks only after a passed lesson stage.
+ streak=Number(localStorage.getItem('edu_streak')||0);
 }
 
 function getSelectedLanguageProgress(){
