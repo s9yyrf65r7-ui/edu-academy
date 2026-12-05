@@ -981,9 +981,11 @@ document.getElementById('cancelPremiumButton').addEventListener('click',async fu
 });
 
 
-/* EDU AI tutor chat + browser voice input/output */
+/* EDU AI tutor chat + server-side voice transcription */
 const eduAiHistory=[];
-let eduAiRecognition=null;
+let eduAiRecorder=null;
+let eduAiAudioChunks=[];
+let eduAiAudioStream=null;
 let eduAiListening=false;
 let eduAiVoiceEnabled=true;
 const eduAiSpeechLocales={en:'en-US',de:'de-DE',es:'es-ES',fr:'fr-FR',zh:'zh-CN'};
@@ -994,35 +996,51 @@ function eduAiSpeak(text){
  if(!eduAiVoiceEnabled||!('speechSynthesis' in window)||!text)return;
  eduAiStopSpeaking();
  const clean=String(text).replace(/\s+/g,' ').slice(0,1800);
- const utterance=new SpeechSynthesisUtterance(clean);utterance.lang=eduAiLocale();utterance.rate=0.92;utterance.pitch=1;
+ const utterance=new SpeechSynthesisUtterance(clean);utterance.lang=eduAiLocale();utterance.rate=0.96;utterance.pitch=1;
  const voices=window.speechSynthesis.getVoices();
  const prefix=eduAiLocale().toLowerCase().split('-')[0];
  const voice=voices.find(v=>v.lang.toLowerCase()===eduAiLocale().toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(prefix));
  if(voice)utterance.voice=voice;
  window.speechSynthesis.speak(utterance);
 }
-function eduAiStopListening(){
- if(eduAiRecognition){try{eduAiRecognition.stop();}catch(_){}}
+function eduAiReleaseMic(){
+ if(eduAiAudioStream){eduAiAudioStream.getTracks().forEach(track=>track.stop());eduAiAudioStream=null;}
  eduAiListening=false;
- const mic=document.getElementById('aiMic');if(mic){mic.classList.remove('listening');mic.textContent='🎙';mic.setAttribute('aria-label','Начать голосовой ввод');}
+ const mic=document.getElementById('aiMic');
+ if(mic){mic.classList.remove('listening');mic.textContent='🎙';mic.setAttribute('aria-label','Начать голосовой ввод');}
 }
-function eduAiToggleMic(){
- const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Recognition){eduAiVoiceStatus('В этом браузере голосовой ввод не поддерживается. Можно пользоваться клавиатурой.');return;}
- if(eduAiListening){eduAiStopListening();return;}
- eduAiStopSpeaking();
- const input=document.getElementById('aiInput');if(!input)return;
- const recognition=new Recognition();eduAiRecognition=recognition;
- recognition.lang=eduAiLocale();recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;
- let finalText=input.value.trim();
- recognition.onstart=()=>{eduAiListening=true;const mic=document.getElementById('aiMic');if(mic){mic.classList.add('listening');mic.textContent='■';mic.setAttribute('aria-label','Остановить запись');}eduAiVoiceStatus('Слушаю… Говори на '+({en:'английском',de:'немецком',es:'испанском',fr:'французском',zh:'китайском'}[currentLanguage]||'изучаемом языке')+'.');};
- recognition.onresult=event=>{
-  let interim='';for(let i=event.resultIndex;i<event.results.length;i++){const value=event.results[i][0].transcript;if(event.results[i].isFinal)finalText+=(finalText?' ':'')+value;else interim+=value;}
-  input.value=(finalText+(interim?' '+interim:'')).slice(0,1600);
- };
- recognition.onerror=event=>{eduAiVoiceStatus(event.error==='not-allowed'?'Нет доступа к микрофону. Разреши его в настройках браузера.':'Не удалось распознать речь. Попробуй ещё раз.');};
- recognition.onend=()=>{eduAiListening=false;const mic=document.getElementById('aiMic');if(mic){mic.classList.remove('listening');mic.textContent='🎙';mic.setAttribute('aria-label','Начать голосовой ввод');}if(input.value.trim())eduAiVoiceStatus('Речь распознана. Нажми «Отправить», чтобы продолжить.');};
- try{recognition.start();}catch(error){eduAiVoiceStatus('Не удалось запустить микрофон. Попробуй ещё раз.');eduAiStopListening();}
+async function eduAiToggleMic(){
+ if(eduAiListening){
+  if(eduAiRecorder&&eduAiRecorder.state!=='inactive')eduAiRecorder.stop();
+  return;
+ }
+ if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){
+  eduAiVoiceStatus('Запись аудио недоступна в этом браузере. Обнови Telegram или используй текстовый ввод.');return;
+ }
+ try{
+  eduAiStopSpeaking();
+  eduAiAudioStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const candidates=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'];
+  const mimeType=candidates.find(type=>MediaRecorder.isTypeSupported?.(type))||'';
+  eduAiRecorder=new MediaRecorder(eduAiAudioStream,mimeType?{mimeType}:undefined);
+  eduAiAudioChunks=[];
+  eduAiRecorder.ondataavailable=event=>{if(event.data&&event.data.size)eduAiAudioChunks.push(event.data);};
+  eduAiRecorder.onerror=()=>{eduAiReleaseMic();eduAiVoiceStatus('Не удалось записать аудио. Попробуй ещё раз.');};
+  eduAiRecorder.onstop=()=>{
+   const type=eduAiRecorder?.mimeType||eduAiAudioChunks[0]?.type||'audio/webm';
+   const blob=new Blob(eduAiAudioChunks,{type});
+   eduAiReleaseMic();
+   if(blob.size<1200){eduAiVoiceStatus('Не удалось разобрать запись: слишком короткое аудио. Попробуй ещё раз.');return;}
+   if(blob.size>8*1024*1024){eduAiVoiceStatus('Запись слишком длинная. Говори до 60 секунд и отправляй снова.');return;}
+   eduAiSendAudio(blob);
+  };
+  eduAiRecorder.start(250);eduAiListening=true;
+  const mic=document.getElementById('aiMic');if(mic){mic.classList.add('listening');mic.textContent='■';mic.setAttribute('aria-label','Остановить запись');}
+  eduAiVoiceStatus('Запись идёт. Говори естественно на русском или на изучаемом языке. Нажми ■, когда закончишь.');
+ }catch(error){
+  eduAiReleaseMic();
+  eduAiVoiceStatus(error?.name==='NotAllowedError'?'Нет доступа к микрофону. Разреши микрофон для Telegram.':'Не удалось включить микрофон. Попробуй ещё раз.');
+ }
 }
 let eduAiBusy=false;
 function eduAiContext(){
@@ -1045,36 +1063,62 @@ function eduAiAddMessage(role,text,isError=false){
  if(role==='assistant'&&!isError&&eduAiVoiceEnabled){const speak=document.createElement('button');speak.type='button';speak.className='ai-speak';speak.textContent='🔊 Прослушать';speak.addEventListener('click',()=>eduAiSpeak(text));item.appendChild(speak);}
  chat.scrollTop=chat.scrollHeight;
 }
-async function eduAiSend(raw){
- const message=String(raw||'').trim();if(!message||eduAiBusy)return;
+async function eduAiSubmit({message='',audioBlob=null}={}){
+ if(eduAiBusy)return;
+ message=String(message||'').trim();
+ if(!audioBlob&&!message)return;
  const input=document.getElementById('aiInput'),send=document.getElementById('aiSend'),chat=document.getElementById('aiChat');
  if(!window.Telegram?.WebApp?.initData){eduAiAddMessage('assistant','Открой EDU Academy через Telegram, чтобы пользоваться репетитором.',true);return;}
  eduAiBusy=true;if(input)input.value='';if(send)send.disabled=true;
- eduAiAddMessage('user',message);eduAiHistory.push({role:'user',content:message});
- const typing=document.createElement('div');typing.className='ai-typing';typing.textContent='EDU AI думает…';typing.id='aiTyping';chat?.appendChild(typing);if(chat)chat.scrollTop=chat.scrollHeight;
+ if(audioBlob)eduAiAddMessage('user','🎙 Голосовое сообщение');
+ else{eduAiAddMessage('user',message);eduAiHistory.push({role:'user',content:message});}
+ const typing=document.createElement('div');typing.className='ai-typing';typing.textContent=audioBlob?'Распознаю речь и готовлю ответ…':'EDU AI думает…';typing.id='aiTyping';chat?.appendChild(typing);if(chat)chat.scrollTop=chat.scrollHeight;
  try{
   const context=eduAiContext();
-  const {data,error}=await supabaseClient.functions.invoke('ai-tutor',{body:{initData:window.Telegram.WebApp.initData,message,history:eduAiHistory.slice(-10),context}});
+  const payloadHistory=audioBlob?eduAiHistory.slice(-10):eduAiHistory.slice(-10);
+  let result;
+  if(audioBlob){
+   const form=new FormData();
+   form.append('initData',window.Telegram.WebApp.initData);
+   form.append('context',JSON.stringify(context));
+   form.append('history',JSON.stringify(payloadHistory));
+   const extension=audioBlob.type.includes('mp4')?'m4a':'webm';
+   form.append('audio',audioBlob,'edu-voice.'+extension);
+   result=await supabaseClient.functions.invoke('ai-tutor',{body:form});
+  }else{
+   result=await supabaseClient.functions.invoke('ai-tutor',{body:{initData:window.Telegram.WebApp.initData,message,history:payloadHistory,context}});
+  }
+  const {data,error}=result;
   if(error){
    let detail='';
    try{if(error.context?.json){const payload=await error.context.json();detail=payload?.error||'';}}catch(_){}
    throw new Error(detail||error.message||'Не удалось связаться с репетитором.');
   }
   if(!data?.success)throw new Error(data?.error||'Репетитор временно недоступен.');
+  if(audioBlob){
+   const transcript=String(data.transcript||'').trim();
+   if(!transcript)throw new Error('Не удалось распознать речь. Попробуй говорить чуть медленнее и ближе к микрофону.');
+   eduAiHistory.push({role:'user',content:transcript});
+   const chatUser=chat?.querySelector('.ai-msg.user:last-of-type');
+   if(chatUser){const body=chatUser.querySelector('div:last-child');if(body)body.textContent='🎙 '+transcript;}
+   eduAiVoiceStatus('Распознано: '+transcript.slice(0,180));
+  }
   const answer=String(data.reply||'Не получилось сформировать ответ.');
   eduAiHistory.push({role:'assistant',content:answer});eduAiAddMessage('assistant',answer);if(eduAiVoiceEnabled)eduAiSpeak(answer);
  }catch(error){
-  eduAiHistory.pop();
+  if(!audioBlob)eduAiHistory.pop();
   const text=error?.message||'Произошла ошибка. Попробуй ещё раз.';
   eduAiAddMessage('assistant',text.includes('OPENAI_API_KEY')?'AI-модель ещё не подключена. Нужно добавить ключ OpenAI в защищённые секреты Supabase.':text,true);
  }finally{
   document.getElementById('aiTyping')?.remove();eduAiBusy=false;if(send)send.disabled=false;input?.focus();
  }
 }
+function eduAiSend(raw){return eduAiSubmit({message:raw});}
+function eduAiSendAudio(blob){return eduAiSubmit({audioBlob:blob});}
 function initEduAi(){
  const form=document.getElementById('aiForm');if(!form||form.dataset.ready)return;form.dataset.ready='1';
  eduAiContext();
- form.addEventListener('submit',event=>{event.preventDefault();if(eduAiListening)eduAiStopListening();eduAiSend(document.getElementById('aiInput')?.value);});
+ form.addEventListener('submit',event=>{event.preventDefault();if(eduAiListening&&eduAiRecorder?.state!=='inactive'){eduAiRecorder.stop();return;}eduAiSend(document.getElementById('aiInput')?.value);});
  const mic=document.getElementById('aiMic');mic?.addEventListener('click',eduAiToggleMic);
  const speakToggle=document.getElementById('aiSpeakEnabled');if(speakToggle){speakToggle.addEventListener('change',()=>{eduAiVoiceEnabled=speakToggle.checked;if(!eduAiVoiceEnabled)eduAiStopSpeaking();eduAiVoiceStatus(eduAiVoiceEnabled?'Голосовые ответы включены.':'Голосовые ответы выключены.');});}
  if(!('speechSynthesis' in window))eduAiVoiceStatus('Озвучивание ответов не поддерживается этим браузером.');
