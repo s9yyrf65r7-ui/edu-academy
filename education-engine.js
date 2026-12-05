@@ -4666,6 +4666,7 @@ EDU.getCurriculum = getCurriculum;
     const unlocked = new Set((overview?.units || []).filter(unit => unit.unlocked).map(unit => unit.unitIndex));
     const pool = [];
     const seenAudio = new Set();
+    const normalizeAudioKey = value => String(value || '').normalize('NFKC').toLocaleLowerCase().replace(/[^\\p{L}\\p{N}\\s]/gu, '').replace(/\\s+/g, ' ').trim();
     unlocked.forEach(unitIndex => {
       const lesson = EDU.authoredCurriculum.getLesson(language, courseLevel, unitIndex);
       // Authored listening exercises are the source of truth: never rebuild their
@@ -4682,7 +4683,7 @@ EDU.getCurriculum = getCurriculum;
       if (authoredListening.length) {
         authoredListening.forEach(exercise => {
           const audioText = exercise.audioText.trim();
-          const key = audioText.toLocaleLowerCase();
+          const key = normalizeAudioKey(audioText);
           if (seenAudio.has(key)) return;
           seenAudio.add(key);
           pool.push({
@@ -4718,7 +4719,7 @@ EDU.getCurriculum = getCurriculum;
     };
     const questions = shuffle(pool).slice(0, Math.min(10, pool.length)).map(item => {
       const distractors = shuffle(pool.filter(other =>
-        other.audioText.toLocaleLowerCase() !== item.audioText.toLocaleLowerCase()
+        normalizeAudioKey(other.audioText) !== normalizeAudioKey(item.audioText)
         && other.translation !== item.translation
       )).slice(0, 3).map(other => other.translation);
       return {...item, options: shuffle([item.translation, ...distractors])};
