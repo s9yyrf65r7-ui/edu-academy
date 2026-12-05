@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const html=fs.readFileSync('index.html','utf8');
+const start=html.indexOf('function eduAiLocaleForText(');
+const end=html.indexOf('function eduAiVoiceStatus',start);
+assert.ok(start>=0&&end>start,'AI voice language detector missing');
+const source=html.slice(start,end);
+const detector=new Function('eduAiSelectedLanguage','eduAiLocale',source+'; return eduAiLocaleForText;');
+const en=detector('en',()=> 'en-US');
+const zh=detector('zh',()=> 'zh-CN');
+assert.equal(en('Это объяснение на русском языке.'),'ru-RU');
+assert.equal(en('This is an English explanation.'),'en-US');
+assert.equal(zh('你好，我叫安娜。'),'zh-CN');
+assert.equal(zh('Это русское объяснение.'),'ru-RU');
+assert.ok(html.includes('engine.speak(clean,eduAiLocaleForText(clean))'),'Lesson engine must receive detected speech locale');
+assert.ok(html.includes('utterance.lang=eduAiLocaleForText(clean)'),'Browser speech synthesis must receive detected speech locale');
+console.log('AI voice locale OK: Russian explanations and target-language speech use the appropriate locale.');
