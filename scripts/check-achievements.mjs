@@ -17,4 +17,6 @@ for (const fragment of [
   "streak_100",
   "five_battles",
 ]) assert.ok(html.includes(fragment), 'Missing achievement feature: ' + fragment);
+assert.ok(html.includes("if(typeof refreshAchievements==='function')refreshAchievements();"), 'Achievements must refresh after account state hydration');
+assert.ok(html.includes("window.addEventListener('load',()=>{renderStats();if(typeof refreshAchievements==='function')refreshAchievements();},{once:true});"), 'Achievements must refresh after the learning engine has loaded');
 console.log('Achievements OK: 16 visible milestones connected to lessons, XP, streaks, friends and battles.');
