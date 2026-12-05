@@ -118,12 +118,22 @@ if (/ОГЭ|ЕГЭ|openExam|renderExamCourses|loadCourses/.test(indexHtml)) {
 }
 
 // Verify the exact curriculum module imported by the server-side battle function.
-const battleModuleSource = fs.readFileSync('supabase/functions/friends/battle-curriculum.ts', 'utf8')
+const englishBattleSource = fs.readFileSync('english-a1-curriculum.js', 'utf8')
+  .replace('const EDU=window.EDU=window.EDU||{};', 'const EDU = globalThis.EDU = globalThis.EDU || {};');
+const multilingualBattleSource = fs.readFileSync('multilingual-curriculum.js', 'utf8')
+  .replace('const EDU = window.EDU = window.EDU || {};', 'const root = globalThis as typeof globalThis & { EDU?: any };\\n  const EDU = root.EDU = root.EDU || {};');
+const expectedBattleModule = englishBattleSource + '\\n\\n/* Additional authored language courses and level expansions. */\\n'
+  + multilingualBattleSource + '\\n\\nexport const authoredCurriculum = (globalThis as typeof globalThis & { EDU: any }).EDU.authoredCurriculum;\\n';
+const battleModuleSource = fs.readFileSync('supabase/functions/friends/battle-curriculum.ts', 'utf8');
+if (battleModuleSource !== expectedBattleModule) {
+  throw new Error('Server battle curriculum is out of sync with the browser curriculum sources');
+}
+const executableBattleSource = battleModuleSource
   .replace('const EDU=window.EDU=window.EDU||{};', 'const EDU = globalThis.EDU = globalThis.EDU || {};')
   .replace('const root = globalThis as typeof globalThis & { EDU?: any };', 'const root = globalThis;')
   .replace(/export const authoredCurriculum = [\s\S]*?;\s*$/, '');
 const battleSandbox = {};
-vm.runInNewContext(battleModuleSource, battleSandbox, { filename: 'battle-curriculum.ts' });
+vm.runInNewContext(executableBattleSource, battleSandbox, { filename: 'battle-curriculum.ts' });
 const battleCurriculum = battleSandbox.EDU?.authoredCurriculum;
 if (!battleCurriculum?.getCourse) throw new Error('Server battle curriculum did not initialize');
 for (const expected of expectedCourses) {
