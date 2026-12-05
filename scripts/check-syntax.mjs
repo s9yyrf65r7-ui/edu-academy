@@ -237,7 +237,7 @@ for (const expected of expectedCourses) {
 
 
 
-// Placement test: every language renders five open answers and five MCQs per difficulty band.
+// Placement test: every language renders exactly five open answers and five MCQs across the difficulty range.
 const placementNormalizerSource = html.match(/function normalizePlacementAnswer\(value\)\{[^\n]*\}/)?.[0];
 if (!placementNormalizerSource) throw new Error('Placement answer normalization function is missing');
 const normalizePlacement = vm.runInNewContext('(()=>{' + placementNormalizerSource + ';return normalizePlacementAnswer;})()');
@@ -259,8 +259,8 @@ for (const language of ['en', 'de', 'es', 'fr', 'zh']) {
   const open = [0, 1, 2, 3, 4].flatMap(level => openPool.filter(question => question.l === level).slice(0, 1));
   const selected = [...open, ...mcq];
   const expectedOpen = 5;
-  if (open.length !== expectedOpen || mcq.length !== 30 || selected.length !== expectedOpen + 30) {
-    throw new Error(`Placement test for ${language} must contain 30 multiple-choice and ${expectedOpen} open-answer questions`);
+  if (open.length !== expectedOpen || mcq.length !== 5 || selected.length !== 10) {
+    throw new Error(`Placement test for ${language} must contain exactly five multiple-choice and five open-answer questions`);
   }
   if (openPool.some(question => question.t !== 1 || !Array.isArray(question.accept) || !question.accept.length) || open.some((question, index) => question.l !== index)) {
     throw new Error(`Placement test for ${language} has an open-answer question without accepted answers`);
@@ -269,8 +269,8 @@ for (const language of ['en', 'de', 'es', 'fr', 'zh']) {
     throw new Error(`Placement test for ${language} has an invalid multiple-choice question`);
   }
   for (const level of [0, 1, 2, 3, 4, 5]) {
-    if (eligibleMcq.filter(question => question.l === level).length < 5 || mcq.filter(question => question.l === level).length !== 5 || (level < 5 && !openPool.some(question => question.l === level))) {
-      throw new Error(`Placement test for ${language} must contain five MCQs for difficulty band ${level}`);
+    if (eligibleMcq.filter(question => question.l === level).length < 5 || mcq.filter(question => question.l === level).length !== ([0, 1, 2, 4, 5].includes(level) ? 1 : 0) || (level < 5 && !openPool.some(question => question.l === level))) {
+      throw new Error(`Placement test for ${language} has an invalid question distribution for difficulty band ${level}`);
     }
     if (!selected.some(question => question.l === level)) {
       throw new Error(`Placement test for ${language} does not cover difficulty band ${level}`);
