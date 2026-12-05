@@ -1,11 +1,11 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { authoredCurriculum } from "./curriculum.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
-const ANSWER_KEY = [[[{"type":"choice","answer":"My","accept":null},{"type":"choice","answer":"are","accept":null}],[{"type":"fill","answer":"am","accept":null},{"type":"translate","answer":"My name is Alex.","accept":["My name is Alex.","I'm Alex."]}],[{"type":"word_order","answer":"Where are you from?","accept":null},{"type":"choice","answer":"She is a teacher.","accept":null}]],[[{"type":"choice","answer":"Spanish","accept":null},{"type":"fill","answer":"are","accept":null}],[{"type":"choice","answer":"Is","accept":null},{"type":"translate","answer":"We are from Japan.","accept":["We are from Japan.","We're from Japan."]}],[{"type":"word_order","answer":"She is from Canada.","accept":null},{"type":"choice","answer":"Are they from Italy?","accept":null}]],[[{"type":"choice","answer":"has","accept":null},{"type":"fill","answer":"brother","accept":null}],[{"type":"choice","answer":"Anna's","accept":null},{"type":"translate","answer":"I haven't got a sister.","accept":["I haven't got a sister.","I do not have a sister.","I don't have a sister."]}],[{"type":"word_order","answer":"He has got a big family.","accept":null},{"type":"choice","answer":"Have","accept":null}]],[[{"type":"choice","answer":"is","accept":null},{"type":"fill","answer":"are","accept":null}],[{"type":"choice","answer":"on","accept":null},{"type":"translate","answer":"There are two chairs in the kitchen.","accept":["There are two chairs in the kitchen.","There are two chairs in the kitchen."]}],[{"type":"word_order","answer":"My bedroom is next to the kitchen.","accept":null},{"type":"choice","answer":"There are two desks.","accept":null}]],[[{"type":"choice","answer":"wakes","accept":null},{"type":"fill","answer":"have","accept":null}],[{"type":"choice","answer":"Does","accept":null},{"type":"translate","answer":"I usually go to work by bus.","accept":["I usually go to work by bus.","I usually travel to work by bus."]}],[{"type":"word_order","answer":"What time do you get up?","accept":null},{"type":"choice","answer":"He doesn't like tea.","accept":null}]],[[{"type":"choice","answer":"many","accept":null},{"type":"choice","answer":"any","accept":null}],[{"type":"fill","answer":"like","accept":null},{"type":"translate","answer":"Can I have the menu, please?","accept":["Can I have the menu, please?","Could I have the menu, please?"]}],[{"type":"word_order","answer":"I'd like a salad.","accept":null},{"type":"choice","answer":"rice","accept":null}]],[[{"type":"choice","answer":"Can","accept":null},{"type":"fill","answer":"straight","accept":null}],[{"type":"choice","answer":"opposite","accept":null},{"type":"translate","answer":"Turn left at the traffic lights.","accept":["Turn left at the traffic lights.","Turn left at the traffic light."]}],[{"type":"word_order","answer":"Where is the nearest bus stop?","accept":null},{"type":"choice","answer":"Turn right.","accept":null}]],[[{"type":"choice","answer":"swim","accept":null},{"type":"fill","answer":"can","accept":null}],[{"type":"choice","answer":"an","accept":null},{"type":"translate","answer":"I can't drive a car.","accept":["I can't drive a car.","I cannot drive a car."]}],[{"type":"word_order","answer":"Can you speak English?","accept":null},{"type":"choice","answer":"She can sing.","accept":null}]],[[{"type":"choice","answer":"reading","accept":null},{"type":"fill","answer":"playing","accept":null}],[{"type":"choice","answer":"Would","accept":null},{"type":"translate","answer":"I like cycling.","accept":["I like cycling.","I like riding a bike."]}],[{"type":"word_order","answer":"They love listening to music.","accept":null},{"type":"choice","answer":"Would you like to come with us?","accept":null}]],[[{"type":"choice","answer":"is raining","accept":null},{"type":"fill","answer":"wearing","accept":null}],[{"type":"choice","answer":"wear","accept":null},{"type":"translate","answer":"They are playing in the park now.","accept":["They are playing in the park now.","They're playing in the park now."]}],[{"type":"word_order","answer":"What are you doing now?","accept":null},{"type":"choice","answer":"I go to work every day.","accept":null}]],[[{"type":"choice","answer":"a","accept":null},{"type":"fill","answer":"should","accept":null}],[{"type":"choice","answer":"mustn't","accept":null},{"type":"translate","answer":"You should rest.","accept":["You should rest.","You ought to rest."]}],[{"type":"word_order","answer":"She has got a stomach ache.","accept":null},{"type":"choice","answer":"You should see a doctor.","accept":null}]],[[{"type":"choice","answer":"went","accept":null},{"type":"fill","answer":"was","accept":null}],[{"type":"choice","answer":"Did","accept":null},{"type":"translate","answer":"I bought a new book yesterday.","accept":["I bought a new book yesterday.","Yesterday I bought a new book."]}],[{"type":"word_order","answer":"Where were you yesterday?","accept":null},{"type":"choice","answer":"I didn't go there.","accept":null}]],[[{"type":"choice","answer":"are","accept":null},{"type":"fill","answer":"study","accept":null}],[{"type":"choice","answer":"Is","accept":null},{"type":"translate","answer":"We are going to study together.","accept":["We are going to study together.","We're going to study together."]}],[{"type":"word_order","answer":"I'm going to call my mum tomorrow.","accept":null},{"type":"choice","answer":"She doesn't work on Mondays.","accept":null}]]];
 const STAGES = ["learn", "practice", "challenge"];
 
 function reply(data: unknown, status = 200) {
@@ -91,6 +91,22 @@ async function db(path: string, options: RequestInit = {}) {
   return body ? JSON.parse(body) : null;
 }
 
+function getStageExercises(courseKey: string, unitIndex: number, stageId: string) {
+  const match = String(courseKey || "").match(/^(en|de|es|fr|zh):(.+)$/);
+  if (!match) return null;
+  const language = match[1];
+  const level = match[2];
+  const units = authoredCurriculum.getCourse(language, level);
+  if (!Array.isArray(units) || !Number.isInteger(unitIndex) || unitIndex < 0 || unitIndex >= units.length) return null;
+  const unit = units[unitIndex];
+  const stageIndex = STAGES.indexOf(stageId);
+  if (stageIndex < 0 || !Array.isArray(unit?.exercises) || !unit.exercises.length) return null;
+  const start = Math.floor(unit.exercises.length * stageIndex / STAGES.length);
+  const end = Math.floor(unit.exercises.length * (stageIndex + 1) / STAGES.length);
+  const exercises = unit.exercises.slice(start, Math.max(start + 1, end));
+  return { language, level, unitCount: units.length, exercises };
+}
+
 async function ensureProfile(user: any, timezone: string) {
   await db("learning_profiles?on_conflict=telegram_id", {
     method: "POST",
@@ -156,7 +172,11 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return reply({ success: false, error: "POST required" }, 405);
 
   try {
-    const body = await req.json();
+    const contentLength = Number(req.headers.get("content-length") || 0);
+    if (contentLength > 80000) return reply({ success: false, error: "Request too large" }, 413);
+    const rawBody = await req.text();
+    if (rawBody.length > 80000) return reply({ success: false, error: "Request too large" }, 413);
+    const body = JSON.parse(rawBody);
     const botToken = Deno.env.get("TELEGRAM_BOT_TOKEN");
     if (!botToken) return reply({ success: false, error: "Telegram bot is not configured" }, 503);
 
@@ -177,20 +197,18 @@ Deno.serve(async (req) => {
 
     const unitIndex = Number(body.unitIndex);
     const stageId = String(body.stageId || "");
-    if (body.courseKey !== "en:A1" || !Number.isInteger(unitIndex) ||
-        unitIndex < 0 || unitIndex >= ANSWER_KEY.length || !STAGES.includes(stageId)) {
-      return reply({ success: false, error: "Unknown course stage" }, 400);
-    }
-
-    const stageIndex = STAGES.indexOf(stageId);
-    const expected = ANSWER_KEY[unitIndex][stageIndex];
+    const courseKey = String(body.courseKey || "");
+    const stage = getStageExercises(courseKey, unitIndex, stageId);
+    if (!stage) return reply({ success: false, error: "Unknown course stage" }, 400);
+    const expected = stage.exercises;
     if (!Array.isArray(body.answers) || body.answers.length !== expected.length) {
       return reply({ success: false, error: "Incomplete lesson answers" }, 400);
     }
 
     const results = expected.map((exercise: any, index: number) => {
       const response = body.answers[index];
-      const accepted = exercise.accept?.length ? exercise.accept : [exercise.answer];
+      const accepted = Array.isArray(exercise.accept) && exercise.accept.length
+        ? exercise.accept : [exercise.answer];
       const correct = accepted.some((answer: string) => normalize(answer) === normalize(response));
       return { index, response, correct };
     });
@@ -199,12 +217,15 @@ Deno.serve(async (req) => {
     const passed = score >= 70;
     const xp = passed ? 10 : 0;
 
-    const rpc = await db("rpc/record_learning_stage", {
+    const rpc = await db("rpc/record_learning_stage_v2", {
       method: "POST",
       body: JSON.stringify({
         p_telegram_id: telegramId,
-        p_course_key: "en:A1",
+        p_course_key: courseKey,
+        p_language_code: stage.language,
+        p_level_code: stage.level,
         p_unit_index: unitIndex,
+        p_unit_count: stage.unitCount,
         p_stage_id: stageId,
         p_score: score,
         p_answers: results,
