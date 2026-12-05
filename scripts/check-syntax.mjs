@@ -180,6 +180,13 @@ const engineSource = fs.readFileSync('education-engine.js', 'utf8');
 if (!engineSource.includes('let speechStartTimer = null;') || !engineSource.includes('requestId !== speechRequestId')) {
   throw new Error('Speech playback must cancel stale requests before playing the latest exact phrase');
 }
+const recognitionSource = engineSource.slice(engineSource.indexOf('function recognizeSpeech('), engineSource.indexOf('function buildChoiceExercise('));
+for (const required of ['let settled = false;', 'recognition.onnomatch', 'recognition.onerror', 'recognition.onend', "'no-speech'", "'not-allowed'", 'recognition.start()']) {
+  if (!recognitionSource.includes(required)) throw new Error('Speech recognition is missing reliable completion/error handling: ' + required);
+}
+if (!recognitionSource.includes('if (!receivedResult)') || !recognitionSource.includes('if (settled) return')) {
+  throw new Error('Speech recognition must settle once and report silence instead of leaving a pending request');
+}
 const audioKeySource = engineSource.match(/const normalizeAudioKey = value => [^\n]+/)?.[0];
 if (!audioKeySource) throw new Error('Listening word deduplication normalizer is missing');
 const normalizeAudioKey = new Function(audioKeySource + '; return normalizeAudioKey;')();
