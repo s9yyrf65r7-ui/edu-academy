@@ -4804,7 +4804,8 @@ EDU.getCurriculum = getCurriculum;
       container.querySelectorAll('[data-vocab-speak]').forEach(button=>button.addEventListener('click',()=>{
         const word=matches[Number(button.dataset.vocabSpeak)];
         if(!word)return;
-        if(EDU.lessonEngine?.speak){EDU.lessonEngine.speak(word.english,locale);return;}
+        const spokenWord=language==='zh'?String(word.english).replace(/\s*\([^)]*\)\s*$/,'').trim():word.english;
+        if(EDU.lessonEngine?.speak){EDU.lessonEngine.speak(spokenWord,locale);return;}
         if(!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance)return;
         window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(word.english);utterance.lang=locale;utterance.rate=.88;window.speechSynthesis.speak(utterance);
       }));
