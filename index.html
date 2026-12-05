@@ -552,6 +552,10 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 .profile-initial.store-frame-rare{border:2px solid #78d9e8;box-shadow:0 0 0 3px #78d9e822,0 0 18px #78d9e844}
 .profile-initial.store-frame-epic{border:2px solid #b7a0ff;box-shadow:0 0 0 3px #b7a0ff22,0 0 20px #9b82ff55}
 .profile-initial.store-frame-legendary{border:2px solid #ffcb83;box-shadow:0 0 0 3px #ffcb8322,0 0 22px #ffcb8355}
+.profile-identity.store-theme-midnight{padding:12px;border:1px solid #7869d5;border-radius:16px;background:linear-gradient(135deg,#171b36 0%,#29234a 55%,#191e36 100%);box-shadow:0 8px 26px #7869d522}
+.edu-battle-aura .battle-game-card{border-color:#9b8cff;box-shadow:0 0 0 1px #9b8cff55,0 0 22px #8c79ff2b}
+.edu-battle-aura .battle-list-item{border-bottom-color:#7869d5}
+.edu-battle-aura .battle-hero{box-shadow:0 0 26px #8c79ff2b}
 .edu-equipped-title{display:inline-block;color:#c5baff;font-size:10px;letter-spacing:.5px;margin-top:3px}
 #profileEquippedExtras{display:block;font-size:10px;margin-top:3px;color:#aab8d7}
 @media(max-width:350px){.store-grid{gap:7px}.store-item{padding:10px}.store-item-preview{height:76px}}
@@ -3219,6 +3223,9 @@ function applyEduStoreCosmetics(){
  const theme=equipped.find(item=>item.slot==='theme');
  const battleEffect=equipped.find(item=>item.slot==='battle_effect');
  const avatarEl=document.getElementById('profileAvatar');
+ const profileIdentity=avatarEl?.parentElement;
+ if(profileIdentity)profileIdentity.classList.toggle('store-theme-midnight',Boolean(theme));
+ document.body?.classList.toggle('edu-battle-aura',Boolean(battleEffect));
  const avatarUrl=localStorage.getItem('edu_avatar_url')||'';
  if(avatarEl){avatarEl.className='profile-initial'+(frame?' store-frame-'+frame.rarity:'');avatarEl.replaceChildren();if(avatarUrl){const img=document.createElement('img');img.src=avatarUrl;img.alt='Аватар профиля';avatarEl.appendChild(img);}else avatarEl.textContent=(studentName||'У').trim().slice(0,1).toUpperCase();}
  const removeAvatar=document.getElementById('eduAvatarRemove');if(removeAvatar)removeAvatar.hidden=!avatarUrl;
