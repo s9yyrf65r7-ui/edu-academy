@@ -243,12 +243,15 @@ if (!placementMatch) throw new Error('Placement question banks could not be insp
 const placementMcqBank = vm.runInNewContext('(' + placementMatch[1] + ')');
 const placementOpenBank = vm.runInNewContext('(' + placementMatch[2] + ')');
 for (const language of ['en', 'de', 'es', 'fr', 'zh']) {
-  const open = (placementOpenBank[language] || []).map(question => ({ ...question, t: 1 }));
-  const mcqLevels = [0, 1, 2, 4, 5];
-  const mcq = mcqLevels.map(level => (placementMcqBank[language] || []).find(question => question.l === level && !question.t)).filter(Boolean);
+  const bank = placementMcqBank[language] || [];
+  const mcq = bank.filter(question => !question.t);
+  const embeddedOpen = bank.filter(question => question.t);
+  const additionalOpen = (placementOpenBank[language] || []).map(question => ({ ...question, t: 1 }));
+  const open = [...embeddedOpen, ...additionalOpen];
   const selected = [...open, ...mcq];
-  if (open.length !== 5 || mcq.length !== 5 || selected.length !== 10) {
-    throw new Error(`Placement test for ${language} must contain exactly 5 open answers and 5 multiple-choice questions`);
+  const expectedOpen = language === 'en' ? 18 : 5;
+  if (open.length !== expectedOpen || mcq.length !== 30 || selected.length !== expectedOpen + 30) {
+    throw new Error(`Placement test for ${language} must contain 30 multiple-choice and ${expectedOpen} open-answer questions`);
   }
   if (open.some(question => question.t !== 1 || !Array.isArray(question.accept) || !question.accept.length)) {
     throw new Error(`Placement test for ${language} has an open-answer question without accepted answers`);
@@ -256,9 +259,13 @@ for (const language of ['en', 'de', 'es', 'fr', 'zh']) {
   if (mcq.some(question => !Array.isArray(question.o) || question.o.length < 3 || !Number.isInteger(question.a) || !question.o[question.a])) {
     throw new Error(`Placement test for ${language} has an invalid multiple-choice question`);
   }
-  const coveredLevels = new Set(selected.map(question => question.l));
-  if ([0, 1, 2, 3, 4, 5].some(level => !coveredLevels.has(level))) {
-    throw new Error(`Placement test for ${language} does not cover all six difficulty bands`);
+  for (const level of [0, 1, 2, 3, 4, 5]) {
+    if (mcq.filter(question => question.l === level).length !== 5) {
+      throw new Error(`Placement test for ${language} must contain five MCQs for difficulty band ${level}`);
+    }
+    if (!selected.some(question => question.l === level)) {
+      throw new Error(`Placement test for ${language} does not cover difficulty band ${level}`);
+    }
   }
 }
 if (!html.includes('id="startPlacementButton"') || !html.includes('placementButton.onclick=()=>startPlacement()') || !html.includes('window.startPlacement=startPlacement')) {
@@ -266,6 +273,9 @@ if (!html.includes('id="startPlacementButton"') || !html.includes('placementButt
 }
 if (!html.includes("accept:['habría dicho','hubiera dicho']")) {
   throw new Error('Spanish C1 placement accepts an incomplete conditional answer');
+}
+if (!html.includes('const requiredRate=0.7') || !html.includes('30 вопросов с вариантами')) {
+  throw new Error('Placement test must use a 70% per-band threshold and the expanded question bank');
 }
 
 const battleWatcher = html.slice(html.indexOf('async function checkIncomingBattleInvites()'), html.indexOf('async function respondBattle(', html.indexOf('async function checkIncomingBattleInvites()')));
