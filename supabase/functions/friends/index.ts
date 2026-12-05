@@ -228,7 +228,7 @@ Deno.serve(async (req: Request) => {
 
     if (body.action === "search") {
       const rawSearch = String(body.username || "").trim().replace(/^@/, "");
-      const isPublicId = /^\\d{5,8}$/.test(rawSearch);
+      const isPublicId = /^\d{5,8}$/.test(rawSearch);
       const username = safeUsername(rawSearch);
       if (!isPublicId && username.length < 5) return reply({ success: false, error: "Введи Telegram username или публичный ID из профиля." }, 400);
       const query = new URLSearchParams({
