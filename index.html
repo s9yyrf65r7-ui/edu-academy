@@ -2783,8 +2783,8 @@ function startPlacement(){
   const multipleChoiceCount=source.filter(q=>!q.t).length;
   const openAnswerCount=source.filter(q=>q.t).length;
   const expectedOpenCount=5;
-  const hasAllDifficultyBands=Array.from({length:6},(_,level)=>source.filter(q=>!q.t&&q.l===level).length===5).every(Boolean);
-  if(!Array.isArray(source)||multipleChoiceCount!==30||openAnswerCount!==expectedOpenCount||!hasAllDifficultyBands)throw new Error('Для выбранного языка не удалось загрузить полный банк вопросов. Обнови приложение.');
+  const hasAllDifficultyBands=[0,1,2,3,4,5].every(level=>source.some(q=>q.l===level));
+  if(!Array.isArray(source)||multipleChoiceCount!==5||openAnswerCount!==expectedOpenCount||source.length!==10||!hasAllDifficultyBands)throw new Error('Для выбранного языка не удалось загрузить полный тест из десяти вопросов. Обнови приложение.');
   placementQuestions=shufflePlacement(source).map((q,i)=>({...q,id:i}));
   placementAnswers=new Array(placementQuestions.length).fill(null);
   const title=document.getElementById('placementTitle'),result=document.getElementById('placementResult'),finish=document.getElementById('placementFinish'),questions=document.getElementById('placementQuestions');
