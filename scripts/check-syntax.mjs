@@ -255,7 +255,7 @@ for (const language of ['en', 'de', 'es', 'fr', 'zh']) {
   if (open.length !== expectedOpen || mcq.length !== 30 || selected.length !== expectedOpen + 30) {
     throw new Error(`Placement test for ${language} must contain 30 multiple-choice and ${expectedOpen} open-answer questions`);
   }
-  if (open.some((question, index) => question.t !== 1 || question.l !== index || !Array.isArray(question.accept) || !question.accept.length)) {
+  if (openPool.some(question => question.t !== 1 || !Array.isArray(question.accept) || !question.accept.length) || open.some((question, index) => question.l !== index)) {
     throw new Error(`Placement test for ${language} has an open-answer question without accepted answers`);
   }
   if (mcq.some(question => !Array.isArray(question.o) || question.o.length < 3 || !Number.isInteger(question.a) || !question.o[question.a])) {
