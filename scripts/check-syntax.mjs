@@ -239,6 +239,9 @@ if (normalizeAudioKey('Hello!') !== normalizeAudioKey('hello')
 if (!engineSource.includes('const key = normalizeAudioKey(audioText)') || !engineSource.includes('normalizeAudioKey(other.audioText) !== normalizeAudioKey(item.audioText)')) {
   throw new Error('Listening questions must use normalized keys for unique prompts and distractors');
 }
+if (!engineSource.includes('const key = normalizeAudioKey(audioText);') || !engineSource.includes('const seenTranslations = new Set([translationKey(item.translation)])')) {
+  throw new Error('Listening fallback and distractors must deduplicate normalized prompts and translations');
+}
 const listeningShortcutIndex = engineSource.indexOf('data-open-listening');
 const dictionaryShortcutIndex = engineSource.indexOf('data-open-vocabulary');
 const repetitionShortcutIndex = engineSource.indexOf('data-open-review');
