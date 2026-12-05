@@ -1998,6 +1998,7 @@ async function syncPersistentEduState() {
   if(typeof selectedLevels!=='undefined')try{selectedLevels=JSON.parse(localStorage.getItem('edu_language_levels')||'{}');}catch(_){}
   if(typeof updateProfile==='function')updateProfile();
   if(typeof renderStats==='function')renderStats();
+  if(document.getElementById('profile')?.classList.contains('active')&&['owner','admin'].includes(publicStudentRole)&&typeof loadEduAdminUsers==='function')loadEduAdminUsers();
   if(typeof renderLanguageCourses==='function')renderLanguageCourses();
   await saveEduStateSnapshot();
   let saveTimer=null;
