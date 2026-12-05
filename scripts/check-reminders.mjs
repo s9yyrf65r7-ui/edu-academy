@@ -25,6 +25,10 @@ for (const fragment of [
   'get_edu_streak_freeze_state'
 ]) assert.ok(sync.includes(fragment), 'learning-sync is missing ' + fragment);
 
+const saveHour = html.match(/async function saveEduReminderHour\\(\\)\\{[\\s\\S]*?\\n\\}/)?.[0] || '';
+assert.ok(saveHour.includes("eduLearningSync('reminder_settings',{hour}"), 'Reminder hour must be persisted when changed');
+assert.ok(!saveHour.includes('if(!eduReminderEnabled)'), 'Reminder hour persistence must not depend on reminders being enabled');
+
 for (const fragment of [
   'x-edu-cron-secret',
   'get_edu_reminder_cron_secret',
