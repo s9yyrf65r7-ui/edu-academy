@@ -4822,7 +4822,7 @@ EDU.getCurriculum = getCurriculum;
       return result;
     };
     const questions = shuffle(pool).slice(0, Math.min(10, pool.length)).map(item => {
-      const translationKey = value => String(value || '').normalize('NFKC').toLocaleLowerCase().replace(/[^\\p{L}\\p{N}\\s]/gu, '').replace(/\\s+/g, ' ').trim();
+      const translationKey = value => String(value || '').normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim();
       const distractors = [];
       const seenTranslations = new Set([translationKey(item.translation)]);
       for (const candidate of shuffle(pool.filter(other =>
