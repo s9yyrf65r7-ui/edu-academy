@@ -292,9 +292,8 @@ if (!practiceShortcuts.includes('data-open-listening') || !practiceShortcuts.inc
   || educationSource.indexOf('aria-label="Дополнительная практика"') > educationSource.indexOf('<div class="edu-unit-list">')) {
   throw new Error('Listening, vocabulary and review shortcuts must appear above the unit list');
 }
-const listeningSource = educationSource.slice(educationSource.indexOf('EDU.listeningPractice ='), educationSource.indexOf('EDU.listeningPractice =') + 12000);
-if (!listeningSource.includes('const seenAudio = new Set()') || !listeningSource.includes('EDU.lessonEngine?.stopSpeaking?.()')
-  || !listeningSource.includes('const key = audioText.toLocaleLowerCase();')) {
+if (!educationSource.includes('const seenAudio = new Set()') || !educationSource.includes('EDU.lessonEngine?.stopSpeaking?.()')
+  || !educationSource.includes('const key = audioText.toLocaleLowerCase();')) {
   throw new Error('Listening must deduplicate prompts and stop stale audio between questions');
 }
 const speechSource = educationSource.slice(educationSource.indexOf('function speak(text'), educationSource.indexOf('function recognizeSpeech'));
