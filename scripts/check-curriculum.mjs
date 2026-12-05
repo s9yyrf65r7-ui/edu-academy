@@ -13,7 +13,7 @@ const courses = [
   ['en', 'A1'], ['de', 'A1'], ['es', 'A1'], ['fr', 'A1'], ['zh', 'HSK 1']
 ];
 const normalize = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}\s']/gu, '').replace(/\s+/g, ' ').trim();
-const sortTokens = value => normalize(value).split(' ').filter(Boolean).sort().join('|');
+const sortTokens = (value, language) => language === 'zh' ? [...normalize(value).replace(/\\s+/g, '')].sort().join('|') : normalize(value).split(' ').filter(Boolean).sort().join('|');
 let unitCount = 0, exerciseCount = 0, listeningCount = 0;
 const duplicatePrompts = [];
 
@@ -44,7 +44,7 @@ for (const [language, level] of courses) {
       }
       if (exercise.type === 'word_order') {
         assert.ok(Array.isArray(exercise.words) && exercise.words.length >= 2, label + ': word bank missing');
-        assert.equal(sortTokens(exercise.words.join(' ')), sortTokens(exercise.answer), label + ': word bank does not contain exactly the answer tokens');
+        assert.equal(sortTokens(exercise.words.join(' '), language), sortTokens(exercise.answer, language), label + ': word bank does not contain exactly the answer tokens');
       }
       if (exercise.type === 'listening') {
         listeningCount++;
