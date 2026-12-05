@@ -4710,7 +4710,7 @@ EDU.getCurriculum = getCurriculum;
         answered = true;
         const isCorrect = selected === q.translation;
         if (isCorrect) correct++;
-        container.querySelector('[data-listen-feedback]').innerHTML = '<div class="edu-feedback ' + (isCorrect ? 'correct' : 'incorrect') + '"><strong>' + (isCorrect ? 'Верно!' : 'Почти!') + '</strong><p>' + escape(q.english) + ' — ' + escape(q.russian) + '</p></div>';
+        container.querySelector('[data-listen-feedback]').innerHTML = '<div class="edu-feedback ' + (isCorrect ? 'correct' : 'incorrect') + '"><strong>' + (isCorrect ? 'Верно!' : 'Почти!') + '</strong><p>' + escape(q.audioText) + ' — ' + escape(q.translation) + '</p></div>';
         const button = container.querySelector('[data-listen-check]');
         button.disabled = false;
         button.textContent = 'Следующее слово';
