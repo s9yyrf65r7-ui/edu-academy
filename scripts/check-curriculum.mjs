@@ -24,6 +24,23 @@ englishA1.forEach((unit, index) => {
   assert.ok(Array.isArray(unit.lessonGuide.mistakes) && unit.lessonGuide.mistakes.length, 'English A1 unit ' + (index + 1) + ' needs common mistake guidance');
 });
 
+for (const [language, levels] of Object.entries(catalog)) {
+  if (!levels || typeof levels !== 'object') continue;
+  for (const [level, units] of Object.entries(levels)) {
+    if (!Array.isArray(units)) continue;
+    units.forEach((unit, index) => {
+      assert.ok(unit.lessonGuide && unit.lessonGuide.goal, language + ' ' + level + ' unit ' + (index + 1) + ': missing textbook guide');
+      assert.ok(Array.isArray(unit.lessonGuide.sections) && unit.lessonGuide.sections.length >= 1, language + ' ' + level + ' unit ' + (index + 1) + ': missing theory sections');
+      assert.ok(unit.lessonGuide.sections.every(section => section.title && section.body && Array.isArray(section.examples) && section.examples.length), language + ' ' + level + ' unit ' + (index + 1) + ': theory needs examples');
+      assert.ok(Array.isArray(unit.lessonGuide.mistakes) && unit.lessonGuide.mistakes.length, language + ' ' + level + ' unit ' + (index + 1) + ': missing common mistakes');
+    });
+  }
+}
+const a2Courses = [['de','A2'],['es','A2'],['fr','A2'],['zh','HSK 2']];
+for (const [language, level] of a2Courses) {
+  const units = catalog.getCourse(language, level);
+  assert.ok(Array.isArray(units) && units.length >= 5, language + ' ' + level + ': A2 course is missing');
+}
 const duplicatePrompts = [];
 
 for (const [language, level] of courses) {
