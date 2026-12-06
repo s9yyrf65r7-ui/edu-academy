@@ -345,7 +345,7 @@
     ]
   };
   function makeTextbookGuide(language, level, unit) {
-    const source = String(unit.grammar || '') + ' ' + String(unit.theory || '') + ' ' + String(unit.title || '');
+    const source = String(unit.grammar || '') + ' ' + String(unit.title || '');
     const rules = (textbookRules[language] || []).filter(rule => rule.re.test(source)).slice(0,4);
     const dialogueExamples = String(unit.dialogue || '').split('\n').map(line => line.replace(/^[AB]:\s*/, '').trim()).filter(Boolean).slice(0,4);
     const sections = rules.map(rule => ({title:rule.title,body:rule.body,formula:rule.formula,examples:rule.examples,mistakes:rule.mistakes}));
