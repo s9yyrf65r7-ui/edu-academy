@@ -64,6 +64,11 @@ assert.match(syncSource, /Math\.min\(5, Math\.max\(1, unit\.exercises\.length\)\
 assert.match(engineSource, /unitIndex < 3 \|\| previousCompleted/, 'First three units must be unlocked in the course map');
 assert.match(engineSource, /unitIndex < 3 \|\| \(previousCompleted && previousStageCompleted\)/, 'All stages in the first three units must be navigable');
 assert.match(syncSource, /unitIndex >= 3 && \(!premiumExpiry/, 'Premium gate must start after the first three free units');
+assert.match(engineSource, /function getLessonGrammarGlossary/, 'Lessons must explain grammar terms in beginner-friendly language');
+assert.match(engineSource, /Прилагательное — слово/, 'Glossary must explain adjectives');
+assert.match(engineSource, /Правильные глаголы/, 'Glossary must explain regular verbs');
+assert.match(engineSource, /Неправильные глаголы/, 'Glossary must explain irregular verbs');
+assert.match(engineSource, /Разберём правила простыми словами/, 'Lesson UI must show the grammar glossary before exercises');
 
 console.log('Curriculum integrity OK: ' + courses.length + ' courses, ' + unitCount + ' units, ' + exerciseCount + ' exercises, ' + listeningCount + ' listening prompts.');
 if (duplicatePrompts.length) {
