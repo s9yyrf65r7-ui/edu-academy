@@ -3387,7 +3387,7 @@ async function checkIncomingBattleInvites(){
 function startBattleInviteWatcher(){
  if(battleInviteWatcherStarted)return;battleInviteWatcherStarted=true;
  checkIncomingBattleInvites();
- setInterval(checkIncomingBattleInvites,20000);
+ setInterval(checkIncomingBattleInvites,60000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkIncomingBattleInvites();});
 }
 async function respondBattle(battleId,action){
