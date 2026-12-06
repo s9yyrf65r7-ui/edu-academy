@@ -313,6 +313,75 @@
     // Pinyin is a reading aid for learners, not part of the spoken Chinese word.
     return language === 'zh' ? value.replace(/\s*\([^)]*\)\s*$/, '').trim() : value;
   }
+  const textbookRules = {
+    de: [
+      {re:/\bsein\b|личн.*местоимен|глагол.*sein/i,title:'Глагол sein — быть',body:'Sein — один из главных немецких глаголов. Его форма меняется в зависимости от лица. В немецком нельзя просто убрать глагол-связку, как часто получается в русском.',formula:'ich bin · du bist · er/sie/es ist · wir sind · ihr seid · sie/Sie sind',examples:['Ich bin müde. — Я устал.','Du bist hier. — Ты здесь.'],mistakes:['Ich ist… → Ich bin…','Du bin… → Du bist…']},
+      {re:/haben|haben\s*\/|иметь/i,title:'Глагол haben — иметь',body:'Haben обозначает обладание. Форма меняется по лицам; существительное после него может требовать нужного падежа.',formula:'ich habe · du hast · er/sie/es hat · wir haben · ihr habt · sie/Sie haben',examples:['Ich habe Zeit. — У меня есть время.','Sie hat einen Bruder. — У неё есть брат.'],mistakes:['Er habe… → Er hat…']},
+      {re:/артикл|der\/die\/das|род|единственн.*множеств/i,title:'Род существительных и артикли',body:'В немецком у каждого существительного есть грамматический род: мужской, женский или средний. Учить новое существительное лучше сразу вместе с артиклем. Во множественном числе используется die.',formula:'der Tisch · die Lampe · das Buch · die Bücher',examples:['der Vater — отец','die Mutter — мать','das Kind — ребёнок'],mistakes:['Не учи только Tisch: запоминай der Tisch.']},
+      {re:/порядок слов|глагол.*втор|предложени.*немец/i,title:'Порядок слов в немецком предложении',body:'В обычном повествовательном предложении личная форма глагола занимает вторую позицию. На первом месте может быть не только подлежащее, но и время или место.',formula:'Подлежащее + глагол + остальная часть · Heute + lerne + ich Deutsch.',examples:['Ich lerne heute Deutsch. — Я сегодня учу немецкий.','Heute lerne ich Deutsch. — Сегодня я учу немецкий.'],mistakes:['Heute ich lerne… → Heute lerne ich…']},
+      {re:/вопрос|вопросительн.*слова|ja.?nein|инверси/i,title:'Как задавать вопросы',body:'В вопросе без вопросительного слова глагол обычно стоит на первом месте. Если есть вопросительное слово, оно занимает первое место, а глагол — второе.',formula:'Verb + Person? · Fragewort + Verb + Person?',examples:['Kommst du heute? — Ты придёшь сегодня?','Wo wohnst du? — Где ты живёшь?'],mistakes:['Du kommst? → Kommst du? (нейтральный вопрос)']},
+      {re:/аккузатив|винительн|падеж|einen|den\b/i,title:'Падежи и Akkusativ',body:'Падеж показывает роль существительного в предложении. Akkusativ часто обозначает прямой объект действия. В мужском роде артикль меняется: der → den, ein → einen.',formula:'Ich sehe den Mann. · Ich kaufe einen Apfel.',examples:['Ich habe einen Bruder. — У меня есть брат.','Wir sehen den Film. — Мы смотрим фильм.'],mistakes:['Ich sehe der Mann → Ich sehe den Mann.']},
+      {re:/модальн|können|müssen|wollen|dürfen/i,title:'Модальные глаголы',body:'Модальный глагол выражает возможность, необходимость, желание или разрешение. Он спрягается, а второй глагол уходит в конец предложения в начальной форме.',formula:'Person + Modalverb + … + Infinitiv.',examples:['Ich kann schwimmen. — Я умею плавать.','Du musst heute lernen. — Тебе нужно сегодня учиться.'],mistakes:['Ich kann schwimme → Ich kann schwimmen.']},
+      {re:/perfekt|partizip|прошедш/i,title:'Прошедшее время Perfekt',body:'В разговорной речи прошедшее часто строится с haben или sein и третьей формой смыслового глагола (Partizip II). Вспомогательный глагол стоит на втором месте, Partizip II — в конце.',formula:'haben/sein + Partizip II · Ich habe gelernt. · Ich bin gefahren.',examples:['Ich habe gearbeitet. — Я работал.','Wir sind nach Hause gegangen. — Мы пошли домой.'],mistakes:['Ich habe gehen → Ich bin gegangen.']},
+      {re:/отделяем|trennbar|приставк/i,title:'Отделяемые приставки',body:'У некоторых немецких глаголов приставка отделяется в обычном предложении и переходит в конец. В инфинитиве и после модального глагола она остаётся вместе с глаголом.',formula:'Ich stehe um sieben auf. · Ich muss früh aufstehen.',examples:['aufstehen — вставать','Ich rufe dich an. — Я тебе позвоню.'],mistakes:['Ich aufstehe… → Ich stehe … auf.']}
+    ],
+    es: [
+      {re:/ser\b|estar\b|быть|состояни/i,title:'Ser и estar — два способа сказать «быть»',body:'В испанском есть два основных глагола «быть». Ser обычно описывает идентичность, происхождение и устойчивые характеристики. Estar — местоположение и состояние. Это полезное правило, но у обоих глаголов есть устойчивые исключения.',formula:'ser: soy, eres, es, somos, sois, son · estar: estoy, estás, está, estamos, estáis, están',examples:['Soy de Rusia. — Я из России.','Estoy cansado. — Я устал.'],mistakes:['Soy cansado (если «я сейчас устал») → Estoy cansado.']},
+      {re:/артикл|род|el\/la|множеств/i,title:'Род и число существительных',body:'Испанские существительные обычно мужского или женского рода. Артикль согласуется с существительным. Во множественном числе часто добавляется -s или -es.',formula:'el libro → los libros · la casa → las casas',examples:['el chico — мальчик','la chica — девочка'],mistakes:['la libro → el libro. Учить слово нужно вместе с артиклем.']},
+      {re:/настоящ.*времен|presente|спряжен|глагол.*-ar|-er| -ir/i,title:'Настоящее время и спряжение',body:'Окончание испанского глагола меняется в зависимости от того, кто выполняет действие. У правильных глаголов три основные группы: -ar, -er и -ir.',formula:'hablar: hablo, hablas, habla, hablamos, habláis, hablan',examples:['Yo trabajo. — Я работаю.','Ella vive aquí. — Она живёт здесь.'],mistakes:['Yo hablas → Yo hablo.']},
+      {re:/tener|иметь|возраст/i,title:'Глагол tener — иметь',body:'Tener означает «иметь». Он также используется в некоторых выражениях возраста и потребностей. Его форма меняется по лицам.',formula:'tengo · tienes · tiene · tenemos · tenéis · tienen',examples:['Tengo un hermano. — У меня есть брат.','Tengo veinte años. — Мне двадцать лет.'],mistakes:['Tengo veinte años, не soy veinte años.']},
+      {re:/gustar|нрав|предпочтен/i,title:'Как сказать, что тебе нравится',body:'В конструкции gustar грамматически нравится не человек, а предмет или действие. Поэтому форма зависит от того, что нравится: gusta для одного предмета или инфинитива, gustan для множественного числа.',formula:'Me gusta el café. · Me gustan los libros.',examples:['Me gusta bailar. — Мне нравится танцевать.','¿Te gustan los perros? — Тебе нравятся собаки?'],mistakes:['Me gusto los libros → Me gustan los libros.']},
+      {re:/возвратн|reflexiv|levant|se\s/i,title:'Возвратные глаголы',body:'Возвратный глагол показывает, что действие относится к самому человеку. Перед глаголом ставится местоимение me, te, se, nos, os или se.',formula:'me levanto · te levantas · se levanta',examples:['Me levanto a las siete. — Я встаю в семь.','Se llama Ana. — Её зовут Ана.'],mistakes:['Yo levanto a las siete (если «я встаю») → Me levanto a las siete.']},
+      {re:/gerund|estar.*-ando|estar.*-iendo|действи.*сейчас/i,title:'Estar + gerundio',body:'Эта конструкция описывает действие, которое происходит прямо сейчас или в данный период. Для глаголов -ar используется -ando, для -er и -ir — -iendo.',formula:'estar + hablando / comiendo / viviendo',examples:['Estoy estudiando. — Я сейчас занимаюсь.','Estamos comiendo. — Мы едим.'],mistakes:['Estoy estudio → Estoy estudiando.']},
+      {re:/прошедш|pretérito|indefinido|imperfecto/i,title:'Прошедшее время',body:'Испанский использует разные прошедшие времена. Pretérito indefinido обычно описывает завершённое событие, а imperfecto — фон, привычку или повторявшееся действие в прошлом.',formula:'Ayer estudié. · Cuando era niño, jugaba.',examples:['Ayer fui al cine. — Вчера я ходил в кино.','Antes vivía aquí. — Раньше я жил здесь.'],mistakes:['Не выбирай время только по русскому переводу: учитывай, завершено ли событие и описывается ли фон.']},
+      {re:/будущ|ir a|futuro/i,title:'Ближайшее будущее ir a',body:'Чтобы рассказать о плане, используй ir в нужной форме, затем a и начальную форму второго глагола.',formula:'voy/vas/va/vamos/vais/van + a + infinitivo',examples:['Voy a estudiar. — Я собираюсь учиться.','Vamos a viajar. — Мы собираемся путешествовать.'],mistakes:['Voy estudiar → Voy a estudiar.']}
+    ],
+    fr: [
+      {re:/être\b|глагол être|быть/i,title:'Глагол être — быть',body:'Être — один из главных французских глаголов. Он нужен, чтобы назвать себя, описать человека или состояние. Его формы нужно запомнить.',formula:'je suis · tu es · il/elle est · nous sommes · vous êtes · ils/elles sont',examples:['Je suis étudiant. — Я студент.','Elle est contente. — Она довольна.'],mistakes:['Je est → Je suis.']},
+      {re:/avoir\b|глагол avoir|иметь/i,title:'Глагол avoir — иметь',body:'Avoir означает «иметь» и используется во многих устойчивых выражениях, например для возраста. Формы глагола меняются по лицам.',formula:'j’ai · tu as · il/elle a · nous avons · vous avez · ils/elles ont',examples:['J’ai un frère. — У меня есть брат.','J’ai vingt ans. — Мне двадцать лет.'],mistakes:['Je suis vingt ans → J’ai vingt ans.']},
+      {re:/артикл|un\/une|le\/la|род существ/i,title:'Артикли и род',body:'Во французском существительные мужского или женского рода. Неопределённые артикли un/une обозначают один предмет; определённые le/la — конкретный или уже известный предмет. Перед гласной часто используется l’.',formula:'un livre · une table · le livre · la table · l’école',examples:['un ami — друг','une amie — подруга'],mistakes:['Учи существительное вместе с родом и артиклем: не только table, а une table.']},
+      {re:/настоящ.*времен|présent|глагол.*-er|спряжен/i,title:'Настоящее время и глаголы -er',body:'Многие французские глаголы заканчиваются на -er. Чтобы спрягать правильный глагол, убери -er и добавь окончание для нужного лица. Окончания часто не слышны, поэтому обращай внимание на местоимение.',formula:'parler: je parle · tu parles · il parle · nous parlons · vous parlez · ils parlent',examples:['Je travaille. — Я работаю.','Nous parlons français. — Мы говорим по-французски.'],mistakes:['Tu parle → Tu parles.']},
+      {re:/отрицан|ne.*pas/i,title:'Отрицание ne … pas',body:'В нейтральной письменной французской речи отрицание обычно обрамляет спрягаемый глагол: ne перед ним, pas после. Перед гласной ne сокращается до n’. В разговорной речи ne часто опускают, но новичку полезно освоить полную форму.',formula:'Sujet + ne/n’ + verbe + pas',examples:['Je ne parle pas anglais. — Я не говорю по-английски.','Il n’aime pas le café. — Он не любит кофе.'],mistakes:['Je ne pas parle → Je ne parle pas.']},
+      {re:/вопрос|est-ce que|инверси/i,title:'Как задавать вопросы',body:'Во французском есть несколько способов задать вопрос. Для новичка удобна конструкция est-ce que перед обычным порядком слов. В разговоре часто используют интонацию.',formula:'Est-ce que + sujet + verbe ? · Tu habites où ?',examples:['Est-ce que tu parles anglais ? — Ты говоришь по-английски?','Où habites-tu ? — Где ты живёшь?'],mistakes:['Не забывай est-ce que перед обычным порядком слов в нейтральном вопросе.']},
+      {re:/согласован|прилагательн|женск.*род.*-e/i,title:'Согласование прилагательных',body:'Французское прилагательное обычно согласуется с существительным по роду и числу. Часто для женского рода добавляется -e, для множественного числа — -s, но есть исключения.',formula:'petit → petite · petit → petits · petite → petites',examples:['un petit appartement — маленькая квартира','une petite maison — маленький дом'],mistakes:['un maison petite → une petite maison (обычный порядок прилагательного petit).']},
+      {re:/passé composé|прошедш|participe passé/i,title:'Прошедшее время passé composé',body:'Passé composé образуется с avoir или être в настоящем времени и participe passé смыслового глагола. Большинство глаголов используют avoir; ряд глаголов движения и все возвратные — être.',formula:'avoir/être + participe passé · J’ai parlé. · Elle est arrivée.',examples:['J’ai étudié. — Я занимался.','Nous sommes allés. — Мы ходили.'],mistakes:['J’ai allé → Je suis allé.']},
+      {re:/futur proche|будущ|aller.*infinitif/i,title:'Ближайшее будущее futur proche',body:'Чтобы рассказать о ближайшем плане, используй aller в настоящем времени и начальную форму основного глагола.',formula:'aller conjugué + infinitif · Je vais étudier.',examples:['Je vais travailler. — Я собираюсь работать.','Nous allons partir. — Мы собираемся уехать.'],mistakes:['Je vais travaille → Je vais travailler.']}
+    ],
+    zh: [
+      {re:/是|身份|判断|быть|shì/i,title:'Конструкция 是 — назвать, кто это',body:'是 связывает человека или предмет с его идентичностью или категорией. В простом китайском предложении порядок обычно такой: кто + 是 + кто/что. Не добавляй 是 перед обычным прилагательным состояния.',formula:'主语 + 是 + 名词 · 我是学生。',examples:['我是学生。— Я студент.','他是老师。— Он учитель.'],mistakes:['我很高兴，不是我是很高兴。 Для обычного прилагательного 是 обычно не нужно.']},
+      {re:/有|обладан|существован|есть/i,title:'Конструкция 有 — иметь или существовать',body:'有 означает «иметь» или «существовать/быть в наличии». Отрицание обычно строится с 没有, а не с 不有.',formula:'人 + 有 + предмет · 地方 + 有 + предмет',examples:['我有一本书。— У меня есть книга.','桌子上有水。— На столе есть вода.'],mistakes:['不有 → 没有.']},
+      {re:/吗|вопрос.*да|вопросительн.*частиц/i,title:'Вопросительная частица 吗',body:'Чтобы превратить утверждение в общий вопрос «да или нет», поставь 吗 в конце предложения. Порядок слов внутри фразы обычно не меняется.',formula:'Утверждение + 吗？',examples:['你是学生吗？— Ты студент?','你喜欢茶吗？— Тебе нравится чай?'],mistakes:['Не ставь 吗 в начало предложения: оно обычно стоит в конце.']},
+      {re:/不|没|отрицан/i,title:'Отрицания 不 и 没',body:'不 чаще отрицает настоящее, будущее, привычку или намерение. 没有 / 没 часто отрицает наличие или завершённое действие. Выбор зависит от смысла.',formula:'不 + глагол/прилагательное · 没(有) + наличие/прошедшее действие',examples:['我不喝咖啡。— Я не пью кофе.','我没有钱。— У меня нет денег.'],mistakes:['不有 → 没有.']},
+      {re:/量词|счётн.*слов|счётн.*класс|个|本|杯/i,title:'Счётные слова',body:'В китайском перед существительным после числа обычно ставится счётное слово. Оно связывает количество с типом предмета. 个 — универсальное частое слово, но для многих предметов есть специальные классификаторы.',formula:'число + счётное слово + существительное · 一个人 · 一本书',examples:['一个学生 — один ученик','三本书 — три книги'],mistakes:['Не говори два предмета только через число: используй число + счётное слово + существительное.']},
+      {re:/的|притяжател|принадлеж/i,title:'Частица 的',body:'的 связывает определение или владельца с существительным. Она часто выражает принадлежность, похожую на русское «мой/твой», и может соединять описание с предметом.',formula:'владелец/описание + 的 + существительное',examples:['我的书 — моя книга','漂亮的衣服 — красивая одежда'],mistakes:['Не ставь 的 после самого существительного, которое описывается: 我的书.']},
+      {re:/在|местонахожд|предлог места/i,title:'在 — находиться где-либо',body:'在 помогает сказать, где находится человек или предмет. Место обычно ставится после 在 и перед основным действием или сказуемым.',formula:'主语 + 在 + место + 动词/сказуемое',examples:['我在家。— Я дома.','他在学校学习。— Он учится в школе.'],mistakes:['Сначала назови 在, затем место: 在家.']},
+      {re:/了|завершён|аспект/i,title:'Частица 了',body:'了 часто отмечает изменение ситуации или завершённость действия. Это не прямой эквивалент русского прошедшего времени: значение определяется контекстом.',formula:'глагол + 了 · 我买了书。',examples:['我吃了饭。— Я поел.','下雨了。— Начался дождь.'],mistakes:['Не добавляй 了 автоматически к каждому предложению о прошлом.']}
+    ]
+  };
+  function makeTextbookGuide(language, level, unit) {
+    const source = String(unit.grammar || '') + ' ' + String(unit.theory || '') + ' ' + String(unit.title || '');
+    const rules = (textbookRules[language] || []).filter(rule => rule.re.test(source)).slice(0,4);
+    const dialogueExamples = String(unit.dialogue || '').split('\n').map(line => line.replace(/^[AB]:\s*/, '').trim()).filter(Boolean).slice(0,4);
+    const sections = rules.map(rule => ({title:rule.title,body:rule.body,formula:rule.formula,examples:rule.examples,mistakes:rule.mistakes}));
+    if (!sections.length) {
+      sections.push({
+        title:'Главная тема урока: ' + String(unit.grammar || unit.title || 'Новая тема'),
+        body:String(unit.theory || 'В этом уроке разберём новую тему и научимся применять её в речи.'),
+        formula:null,
+        examples:dialogueExamples.length ? dialogueExamples : (unit.vocab || []).slice(0,3),
+        mistakes:['Проверяй форму слова и порядок слов по модели из урока.','Не переноси русскую грамматику в изучаемый язык дословно.']
+      });
+    }
+    const intro = {
+      goal:'После урока ты сможешь применять тему «' + String(unit.title || '') + '» в простых ситуациях. Уровень: ' + level + '.',
+      sections:sections.map(section=>({title:section.title,body:section.body,formula:section.formula,examples:section.examples})),
+      mistakes:Array.from(new Set(sections.flatMap(section=>section.mistakes || []).concat(['Не переводи предложение слово в слово: сначала определи грамматическую конструкцию.']))).slice(0,5)
+    };
+    if (dialogueExamples.length && intro.sections.length < 4) {
+      intro.sections.push({title:'Пример в живом диалоге',body:'Прочитай реплики вслух и обрати внимание, как правило работает в реальном разговоре.',examples:dialogueExamples});
+    }
+    return intro;
+  }
   Object.entries(pack).forEach(([language,course]) => {
     catalog[language] = catalog[language] || {};
     catalog[language].A1 = course.units.map((unit,unitIndex) => {
@@ -329,6 +398,7 @@
       }));
       return {
         ...unit,
+        lessonGuide:makeTextbookGuide(language,language==='zh'?'HSK 1':'A1',unit),
         id:language+'_a1_unit_'+(unitIndex+1),
         level:language==='zh'?'HSK 1':'A1',
         unitIndex,
@@ -998,7 +1068,7 @@
         hint:'Узнай знакомое слово и определи тему.',
         hint2:'Слушай выражение целиком и сопоставь его с контекстом.'
       }));
-      return {...unit,id:language+'_'+level.toLowerCase().replace(' ','_')+'_unit_'+(unitIndex+1),level,unitIndex,exercises:unit.exercises.concat(listening).map((exercise,index)=>({...exercise,id:language+'_'+level.toLowerCase().replace(' ','_')+'_u'+(unitIndex+1)+'_e'+(index+1)}))};
+      return {...unit,lessonGuide:makeTextbookGuide(language,level,unit),id:language+'_'+level.toLowerCase().replace(' ','_')+'_unit_'+(unitIndex+1),level,unitIndex,exercises:unit.exercises.concat(listening).map((exercise,index)=>({...exercise,id:language+'_'+level.toLowerCase().replace(' ','_')+'_u'+(unitIndex+1)+'_e'+(index+1)}))};
     });
   });
 
@@ -1795,6 +1865,16 @@
           exercise.answer = answer || exercise.answer;
           exercise.options = options;
         });
+      });
+    });
+  });
+  // Ensure every authored language/level lesson has a structured, beginner-readable theory block.
+  Object.entries(catalog).forEach(([language,levels]) => {
+    if (!levels || typeof levels !== 'object') return;
+    Object.entries(levels).forEach(([level,units]) => {
+      if (!Array.isArray(units)) return;
+      units.forEach(unit => {
+        if (!unit.lessonGuide) unit.lessonGuide = makeTextbookGuide(language,level,unit);
       });
     });
   });
