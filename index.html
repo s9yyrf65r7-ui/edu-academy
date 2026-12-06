@@ -596,6 +596,7 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 </header>
 
 <section id="home" class="page active">
+<div class="card" style="margin:0 0 12px;padding:10px 13px"><div class="cardrow" style="align-items:center;justify-content:space-between;gap:12px"><div style="min-width:0"><strong style="font-size:13px">🌐 Язык приложения / App language</strong><p class="muted" style="font-size:11px;margin:3px 0 0">Русский или English</p></div><select id="eduHomeLanguage" aria-label="App language" onchange="setEduInterfaceLanguage(this.value)" style="min-width:116px;background:#17213a;color:#f4f6ff;border:1px solid #53658f;border-radius:11px;padding:10px 12px;font:inherit;font-size:13px;font-weight:700"><option value="ru">🇷🇺 Русский</option><option value="en">🇬🇧 English</option></select></div></div>
 <div class="hero edu-hero"><div class="hero-copy"><div class="eyebrow">EDU ACADEMY · LANGUAGE LEARNING</div><h1>Открой мир<br>новых языков.</h1><p>Учись в своём ритме. Практикуйся каждый день. Замечай, как растёт твой уровень.</p><button class="primary" onclick="showPage('languages')">Начать обучение <span aria-hidden="true">↗</span></button></div><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 300 260" role="img"><defs><linearGradient id="orbA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#83e4dc"/><stop offset="1" stop-color="#318fbd"/></linearGradient><linearGradient id="bookA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a88cff"/><stop offset="1" stop-color="#6653c9"/></linearGradient><linearGradient id="bookB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd58c"/><stop offset="1" stop-color="#e88a62"/></linearGradient><filter id="softShadow" x="-40%" y="-40%" width="180%" height="190%"><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dy="9"/><feComponentTransfer><feFuncA type="linear" slope=".28"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><ellipse cx="153" cy="225" rx="104" ry="15" fill="#09152c" opacity=".28"/><circle cx="191" cy="83" r="55" fill="url(#orbA)" filter="url(#softShadow)"/><path d="M166 78c10-15 25-15 36 0M166 94c10 15 25 15 36 0" fill="none" stroke="#e9fffb" stroke-width="5" stroke-linecap="round"/><path d="M188 29c-14 16-21 34-21 54s7 38 21 54M194 29c14 16 21 34 21 54s-7 38-21 54" fill="none" stroke="#e9fffb" stroke-width="3" opacity=".7"/><path d="M133 149l76-20 38 24-76 22z" fill="#3c3a86"/><path d="M133 149v19l38 23v-16z" fill="#564bb0"/><path d="M171 175l76-22v20l-76 24z" fill="#302b75"/><path d="M89 125l76-23 42 25-77 25z" fill="url(#bookA)" filter="url(#softShadow)"/><path d="M130 152l77-25v22l-77 27z" fill="#4d3eaa"/><path d="M89 125v22l41 29v-24z" fill="#6654cf"/><path d="M130 152l77-25" stroke="#d7ccff" stroke-width="2" opacity=".8"/><path d="M67 165l60-18 37 22-60 19z" fill="url(#bookB)" filter="url(#softShadow)"/><path d="M104 188l60-19v19l-60 20z" fill="#c96e50"/><path d="M67 165v19l37 24v-20z" fill="#e99a6e"/><path d="M80 169l25-8 20 12-25 8z" fill="#fff1d7" opacity=".95"/><path d="M229 37l7-14 7 14 14 7-14 7-7 14-7-14-14-7z" fill="#ffd58c"/><circle cx="66" cy="78" r="8" fill="#ffd58c"/><circle cx="245" cy="178" r="6" fill="#8fe6d9"/><path d="M42 111c12-12 24-12 36 0" stroke="#9d91ff" stroke-width="5" stroke-linecap="round" fill="none"/></svg><div class="hero-orbit hero-orbit-one"></div><div class="hero-orbit hero-orbit-two"></div></div></div>
 <div class="card home-activity-card"><div class="cardrow"><strong>Твоя серия</strong><span class="home-flame">🔥</span></div><div class="home-streak-line"><strong><span id="streak">0</span></strong><span>дней подряд</span></div><div class="home-calendar" id="homeActivityCalendar" aria-label="Календарь активности за текущий месяц"></div><p class="home-activity-note" id="homeActivityNote">Каждый урок приближает тебя к цели.</p></div>
 
@@ -924,6 +925,8 @@ function setEduInterfaceLanguage(language){
  document.documentElement.lang=language;
  const selector=document.getElementById('eduInterfaceLanguage');
  if(selector)selector.value=language;
+ const homeSelector=document.getElementById('eduHomeLanguage');
+ if(homeSelector)homeSelector.value=language;
  eduTranslateRoot(document);
 }
 const eduI18nObserver=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{
@@ -937,6 +940,7 @@ const eduI18nObserver=new MutationObserver(records=>records.forEach(record=>reco
 
 document.addEventListener('DOMContentLoaded',()=>{
  const selector=document.getElementById('eduInterfaceLanguage');if(selector)selector.value=eduInterfaceLanguage;
+ const homeSelector=document.getElementById('eduHomeLanguage');if(homeSelector)homeSelector.value=eduInterfaceLanguage;
  document.documentElement.lang=eduInterfaceLanguage;
  eduTranslateRoot(document);
  eduI18nObserver.observe(document.body,{childList:true,subtree:true});
