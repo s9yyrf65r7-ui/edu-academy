@@ -3349,7 +3349,7 @@ function battleStatusLabel(status){return ({pending:'Ожидает ответа
 async function loadBattles(){
  const container=document.getElementById('battleList');if(!container)return;
  container.innerHTML='<div class="friend-empty">Загружаем батлы…</div>';
- try{const data=await friendsApi('battle_list');try{localStorage.setItem('edu_battles_completed',String(Number(data.completedBattleCount)||0));}catch(_){}refreshAchievements();loadEduLeaderboard();if(!data.battles.length){container.innerHTML='<div class="friend-empty">Пока нет батлов. Отправь первый вызов другу.</div>';return;}
+ try{const data=await friendsApi('battle_list');try{localStorage.setItem('edu_battles_completed',String(Number(data.completedBattleCount)||0));}catch(_){}refreshAchievements();loadEduLeaderboard();loadWeeklyLeaderboard();if(!data.battles.length){container.innerHTML='<div class="friend-empty">Пока нет батлов. Отправь первый вызов другу.</div>';return;}
  container.innerHTML=data.battles.map(b=>{const incoming=b.status==='pending'&&b.opponent_id===String(tg?.initDataUnsafe?.user?.id||'');const opponent=escapeHTML(b.opponent?.display_name||b.opponent?.username||'Друг');const language=escapeHTML(battleLanguages[b.language]?.name||b.language);const level=escapeHTML(b.level);let actions='';
  if(incoming)actions='<button class="primary" onclick="respondBattle(\''+b.id+'\',\'battle_accept\')">Принять</button><button class="secondary" onclick="respondBattle(\''+b.id+'\',\'battle_decline\')">Отклонить</button>';
  else if(b.status==='active')actions='<button class="primary" onclick="openBattle(\''+b.id+'\')">Продолжить</button>';
@@ -3511,7 +3511,7 @@ async function loadWeeklyLeaderboard(){
    const rawAvatar=String(user.avatar_url||'');
    const avatar=rawAvatar.startsWith('https://')?'<img src="'+escapeHTML(rawAvatar)+'" alt="" loading="lazy">':friendInitial(user);
    const mine=String(user.telegram_id)===myId;
-   const medal=rank===1?'♛':rank===2?'Ⅱ':rank===3?'Ⅲ':'#'+rank;
+   const medal=rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':'#'+rank;
    return '<div class="friend-row weekly-row weekly-rank-'+rank+' '+(mine?'weekly-self':'')+'" role="button" tabindex="0" onclick="openFriendProfile(\''+target+'\')" onkeydown="if(event.key===\'Enter\')openFriendProfile(\''+target+'\')"><span class="weekly-rank-badge">'+medal+'</span><div class="friend-avatar">'+avatar+'</div><div class="friend-info"><strong>'+name+(mine?' · Ты':'')+'</strong><small>ID · '+publicId+'</small></div><span class="weekly-xp">'+Number(user.weekly_xp||0).toLocaleString('ru-RU')+' XP</span></div>';
   };
   container.innerHTML=(period?'<div class="weekly-period">'+period+'</div>':'')+top.map(renderUser).join('')+(me&&Number(me.rank)>10?'<div class="weekly-period" style="margin-top:12px">ТВОЯ ПОЗИЦИЯ</div>'+renderUser(me):'');
