@@ -929,8 +929,9 @@ function setEduInterfaceLanguage(language){
 const eduI18nObserver=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{
  if(node.nodeType===Node.ELEMENT_NODE)eduTranslateRoot(node);
  else if(node.nodeType===Node.TEXT_NODE&&node.parentElement&&!node.parentElement.closest('script,style,textarea,input,option,[data-no-translate]')){
-  const original=node.nodeValue.trim(),translated=eduInterfaceLanguage==='en'?(EDU_I18N.en[original]||original):original;
-  if(translated!==original)node.nodeValue=node.nodeValue.replace(original,translated);
+  if(!eduI18nOriginalNodes.has(node))eduI18nOriginalNodes.set(node,node.nodeValue);
+  const source=eduI18nOriginalNodes.get(node),original=source.trim(),translated=eduInterfaceLanguage==='en'?(EDU_I18N.en[original]||original):original;
+  node.nodeValue=translated===original?source:source.replace(original,translated);
  }
 })));
 
