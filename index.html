@@ -393,6 +393,17 @@ button:active{filter:brightness(1.12)}
 .friend-section-title{display:flex;align-items:center;justify-content:space-between;margin:21px 0 8px;font-size:14px;font-weight:750}
 .friend-empty{padding:13px 0;color:#aab7d2;font-size:12px;line-height:1.55}
 .friend-status{font-size:12px;color:#aab7d2;min-height:18px;margin:8px 0}
+.weekly-row{padding:13px 10px;margin:0 -10px;border-radius:12px;border-bottom:1px solid rgba(120,145,205,.18)}
+.weekly-row.weekly-rank-1{background:linear-gradient(100deg,rgba(255,205,85,.17),rgba(255,205,85,.025));border:1px solid rgba(255,205,85,.24)}
+.weekly-row.weekly-rank-2{background:linear-gradient(100deg,rgba(190,205,230,.12),rgba(190,205,230,.02))}
+.weekly-row.weekly-rank-3{background:linear-gradient(100deg,rgba(205,145,100,.12),rgba(205,145,100,.02))}
+.weekly-row.weekly-self{outline:1px solid rgba(139,217,176,.55);background:rgba(139,217,176,.09)}
+.weekly-rank-badge{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:10px;background:rgba(130,150,205,.16);font-size:13px;font-weight:850}
+.weekly-row.weekly-rank-1 .weekly-rank-badge{background:rgba(255,205,85,.2);color:#ffdc83}
+.weekly-row.weekly-rank-2 .weekly-rank-badge{background:rgba(190,205,230,.2);color:#dce7f8}
+.weekly-row.weekly-rank-3 .weekly-rank-badge{background:rgba(205,145,100,.2);color:#efbd98}
+.weekly-xp{font-size:12px;font-weight:850;color:#c5f49e;white-space:nowrap}
+.weekly-period{font-size:11px;color:#aab7d2;margin:-2px 0 8px}
 
 
 /* Real month activity calendar */
@@ -791,6 +802,8 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 <div class="card" id="friendList"><div class="friend-empty">Загружаем список…</div></div>
 <div class="friend-section-title">Отправленные заявки</div>
 <div class="card" id="friendOutgoing"><div class="friend-empty">Загружаем…</div></div>
+<div class="friend-section-title">Топ недели <span class="tag">ОБНОВЛЯЕТСЯ В ПОНЕДЕЛЬНИК</span></div>
+<div class="card" id="eduWeeklyLeaderboard"><div class="friend-empty">Загружаем рейтинг недели…</div></div>
 <div class="friend-section-title">Общий рейтинг EDU <span class="tag">ТОП 50</span></div>
 <div class="card" id="eduLeaderboard"><div class="friend-empty">Загружаем рейтинг…</div></div>
 <button class="secondary" style="width:100%;margin-top:8px" onclick="loadEduLeaderboard()">Обновить рейтинг</button>
@@ -3477,6 +3490,33 @@ async function removeFriend(targetId){
  catch(error){const status=document.getElementById('friendsStatus');if(status)status.textContent=error.message;}
 }
 async function removeFriendFromProfile(){if(activeFriendProfileId)await removeFriend(activeFriendProfileId);}
+async function loadWeeklyLeaderboard(){
+ const container=document.getElementById('eduWeeklyLeaderboard');if(!container)return;
+ container.innerHTML='<div class="friend-empty">Загружаем рейтинг недели…</div>';
+ try{
+  const data=await friendsApi('weekly_leaderboard');
+  const users=Array.isArray(data.users)?data.users:[];
+  const myId=String(tg?.initDataUnsafe?.user?.id||'');
+  const weekStart=data.week_start?new Date(data.week_start+'T00:00:00'):null;
+  const weekEnd=data.week_end?new Date(data.week_end+'T00:00:00'):null;
+  const period=weekStart&&weekEnd?'Неделя: '+weekStart.toLocaleDateString('ru-RU',{day:'numeric',month:'short'})+' — '+weekEnd.toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):'';
+  if(!users.length){container.innerHTML='<div class="friend-empty">На этой неделе пока никто не набрал XP. Пройди урок и займи первое место!</div>';return;}
+  const top=users.filter(user=>Number(user.rank)<=10).sort((a,b)=>Number(a.rank)-Number(b.rank));
+  const me=users.find(user=>String(user.telegram_id)===myId);
+  const renderUser=(user)=>{
+   const rank=Number(user.rank)||0;
+   const name=escapeHTML(user.display_name||'Ученик EDU');
+   const publicId=String(user.public_id||0).padStart(6,'0');
+   const target=escapeHTML(user.telegram_id||'');
+   const rawAvatar=String(user.avatar_url||'');
+   const avatar=rawAvatar.startsWith('https://')?'<img src="'+escapeHTML(rawAvatar)+'" alt="" loading="lazy">':friendInitial(user);
+   const mine=String(user.telegram_id)===myId;
+   const medal=rank===1?'♛':rank===2?'Ⅱ':rank===3?'Ⅲ':'#'+rank;
+   return '<div class="friend-row weekly-row weekly-rank-'+rank+' '+(mine?'weekly-self':'')+'" role="button" tabindex="0" onclick="openFriendProfile(\''+target+'\')" onkeydown="if(event.key===\'Enter\')openFriendProfile(\''+target+'\')"><span class="weekly-rank-badge">'+medal+'</span><div class="friend-avatar">'+avatar+'</div><div class="friend-info"><strong>'+name+(mine?' · Ты':'')+'</strong><small>ID · '+publicId+'</small></div><span class="weekly-xp">'+Number(user.weekly_xp||0).toLocaleString('ru-RU')+' XP</span></div>';
+  };
+  container.innerHTML=(period?'<div class="weekly-period">'+period+'</div>':'')+top.map(renderUser).join('')+(me&&Number(me.rank)>10?'<div class="weekly-period" style="margin-top:12px">ТВОЯ ПОЗИЦИЯ</div>'+renderUser(me):'');
+ }catch(error){container.innerHTML='<div class="friend-empty">'+escapeHTML(error.message||'Не удалось загрузить рейтинг недели.')+'</div>';}
+}
 async function loadEduLeaderboard(){
  const container=document.getElementById('eduLeaderboard');if(!container)return;
  container.innerHTML='<div class="friend-empty">Загружаем рейтинг…</div>';
@@ -3504,7 +3544,7 @@ async function loadFriends(){
   document.getElementById('friendIncomingCount').textContent=data.incoming.length;
   document.getElementById('friendCount').textContent=data.friends.length;
   try{localStorage.setItem('edu_friends_count',String(data.friends.length));}catch(_){}refreshAchievements();
-  loadEduLeaderboard();
+  loadEduLeaderboard();loadWeeklyLeaderboard();
   incoming.innerHTML=data.incoming.length?data.incoming.map(item=>friendUserLine(item.user,'<button class="primary" onclick="respondFriendRequest(\''+item.id+'\',\'accept\')">Принять</button><button class="secondary" onclick="respondFriendRequest(\''+item.id+'\',\'decline\')">Отклонить</button>')).join(''):'<div class="friend-empty">Пока нет входящих заявок.</div>';
   list.innerHTML=data.friends.length?data.friends.map(item=>friendUserLine(item.user,'<button class="secondary" onclick="removeFriend('+Number(item.user.telegram_id)+')">Удалить</button>')).join(''):'<div class="friend-empty">Здесь появятся люди, с которыми ты подружишься в EDU.</div>';
   outgoing.innerHTML=data.outgoing.length?data.outgoing.map(item=>friendUserLine(item.user,'<span class="tag">Ожидает ответа</span>')).join(''):'<div class="friend-empty">Нет отправленных заявок.</div>';
