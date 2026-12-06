@@ -74,7 +74,7 @@ handlers.check();
 assert.match(container.innerHTML, /Пока неверно/, 'Wrong typed translation must show failure feedback');
 assert.match(container.innerHTML, /good morning/, 'Wrong answer must reveal the correct translation');
 assert.equal(typeof handlers.again, 'function', 'Wrong answer must offer retry');
-assert.equal(typeof handlers.good, 'undefined', 'Wrong answer must not be graded as known');
+assert.doesNotMatch(container.innerHTML, /data-grade="good"/, 'Wrong answer must not be graded as known');
 handlers.again();
 cards = JSON.parse(localStorage.getItem('edu_review_cards_v1'));
 assert.equal(cards[1].reps, 0, 'Again must reset successful repetitions');
