@@ -4849,14 +4849,14 @@ EDU.getCurriculum = getCurriculum;
     return String(value ?? '')
       .normalize('NFKD')
       .toLocaleLowerCase()
-      .replace(/[\\u0300-\\u036f]/g, '')
+      .replace(/[\u0300-\u036f]/g, '')
       .replace(/[’‘ʼ＇]/g, "'")
-      .replace(/[^\\p{L}\\p{N}' ]/gu, ' ')
-      .replace(/\\s+/g, ' ')
+      .replace(/[^\p{L}\p{N}' ]/gu, ' ')
+      .replace(/\s+/g, ' ')
       .trim();
   }
   function acceptedAnswers(value) {
-    return String(value || '').split(/\\s*(?:;|\\/|\\|)\\s*/).map(normalizeAnswer).filter(Boolean);
+    return String(value || '').split(/\s*(?:;|\/|\|)\s*/).map(normalizeAnswer).filter(Boolean);
   }
   function open(container, level, onBack) {
     if (!container) return;
