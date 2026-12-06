@@ -1854,4 +1854,14 @@
       });
     });
   });
+  // Ensure every authored language/level lesson has a structured, beginner-readable theory block.
+  Object.entries(catalog).forEach(([language,levels]) => {
+    if (!levels || typeof levels !== 'object') return;
+    Object.entries(levels).forEach(([level,units]) => {
+      if (!Array.isArray(units)) return;
+      units.forEach(unit => {
+        if (!unit.lessonGuide) unit.lessonGuide = makeTextbookGuide(language,level,unit);
+      });
+    });
+  });
 })();
