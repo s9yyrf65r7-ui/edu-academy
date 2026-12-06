@@ -1272,7 +1272,7 @@ EDU.getCurriculum = getCurriculum;
       title: unit.title,
       englishTitle: unit.englishTitle,
       grammar: unit.grammar,
-      unlocked: previousCompleted,
+      unlocked: unitIndex < 3 || previousCompleted,
       completed: unitData.completed,
       bestScore: unitData.bestScore,
       stages: LESSON_STAGES.map((stage, index) => {
@@ -1284,7 +1284,7 @@ EDU.getCurriculum = getCurriculum;
 
         return {
           ...stage,
-          unlocked: previousCompleted && previousStageCompleted,
+          unlocked: unitIndex < 3 || (previousCompleted && previousStageCompleted),
           completed: Boolean(saved?.completed),
           bestScore: saved?.bestScore || 0
         };
@@ -1327,14 +1327,14 @@ EDU.getCurriculum = getCurriculum;
         levelData.units[String(unitIndex - 1)]?.completed
       );
 
-    if (!previousUnitCompleted) {
+    if (unitIndex >= 3 && !previousUnitCompleted) {
       return {
         success: false,
         error: 'Сначала заверши предыдущий раздел.'
       };
     }
 
-    if (stageIndex > 0) {
+    if (unitIndex >= 3 && stageIndex > 0) {
       const previousStage =
         LESSON_STAGES[stageIndex - 1].id;
 
@@ -4613,9 +4613,13 @@ EDU.getCurriculum = getCurriculum;
     const stageIndex = stages.indexOf(stage.stageId);
     if (stageIndex < 0) return;
 
-    const start = Math.floor(sample.exercises.length * stageIndex / stages.length);
-    const end = Math.floor(sample.exercises.length * (stageIndex + 1) / stages.length);
-    const exercises = sample.exercises.slice(start, Math.max(start + 1, end));
+    // Give every stage at least five exercises. The three stage variants
+    // rotate through the unit bank so learners get different combinations.
+    const exerciseCount = Math.min(5, Math.max(1, sample.exercises.length));
+    const start = (stageIndex * 2) % sample.exercises.length;
+    const exercises = Array.from({ length: exerciseCount }, (_, offset) =>
+      sample.exercises[(start + offset) % sample.exercises.length]
+    );
     const lesson = {
       ...sample,
       serverAuthoritative,
