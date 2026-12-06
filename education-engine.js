@@ -4845,6 +4845,19 @@ EDU.getCurriculum = getCurriculum;
       dueWords: dueCards().length
     };
   }
+  function normalizeAnswer(value) {
+    return String(value ?? '')
+      .normalize('NFKD')
+      .toLocaleLowerCase()
+      .replace(/[\\u0300-\\u036f]/g, '')
+      .replace(/[’‘ʼ＇]/g, "'")
+      .replace(/[^\\p{L}\\p{N}' ]/gu, ' ')
+      .replace(/\\s+/g, ' ')
+      .trim();
+  }
+  function acceptedAnswers(value) {
+    return String(value || '').split(/\\s*(?:;|\\/|\\|)\\s*/).map(normalizeAnswer).filter(Boolean);
+  }
   function open(container, level, onBack) {
     if (!container) return;
     const backToCaller = () => {
@@ -4854,7 +4867,9 @@ EDU.getCurriculum = getCurriculum;
     const courseKey = normalizeCourseKey(level);
     const queue = dueCards().filter(card => (card.courseKey || 'en:A1') === courseKey);
     let index = 0;
-    let revealed = false;
+    let checked = false;
+    let correct = false;
+    let typedAnswer = '';
     function draw() {
       const card = queue[index];
       if (!card) {
@@ -4863,9 +4878,39 @@ EDU.getCurriculum = getCurriculum;
         container.querySelector('[data-review-back]')?.addEventListener('click', backToCaller);
         return;
       }
-      container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-review-back>← К маршруту</button><div class="edu-review-top"><span>ПОВТОРЕНИЕ СЛОВ</span><b>' + (index + 1) + ' / ' + queue.length + '</b></div><div class="edu-review-meter"><i style="width:' + (index / queue.length * 100) + '%"></i></div><article class="edu-review-card"><small>ПЕРЕВЕДИ НА ИЗУЧАЕМЫЙ ЯЗЫК</small><h2>' + escape(card.prompt) + '</h2>' + (revealed ? '<div class="edu-review-answer">' + escape(card.answer) + '</div>' : '<button type="button" class="edu-review-reveal" data-review-reveal>Показать ответ</button>') + '</article>' + (revealed ? '<div class="edu-review-ratings"><button data-grade="again"><b>Снова</b><small>10 минут</small></button><button data-grade="good"><b>Знаю</b><small>По графику</small></button><button data-grade="easy"><b>Легко</b><small>Дольше</small></button></div>' : '') + '</section>';
-      container.querySelector('[data-review-back]')?.addEventListener('click', () => EDU.courseUI.renderOverview(container, level));
-      container.querySelector('[data-review-reveal]')?.addEventListener('click', () => { revealed = true; draw(); });
+      const result = checked
+        ? '<div class="edu-review-feedback ' + (correct ? 'is-correct' : 'is-wrong') + '"><b>' + (correct ? 'Верно!' : 'Пока неверно') + '</b><span>' + (correct ? 'Хороший ответ. Так держать.' : 'Правильный перевод: ' + escape(card.answer)) + '</span></div>'
+        : '<label class="edu-review-input-label" for="edu-review-answer">Твой перевод</label><input id="edu-review-answer" class="edu-review-answer-input" data-review-input type="text" autocomplete="off" autocapitalize="sentences" placeholder="Введи перевод…"><button type="button" class="edu-review-check" data-review-check>Проверить</button>';
+      const ratings = checked
+        ? (correct
+          ? '<div class="edu-review-ratings"><button data-grade="again"><b>Повторить</b><small>Если было сложно</small></button><button data-grade="good"><b>Знаю</b><small>По графику</small></button><button data-grade="easy"><b>Легко</b><small>Дольше</small></button></div>'
+          : '<div class="edu-review-ratings"><button data-grade="again"><b>Повторить</b><small>Вернётся через 10 минут</small></button></div>')
+        : '';
+      container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-review-back>← К маршруту</button><div class="edu-review-top"><span>ПОВТОРЕНИЕ СЛОВ</span><b>' + (index + 1) + ' / ' + queue.length + '</b></div><div class="edu-review-meter"><i style="width:' + (index / queue.length * 100) + '%"></i></div><article class="edu-review-card"><small>ПЕРЕВЕДИ НА ИЗУЧАЕМЫЙ ЯЗЫК</small><h2>' + escape(card.prompt) + '</h2></article><div class="edu-review-answer-area">' + result + '</div>' + ratings + '</section>';
+      container.querySelector('[data-review-back]')?.addEventListener('click', backToCaller);
+      const input = container.querySelector('[data-review-input]');
+      if (input) {
+        input.value = typedAnswer;
+        input.addEventListener('input', () => { typedAnswer = input.value; });
+        input.addEventListener('keydown', event => {
+          if (event.key === 'Enter') checkAnswer();
+        });
+      }
+      container.querySelector('[data-review-check]')?.addEventListener('click', checkAnswer);
+      function checkAnswer() {
+        const field = container.querySelector('[data-review-input]');
+        typedAnswer = field ? field.value : typedAnswer;
+        if (!normalizeAnswer(typedAnswer)) {
+          if (field) {
+            field.focus();
+            field.setAttribute('aria-invalid', 'true');
+          }
+          return;
+        }
+        correct = acceptedAnswers(card.answer).some(answer => answer === normalizeAnswer(typedAnswer));
+        checked = true;
+        draw();
+      }
       container.querySelectorAll('[data-grade]').forEach(button => button.addEventListener('click', () => {
         const cards = read();
         const saved = cards.find(item => item.id === card.id);
@@ -4887,13 +4932,13 @@ EDU.getCurriculum = getCurriculum;
             EDU.achievements.updateMetrics({ words: cards.filter(item => Number(item.reps) > 0).length });
           }
         }
-        index++; revealed = false; draw();
+        index++; checked = false; correct = false; typedAnswer = ''; draw();
       }));
     }
     if (!document.getElementById('edu-review-styles')) {
       const style = document.createElement('style');
       style.id = 'edu-review-styles';
-      style.textContent = '.edu-review-entry{width:100%;display:flex;align-items:center;gap:12px;margin:12px 0 2px;padding:12px 14px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:linear-gradient(135deg,rgba(169,154,255,.16),rgba(255,255,255,.035));color:inherit;text-align:left;box-shadow:0 5px 14px rgba(0,0,0,.1)}.edu-review-entry-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:linear-gradient(145deg,#b7adff,#7168b4);color:#fff;font-size:23px;box-shadow:0 3px 0 #4d477e}.edu-review-entry span:nth-child(2){display:grid;gap:3px;flex:1}.edu-review-entry small{opacity:.65;font-size:11px}.edu-review-entry>b{min-width:28px;padding:5px 8px;border-radius:10px;background:rgba(255,255,255,.1);text-align:center}.edu-review-screen{padding:4px 0 20px}.edu-review-back{border:0;background:transparent;color:inherit;padding:8px 0;font:inherit;opacity:.75}.edu-review-top{display:flex;justify-content:space-between;margin:22px 2px 10px;font-size:11px;letter-spacing:.08em;opacity:.72}.edu-review-meter{height:6px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}.edu-review-meter i{display:block;height:100%;background:#a99aff;border-radius:9px}.edu-review-card{margin:18px 0 14px;min-height:220px;padding:24px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1px solid rgba(255,255,255,.1);border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.025));box-shadow:0 12px 25px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.08)}.edu-review-card>small{font-size:10px;letter-spacing:.1em;opacity:.6}.edu-review-card h2{font-size:clamp(25px,6vw,34px);margin:18px 0}.edu-review-reveal{padding:12px 22px;border:0;border-radius:14px;background:#7168b4;color:#f5f2ff;font-weight:800;box-shadow:0 4px 0 #4d477e}.edu-review-answer{font-size:24px;font-weight:800;padding:12px 20px;border-radius:14px;background:rgba(169,154,255,.16)}.edu-review-ratings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.edu-review-ratings button{display:grid;gap:5px;padding:13px 5px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.05);color:inherit}.edu-review-ratings button:first-child{border-color:rgba(220,140,100,.35)}.edu-review-ratings small{font-size:10px;opacity:.65}.edu-review-empty{padding:46px 18px;text-align:center;border-radius:22px;background:rgba(255,255,255,.04)}.edu-review-empty h2{margin:12px 0 8px}.edu-review-empty p,.edu-review-empty small{opacity:.7}.edu-review-star{font-size:38px;color:#c9c0ff}';
+      style.textContent = '.edu-review-entry{width:100%;display:flex;align-items:center;gap:12px;margin:12px 0 2px;padding:12px 14px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:linear-gradient(135deg,rgba(169,154,255,.16),rgba(255,255,255,.035));color:inherit;text-align:left;box-shadow:0 5px 14px rgba(0,0,0,.1)}.edu-review-entry-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:linear-gradient(145deg,#b7adff,#7168b4);color:#fff;font-size:23px;box-shadow:0 3px 0 #4d477e}.edu-review-entry span:nth-child(2){display:grid;gap:3px;flex:1}.edu-review-entry small{opacity:.65;font-size:11px}.edu-review-entry>b{min-width:28px;padding:5px 8px;border-radius:10px;background:rgba(255,255,255,.1);text-align:center}.edu-review-screen{padding:4px 0 20px}.edu-review-back{border:0;background:transparent;color:inherit;padding:8px 0;font:inherit;opacity:.75}.edu-review-top{display:flex;justify-content:space-between;margin:22px 2px 10px;font-size:11px;letter-spacing:.08em;opacity:.72}.edu-review-meter{height:6px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}.edu-review-meter i{display:block;height:100%;background:#a99aff;border-radius:9px}.edu-review-card{margin:18px 0 14px;min-height:180px;padding:24px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1px solid rgba(255,255,255,.1);border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.025));box-shadow:0 12px 25px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.08)}.edu-review-card>small{font-size:10px;letter-spacing:.1em;opacity:.6}.edu-review-card h2{font-size:clamp(25px,6vw,34px);margin:18px 0}.edu-review-answer-area{display:grid;gap:10px}.edu-review-input-label{font-size:12px;color:var(--muted);font-weight:700}.edu-review-answer-input{width:100%;min-height:52px;padding:14px;border:1px solid #536a7b;border-radius:13px;background:#111b24;color:var(--text);font:inherit;font-size:17px;outline:none}.edu-review-answer-input:focus{border-color:#9abbd2;box-shadow:0 0 0 2px rgba(154,187,210,.15)}.edu-review-check{width:100%;padding:14px;border:0;border-radius:12px;background:#a9bdcb;color:#17212a;font-weight:800}.edu-review-feedback{display:grid;gap:6px;padding:14px;border-radius:12px;line-height:1.45}.edu-review-feedback.is-correct{background:rgba(91,167,128,.16);border:1px solid rgba(91,167,128,.35)}.edu-review-feedback.is-wrong{background:rgba(201,133,136,.13);border:1px solid rgba(201,133,136,.35)}.edu-review-feedback b{font-size:15px}.edu-review-feedback span{font-size:13px}.edu-review-ratings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.edu-review-ratings button{display:grid;gap:5px;padding:13px 5px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.05);color:inherit}.edu-review-ratings button:first-child{border-color:rgba(220,140,100,.35)}.edu-review-ratings small{font-size:10px;opacity:.65}.edu-review-empty{padding:46px 18px;text-align:center;border-radius:22px;background:rgba(255,255,255,.04)}.edu-review-empty h2{margin:12px 0 8px}.edu-review-empty p,.edu-review-empty small{opacity:.7}.edu-review-star{font-size:38px;color:#c9c0ff}';
       document.head.appendChild(style);
     }
     draw();
