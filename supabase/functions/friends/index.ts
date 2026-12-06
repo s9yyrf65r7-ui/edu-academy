@@ -274,7 +274,7 @@ Deno.serve(async (req: Request) => {
         return reply({ success: false, error: "Для батлов нужна активная подписка EDU Premium. Выбери тариф и продолжай играть." }, 403);
       }
     }
-    if (!["list", "search", "send", "respond", "remove", "profile", "leaderboard", ...battleActions].includes(action)) return reply({ success: false, error: "Unknown action" }, 400);
+    if (!["list", "search", "send", "respond", "remove", "profile", "leaderboard", "weekly_leaderboard", ...battleActions].includes(action)) return reply({ success: false, error: "Unknown action" }, 400);
     if (!ownerAccess && !await consumeFriendsQuota(userId, action)) return reply({ success: false, error: "Слишком много действий. Попробуй немного позже." }, 429);
     await ensureProfile(user);
 
@@ -308,6 +308,14 @@ Deno.serve(async (req: Request) => {
         success: true,
         users: (users || []).map((user: any, index: number) => ({ ...user, rank: index + 1 })),
       });
+    }
+
+    if (body.action === "weekly_leaderboard") {
+      const result = await db("rpc/get_edu_weekly_leaderboard", {
+        method: "POST",
+        body: JSON.stringify({ p_telegram_id: userId }),
+      });
+      return reply(result || { success: true, users: [] });
     }
 
     if (body.action === "profile") {
