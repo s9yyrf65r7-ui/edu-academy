@@ -957,21 +957,26 @@ const eduI18nObserver=new MutationObserver(records=>records.forEach(record=>{
  if(record.type==='characterData'){
   const node=record.target;
   if(!node.parentElement||node.parentElement.closest('script,style,textarea,input,option,[data-no-translate]'))return;
-  if(!eduI18nOriginalNodes.has(node))eduI18nOriginalNodes.set(node,node.nodeValue);
+  if(!eduI18nOriginalNodes.has(node))eduI18nOriginalNodes.set(node,record.oldValue??node.nodeValue);
   const original=eduI18nOriginalNodes.get(node),trimmed=original.trim();
   const translated=eduInterfaceLanguage==='en'?(EDU_I18N.en[trimmed]||trimmed):trimmed;
-  node.nodeValue=translated===trimmed?original:original.replace(trimmed,translated);
+  const next=translated===trimmed?original:original.replace(trimmed,translated);
+  if(node.nodeValue!==next)node.nodeValue=next;
  }else if(record.type==='attributes'){
   const el=record.target,attr=record.attributeName;
-  if(!el.hasAttribute('data-edu-original-'+attr))el.setAttribute('data-edu-original-'+attr,record.oldValue??el.getAttribute(attr)??'');
-  const original=el.getAttribute('data-edu-original-'+attr);
-  el.setAttribute(attr,eduInterfaceLanguage==='en'?(EDU_I18N.en[original]||original):original);
+  if(el.closest?.('script,style,[data-no-translate]'))return;
+  const dataKey='data-edu-original-'+attr;
+  if(!el.hasAttribute(dataKey))el.setAttribute(dataKey,record.oldValue??el.getAttribute(attr)??'');
+  const original=el.getAttribute(dataKey);
+  const next=eduInterfaceLanguage==='en'?(EDU_I18N.en[original]||original):original;
+  if(el.getAttribute(attr)!==next)el.setAttribute(attr,next);
  }else record.addedNodes.forEach(node=>{
   if(node.nodeType===Node.ELEMENT_NODE)eduTranslateRoot(node);
   else if(node.nodeType===Node.TEXT_NODE&&node.parentElement&&!node.parentElement.closest('script,style,textarea,input,option,[data-no-translate]')){
    if(!eduI18nOriginalNodes.has(node))eduI18nOriginalNodes.set(node,node.nodeValue);
    const source=eduI18nOriginalNodes.get(node),original=source.trim(),translated=eduInterfaceLanguage==='en'?(EDU_I18N.en[original]||original):original;
-   node.nodeValue=translated===original?source:source.replace(original,translated);
+   const next=translated===original?source:source.replace(original,translated);
+   if(node.nodeValue!==next)node.nodeValue=next;
   }
  });
 }));
