@@ -690,7 +690,7 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
   <div class="profile-name-wrap"><strong id="profileName">Ученик EDU</strong><span class="muted profile-public-id" id="profilePublicId">ID · назначается…</span><span class="muted" id="profileRole" hidden></span><button class="secondary" id="claimCreatorButton" type="button" onclick="claimEduCreator()" hidden>Подтвердить аккаунт создателя</button><span class="muted" id="level">Уровень 1</span><span class="edu-equipped-title" id="profileEquippedTitle" hidden></span><span class="muted" id="profileEquippedExtras" hidden></span></div>
   <button class="text-button" type="button" onclick="document.getElementById('profileEdit').hidden=!document.getElementById('profileEdit').hidden">Изменить</button>
 </div>
-<div class="profile-avatar-tools"><input id="eduAvatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="uploadEduAvatar(this.files && this.files[0])"><button class="secondary" type="button" onclick="document.getElementById('eduAvatarFile').click()">Загрузить свой аватар</button><button class="ghost" id="eduAvatarRemove" type="button" onclick="removeEduAvatar()" hidden>Убрать фото</button></div><div class="muted">JPG, PNG или WebP · фото автоматически уменьшится до 512 px</div><div class="profile-edit" id="profileEdit" hidden><label class="muted" for="studentName">Имя</label><input id="studentName" maxlength="24" placeholder="Как тебя называть?"><button class="secondary" style="margin-top:8px" onclick="saveProfile()">Сохранить</button></div>
+<div class="profile-avatar-tools"><input id="eduAvatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="uploadEduAvatar(this.files && this.files[0])"><button class="secondary" type="button" onclick="document.getElementById('eduAvatarFile').click()">Загрузить свой аватар</button><button class="ghost" id="eduAvatarRemove" type="button" onclick="removeEduAvatar()" hidden>Убрать фото</button></div><div class="muted">JPG, PNG или WebP · фото автоматически уменьшится до 512 px</div><div class="profile-edit" id="profileEdit" hidden><label class="muted" for="studentName">Твой ник в EDU</label><input id="studentName" maxlength="24" placeholder="Например, Alex"><p class="muted">Этот ник увидят другие ученики. Имя из Telegram не используется.</p><button class="secondary" style="margin-top:8px" onclick="saveProfile()">Сохранить</button><p class="muted" id="profileNameSaveStatus" role="status"></p></div>
 <div class="card store-profile-entry" style="margin:14px 0"><div class="cardrow"><div><strong>EDU Store</strong><p class="muted" style="margin:4px 0 0">Трать XP на рамки, титулы и эффекты</p></div><button class="secondary" onclick="openEduStore()">Открыть →</button></div></div>
 <div class="card" style="margin:15px 0"><div class="cardrow"><div><strong>Друзья</strong><p class="muted" style="margin:4px 0 0">Находи учеников EDU и учись вместе</p></div><button class="secondary" onclick="openFriends()">Открыть →</button></div></div>
 <div class="card" id="eduReminderCard" style="margin:14px 0">
@@ -3168,10 +3168,23 @@ async function claimEduCreator(){
  finally{if(button){button.disabled=false;button.textContent='Подтвердить аккаунт создателя';}}
 }
 
-function saveProfile(){
- const value=document.getElementById('studentName').value.trim();
- if(!value){alert('Введи имя.');return;}
- studentName=value;localStorage.setItem('edu_name',studentName);updateProfile();
+async function saveProfile(){
+ const value=document.getElementById('studentName').value.trim().replace(/\\s+/g,' ');
+ if(value.length<2||value.length>24||/[<>]/.test(value)){alert('Ник должен содержать от 2 до 24 символов.');return;}
+ const button=document.querySelector('#profileEdit button');
+ if(button){button.disabled=true;button.textContent='Сохраняем…';}
+ try{
+  if(!tg?.initData||!supabaseClient)throw new Error('Открой приложение через Telegram.');
+  const {data,error}=await supabaseClient.functions.invoke('learning-sync',{body:{action:'profile_name',initData:tg.initData,displayName:value}});
+  if(error)throw error;
+  if(!data?.success)throw new Error(data?.error||'Не удалось сохранить ник.');
+  studentName=data.display_name||value;
+  localStorage.setItem('edu_name',studentName);
+  updateProfile();
+  document.getElementById('profileEdit').hidden=true;
+  const status=document.getElementById('profileNameSaveStatus');if(status)status.textContent='Ник сохранён. Теперь он будет виден другим ученикам.';
+ }catch(error){alert(error.message||'Не удалось сохранить ник.');}
+ finally{if(button){button.disabled=false;button.textContent='Сохранить';}}
 }
 function updateProfile(){
  document.getElementById('profileName').textContent=studentName;
@@ -3419,7 +3432,7 @@ function closeBattleSetup(){const panel=document.getElementById('battleSetup');i
 async function openBattleSetup(){
  const panel=document.getElementById('battleSetup'),select=document.getElementById('battleFriendSelect'),status=document.getElementById('battleSetupStatus');
  if(!panel||!select)return;panel.style.display='grid';status.textContent='Загружаем список друзей…';select.innerHTML='<option value="">Загрузка…</option>';updateBattleLevels();
- try{const data=await friendsApi('list');select.innerHTML=data.friends.length?data.friends.map(item=>item.user?'<option value="'+escapeHTML(item.user.telegram_id)+'">'+escapeHTML(item.user.display_name||item.user.username||'Друг')+(item.user.username?' · @'+escapeHTML(item.user.username):'')+'</option>':'').join(''):'<option value="">Сначала добавь друга</option>';status.textContent=data.friends.length?'Выбери друга, язык и уровень.':'У тебя пока нет друзей. Сначала добавь кого-нибудь в разделе «Друзья».';}catch(error){status.textContent=error.message;select.innerHTML='<option value="">Не удалось загрузить друзей</option>';}
+ try{const data=await friendsApi('list');select.innerHTML=data.friends.length?data.friends.map(item=>item.user?'<option value="'+escapeHTML(item.user.telegram_id)+'">'+escapeHTML(item.user.display_name||'Студент')+'</option>':'').join(''):'<option value="">Сначала добавь друга</option>';status.textContent=data.friends.length?'Выбери друга, язык и уровень.':'У тебя пока нет друзей. Сначала добавь кого-нибудь в разделе «Друзья».';}catch(error){status.textContent=error.message;select.innerHTML='<option value="">Не удалось загрузить друзей</option>';}
 }
 async function createBattle(){
  const targetId=document.getElementById('battleFriendSelect')?.value,language=document.getElementById('battleLanguage')?.value,level=document.getElementById('battleLevel')?.value,status=document.getElementById('battleSetupStatus');
@@ -3533,18 +3546,17 @@ function openFriends(){
  loadFriends();
 }
 function friendInitial(user){
- const name=String(user?.display_name||user?.username||'У').trim();
+ const name=String(user?.display_name||'Студент').trim();
  return escapeHTML((name[0]||'У').toUpperCase());
 }
 function friendUserLine(user,actions=''){
  if(!user)return '';
  const name=escapeHTML(user.display_name||'Ученик EDU');
- const username=user.username?'@'+escapeHTML(user.username):'без username';
  const xp=Number(user.xp||0);
  const publicId=user.public_id?'ID · '+String(user.public_id).padStart(6,'0'):'';
  const streak=Number(user.current_streak||0); const activity=user.last_activity_date?' · Учился '+new Date(user.last_activity_date+'T00:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):'';
  const target=escapeHTML(user.telegram_id||'');
- return '<div class="friend-row" role="button" tabindex="0" onclick="openFriendProfile(\''+target+'\')" onkeydown="if(event.key===\'Enter\')openFriendProfile(\''+target+'\')"><div class="friend-avatar">'+(user.avatar_url?'<img src="'+escapeHTML(user.avatar_url)+'" alt="" loading="lazy">':friendInitial(user))+'</div><div class="friend-info"><strong>'+name+'</strong><small>'+username+(publicId?' · '+publicId:'')+(xp?' · '+xp+' XP':'')+(streak?' · 🔥 '+streak:'')+activity+'</small></div><div class="friend-actions" onclick="event.stopPropagation()">'+actions+'</div></div>';
+ return '<div class="friend-row" role="button" tabindex="0" onclick="openFriendProfile(\''+target+'\')" onkeydown="if(event.key===\'Enter\')openFriendProfile(\''+target+'\')"><div class="friend-avatar">'+(user.avatar_url?'<img src="'+escapeHTML(user.avatar_url)+'" alt="" loading="lazy">':friendInitial(user))+'</div><div class="friend-info"><strong>'+name+'</strong><small>'+(publicId?'ID · '+publicId:'')+(xp?' · '+xp+' XP':'')+(streak?' · 🔥 '+streak:'')+activity+'</small></div><div class="friend-actions" onclick="event.stopPropagation()">'+actions+'</div></div>';
 }
 let activeFriendProfileId=null;
 function closeFriendProfile(){const modal=document.getElementById('friendProfileModal');if(modal){modal.hidden=true;modal.style.display='none';}activeFriendProfileId=null;}
@@ -3587,7 +3599,7 @@ async function loadWeeklyLeaderboard(){
   const me=users.find(user=>String(user.telegram_id)===myId);
   const renderUser=(user)=>{
    const rank=Number(user.rank)||0;
-   const name=escapeHTML(user.display_name||'Ученик EDU');
+   const name=escapeHTML(user.display_name||'Студент EDU');
    const publicId=String(user.public_id||0).padStart(6,'0');
    const target=escapeHTML(user.telegram_id||'');
    const rawAvatar=String(user.avatar_url||'');
@@ -3631,7 +3643,7 @@ async function loadFriends(){
   list.innerHTML=data.friends.length?data.friends.map(item=>friendUserLine(item.user,'<button class="secondary" onclick="removeFriend('+Number(item.user.telegram_id)+')">Удалить</button>')).join(''):'<div class="friend-empty">Здесь появятся люди, с которыми ты подружишься в EDU.</div>';
   outgoing.innerHTML=data.outgoing.length?data.outgoing.map(item=>friendUserLine(item.user,'<span class="tag">Ожидает ответа</span>')).join(''):'<div class="friend-empty">Нет отправленных заявок.</div>';
   const status=document.getElementById('friendsStatus');
-  if(status)status.textContent=data.myUsername?'Твой Telegram: @'+data.myUsername:'У твоего Telegram-аккаунта нет username. Поиск друзей доступен после его настройки в Telegram.';
+  if(status)status.textContent='Показываем только ники, которые ученики указали в EDU. Если ник не задан — отображается имя «Студент».';
  }catch(error){
   [incoming,list,outgoing].forEach(el=>{if(el)el.innerHTML='<div class="friend-empty">Не удалось загрузить список.</div>';});
   const status=document.getElementById('friendsStatus');if(status)status.textContent=error.message;
@@ -4345,6 +4357,10 @@ async function syncPersistentEduState() {
   if(error||!data?.success)throw error||new Error(data?.error||'State sync failed');
   publicStudentId=Number(data.profile?.public_id)||null;
   publicStudentRole=String(data.profile?.role||'student');
+  if(data.profile?.display_name){
+   studentName=String(data.profile.display_name);
+   localStorage.setItem('edu_name',studentName);
+  }
   const remote=data.state||{},local=collectEduState(),merged={};
   const keys=new Set([...Object.keys(remote),...Object.keys(local)]);
   keys.forEach(key=>{if(/^edu_[a-zA-Z0-9_]{1,90}$/.test(key)){
