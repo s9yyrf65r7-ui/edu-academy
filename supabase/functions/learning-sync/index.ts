@@ -104,9 +104,11 @@ function getStageExercises(courseKey: string, unitIndex: number, stageId: string
   const unit = units[unitIndex];
   const stageIndex = STAGES.indexOf(stageId);
   if (stageIndex < 0 || !Array.isArray(unit?.exercises) || !unit.exercises.length) return null;
-  const start = Math.floor(unit.exercises.length * stageIndex / STAGES.length);
-  const end = Math.floor(unit.exercises.length * (stageIndex + 1) / STAGES.length);
-  const exercises = unit.exercises.slice(start, Math.max(start + 1, end));
+  const exerciseCount = Math.min(5, Math.max(1, unit.exercises.length));
+  const start = (stageIndex * 2) % unit.exercises.length;
+  const exercises = Array.from({ length: exerciseCount }, (_, offset) =>
+    unit.exercises[(start + offset) % unit.exercises.length]
+  );
   return { language, level, unitCount: units.length, exercises };
 }
 
@@ -347,11 +349,13 @@ Deno.serve(async (req) => {
     const ownerAccess = await isOwner(telegramId);
     const subscriptions = ownerAccess ? [] : await db("premium_subscriptions?telegram_id=eq." + encodeURIComponent(telegramId) + "&select=expires_at&limit=1");
     const premiumExpiry = subscriptions?.[0]?.expires_at;
-    if (!ownerAccess && (!premiumExpiry || new Date(premiumExpiry).getTime() <= Date.now())) {
-      return reply({ success: false, error: "Для прохождения уроков нужна активная подписка EDU Premium. Выбери тариф, чтобы продолжить обучение." }, 403);
+    const unitIndex = Number(body.unitIndex);
+    // The first three course units are free to explore in any order.
+    if (!ownerAccess && unitIndex >= 3 && (!premiumExpiry || new Date(premiumExpiry).getTime() <= Date.now())) {
+      return reply({ success: false, error: "Первые три шага доступны бесплатно. Для продолжения курса выбери тариф EDU Premium." }, 403);
     }
 
-    const unitIndex = Number(body.unitIndex);
+
     const stageId = String(body.stageId || "");
     const courseKey = String(body.courseKey || "");
     const stage = getStageExercises(courseKey, unitIndex, stageId);
