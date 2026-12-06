@@ -210,6 +210,19 @@ Deno.serve(async (req) => {
     const timezone = validateTimezone(body?.timezone);
     await ensureProfile(user, timezone);
 
+    if (body.action === "profile_name") {
+      const displayName = String(body.displayName || "").normalize("NFKC").trim().replace(/\\s+/g, " ");
+      if (displayName.length < 2 || displayName.length > 24 || /[<>]/.test(displayName)) {
+        return reply({ success: false, error: "Ник должен содержать от 2 до 24 символов." }, 400);
+      }
+      const updated = await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId), {
+        method: "PATCH", headers: { Prefer: "return=representation" },
+        body: JSON.stringify({ display_name: displayName, updated_at: new Date().toISOString() }),
+      });
+      if (!updated?.length) return reply({ success: false, error: "Не удалось сохранить ник." }, 500);
+      return reply({ success: true, display_name: updated[0].display_name });
+    }
+
     if (body.action === "claim_creator") {
       const result = await db("rpc/claim_edu_creator", {
         method: "POST",
