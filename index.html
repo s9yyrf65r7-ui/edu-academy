@@ -3551,7 +3551,7 @@ function friendInitial(user){
 }
 function friendUserLine(user,actions=''){
  if(!user)return '';
- const name=escapeHTML(user.display_name||'Ученик EDU');
+ const name=escapeHTML(user.display_name||'Студент EDU');
  const xp=Number(user.xp||0);
  const publicId=user.public_id?'ID · '+String(user.public_id).padStart(6,'0'):'';
  const streak=Number(user.current_streak||0); const activity=user.last_activity_date?' · Учился '+new Date(user.last_activity_date+'T00:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):'';
@@ -4371,7 +4371,10 @@ async function syncPersistentEduState() {
   if(typeof xp!=='undefined')xp=Number(localStorage.getItem('edu_xp')||0);
   if(typeof streak!=='undefined')streak=Number(localStorage.getItem('edu_streak')||0);
   if(typeof lastVisit!=='undefined')lastVisit=localStorage.getItem('edu_last_visit')||'';
-  if(typeof studentName!=='undefined')studentName=localStorage.getItem('edu_name')||studentName;
+  if(typeof studentName!=='undefined'){
+   if(data.profile?.display_name){studentName=String(data.profile.display_name);localStorage.setItem('edu_name',studentName);}
+   else studentName=localStorage.getItem('edu_name')||studentName;
+  }
   if(typeof selectedLevels!=='undefined')try{selectedLevels=JSON.parse(localStorage.getItem('edu_language_levels')||'{}');}catch(_){}
   if(typeof updateProfile==='function')updateProfile();
   if(typeof renderStats==='function')renderStats();
