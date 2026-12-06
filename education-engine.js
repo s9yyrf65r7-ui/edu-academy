@@ -1916,6 +1916,118 @@ EDU.getCurriculum = getCurriculum;
       color: inherit;
       font: inherit;
     }
+
+    /* Mobile course header: keep the level, description and progress in clear zones. */
+    .edu-course-header {
+      display: grid;
+      grid-template-columns: minmax(78px, .72fr) minmax(0, 1.8fr);
+      align-items: start;
+      column-gap: 14px;
+      row-gap: 8px;
+    }
+    .edu-course-header h2 {
+      grid-column: 1;
+      grid-row: 1;
+      min-width: 0;
+      font-size: clamp(19px, 5vw, 24px);
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+      margin: 0;
+    }
+    .edu-course-header > p {
+      grid-column: 2;
+      grid-row: 1;
+      min-width: 0;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .edu-course-header > .edu-course-progress {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      width: 100%;
+      margin: 4px 0 0;
+    }
+    .edu-course-header > .edu-route-summary {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      margin-top: 0;
+      font-size: 12px;
+    }
+    .edu-route-summary strong {
+      white-space: nowrap;
+      font-size: 12px;
+    }
+
+    /* Consistent exercise controls and deliberate spacing. */
+    .edu-lesson-card .edu-answer-list {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      width: 100%;
+      margin: 12px 0 0;
+    }
+    .edu-lesson-card .edu-answer-button {
+      display: flex;
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      min-height: 54px;
+      margin: 0;
+      padding: 14px 16px;
+      border-radius: 14px;
+      line-height: 1.35;
+      text-align: left;
+    }
+    .edu-lesson-card button[data-play-audio] {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: auto;
+      min-height: 44px;
+      margin: 4px 0 2px;
+      padding: 0 16px;
+      border-radius: 13px;
+    }
+    .edu-lesson-card .edu-hint-button {
+      display: flex;
+      width: 100%;
+      min-height: 48px;
+      margin: 16px 0 0;
+      border-radius: 14px;
+    }
+    .edu-lesson-card [data-feedback] {
+      margin-top: 12px;
+    }
+    .edu-lesson-card .edu-primary-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 52px;
+      margin: 14px 0 0;
+      padding: 0 18px;
+      border-radius: 14px;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 750;
+      line-height: 1.2;
+      appearance: none;
+      -webkit-appearance: none;
+      box-shadow: 0 3px 0 #6255b5;
+    }
+    @media (max-width: 360px) {
+      .edu-course-header {
+        grid-template-columns: minmax(68px, .65fr) minmax(0, 1.8fr);
+        column-gap: 10px;
+      }
+      .edu-course-header h2 { font-size: 19px; }
+      .edu-course-header > p { font-size: 12px; }
+      .edu-route-summary strong { white-space: normal; }
+    }
   `;
 
   function escapeHTML(value) {
