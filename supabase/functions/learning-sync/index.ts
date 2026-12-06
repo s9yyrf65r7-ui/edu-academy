@@ -112,16 +112,18 @@ function getStageExercises(courseKey: string, unitIndex: number, stageId: string
 
 async function ensureProfile(user: any, timezone: string) {
   const telegramId = String(user.id);
-  await db("learning_profiles?on_conflict=telegram_id", {
-    method: "POST",
-    headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-    body: JSON.stringify({
-      telegram_id: telegramId,
-      display_name: [user.first_name, user.last_name].filter(Boolean).join(" ").slice(0, 100),
-      username: user.username || null,
-      timezone,
-    }),
-  });
+  const existing = await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId) + "&select=telegram_id&limit=1");
+  if (!existing?.length) {
+    await db("learning_profiles", {
+      method: "POST", headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ telegram_id: telegramId, display_name: "Студент EDU", timezone }),
+    });
+  } else {
+    await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId), {
+      method: "PATCH", headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ timezone }),
+    });
+  }
   const photoUrl = typeof user.photo_url === "string" ? user.photo_url.trim() : "";
   if (photoUrl.startsWith("https://") && photoUrl.length <= 2048) {
     await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId) + "&avatar_url=is.null", {
