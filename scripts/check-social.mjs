@@ -21,7 +21,7 @@ for (const [label, source, fragment] of [
   ['global leaderboard UI', html, 'async function loadEduLeaderboard()'],
   ['global leaderboard list', html, 'id="eduLeaderboard"'],
   ['remove friend UI', html, 'async function removeFriend(targetId)'],
-  ['public ID search UI', html, 'Telegram username или ID · 000001'],
+  ['public ID search UI', html, 'Публичный ID · 000001'],
   ['battle reward display', html, 'battle.myRewardXp'],
   ['all-time completed battle count API', friends, 'completedBattleCount'],
   ['exact completed battle count query', friends, 'Prefer: "count=exact"'],
@@ -72,4 +72,8 @@ for (const [label, source, fragment] of [
   ['broadcast resumable batches', html, 'function continueEduBroadcast()']
 ]) assert.ok(source.includes(fragment), label + ' is missing');
 
-console.log('Social system OK: all supported social actions pass quota checks; profile search, removal and capped battle rewards are covered.');
+assert.ok(friends.includes('role=eq.student&telegram_id=neq.710446732'), 'Owner must be excluded from overall leaderboard');
+assert.ok(friends.includes('display_name,avatar_url,xp,current_streak'), 'Leaderboard must not select Telegram usernames');
+assert.ok(html.includes('Этот ник увидят другие ученики'), 'Profile must explain user-selected nickname');
+assert.ok(html.includes("action:'profile_name'"), 'Profile nickname must persist through the server');
+console.log('Social system OK: public-ID search, owner exclusion, user-selected EDU nicknames and battle rewards are covered.');
