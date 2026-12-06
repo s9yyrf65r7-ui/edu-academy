@@ -3169,7 +3169,7 @@ async function claimEduCreator(){
 }
 
 async function saveProfile(){
- const value=document.getElementById('studentName').value.trim().replace(/\\s+/g,' ');
+ const value=document.getElementById('studentName').value.trim().replace(/\s+/g,' ');
  if(value.length<2||value.length>24||/[<>]/.test(value)){alert('Ник должен содержать от 2 до 24 символов.');return;}
  const button=document.querySelector('#profileEdit button');
  if(button){button.disabled=true;button.textContent='Сохраняем…';}
