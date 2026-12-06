@@ -221,7 +221,7 @@ async function ensureProfile(user: any) {
 async function getProfiles(ids: string[]) {
   const unique = [...new Set(ids)].filter(Boolean);
   if (!unique.length) return [];
-  const query = new URLSearchParams({ select: "telegram_id,public_id,username,display_name,xp,current_streak,longest_streak,avatar_url,last_activity_date", telegram_id: "in.(" + unique.join(",") + ")" });
+  const query = new URLSearchParams({ select: "telegram_id,public_id,display_name,xp,current_streak,longest_streak,avatar_url,last_activity_date", telegram_id: "in.(" + unique.join(",") + ")" });
   return await db("learning_profiles?" + query.toString()) || [];
 }
 
@@ -277,7 +277,7 @@ Deno.serve(async (req: Request) => {
     await ensureProfile(user);
 
     if (body.action === "list") {
-      return reply({ success: true, ...(await listSocial(userId)), myUsername: safeUsername(user.username) || null });
+      return reply({ success: true, ...(await listSocial(userId)) });
     }
 
     if (body.action === "search") {
@@ -301,7 +301,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (body.action === "leaderboard") {
-      const users = await db("learning_profiles?select=telegram_id,public_id,display_name,username,avatar_url,xp,current_streak&order=xp.desc,created_at.asc&limit=50");
+      const users = await db("learning_profiles?select=telegram_id,public_id,display_name,avatar_url,xp,current_streak&role=eq.student&telegram_id=neq.710446732&order=xp.desc,created_at.asc&limit=50");
       return reply({
         success: true,
         users: (users || []).map((user: any, index: number) => ({ ...user, rank: index + 1 })),
@@ -319,7 +319,7 @@ Deno.serve(async (req: Request) => {
     if (body.action === "profile") {
       const targetId = String(body.targetId || "");
       if (!/^\d{3,22}$/.test(targetId)) return reply({ success: false, error: "Некорректный профиль." }, 400);
-      const profiles = await db("learning_profiles?telegram_id=eq." + targetId + "&select=public_id,username,display_name,avatar_url,xp,current_streak,longest_streak,last_activity_date,created_at&limit=1");
+      const profiles = await db("learning_profiles?telegram_id=eq." + targetId + "&select=public_id,display_name,avatar_url,xp,current_streak,longest_streak,last_activity_date,created_at&limit=1");
       if (!profiles?.length) return reply({ success: false, error: "Профиль не найден." }, 404);
       const [userA, userB] = pairFor(userId, targetId);
       const friendship = await db("learning_friendships?user_a=eq." + userA + "&user_b=eq." + userB + "&select=status&limit=1");
