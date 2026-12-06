@@ -793,8 +793,8 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 <p>Находи учеников EDU Academy, отправляй заявки и собирай свой круг для совместного обучения.</p>
 <div class="card">
  <strong>Найти ученика</strong>
- <div class="friends-search"><input id="friendSearchInput" maxlength="32" autocomplete="off" autocapitalize="none" placeholder="Telegram username или ID · 000001"><button class="primary" id="friendSearchButton" onclick="searchFriends()">Найти</button></div>
- <div class="muted">Введи Telegram username без @ или публичный ID из профиля. Пользователь должен хотя бы один раз открыть EDU Academy.</div>
+ <div class="friends-search"><input id="friendSearchInput" maxlength="8" inputmode="numeric" autocomplete="off" placeholder="Публичный ID · 000001"><button class="primary" id="friendSearchButton" onclick="searchFriends()">Найти</button></div>
+ <div class="muted">Ищи учеников по публичному ID из профиля. Telegram username не используется.</div>
  <div id="friendSearchStatus" class="friend-status" role="status"></div>
  <div id="friendSearchResults"></div>
 </div>
