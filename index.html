@@ -681,6 +681,7 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 <section id="review" class="page"><div class="eyebrow">ЛИЧНАЯ ПРАКТИКА</div><h1>Повторение</h1><p>Возвращайся к словам, которые уже изучал. Повторение помогает закрепить их в памяти.</p><div class="card"><div class="cardrow"><strong>Английский · твой уровень</strong><span class="tag" id="reviewDueCount">0 карточек</span></div><p class="muted">Карточки из открытых тем и пройденных этапов.</p></div><div id="eduReviewTabContent"></div></section>
 
 <section id="profile" class="page profile-page">
+<div class="card" style="margin:0 0 14px;padding:13px 15px"><div class="cardrow"><div><strong>Язык приложения / App language</strong><p class="muted" style="margin:4px 0 0">Выбери язык интерфейса</p></div><select id="eduInterfaceLanguage" aria-label="App language" onchange="setEduInterfaceLanguage(this.value)" style="min-width:112px;background:#17213a;color:#f4f6ff;border:1px solid #40517a;border-radius:10px;padding:10px"><option value="ru">🇷🇺 Русский</option><option value="en">🇬🇧 English</option></select></div></div>
 <div class="eyebrow">ПРОФИЛЬ</div><h1>Мой профиль</h1>
 <div class="profile-premium"><div><strong>EDU Premium</strong><p class="muted" id="premiumStatus">Статус: бесплатный аккаунт</p></div><button class="secondary" onclick="showPage('premium')">Тарифы</button></div>
 <div class="profile-identity">
@@ -863,6 +864,82 @@ if(window.supabase&&SUPABASE_KEY)supabaseClient=window.supabase.createClient(SUP
 const tg=window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
 
+/* EDU interface localization: interface language is separate from the language being studied. */
+const EDU_I18N={
+ en:{
+ "Главная":"Home","Батлы":"Battles","Профиль":"Profile","Мой профиль":"My profile","Тарифы":"Plans",
+ "Открой мир":"Discover a world","новых языков.":"of new languages.","Учись в своём ритме. Практикуйся каждый день. Замечай, как растёт твой уровень.":"Learn at your own pace. Practice every day. Watch your skills grow.",
+ "Выбери язык":"Choose a language","Открой курс, выбери уровень или пройди входной тест.":"Open a course, choose a level, or take a placement test.",
+ "Батлы с друзьями":"Battles with friends","Соревнуйся с друзьями в знании языков. Быстрые раунды, одинаковые задания и честный результат.":"Compete with friends in language challenges. Quick rounds, equal questions, and fair results.",
+ "Кто знает язык лучше?":"Who knows the language better?","Соревновательный режим":"COMPETITIVE MODE",
+ "Выбери друга, язык и уровень. Вызов появится у него в EDU Academy.":"Choose a friend, language, and level. Your challenge will appear in their EDU Academy.",
+ "Начать батл":"Start a battle","Вызвать друга":"Challenge a friend","Отправить вызов":"Send challenge","Отмена":"Cancel","Принять":"Accept","Отклонить":"Decline","Продолжить":"Continue","Результат":"Result","Обновить":"Refresh",
+ "Твои батлы":"Your battles","Правила":"Rules","Только друзья":"Friends only","Одинаковые вопросы":"Same questions","Честный подсчёт":"Fair scoring","Победа или ничья":"Win or draw","Награды за батлы":"Battle rewards",
+ "Друзья":"Friends","Находи учеников EDU Academy, отправляй заявки и собирай свой круг для совместного обучения.":"Find EDU Academy learners, send requests, and build your learning circle.",
+ "Найти ученика":"Find a learner","Найти":"Search","Открыть":"Open","Отправленные заявки":"Sent requests","Входящие заявки":"Incoming requests",
+ "Ученик EDU":"EDU learner","Загружаем…":"Loading…","Загружаем список…":"Loading list…","Пока нет входящих заявок.":"No incoming requests yet.",
+ "EDU Store":"EDU Store","Трать XP на рамки, титулы и эффекты":"Spend XP on frames, titles, and effects",
+ "Напоминания об уроках":"Lesson reminders","Одно сообщение в Telegram в день, если сегодня ещё не было занятия":"One Telegram message a day if you haven't studied yet.",
+ "Включить":"Enable","Выключить":"Disable","Изменить":"Edit","Сохранить":"Save","Загрузить свой аватар":"Upload your avatar","Убрать фото":"Remove photo",
+ "Статус: бесплатный аккаунт":"Status: free account","Учись без ограничений":"Learn without limits",
+ "Выбери подходящий период доступа к расширенным возможностям EDU Academy.":"Choose a plan to access all EDU Academy features.",
+ "Попробуйте EDU Academy бесплатно":"Try EDU Academy for free","Попробовать бесплатно →":"Try for free →",
+ "ПРОФИЛЬ":"PROFILE","ЯЗЫКОВАЯ ЛАБОРАТОРИЯ":"LANGUAGE LAB","ВХОДНОЙ ТЕСТ":"PLACEMENT TEST",
+ "← Главная":"← Home","← Профиль":"← Profile","← К батлам":"← Battles","← Все языки":"← All languages","← К курсу":"← Back to course",
+ "Открыть языки →":"Explore languages →","Найти друзей →":"Find friends →","Вернуться к батлам":"Back to battles",
+ "Твой личный помощник":"Your personal assistant","Изучаю":"Learning","Озвучивать ответы":"Read replies aloud","AI может ошибаться":"AI can make mistakes",
+ "Чем займёмся сегодня?":"What shall we work on today?","Задай вопрос или выбери тему для практики.":"Ask a question or choose a topic to practice.",
+ "Подсказка":"Hint","Проверить":"Check","Следующее задание":"Next task","Завершить урок":"Finish lesson",
+ "ПРОЙДЕННЫЕ СОБЫТИЯ":"COMPLETED TOPICS","ТВОЙ ШАГ":"YOUR NEXT STEP","ЗАКРЫТО":"LOCKED",
+ "Топ недели":"Weekly leaderboard","ОБНОВЛЯЕТСЯ В ПОНЕДЕЛЬНИК":"RESETS ON MONDAY","ТВОЯ ПОЗИЦИЯ":"YOUR RANK",
+ "Пока нет друзей.":"No friends yet.","Пока нет батлов.":"No battles yet."
+ }
+};
+let eduInterfaceLanguage=localStorage.getItem('edu_interface_language');
+if(!['ru','en'].includes(eduInterfaceLanguage)){
+ const telegramLanguage=String(tg?.initDataUnsafe?.user?.language_code||navigator.language||'').toLowerCase();
+ eduInterfaceLanguage=telegramLanguage.startsWith('en')?'en':'ru';
+}
+const eduI18nOriginalNodes=new WeakMap();
+function eduTranslateRoot(root=document){
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ let node;
+ while((node=walker.nextNode())){
+  if(!node.parentElement||node.parentElement.closest('script,style,textarea,input,option,[data-no-translate]'))continue;
+  if(!eduI18nOriginalNodes.has(node))eduI18nOriginalNodes.set(node,node.nodeValue);
+  const original=eduI18nOriginalNodes.get(node),trimmed=original.trim();
+  const translated=eduInterfaceLanguage==='en'?(EDU_I18N.en[trimmed]||trimmed):trimmed;
+  if(translated!==trimmed)node.nodeValue=original.replace(trimmed,translated);
+  else if(eduInterfaceLanguage==='ru'&&node.nodeValue!==original)node.nodeValue=original;
+ }
+ root.querySelectorAll?.('input[placeholder],textarea[placeholder],button[aria-label]').forEach(el=>{
+  const key=el.getAttribute('data-i18n-original-placeholder')||el.getAttribute('placeholder');
+  if(el.hasAttribute('placeholder')){if(!el.hasAttribute('data-i18n-original-placeholder'))el.setAttribute('data-i18n-original-placeholder',key);const original=el.getAttribute('data-i18n-original-placeholder');el.setAttribute('placeholder',eduInterfaceLanguage==='en'?(EDU_I18N.en[original]||original):original);}
+ });
+}
+function setEduInterfaceLanguage(language){
+ if(!['ru','en'].includes(language))return;
+ eduInterfaceLanguage=language;
+ localStorage.setItem('edu_interface_language',language);
+ document.documentElement.lang=language;
+ const selector=document.getElementById('eduInterfaceLanguage');
+ if(selector)selector.value=language;
+ eduTranslateRoot(document);
+}
+const eduI18nObserver=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{
+ if(node.nodeType===Node.ELEMENT_NODE)eduTranslateRoot(node);
+ else if(node.nodeType===Node.TEXT_NODE&&node.parentElement&&!node.parentElement.closest('script,style,textarea,input,option,[data-no-translate]')){
+  const original=node.nodeValue.trim(),translated=eduInterfaceLanguage==='en'?(EDU_I18N.en[original]||original):original;
+  if(translated!==original)node.nodeValue=node.nodeValue.replace(original,translated);
+ }
+})));
+
+document.addEventListener('DOMContentLoaded',()=>{
+ const selector=document.getElementById('eduInterfaceLanguage');if(selector)selector.value=eduInterfaceLanguage;
+ document.documentElement.lang=eduInterfaceLanguage;
+ eduTranslateRoot(document);
+ eduI18nObserver.observe(document.body,{childList:true,subtree:true});
+});
 let completedLessons=JSON.parse(localStorage.getItem('edu_completed')||'[]');
 let xp=Number(localStorage.getItem('edu_xp')||0);
 let studentName=localStorage.getItem('edu_name')||'Ученик EDU';
