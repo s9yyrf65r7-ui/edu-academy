@@ -4659,6 +4659,16 @@ EDU.getCurriculum = getCurriculum;
     const vocabularyHTML = Array.isArray(sample.vocab)
       ? '<h3>Новые слова</h3><ul>' + sample.vocab.map(item => '<li>' + escapeLessonText(item) + '</li>').join('') + '</ul>'
       : '';
+    const guide = sample.lessonGuide;
+    const lessonGuideHTML = guide
+      ? '<section class="card lesson-body edu-textbook"><h3>Теория: объясняем с нуля</h3><p>' + escapeLessonText(guide.goal) + '</p>' +
+        guide.sections.map((section, index) => '<div class="edu-textbook-section"><h4>' + (index + 1) + '. ' + escapeLessonText(section.title) + '</h4><p>' + escapeLessonText(section.body) + '</p>' +
+          (section.formula ? '<div class="edu-textbook-formula"><b>Схема:</b> ' + escapeLessonText(section.formula) + '</div>' : '') +
+          (Array.isArray(section.examples) ? '<ul class="edu-textbook-examples">' + section.examples.map(example => '<li>' + escapeLessonText(example) + '</li>').join('') + '</ul>' : '') +
+        '</div>').join('') +
+        (Array.isArray(guide.mistakes) ? '<div class="edu-textbook-mistakes"><b>Частые ошибки</b><ul>' + guide.mistakes.map(item => '<li>' + escapeLessonText(item) + '</li>').join('') + '</ul></div>' : '') +
+        '</section>'
+      : '';
     const glossaryEntries = getLessonGrammarGlossary(sample);
     const glossaryHTML = glossaryEntries.length
       ? '<section class="card lesson-body edu-grammar-glossary"><h3>Разберём правила простыми словами</h3><p>Если ты впервые видишь эти термины — всё нормально. Вот что они означают и как работают:</p>' +
@@ -4672,7 +4682,7 @@ EDU.getCurriculum = getCurriculum;
       '<button class="back" type="button" data-engine-back>← К учебному маршруту</button>' +
       '<div class="eyebrow">' + languageNames[language] + ' · ' + escapeLessonText(courseLevel) + ' · ТЕМА ' + (stage.unitIndex + 1) + '</div>' +
       '<h1>' + escapeLessonText(lesson.title) + '</h1>' +
-      '<article class="card lesson-body"><h3>Объяснение темы</h3><p>' + escapeLessonText(sample.theory) + '</p></article>' + glossaryHTML + (vocabularyHTML ? '<article class="card lesson-body">' + vocabularyHTML + '</article>' : '') + dialogueHTML + readingHTML +
+      (lessonGuideHTML || '<article class="card lesson-body"><h3>Объяснение темы</h3><p>' + escapeLessonText(sample.theory) + '</p></article>') + glossaryHTML + (vocabularyHTML ? '<article class="card lesson-body">' + vocabularyHTML + '</article>' : '') + dialogueHTML + readingHTML +
       '<div id="eduEngineStageExercise"></div>';
     container.querySelector('[data-engine-back]')?.addEventListener('click', () => {
       renderEngineCourseMap();
