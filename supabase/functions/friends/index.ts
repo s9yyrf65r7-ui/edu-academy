@@ -281,13 +281,11 @@ Deno.serve(async (req: Request) => {
     }
 
     if (body.action === "search") {
-      const rawSearch = String(body.username || "").trim().replace(/^@/, "");
-      const isPublicId = /^\d{5,8}$/.test(rawSearch);
-      const username = safeUsername(rawSearch);
-      if (!isPublicId && username.length < 5) return reply({ success: false, error: "Введи Telegram username или публичный ID из профиля." }, 400);
+      const rawSearch = String(body.username || "").trim();
+      if (!/^\\d{5,8}$/.test(rawSearch)) return reply({ success: false, error: "Введи публичный ID ученика из его профиля." }, 400);
       const query = new URLSearchParams({
-        select: "telegram_id,public_id,username,display_name,avatar_url,xp,current_streak,longest_streak",
-        ...(isPublicId ? { public_id: "eq." + Number(rawSearch) } : { username: "ilike." + username }),
+        select: "telegram_id,public_id,display_name,avatar_url,xp,current_streak,longest_streak",
+        public_id: "eq." + Number(rawSearch),
         telegram_id: "neq." + userId,
         limit: "10",
       });
