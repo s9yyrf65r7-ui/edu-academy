@@ -56,6 +56,15 @@ for (const [language, level] of courses) {
     }
   });
 }
+
+const engineSource = fs.readFileSync('education-engine.js', 'utf8');
+const syncSource = fs.readFileSync('supabase/functions/learning-sync/index.ts', 'utf8');
+assert.match(engineSource, /Math\.min\(5, Math\.max\(1, sample\.exercises\.length\)\)/, 'Each lesson stage must show up to five exercises');
+assert.match(syncSource, /Math\.min\(5, Math\.max\(1, unit\.exercises\.length\)\)/, 'Server must validate the same five-exercise stage set');
+assert.match(engineSource, /unitIndex < 3 \|\| previousCompleted/, 'First three units must be unlocked in the course map');
+assert.match(engineSource, /unitIndex < 3 \|\| \(previousCompleted && previousStageCompleted\)/, 'All stages in the first three units must be navigable');
+assert.match(syncSource, /unitIndex >= 3 && \(!premiumExpiry/, 'Premium gate must start after the first three free units');
+
 console.log('Curriculum integrity OK: ' + courses.length + ' courses, ' + unitCount + ' units, ' + exerciseCount + ' exercises, ' + listeningCount + ' listening prompts.');
 if (duplicatePrompts.length) {
   console.log('Repeated prompts within units: ' + duplicatePrompts.length);
