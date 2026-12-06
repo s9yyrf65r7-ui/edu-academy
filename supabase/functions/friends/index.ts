@@ -201,15 +201,13 @@ async function listBattles(userId: string) {
 
 async function ensureProfile(user: any) {
   const telegramId = String(user.id);
-  const displayName = [user.first_name, user.last_name].filter(Boolean).join(" ").slice(0, 100) || "Ученик EDU";
-  const record: Record<string, unknown> = { telegram_id: telegramId, display_name: displayName };
-  const username = safeUsername(user.username);
-  record.username = username || null;
-  await db("learning_profiles?on_conflict=telegram_id", {
-    method: "POST",
-    headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-    body: JSON.stringify(record),
-  });
+  const existing = await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId) + "&select=telegram_id&limit=1");
+  if (!existing?.length) {
+    await db("learning_profiles", {
+      method: "POST", headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ telegram_id: telegramId, display_name: "Студент EDU" }),
+    });
+  }
   const photoUrl = typeof user.photo_url === "string" ? user.photo_url.trim() : "";
   if (photoUrl.startsWith("https://") && photoUrl.length <= 2048) {
     await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId) + "&avatar_url=is.null", {
