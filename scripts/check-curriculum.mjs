@@ -15,6 +15,15 @@ const courses = [
 const normalize = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}\s']/gu, '').replace(/\s+/g, ' ').trim();
 const sortTokens = (value, language) => language === 'zh' ? [...normalize(value).replace(/\s+/g, '')].sort().join('|') : normalize(value).split(' ').filter(Boolean).sort().join('|');
 let unitCount = 0, exerciseCount = 0, listeningCount = 0;
+const englishA1 = catalog.getCourse('en', 'A1');
+assert.equal(englishA1.length, 13, 'English A1 must contain all 13 authored units');
+englishA1.forEach((unit, index) => {
+  assert.ok(unit.lessonGuide && unit.lessonGuide.goal, 'English A1 unit ' + (index + 1) + ' needs a beginner lesson guide');
+  assert.ok(Array.isArray(unit.lessonGuide.sections) && unit.lessonGuide.sections.length >= 2, 'English A1 unit ' + (index + 1) + ' needs structured theory sections');
+  assert.ok(unit.lessonGuide.sections.every(section => section.title && section.body && Array.isArray(section.examples) && section.examples.length), 'English A1 unit ' + (index + 1) + ' needs explanations and examples');
+  assert.ok(Array.isArray(unit.lessonGuide.mistakes) && unit.lessonGuide.mistakes.length, 'English A1 unit ' + (index + 1) + ' needs common mistake guidance');
+});
+
 const duplicatePrompts = [];
 
 for (const [language, level] of courses) {
@@ -65,6 +74,10 @@ assert.match(engineSource, /unitIndex < 3 \|\| previousCompleted/, 'First three 
 assert.match(engineSource, /unitIndex < 3 \|\| \(previousCompleted && previousStageCompleted\)/, 'All stages in the first three units must be navigable');
 assert.match(syncSource, /unitIndex >= 3 && \(!premiumExpiry/, 'Premium gate must start after the first three free units');
 assert.match(engineSource, /function getLessonGrammarGlossary/, 'Lessons must explain grammar terms in beginner-friendly language');
+assert.match(engineSource, /const lessonGuideHTML = guide/, 'Lesson engine must render structured textbook explanations');
+assert.match(engineSource, /Частые ошибки/, 'Lesson engine must render common mistakes');
+assert.match(engineSource, /Схема:/, 'Lesson engine must render grammar formulas');
+
 assert.match(engineSource, /Прилагательное — слово/, 'Glossary must explain adjectives');
 assert.match(engineSource, /Правильные глаголы/, 'Glossary must explain regular verbs');
 assert.match(engineSource, /Неправильные глаголы/, 'Glossary must explain irregular verbs');
