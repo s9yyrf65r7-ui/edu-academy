@@ -95,10 +95,28 @@
       return;
     }
     window.speechSynthesis.cancel();
+    const synth = window.speechSynthesis;
     const utterance = new SpeechSynthesisUtterance(String(text).slice(0,1600));
-    utterance.lang = (LANGUAGES.find(item => item.id === activeLanguage) || LANGUAGES[0]).locale;
-    utterance.rate = activeLevel === 'A1' || activeLevel === 'HSK 1' ? 0.88 : 0.96;
-    window.speechSynthesis.speak(utterance);
+    const locale = (LANGUAGES.find(item => item.id === activeLanguage) || LANGUAGES[0]).locale;
+    utterance.lang = locale;
+    utterance.rate = activeLevel === 'A1' || activeLevel === 'HSK 1' ? 0.91 : 0.97;
+    utterance.pitch = 1;
+    utterance.volume = 1;
+    const prefix = locale.toLowerCase().split('-')[0];
+    const matching = (synth.getVoices?.() || []).filter(item => String(item.lang || '').toLowerCase().startsWith(prefix));
+    const exact = matching.filter(item => String(item.lang || '').toLowerCase() === locale.toLowerCase());
+    const candidates = exact.length ? exact : matching;
+    const score = item => {
+      const name = String(item.name || '').toLowerCase();
+      return (String(item.lang || '').toLowerCase() === locale.toLowerCase() ? 30 : 10)
+        + (/enhanced|premium|neural|natural|siri|ava|samantha|daniel|karen|moira|tessa|serena|oliver|ting-ting|mei-jia|sin-ji/.test(name) ? 40 : 0)
+        - (/compact|novelty|whisper|robot/.test(name) ? 50 : 0)
+        + (item.default ? 3 : 0);
+    };
+    const voice = candidates.slice().sort((a,b) => score(b)-score(a))[0];
+    if (voice) utterance.voice = voice;
+    synth.cancel();
+    window.setTimeout(() => synth.speak(utterance), 120);
   }
   function setStatus(message) {
     const status = document.getElementById('eduSpeakingStatus');
