@@ -10,7 +10,8 @@
     vocabulary: 'Словарь',
     listening: 'Аудирование',
     speaking: 'Речь',
-    writing: 'Письмо'
+    writing: 'Письмо',
+    reading: 'Чтение'
   };
   const SKILLS = Object.keys(LABELS);
   let activeLevel = 'EN_A1';
@@ -50,6 +51,7 @@
     if (type === 'listening') return 'listening';
     if (type === 'speaking') return 'speaking';
     if (type === 'translate' || type === 'writing') return 'writing';
+    if (type === 'reading' || type === 'comprehension') return 'reading';
     if (type === 'matching' || type === 'vocabulary') return 'vocabulary';
     return 'grammar';
   }
@@ -162,7 +164,17 @@
       if (panel) panel.textContent = 'Для контрольной нужно открыть больше учебных материалов. Продолжи первые уроки.';
       return;
     }
-    const questions = shuffle(pool).slice(0, Math.min(10, pool.length));
+    const shuffledPool = shuffle(pool);
+    const weakSkills = report(level).weak.map(item => item.id);
+    const selected = [];
+    weakSkills.forEach(skill => {
+      shuffledPool.filter(item => skillFor(item) === skill && !selected.includes(item))
+        .slice(0, 3).forEach(item => selected.push(item));
+    });
+    shuffledPool.forEach(item => {
+      if (selected.length < Math.min(10, pool.length) && !selected.includes(item)) selected.push(item);
+    });
+    const questions = shuffle(selected).slice(0, Math.min(10, pool.length));
     const lesson = {
       id: 'quality_check_' + normalizeLevel(level) + '_' + Date.now(),
       title: 'Контрольная работа',
@@ -292,9 +304,37 @@
     document.head.appendChild(style);
   }
 
+  function auditCurriculum(language, level) {
+    const units = EDU.authoredCurriculum && EDU.authoredCurriculum.getCourse
+      ? EDU.authoredCurriculum.getCourse(String(language || 'en').toLowerCase(), String(level || 'A1').toUpperCase()) : null;
+    if (!Array.isArray(units)) return { success: false, error: 'Курс не найден.', issues: [] };
+    const issues = [];
+    units.forEach((unit, unitIndex) => {
+      const title = String(unit.title || 'Тема ' + (unitIndex + 1));
+      if (String(unit.theory || '').trim().length < 40) issues.push({ unit: unitIndex, title, issue: 'Недостаточно подробная теория' });
+      if (!Array.isArray(unit.vocab) || unit.vocab.length < 4) issues.push({ unit: unitIndex, title, issue: 'Мало слов для изучения' });
+      if (!Array.isArray(unit.exercises) || unit.exercises.length < 5) issues.push({ unit: unitIndex, title, issue: 'Меньше пяти упражнений' });
+      const prompts = new Set();
+      (unit.exercises || []).forEach((exercise, exerciseIndex) => {
+        const prefix = 'Задание ' + (exerciseIndex + 1) + ': ';
+        if (!exercise.prompt || !String(exercise.prompt).trim()) issues.push({ unit: unitIndex, title, issue: prefix + 'нет формулировки' });
+        if (exercise.answer == null || String(exercise.answer).trim() === '') issues.push({ unit: unitIndex, title, issue: prefix + 'нет правильного ответа' });
+        if (!String(exercise.explanation || '').trim()) issues.push({ unit: unitIndex, title, issue: prefix + 'нет объяснения ответа' });
+        if (exercise.type === 'choice' && (!Array.isArray(exercise.options) || !exercise.options.includes(exercise.answer))) issues.push({ unit: unitIndex, title, issue: prefix + 'правильного ответа нет среди вариантов' });
+        if (exercise.type === 'word_order' && (!Array.isArray(exercise.words) || exercise.words.length < 2)) issues.push({ unit: unitIndex, title, issue: prefix + 'неверный набор слов' });
+        if (exercise.type === 'listening' && (!String(exercise.audioText || '').trim())) issues.push({ unit: unitIndex, title, issue: prefix + 'нет отдельного аудиотекста' });
+        const promptKey = String(exercise.prompt || '').toLowerCase().trim();
+        if (promptKey && prompts.has(promptKey)) issues.push({ unit: unitIndex, title, issue: prefix + 'повторяется формулировка задания' });
+        if (promptKey) prompts.add(promptKey);
+      });
+    });
+    return { success: true, language, level, units: units.length, issueCount: issues.length, issues };
+  }
+
   EDU.quality = {
     report,
     startKnowledgeCheck,
+    auditCurriculum,
     getLastMistake: () => lastMistake
   };
 })();
