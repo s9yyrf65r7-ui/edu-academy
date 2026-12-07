@@ -208,6 +208,46 @@
     EDU.courseUI.renderExercise(first, session, container, { language: ctx.locale, onFinish });
   }
 
+  function startTargetedPractice(container, level) {
+    const pool = collectQuestions(level);
+    if (!pool.length) {
+      const message = container.querySelector('[data-edu-quality-message]');
+      if (message) message.textContent = 'Сначала открой несколько тем курса, чтобы собрать задания для тренировки.';
+      return;
+    }
+    const weakSkills = report(level).weak.map(item => item.id);
+    let candidates = weakSkills.length ? pool.filter(item => weakSkills.includes(skillFor(item))) : pool;
+    if (candidates.length < 5) candidates = pool;
+    const questions = shuffle(candidates).slice(0, Math.min(5, candidates.length));
+    const lesson = {
+      id: 'quality_targeted_' + normalizeLevel(level) + '_' + Date.now(),
+      title: 'Персональная тренировка',
+      exercises: questions,
+      passPercent: 80,
+      deferXP: true
+    };
+    activeLevel = normalizeLevel(level);
+    const session = EDU.lessonEngine.createSession(lesson);
+    EDU.courseUI.renderExercise(session.current(), session, container, {
+      language: contextFor(level).locale,
+      onFinish: result => {
+        container.innerHTML = '<section class="edu-quality-result"><div class="edu-quality-kicker">EDU · ПЕРСОНАЛЬНАЯ ПРАКТИКА</div>' +
+          '<h2>' + (result.passed ? 'Хорошая работа!' : 'Закрепим ещё раз') + '</h2>' +
+          '<div class="edu-quality-score">' + result.percent + '%</div>' +
+          '<p>Правильных ответов: ' + result.correctCount + ' из ' + result.total + '</p>' +
+          '<p>Тренировка подобрана по навыкам, которым сейчас нужно больше внимания.</p>' +
+          '<button type="button" class="edu-quality-primary" data-quality-return>Вернуться к навыкам</button></section>';
+        container.querySelector('[data-quality-return]')?.addEventListener('click', () => {
+          if (container.id === 'eduSkillDashboard') {
+            if (typeof window.renderEduSkillDashboard === 'function') window.renderEduSkillDashboard();
+          } else {
+            EDU.courseUI.renderOverview(container, level);
+          }
+        });
+      }
+    });
+  }
+
   function renderPanel(container, level) {
     const host = container.querySelector('.edu-course-header');
     if (!host || container.querySelector('.edu-quality-panel')) return;
@@ -233,10 +273,12 @@
       '<p class="edu-quality-recommendation">' + esc(recommendation) + '</p>' +
       '<p class="edu-quality-exam-meta">' + esc(examText) + '</p>' +
       '<button type="button" class="edu-quality-primary" data-quality-exam>Пройти контрольную · 10 вопросов</button>' +
+      '<button type="button" class="edu-quality-secondary" data-quality-practice>Тренировать слабые навыки · 5 вопросов</button>' +
       '<p class="edu-quality-message" data-edu-quality-message aria-live="polite"></p>' +
       auditMarkup +
       '</section>');
     container.querySelector('[data-quality-exam]')?.addEventListener('click', () => startKnowledgeCheck(container, level));
+    container.querySelector('[data-quality-practice]')?.addEventListener('click', () => startTargetedPractice(container, level));
     container.querySelector('[data-quality-audit]')?.addEventListener('click', () => {
       const ctx = contextFor(level);
       const result = auditCurriculum(ctx.language, ctx.level);
@@ -316,6 +358,7 @@
       '.edu-quality-exam-meta,.edu-quality-message{font-size:10px;color:#aab5d5;margin:5px 0 10px}',
       '.edu-quality-primary{width:100%;border:1px solid #9287e9;border-radius:12px;padding:12px;background:#343568;color:#f5f3ff;font:inherit;font-weight:750}',
       '.edu-quality-primary:active{transform:scale(.99)}',
+      '.edu-quality-secondary{width:100%;margin-top:8px;border:1px solid #53618a;border-radius:12px;padding:11px;background:#202c4c;color:#e4e8ff;font:inherit;font-size:12px;font-weight:700}',
       '.edu-quality-result{padding:24px 18px;border:1px solid #46558a;border-radius:20px;background:linear-gradient(145deg,#172342,#111a31);text-align:center;color:#f0f2ff}',
       '.edu-quality-result h2{margin:12px 0 5px}',
       '.edu-quality-score{font-size:48px;font-weight:850;color:#bdb5ff;letter-spacing:-2px}',
@@ -360,6 +403,7 @@
   EDU.quality = {
     report,
     startKnowledgeCheck,
+    startTargetedPractice,
     auditCurriculum,
     getLastMistake: () => lastMistake
   };
