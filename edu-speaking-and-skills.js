@@ -26,7 +26,7 @@
     ['writing','Письмо','Самостоятельное построение фраз']
   ];
   let activeScenario = null;
-  let activeLanguage = 'en';
+  let activeLanguage = ['en','de','es','fr','zh'].includes(localStorage.getItem('edu_last_language')) ? localStorage.getItem('edu_last_language') : 'en';
   let activeLevel = 'A1';
   let history = [];
   let busy = false;
