@@ -137,7 +137,7 @@
       const lesson = EDU.authoredCurriculum.getLesson(ctx.language, ctx.level, unit.unitIndex);
       (lesson && Array.isArray(lesson.exercises) ? lesson.exercises : []).forEach((exercise, index) => {
         if (!exercise || !exercise.prompt || !exercise.answer) return;
-        const identity = String(exercise.type) + '|' + String(exercise.prompt).toLowerCase().trim();
+        const identity = String(exercise.type) + '|' + String(exercise.prompt).toLowerCase().trim() + (exercise.type === 'listening' ? '|' + String(exercise.audioText || '').toLowerCase().trim() : '');
         if (seen.has(identity)) return;
         seen.add(identity);
         pool.push({
@@ -392,7 +392,7 @@
         if (exercise.type === 'choice' && (!Array.isArray(exercise.options) || !exercise.options.includes(exercise.answer))) issues.push({ unit: unitIndex, title, issue: prefix + 'правильного ответа нет среди вариантов' });
         if (exercise.type === 'word_order' && (!Array.isArray(exercise.words) || exercise.words.length < 2)) issues.push({ unit: unitIndex, title, issue: prefix + 'неверный набор слов' });
         if (exercise.type === 'listening' && (!String(exercise.audioText || '').trim())) issues.push({ unit: unitIndex, title, issue: prefix + 'нет отдельного аудиотекста' });
-        const promptKey = String(exercise.prompt || '').toLowerCase().trim();
+        const promptKey = String(exercise.prompt || '').toLowerCase().trim() + (exercise.type === 'listening' ? '|' + String(exercise.audioText || '').toLowerCase().trim() : '');
         if (promptKey && prompts.has(promptKey)) issues.push({ unit: unitIndex, title, issue: prefix + 'повторяется формулировка задания' });
         if (promptKey) prompts.add(promptKey);
       });
