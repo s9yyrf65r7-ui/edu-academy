@@ -4699,7 +4699,7 @@ EDU.getCurriculum = getCurriculum;
       : '';
     const glossaryEntries = getLessonGrammarGlossary(sample);
     const glossaryHTML = glossaryEntries.length
-      ? '<details class="card lesson-body edu-grammar-glossary edu-lesson-fold"><summary>🧠 Термины и правила простыми словами</summary><div class="edu-lesson-fold-content"><p>Если ты впервые видишь эти термины — всё нормально. Вот что они означают и как работают:</p>' +
+      ? '<details class="card lesson-body edu-grammar-glossary edu-lesson-fold"><summary>🧠 Разберём правила простыми словами</summary><div class="edu-lesson-fold-content"><p>Если ты впервые видишь эти термины — всё нормально. Вот что они означают и как работают:</p>' +
         glossaryEntries.map(entry => '<div class="edu-grammar-note"><strong>' + escapeLessonText(entry.title) + '</strong><p>' + escapeLessonText(entry.body) + '</p><p class="edu-grammar-example"><b>Пример:</b> ' + escapeLessonText(entry.example) + '</p></div>').join('') +
         '</div></details>'
       : '';
