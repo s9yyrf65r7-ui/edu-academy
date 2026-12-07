@@ -70,7 +70,7 @@
         id: String(exercise && exercise.id || Date.now()),
         skill,
         type: String(exercise && exercise.type || ''),
-        topic: String(lesson && (lesson.title || lesson.topic) || 'Текущая тема'),
+        topic: String(exercise && exercise.topic || lesson && (lesson.title || lesson.topic) || 'Текущая тема'),
         prompt: String(exercise && exercise.prompt || '').slice(0, 400),
         response: String(Array.isArray(response) ? response.join(' ') : response || '').slice(0, 300),
         expected: String(result && result.expected != null ? result.expected : exercise && exercise.answer || '').slice(0, 300),
@@ -239,7 +239,8 @@
     EDU.courseUI.renderOverview = function (container, level) {
       activeLevel = normalizeLevel(level);
       const result = originalOverview.apply(this, arguments);
-      renderPanel(container, level);
+      const target = typeof container === 'string' ? document.querySelector(container) : container;
+      renderPanel(target, level);
       return result;
     };
     EDU.courseUI.__qualityWrapped = true;
