@@ -44,8 +44,8 @@ p{color:var(--muted);line-height:1.62;margin:6px 0 14px}
 .page{display:none}.page.active{display:block}
 .back{background:none;border:0;color:#9fc1db;padding:0;margin:0 0 17px;font-size:14px}
 .nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#111b24ed;backdrop-filter:blur(18px);border-top:1px solid #293945;padding-bottom:env(safe-area-inset-bottom)}
-.navinner{max-width:760px;margin:auto;display:flex;justify-content:space-around;padding:10px 4px 8px}
-.nav button{background:none;border:0;color:#81919e;font-size:10px;display:grid;gap:4px;justify-items:center;min-width:60px}
+.navinner{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:9px 3px 8px}
+.nav button{background:none;border:0;color:#81919e;font-size:9px;display:grid;gap:4px;justify-items:center;min-width:0;padding:2px 0;white-space:nowrap}
 .nav button b{font-size:19px}.nav button.active{color:#b4d2e7}
 .exam-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .exam-btn{padding:18px 15px;text-align:left;border:1px solid #3a4d5b;border-radius:15px;background:#1a2a35}
@@ -697,11 +697,60 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 
 <section id="languageLesson" class="page"><button class="back" onclick="openLanguageLevel(currentLanguage,currentLanguageLevel)">← К программе уровня</button><div id="languageLessonContent"></div></section>
 
+<section id="speaking" class="page">
+ <button class="back" onclick="showPage('home')">← Главная</button>
+ <div class="eyebrow">EDU SPEAKING · ЖИВАЯ ПРАКТИКА</div>
+ <h1>Живое общение</h1>
+ <div class="edu-speaking-intro">
+  <div class="eyebrow">ГОВОРИ · СЛУШАЙ · ОТВЕЧАЙ</div>
+  <h2>Практика языка в реальных ситуациях</h2>
+  <p>Выбери сценарий и общайся с ИИ на изучаемом языке. Он будет поддерживать диалог, мягко исправлять важные ошибки и помогать подобрать естественные фразы.</p>
+ </div>
+ <div class="edu-speaking-selects">
+  <select id="eduSpeakingLanguage" aria-label="Язык для разговорной практики">
+   <option value="en">🇬🇧 Английский</option><option value="de">🇩🇪 Немецкий</option><option value="es">🇪🇸 Испанский</option><option value="fr">🇫🇷 Французский</option><option value="zh">🇨🇳 Китайский</option>
+  </select>
+  <span class="edu-speaking-level" id="eduSpeakingLevel">Уровень A1</span>
+ </div>
+ <h2>Выбери ситуацию</h2>
+ <div class="edu-speaking-scenarios" id="eduSpeakingScenarios"></div>
+ <div class="edu-speaking-actions">
+  <button type="button" class="primary" id="eduSpeakingStart">Начать разговор</button>
+  <button type="button" id="eduSpeakingClear">Новый диалог</button>
+ </div>
+ <div class="card" style="padding:12px;margin:10px 0">
+  <div class="cardrow"><strong>Твой диалог</strong><span class="tag">EDU AI</span></div>
+  <div id="eduSpeakingChat" class="edu-speaking-chat" role="log" aria-live="polite"></div>
+  <p class="edu-speaking-status" id="eduSpeakingStatus" aria-live="polite">Выбери ситуацию, чтобы начать.</p>
+  <form id="eduSpeakingForm" class="edu-speaking-composer">
+   <textarea id="eduSpeakingInput" rows="1" maxlength="1600" placeholder="Напиши ответ на изучаемом языке…" aria-label="Твой ответ"></textarea>
+   <button type="button" id="eduSpeakingMic" aria-label="Записать голосовое сообщение" title="Записать голосовое">🎙</button>
+   <button type="submit" id="eduSpeakingSend" aria-label="Отправить сообщение">↑</button>
+  </form>
+  <label class="edu-speaking-voice"><input type="checkbox" id="eduSpeakingVoice" checked> Озвучивать ответы собеседника</label>
+ </div>
+</section>
+
 <section id="review" class="page"><div class="eyebrow">ЛИЧНАЯ ПРАКТИКА</div><h1>Повторение</h1><p>Возвращайся к словам, которые уже изучал. Повторение помогает закрепить их в памяти.</p><div class="card"><div class="cardrow"><strong>Английский · твой уровень</strong><span class="tag" id="reviewDueCount">0 карточек</span></div><p class="muted">Карточки из открытых тем и пройденных этапов.</p></div><div id="eduReviewTabContent"></div></section>
+
+<section id="progress" class="page">
+ <button class="back" onclick="showPage('profile')">← Профиль</button>
+ <div class="eyebrow">EDU · ТВОЙ ПРОГРЕСС</div>
+ <h1>Карта навыков</h1>
+ <p class="muted">Смотри, что уже получается хорошо и какие навыки стоит потренировать.</p>
+ <div class="card" style="margin:12px 0">
+  <label for="eduSkillLanguage" class="muted">Язык обучения</label>
+  <select id="eduSkillLanguage" style="width:100%;margin-top:7px;background:#17232e;border:1px solid #34495a;border-radius:11px;color:#edf2f5;padding:11px">
+   <option value="en">🇬🇧 Английский</option><option value="de">🇩🇪 Немецкий</option><option value="es">🇪🇸 Испанский</option><option value="fr">🇫🇷 Французский</option><option value="zh">🇨🇳 Китайский</option>
+  </select>
+ </div>
+ <div id="eduSkillDashboard"></div>
+</section>
 
 <section id="profile" class="page profile-page">
 <div class="card" style="margin:0 0 14px;padding:13px 15px"><div class="cardrow"><div><strong>Язык приложения / App language</strong><p class="muted" style="margin:4px 0 0">Выбери язык интерфейса</p></div><select id="eduInterfaceLanguage" aria-label="App language" onchange="setEduInterfaceLanguage(this.value)" style="min-width:112px;background:#17213a;color:#f4f6ff;border:1px solid #40517a;border-radius:10px;padding:10px"><option value="ru">🇷🇺 Русский</option><option value="en">🇬🇧 English</option></select></div></div>
 <div class="eyebrow">ПРОФИЛЬ</div><h1>Мой профиль</h1>
+<div class="card" style="margin:14px 0"><div class="cardrow"><div><strong>Мои навыки</strong><p class="muted" style="margin:4px 0 0">Грамматика, словарь, аудирование и речь</p></div><button class="secondary" onclick="showPage('progress')">Открыть →</button></div></div>
 <div class="profile-premium"><div><strong>EDU Premium</strong><p class="muted" id="premiumStatus">Статус: бесплатный аккаунт</p></div><button class="secondary" onclick="showPage('premium')">Тарифы</button></div>
 <div class="profile-identity">
   <div class="profile-initial" id="profileAvatar" aria-label="Аватар профиля">У</div>
@@ -871,8 +920,9 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 <nav class="nav"><div class="navinner">
 <button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>Главная</button>
 <button data-page="learn" onclick="showPage('learn')"><b>⚔</b>Батлы</button>
+<button data-page="speaking" onclick="showPage('speaking')"><b>◉</b>Разговор</button>
 <button data-page="ai" onclick="showPage('ai')"><b>✧</b>EDU AI</button>
-<button data-page="profile" onclick="showPage('profile')"><b>◉</b>Профиль</button>
+<button data-page="profile" onclick="showPage('profile')"><b>▣</b>Профиль</button>
 </div></nav>
 
 <script>
@@ -906,7 +956,8 @@ const EDU_I18N={
  "ПРОФИЛЬ":"PROFILE","ЯЗЫКОВАЯ ЛАБОРАТОРИЯ":"LANGUAGE LAB","ВХОДНОЙ ТЕСТ":"PLACEMENT TEST",
  "← Главная":"← Home","← Профиль":"← Profile","← К батлам":"← Battles","← Все языки":"← All languages","← К курсу":"← Back to course",
  "Открыть языки →":"Explore languages →","Найти друзей →":"Find friends →","Вернуться к батлам":"Back to battles",
- "Твой личный помощник":"Your personal assistant","Изучаю":"Learning","Озвучивать ответы":"Read replies aloud","AI может ошибаться":"AI can make mistakes",
+ "Твой личный помощник":"Your personal assistant",
+ "Живое общение":"Live conversation","Практика языка в реальных ситуациях":"Practice a language in real-life situations","Выбери ситуацию":"Choose a scenario","Начать разговор":"Start conversation","Новый диалог":"New conversation","Твой диалог":"Your conversation","Мои навыки":"My skills","Карта навыков":"Skill map","Грамматика":"Grammar","Словарь":"Vocabulary","Аудирование":"Listening","Разговорная речь":"Speaking","Чтение":"Reading","Письмо":"Writing","Изучаю":"Learning","Озвучивать ответы":"Read replies aloud","AI может ошибаться":"AI can make mistakes",
  "Чем займёмся сегодня?":"What shall we work on today?","Задай вопрос или выбери тему для практики.":"Ask a question or choose a topic to practice.",
  "Подсказка":"Hint","Проверить":"Check","Следующее задание":"Next task","Завершить урок":"Finish lesson",
  "ПРОЙДЕННЫЕ СОБЫТИЯ":"COMPLETED TOPICS","ТВОЙ ШАГ":"YOUR NEXT STEP","ЗАКРЫТО":"LOCKED",
@@ -1062,11 +1113,14 @@ function showPage(page){
  if(page==='friends')navPage='profile';
  if(page==='store')navPage='profile';
  if(page==='battleGame')navPage='learn';
+ if(page==='progress')navPage='profile';
  document.querySelectorAll('.nav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.page===navPage));
  window.scrollTo({top:0,behavior:'smooth'});renderStats();
  if(page==='premium')checkPremiumStatus();
  if(page==='learn'){loadBattles();if(!eduStoreState)loadEduStore();}
  if(page==='ai')initEduAi();
+ if(page==='speaking')window.initEduSpeaking?.();
+ if(page==='progress')window.initEduSkills?.();
  if(page==='review')openReviewTab();
  if(page==='store')loadEduStore();
  if(page==='profile'){
@@ -3775,7 +3829,7 @@ function requireEduPremiumForLearning(){
  if(eduPremiumAccessActive)return true;
  showPremiumExpiredModal();return false;
 }
-const eduPremiumRestrictedPages=new Set(['learn','battleGame','review','ai','languages','languageDetail','languageLevel','placement','languageLesson']);
+const eduPremiumRestrictedPages=new Set(['learn','battleGame','review','ai','speaking','languages','languageDetail','languageLevel','placement','languageLesson']);
 
 async function checkPremiumStatus(){
  const status=document.getElementById('premiumStatus'),message=document.getElementById('premiumMessage'),trialMessage=document.getElementById('trialMessage'),button=document.getElementById('trialButton'),cancelCard=document.getElementById('subscriptionManagement');
@@ -4459,6 +4513,7 @@ window.addEventListener('load',()=>{renderStats();if(typeof refreshAchievements=
  <script src="multilingual-curriculum.js?v=20261205-topic-alignment-2"></script>
  <script src="education-engine.js?v=20261205-word-order-shuffle-1"></script>
  <script src="edu-quality-system.js?v=20261208-adaptive-learning-1"></script>
+ <script src="edu-speaking-and-skills.js?v=20261208-speaking-skills-1"></script>
 </body>
 </html>
 
