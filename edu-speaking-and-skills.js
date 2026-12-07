@@ -334,7 +334,7 @@
       (latestMistakes.length ? '<div class="edu-skill-mistakes"><b>Последние ошибки</b>' + latestMistakes.map(item =>
         '<article><span>' + esc(item.topic) + '</span><p>' + esc(item.prompt) + '</p><small>Твой ответ: ' + esc(item.response) + '</small></article>'
       ).join('') + '</div>' : '') +
-      '<p class="edu-skill-footnote">Показатели основаны на выполненных упражнениях на этом устройстве. Точность не является официальной оценкой уровня CEFR.</p>';
+      '<p class="edu-skill-footnote">Показатели сохраняются в приложении и синхронизируются с аккаунтом при подключении. Точность не является официальной оценкой уровня CEFR.</p>';
     root.querySelector('[data-skill-practice]')?.addEventListener('click', () => {
       if (window.EDU?.quality?.startTargetedPractice) {
         window.EDU.quality.startTargetedPractice(root, courseKey(language,level));
