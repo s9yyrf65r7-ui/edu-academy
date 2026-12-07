@@ -319,7 +319,7 @@
       (unit.exercises || []).forEach((exercise, exerciseIndex) => {
         const prefix = 'Задание ' + (exerciseIndex + 1) + ': ';
         if (!exercise.prompt || !String(exercise.prompt).trim()) issues.push({ unit: unitIndex, title, issue: prefix + 'нет формулировки' });
-        if (exercise.answer == null || String(exercise.answer).trim() === '') issues.push({ unit: unitIndex, title, issue: prefix + 'нет правильного ответа' });
+        if (exercise.type !== 'matching' && (exercise.answer == null || String(exercise.answer).trim() === '')) issues.push({ unit: unitIndex, title, issue: prefix + 'нет правильного ответа' });
         if (!String(exercise.explanation || '').trim()) issues.push({ unit: unitIndex, title, issue: prefix + 'нет объяснения ответа' });
         if (exercise.type === 'choice' && (!Array.isArray(exercise.options) || !exercise.options.includes(exercise.answer))) issues.push({ unit: unitIndex, title, issue: prefix + 'правильного ответа нет среди вариантов' });
         if (exercise.type === 'word_order' && (!Array.isArray(exercise.words) || exercise.words.length < 2)) issues.push({ unit: unitIndex, title, issue: prefix + 'неверный набор слов' });
