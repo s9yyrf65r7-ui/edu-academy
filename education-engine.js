@@ -618,10 +618,21 @@ EDU.getCurriculum = getCurriculum;
       const voices = synth.getVoices ? synth.getVoices() : [];
       utterance.text = phrase;
       utterance.lang = locale;
-      utterance.rate = 0.88;
+      utterance.rate = 0.94;
       utterance.pitch = 1;
-      const voice = voices.find(item => item.lang.toLowerCase() === locale.toLowerCase())
-        || voices.find(item => item.lang.toLowerCase().startsWith(prefix));
+      utterance.volume = 1;
+      const matching = voices.filter(item => String(item.lang || '').toLowerCase().startsWith(prefix));
+      const exact = matching.filter(item => String(item.lang || '').toLowerCase() === locale.toLowerCase());
+      const candidates = exact.length ? exact : matching;
+      const scoreVoice = item => {
+        const name = String(item.name || '').toLowerCase();
+        let score = String(item.lang || '').toLowerCase() === locale.toLowerCase() ? 30 : 10;
+        if (/enhanced|premium|neural|natural|siri|ava|samantha|daniel|karen|moira|tessa|serena|oliver|lee|ting-ting|mei-jia|sin-ji/.test(name)) score += 40;
+        if (/compact|novelty|whisper|robot/.test(name)) score -= 50;
+        if (item.default) score += 3;
+        return score;
+      };
+      const voice = candidates.slice().sort((a,b) => scoreVoice(b) - scoreVoice(a))[0];
       if (voice) utterance.voice = voice;
 
       utterance.onerror = event => {
@@ -1629,6 +1640,16 @@ EDU.getCurriculum = getCurriculum;
     }
 
     .edu-unit-card.is-locked { opacity: .58; }
+    .edu-unit-accordion { display:block; padding:0; overflow:hidden; }
+    .edu-unit-summary { display:grid; grid-template-columns:40px minmax(0,1fr) 18px; gap:11px; align-items:center; padding:12px; cursor:pointer; list-style:none; -webkit-tap-highlight-color:transparent; }
+    .edu-unit-summary::-webkit-details-marker { display:none; }
+    .edu-unit-summary .edu-unit-main { display:block; min-width:0; }
+    .edu-unit-subline { display:block; margin-top:4px; color:inherit; opacity:.62; font-size:11px; line-height:1.35; }
+    .edu-unit-chevron { opacity:.55; font-size:20px; transition:transform .18s ease; }
+    .edu-unit-accordion[open] .edu-unit-chevron { transform:rotate(180deg); }
+    .edu-unit-accordion .edu-stage-list { margin:0 12px 12px 63px; padding-top:10px; border-top:1px solid rgba(255,255,255,.08); }
+    .edu-unit-summary:focus-visible { outline:2px solid #8fc5f0; outline-offset:-3px; border-radius:14px; }
+    .edu-stage-button { position:relative; z-index:1; pointer-events:auto; touch-action:manipulation; cursor:pointer; }
     .edu-unit-card.is-current {
       border-color: rgba(130,205,92,.48);
       background: linear-gradient(145deg, rgba(112,190,75,.16), rgba(255,255,255,.035));
@@ -2076,30 +2097,29 @@ EDU.getCurriculum = getCurriculum;
       const mascot = isComplete ? '★' : isCurrent ? '🚀' : unit.unlocked ? '✦' : '🔒';
 
       return `
-        <article class="edu-unit-card ${isComplete ? 'is-complete' : ''} ${isCurrent ? 'is-current' : ''} ${unit.unlocked ? '' : 'is-locked'}">
-          <div class="edu-unit-mascot" aria-hidden="true">${mascot}</div>
-          <div class="edu-unit-main">
-            <div class="edu-unit-topline">
-              <h3>${escapeHTML(unit.title)}</h3>
-              <span class="edu-unit-state">${stateLabel}</span>
-            </div>
-            <p>${escapeHTML(unit.englishTitle)} · ${completedStages}/3 этапа</p>
-            <div class="edu-stage-list">
-              ${unit.stages.map((stage, index) => {
-                const stageIcon = stage.completed ? '✓' : index === 0 ? '📘' : index === 1 ? '🧩' : '🏆';
-                const next = !stage.completed && stage.unlocked && isCurrent && !unit.stages.slice(0,index).some(item => !item.completed);
-                return `
-                  <button class="edu-stage-button ${stage.completed ? 'is-done' : ''} ${next ? 'is-next' : ''}"
-                    data-unit="${unit.unitIndex}" data-stage="${escapeHTML(stage.id)}"
-                    ${stage.unlocked ? '' : 'disabled'}>
-                    <span class="edu-stage-icon">${stageIcon}</span>
-                    <span>${escapeHTML(stage.title)}</span>
-                  </button>
-                `;
-              }).join('')}
-            </div>
+        <details class="edu-unit-card edu-unit-accordion ${isComplete ? 'is-complete' : ''} ${isCurrent ? 'is-current' : ''} ${unit.unlocked ? '' : 'is-locked'}" ${isCurrent ? 'open' : ''}>
+          <summary class="edu-unit-summary">
+            <span class="edu-unit-mascot" aria-hidden="true">${mascot}</span>
+            <span class="edu-unit-main">
+              <span class="edu-unit-topline"><h3>${escapeHTML(unit.title)}</h3><span class="edu-unit-state">${stateLabel}</span></span>
+              <span class="edu-unit-subline">${escapeHTML(unit.englishTitle)} · ${completedStages}/3 этапа</span>
+            </span>
+            <span class="edu-unit-chevron" aria-hidden="true">⌄</span>
+          </summary>
+          <div class="edu-stage-list">
+            ${unit.stages.map((stage, index) => {
+              const stageIcon = stage.completed ? '✓' : index === 0 ? '📘' : index === 1 ? '🧩' : '🏆';
+              const next = !stage.completed && stage.unlocked && isCurrent && !unit.stages.slice(0,index).some(item => !item.completed);
+              return `
+                <button type="button" class="edu-stage-button ${stage.completed ? 'is-done' : ''} ${next ? 'is-next' : ''}"
+                  data-unit="${unit.unitIndex}" data-stage="${escapeHTML(stage.id)}"
+                  ${stage.unlocked ? '' : 'disabled'}>
+                  <span class="edu-stage-icon">${stageIcon}</span><span>${escapeHTML(stage.title)}</span>
+                </button>
+              `;
+            }).join('')}
           </div>
-        </article>
+        </details>
       `;
     }).join('');
 
@@ -2145,14 +2165,22 @@ EDU.getCurriculum = getCurriculum;
     });
 
     container.querySelectorAll('[data-stage]').forEach(button => {
-      button.addEventListener('click', () => {
-        if (typeof EDU.onOpenStage === 'function') {
-          EDU.onOpenStage({
-            level: String(level).toUpperCase(),
-            unitIndex: Number(button.dataset.unit),
-            stageId: button.dataset.stage
-          });
+      button.addEventListener('click', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (button.disabled) return;
+        const launch = EDU.onOpenStage || window.EDU?.onOpenStage;
+        if (typeof launch !== 'function') {
+          button.textContent = 'Загружаем урок…';
+          button.disabled = true;
+          window.setTimeout(() => { button.disabled = false; button.textContent = 'Попробовать ещё раз'; }, 900);
+          return;
         }
+        launch({
+          level: String(level).toUpperCase(),
+          unitIndex: Number(button.dataset.unit),
+          stageId: button.dataset.stage
+        });
       });
     });
   }
