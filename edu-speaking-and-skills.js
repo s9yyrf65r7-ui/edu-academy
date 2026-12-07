@@ -330,10 +330,16 @@
       ' ' + esc((LANGUAGES.find(item => item.id === language) || LANGUAGES[0]).name) + '</span><b>' + esc(level) + '</b></div>' +
       '<div class="edu-skill-grid">' + bars + '</div>' +
       '<div class="edu-skill-recommendation"><b>Рекомендация EDU</b><p>' + esc(recommendation) + '</p></div>' +
+      '<button type="button" class="edu-speaking-start-practice" data-skill-practice>Тренировать слабые навыки · 5 вопросов</button>' +
       (latestMistakes.length ? '<div class="edu-skill-mistakes"><b>Последние ошибки</b>' + latestMistakes.map(item =>
         '<article><span>' + esc(item.topic) + '</span><p>' + esc(item.prompt) + '</p><small>Твой ответ: ' + esc(item.response) + '</small></article>'
       ).join('') + '</div>' : '') +
       '<p class="edu-skill-footnote">Показатели основаны на выполненных упражнениях на этом устройстве. Точность не является официальной оценкой уровня CEFR.</p>';
+    root.querySelector('[data-skill-practice]')?.addEventListener('click', () => {
+      if (window.EDU?.quality?.startTargetedPractice) {
+        window.EDU.quality.startTargetedPractice(root, courseKey(language,level));
+      }
+    });
   }
   function initSkills() {
     const select = document.getElementById('eduSkillLanguage');
@@ -380,6 +386,7 @@
       '.edu-speaking-status{min-height:15px;color:#9eacb8;font-size:10px;margin:7px 3px}',
       '.edu-speaking-voice{display:flex;align-items:center;gap:7px;color:#aab8c5;font-size:11px;margin:7px 2px}',
       '.edu-skill-summary{display:flex;justify-content:space-between;padding:13px 15px;margin:10px 0;border:1px solid #34495a;border-radius:13px;background:#172630;font-size:13px}',
+      '.edu-speaking-start-practice{width:100%;margin-top:13px;padding:12px;border:1px solid #78a9d4;border-radius:12px;background:#1e3445;color:#e8f1f7;font-size:12px;font-weight:750}',
       '.edu-skill-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;padding:15px;border:1px solid #2d4050;border-radius:16px;background:#151f29}',
       '.edu-skill-top{display:flex;justify-content:space-between;gap:8px;font-size:11px;margin-bottom:7px}.edu-skill-top b{color:#9fc4d9}',
       '.edu-skill-track{height:6px;border-radius:8px;background:#2c3b47;overflow:hidden}.edu-skill-track i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#78a9d4,#78c6c2)}',
