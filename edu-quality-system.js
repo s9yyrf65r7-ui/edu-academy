@@ -222,6 +222,10 @@
       : 'Выполни контрольную, чтобы EDU определил навыки, которым нужно больше практики.';
     const latest = data.exams[0];
     const examText = latest ? 'Последняя контрольная: ' + latest.score + '% · ' + (latest.passed ? 'пройдена' : 'нужно повторить') : 'Контрольная проверяет темы из уже открытых разделов.';
+    const isAdmin = typeof publicStudentRole !== 'undefined' && ['owner','admin'].includes(String(publicStudentRole));
+    const auditMarkup = isAdmin
+      ? '<button type="button" class="edu-quality-audit" data-quality-audit>Проверить качество программы</button><div class="edu-quality-audit-results" data-quality-audit-results></div>'
+      : '';
     host.insertAdjacentHTML('afterend',
       '<section class="edu-quality-panel">' +
       '<div class="edu-quality-heading"><div><span class="edu-quality-kicker">ТВОЁ ОБУЧЕНИЕ</span><h3>Карта навыков</h3></div><span class="edu-quality-badge">EDU</span></div>' +
@@ -230,8 +234,26 @@
       '<p class="edu-quality-exam-meta">' + esc(examText) + '</p>' +
       '<button type="button" class="edu-quality-primary" data-quality-exam>Пройти контрольную · 10 вопросов</button>' +
       '<p class="edu-quality-message" data-edu-quality-message aria-live="polite"></p>' +
+      auditMarkup +
       '</section>');
     container.querySelector('[data-quality-exam]')?.addEventListener('click', () => startKnowledgeCheck(container, level));
+    container.querySelector('[data-quality-audit]')?.addEventListener('click', () => {
+      const ctx = contextFor(level);
+      const result = auditCurriculum(ctx.language, ctx.level);
+      const target = container.querySelector('[data-quality-audit-results]');
+      if (!target) return;
+      if (!result.success) {
+        target.textContent = result.error || 'Не удалось проверить программу.';
+        return;
+      }
+      const details = result.issues.slice(0, 15).map(item =>
+        '<li><b>' + esc(item.title) + ':</b> ' + esc(item.issue) + '</li>'
+      ).join('');
+      target.innerHTML = '<div class="edu-quality-audit-summary">Проверено тем: ' + result.units +
+        '. Замечаний: ' + result.issueCount + '.</div>' +
+        (details ? '<ul>' + details + '</ul>' : '<p>По автоматическим проверкам замечаний не найдено.</p>') +
+        (result.issueCount > 15 ? '<small>Показаны первые 15 замечаний.</small>' : '');
+    });
   }
 
   if (EDU.courseUI && typeof EDU.courseUI.renderOverview === 'function' && !EDU.courseUI.__qualityWrapped) {
@@ -300,6 +322,9 @@
       '.edu-quality-result p{font-size:13px;color:#c0c8e5;line-height:1.5}',
       '.edu-quality-note{margin:16px 0!important}',
       '.edu-quality-explain{display:block;margin-top:10px;width:100%;padding:10px 12px;border:1px solid #7168b4;border-radius:10px;background:#292f5b;color:#e8e5ff;font:inherit;font-size:12px;font-weight:700}',
+      '.edu-quality-audit{width:100%;margin-top:9px;padding:9px 10px;border:1px solid #475477;border-radius:10px;background:#202b4a;color:#cbd4f5;font:inherit;font-size:11px;font-weight:650}',
+      '.edu-quality-audit-results{margin-top:8px;font-size:10px;color:#c6cde7;line-height:1.5}',
+      '.edu-quality-audit-results ul{padding-left:17px}',
       '@media(max-width:360px){.edu-quality-skills{grid-template-columns:1fr}}'
     ].join('');
     document.head.appendChild(style);
