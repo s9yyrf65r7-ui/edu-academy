@@ -180,7 +180,7 @@
         const form = new FormData();
         form.append('initData', window.Telegram.WebApp.initData);
         form.append('context', JSON.stringify({ language:activeLanguage, level, mode:'speaking', scenario:scenario.title }));
-        form.append('history', JSON.stringify(history.slice(-12)));
+        form.append('history', JSON.stringify(history.slice(-12).map(item => ({ role:item.role, content:item.content }))));
         form.append('audio', audioBlob, audioBlob.type.includes('mp4') ? 'speaking.m4a' : 'speaking.webm');
         result = await client.functions.invoke('ai-tutor', { body:form });
       } else {
