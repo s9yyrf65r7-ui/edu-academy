@@ -1,7 +1,7 @@
 /* EDU Academy — dedicated speaking practice and learner skill dashboard. */
 (function () {
   'use strict';
-  const SPEAK_KEY = 'edu_speaking_history_v1';
+  const SPEAK_KEY = 'speaking_history_v1';
   const SCENARIOS = [
     { id:'cafe', icon:'☕', title:'В кафе', description:'Закажи напиток и еду', prompt:'Ты работаешь официантом в уютном кафе. Помоги мне сделать заказ, уточни размер и дополнительные пожелания.' },
     { id:'travel', icon:'✈️', title:'В путешествии', description:'Аэропорт и дорога', prompt:'Ты сотрудник аэропорта. Помоги мне пройти регистрацию и найти нужный выход на посадку.' },
