@@ -1871,13 +1871,15 @@
     if (!levels || typeof levels !== 'object') return;
     Object.entries(levels).forEach(([level, units]) => {
       if (!Array.isArray(units) || units.length < 2) return;
+      const getPassage = unit => String(unit.reading || unit.lessonGuide?.reading || '')
+        .replace(/\s+—\s+[\u0400-\u04FF].*$/u, '').trim();
       const passages = units.map(unit => {
-        const text = String(unit.reading || unit.lessonGuide?.reading || '').trim();
+        const text = getPassage(unit);
         const match = text.match(/[^.!?。！？]+[.!?。！？]?/u);
         return match ? match[0].trim() : '';
       });
       units.forEach((unit, index) => {
-        const passage = String(unit.reading || unit.lessonGuide?.reading || '').trim();
+        const passage = getPassage(unit);
         if (!passage || (unit.exercises || []).some(exercise => exercise.skill === 'reading')) return;
         const correct = passages[index];
         if (!correct) return;
@@ -1893,7 +1895,7 @@
           id: String(language) + '_' + String(level).replace(/\s+/g, '_') + '_u' + (index + 1) + '_reading',
           type: 'choice',
           skill: 'reading',
-          theory: 'Текст для чтения:\n' + passage,
+          theory: passage,
           prompt: 'Прочитай текст и выбери верное утверждение.',
           options,
           answer: correct,
