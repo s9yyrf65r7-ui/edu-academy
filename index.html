@@ -740,40 +740,6 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 
 <section id="languageLesson" class="page"><button class="back" onclick="openLanguageLevel(currentLanguage,currentLanguageLevel)">← К программе уровня</button><div id="languageLessonContent"></div></section>
 
-<section id="speaking" class="page">
- <button class="back" onclick="showPage('home')">← Главная</button>
- <div class="eyebrow">EDU SPEAKING · ЖИВАЯ ПРАКТИКА</div>
- <h1>Живое общение</h1>
- <div class="edu-speaking-intro">
-  <div class="eyebrow">ГОВОРИ · СЛУШАЙ · ОТВЕЧАЙ</div>
-  <h2>Практика языка в реальных ситуациях</h2>
-  <p>Выбери сценарий и общайся с ИИ на изучаемом языке. Он будет поддерживать диалог, мягко исправлять важные ошибки и помогать подобрать естественные фразы.</p>
- </div>
- <div class="edu-speaking-selects">
-  <select id="eduSpeakingLanguage" aria-label="Язык для разговорной практики">
-   <option value="en">🇬🇧 Английский</option><option value="de">🇩🇪 Немецкий</option><option value="es">🇪🇸 Испанский</option><option value="fr">🇫🇷 Французский</option><option value="zh">🇨🇳 Китайский</option>
-  </select>
-  <span class="edu-speaking-level" id="eduSpeakingLevel">Уровень A1</span>
- </div>
- <h2>Выбери ситуацию</h2>
- <div class="edu-speaking-scenarios" id="eduSpeakingScenarios"></div>
- <div class="edu-speaking-actions">
-  <button type="button" class="primary" id="eduSpeakingStart">Начать разговор</button>
-  <button type="button" id="eduSpeakingClear">Новый диалог</button>
- </div>
- <div class="card" style="padding:12px;margin:10px 0">
-  <div class="cardrow"><strong>Твой диалог</strong><span class="tag">EDU AI</span></div>
-  <div id="eduSpeakingChat" class="edu-speaking-chat" role="log" aria-live="polite"></div>
-  <p class="edu-speaking-status" id="eduSpeakingStatus" aria-live="polite">Выбери ситуацию, чтобы начать.</p>
-  <form id="eduSpeakingForm" class="edu-speaking-composer">
-   <textarea id="eduSpeakingInput" rows="1" maxlength="1600" placeholder="Напиши ответ на изучаемом языке…" aria-label="Твой ответ"></textarea>
-   <button type="button" id="eduSpeakingMic" aria-label="Записать голосовое сообщение" title="Записать голосовое">🎙</button>
-   <button type="submit" id="eduSpeakingSend" aria-label="Отправить сообщение">↑</button>
-  </form>
-  <label class="edu-speaking-voice"><input type="checkbox" id="eduSpeakingVoice" checked> Озвучивать ответы собеседника</label>
- </div>
-</section>
-
 <section id="review" class="page"><div class="eyebrow">ЛИЧНАЯ ПРАКТИКА</div><h1>Повторение</h1><p>Возвращайся к словам, которые уже изучал. Повторение помогает закрепить их в памяти.</p><div class="card"><div class="cardrow"><strong>Английский · твой уровень</strong><span class="tag" id="reviewDueCount">0 карточек</span></div><p class="muted">Карточки из открытых тем и пройденных этапов.</p></div><div id="eduReviewTabContent"></div></section>
 
 <section id="progress" class="page">
@@ -962,7 +928,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 <nav class="nav"><div class="navinner">
 <button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>Главная</button>
 <button data-page="learn" onclick="showPage('learn')"><b>⚔</b>Батлы</button>
-<button data-page="speaking" onclick="showPage('speaking')"><b>◉</b>Разговор</button>
+
 <button data-page="ai" onclick="showPage('ai')"><b>✧</b>EDU AI</button>
 <button data-page="profile" onclick="showPage('profile')"><b>▣</b>Профиль</button>
 </div></nav>
