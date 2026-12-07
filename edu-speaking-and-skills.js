@@ -1,0 +1,393 @@
+/* EDU Academy — dedicated speaking practice and learner skill dashboard. */
+(function () {
+  'use strict';
+  const SPEAK_KEY = 'edu_speaking_history_v1';
+  const SCENARIOS = [
+    { id:'cafe', icon:'☕', title:'В кафе', description:'Закажи напиток и еду', prompt:'Ты работаешь официантом в уютном кафе. Помоги мне сделать заказ, уточни размер и дополнительные пожелания.' },
+    { id:'travel', icon:'✈️', title:'В путешествии', description:'Аэропорт и дорога', prompt:'Ты сотрудник аэропорта. Помоги мне пройти регистрацию и найти нужный выход на посадку.' },
+    { id:'hotel', icon:'🏨', title:'В отеле', description:'Заселение и вопросы', prompt:'Ты администратор отеля. Я хочу заселиться, уточнить детали бронирования и задать вопросы о проживании.' },
+    { id:'meeting', icon:'🤝', title:'Знакомство', description:'Первый разговор', prompt:'Мы впервые встретились. Познакомься со мной, расскажи немного о себе и поддерживай естественный дружелюбный разговор.' },
+    { id:'work', icon:'💼', title:'Собеседование', description:'Работа и карьера', prompt:'Ты проводишь собеседование на работу. Задавай вопросы по одному, как настоящий интервьюер.' },
+    { id:'free', icon:'✦', title:'Свободный разговор', description:'Обсудим любую тему', prompt:'Начни естественный разговор на интересную повседневную тему и поддерживай его вопросами.' }
+  ];
+  const LANGUAGES = [
+    { id:'en', name:'Английский', flag:'🇬🇧', locale:'en-US' },
+    { id:'de', name:'Немецкий', flag:'🇩🇪', locale:'de-DE' },
+    { id:'es', name:'Испанский', flag:'🇪🇸', locale:'es-ES' },
+    { id:'fr', name:'Французский', flag:'🇫🇷', locale:'fr-FR' },
+    { id:'zh', name:'Китайский', flag:'🇨🇳', locale:'zh-CN' }
+  ];
+  const SKILLS = [
+    ['grammar','Грамматика','Правила и построение предложений'],
+    ['vocabulary','Словарь','Знание и использование слов'],
+    ['listening','Аудирование','Понимание речи на слух'],
+    ['speaking','Разговорная речь','Умение поддерживать диалог'],
+    ['reading','Чтение','Понимание письменных текстов'],
+    ['writing','Письмо','Самостоятельное построение фраз']
+  ];
+  let activeScenario = null;
+  let activeLanguage = 'en';
+  let activeLevel = 'A1';
+  let history = [];
+  let busy = false;
+  let recorder = null;
+  let stream = null;
+  let chunks = [];
+  let speaking = false;
+
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[ch]));
+  }
+  function selectedLevel(language) {
+    try {
+      const levels = JSON.parse(localStorage.getItem('edu_language_levels') || '{}');
+      return String(levels[language] || (language === 'zh' ? 'HSK 1' : 'A1'));
+    } catch (_) { return language === 'zh' ? 'HSK 1' : 'A1'; }
+  }
+  function courseKey(language, level) {
+    if (language === 'en') return String(level).replace(/\s+/g,'');
+    return language.toUpperCase() + '_' + String(level).replace(/\s+/g,'');
+  }
+  function saveHistory() {
+    try {
+      const all = JSON.parse(localStorage.getItem(SPEAK_KEY) || '{}');
+      all[activeLanguage + ':' + activeScenario] = history.slice(-30);
+      localStorage.setItem(SPEAK_KEY, JSON.stringify(all));
+    } catch (_) {}
+  }
+  function loadHistory() {
+    try {
+      const all = JSON.parse(localStorage.getItem(SPEAK_KEY) || '{}');
+      const value = all[activeLanguage + ':' + activeScenario];
+      return Array.isArray(value) ? value.slice(-30) : [];
+    } catch (_) { return []; }
+  }
+  function chatRoot() { return document.getElementById('eduSpeakingChat'); }
+  function addMessage(role, text, isError) {
+    const chat = chatRoot();
+    if (!chat) return;
+    const item = document.createElement('article');
+    item.className = 'edu-speaking-message ' + (role === 'user' ? 'user' : 'assistant') + (isError ? ' error' : '');
+    const meta = document.createElement('span');
+    meta.className = 'edu-speaking-meta';
+    meta.textContent = role === 'user' ? 'Ты' : 'EDU · собеседник';
+    const body = document.createElement('div');
+    body.className = 'edu-speaking-body';
+    body.textContent = text;
+    item.append(meta, body);
+    if (role === 'assistant' && !isError) {
+      const play = document.createElement('button');
+      play.type = 'button';
+      play.className = 'edu-speaking-play';
+      play.textContent = 'Прослушать';
+      play.addEventListener('click', () => speakText(text));
+      item.appendChild(play);
+    }
+    chat.appendChild(item);
+    chat.scrollTop = chat.scrollHeight;
+    return item;
+  }
+  function speakText(text) {
+    if (!('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) {
+      setStatus('Озвучивание не поддерживается этим браузером.');
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(String(text).slice(0,1600));
+    utterance.lang = (LANGUAGES.find(item => item.id === activeLanguage) || LANGUAGES[0]).locale;
+    utterance.rate = activeLevel === 'A1' || activeLevel === 'HSK 1' ? 0.88 : 0.96;
+    window.speechSynthesis.speak(utterance);
+  }
+  function setStatus(message) {
+    const status = document.getElementById('eduSpeakingStatus');
+    if (status) status.textContent = message || '';
+  }
+  function renderChat() {
+    const chat = chatRoot();
+    if (!chat) return;
+    chat.innerHTML = '';
+    if (!activeScenario) {
+      addMessage('assistant','Выбери ситуацию выше — я начну диалог и буду задавать вопросы по одному.');
+      return;
+    }
+    if (!history.length) {
+      const scenario = SCENARIOS.find(item => item.id === activeScenario);
+      addMessage('assistant','Сценарий: ' + scenario.title + '. Нажми «Начать разговор», и мы начнём практику.');
+      return;
+    }
+    history.forEach(item => {
+      if (item.role === 'user' || item.role === 'assistant') addMessage(item.role, item.content);
+    });
+  }
+  function renderScenarios() {
+    const root = document.getElementById('eduSpeakingScenarios');
+    if (!root) return;
+    root.innerHTML = SCENARIOS.map(item =>
+      '<button type="button" class="edu-speaking-scenario ' + (activeScenario === item.id ? 'selected' : '') + '" data-speaking-scenario="' + item.id + '">' +
+      '<span class="edu-speaking-scenario-icon">' + item.icon + '</span><span><b>' + esc(item.title) + '</b><small>' + esc(item.description) + '</small></span></button>'
+    ).join('');
+    root.querySelectorAll('[data-speaking-scenario]').forEach(button => button.addEventListener('click', () => {
+      activeScenario = button.dataset.speakingScenario;
+      history = loadHistory();
+      renderScenarios();
+      renderChat();
+      setStatus('Ситуация выбрана. Можно начинать разговор.');
+    }));
+  }
+  function setLanguage(language) {
+    if (!LANGUAGES.some(item => item.id === language)) return;
+    activeLanguage = language;
+    activeLevel = selectedLevel(language);
+    const select = document.getElementById('eduSpeakingLanguage');
+    const level = document.getElementById('eduSpeakingLevel');
+    if (select) select.value = language;
+    if (level) level.textContent = 'Уровень ' + activeLevel;
+    history = activeScenario ? loadHistory() : [];
+    renderChat();
+  }
+  async function sendMessage(raw, options) {
+    if (busy) return;
+    const message = String(raw || '').trim();
+    const audioBlob = options && options.audioBlob;
+    if (!message && !audioBlob) return;
+    if (!window.Telegram?.WebApp?.initData || !window.supabaseClient) {
+      addMessage('assistant','Открой EDU Academy через Telegram, чтобы начать разговор с преподавателем.',true);
+      return;
+    }
+    busy = true;
+    const send = document.getElementById('eduSpeakingSend');
+    const input = document.getElementById('eduSpeakingInput');
+    if (send) send.disabled = true;
+    if (input && !audioBlob) input.value = '';
+    const displayText = audioBlob ? 'Голосовое сообщение' : message;
+    addMessage('user', displayText);
+    if (!audioBlob) history.push({ role:'user', content:message });
+    const chat = chatRoot();
+    const typing = document.createElement('div');
+    typing.className = 'edu-speaking-typing';
+    typing.textContent = audioBlob ? 'Слушаю тебя…' : 'Собеседник отвечает…';
+    chat?.appendChild(typing);
+    if (chat) chat.scrollTop = chat.scrollHeight;
+    try {
+      const scenario = SCENARIOS.find(item => item.id === activeScenario) || SCENARIOS[5];
+      const language = LANGUAGES.find(item => item.id === activeLanguage) || LANGUAGES[0];
+      const level = activeLevel || selectedLevel(activeLanguage);
+      let result;
+      if (audioBlob) {
+        const form = new FormData();
+        form.append('initData', window.Telegram.WebApp.initData);
+        form.append('context', JSON.stringify({ language:activeLanguage, level, mode:'speaking', scenario:scenario.title }));
+        form.append('history', JSON.stringify(history.slice(-12)));
+        form.append('audio', audioBlob, audioBlob.type.includes('mp4') ? 'speaking.m4a' : 'speaking.webm');
+        result = await window.supabaseClient.functions.invoke('ai-tutor', { body:form });
+      } else {
+        result = await window.supabaseClient.functions.invoke('ai-tutor', {
+          body:{
+            initData:window.Telegram.WebApp.initData,
+            context:{ language:activeLanguage, level, mode:'speaking', scenario:scenario.title },
+            history:history.slice(-12),
+            message
+          }
+        });
+      }
+      const data = result && result.data;
+      if (result && result.error) {
+        let detail = '';
+        try { if (result.error.context?.json) detail = (await result.error.context.json())?.error || ''; } catch (_) {}
+        throw new Error(detail || 'Не удалось связаться с EDU AI. Проверь интернет и попробуй ещё раз.');
+      }
+      if (!data?.success) throw new Error(data?.error || 'Собеседник временно недоступен.');
+      if (audioBlob) {
+        const transcript = String(data.transcript || '').trim();
+        if (!transcript) throw new Error('Не удалось распознать речь. Попробуй говорить чуть медленнее.');
+        history.push({ role:'user', content:transcript });
+        const last = chat?.querySelector('.edu-speaking-message.user:last-of-type .edu-speaking-body');
+        if (last) last.textContent = '🎙 ' + transcript;
+      }
+      const answer = String(data.reply || '').trim();
+      if (!answer) throw new Error('Не удалось получить ответ. Попробуй ещё раз.');
+      history.push({ role:'assistant', content:answer });
+      addMessage('assistant',answer);
+      saveHistory();
+      const voiceToggle = document.getElementById('eduSpeakingVoice');
+      if (voiceToggle?.checked) speakText(answer);
+      setStatus(language.flag + ' ' + language.name + ' · ' + level + ' · Диалог сохраняется на этом устройстве.');
+    } catch (error) {
+      if (!audioBlob && history[history.length - 1]?.role === 'user') history.pop();
+      addMessage('assistant',error?.message || 'Произошла ошибка. Попробуй ещё раз.',true);
+    } finally {
+      typing.remove();
+      busy = false;
+      if (send) send.disabled = false;
+      input?.focus();
+    }
+  }
+  async function toggleRecording() {
+    const button = document.getElementById('eduSpeakingMic');
+    if (recorder && recorder.state !== 'inactive') {
+      recorder.stop();
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      setStatus('Запись голоса недоступна в этом браузере. Можно отвечать текстом.');
+      return;
+    }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:true } });
+      const types = ['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'];
+      const mime = types.find(type => MediaRecorder.isTypeSupported?.(type));
+      recorder = mime ? new MediaRecorder(stream,{mimeType:mime}) : new MediaRecorder(stream);
+      chunks = [];
+      recorder.ondataavailable = event => { if (event.data?.size) chunks.push(event.data); };
+      recorder.onstop = async () => {
+        const blob = new Blob(chunks,{type:recorder.mimeType || 'audio/webm'});
+        stream?.getTracks().forEach(track => track.stop());
+        stream = null;
+        if (button) { button.classList.remove('recording'); button.textContent = '🎙'; }
+        setStatus('Обрабатываю голосовое сообщение…');
+        if (blob.size) await sendMessage('',{audioBlob:blob});
+      };
+      recorder.start();
+      if (button) { button.classList.add('recording'); button.textContent = '■'; }
+      setStatus('Запись идёт. Нажми ■, когда закончишь.');
+    } catch (error) {
+      stream?.getTracks().forEach(track => track.stop());
+      stream = null;
+      setStatus(error?.name === 'NotAllowedError' ? 'Разреши доступ к микрофону в Telegram.' : 'Не удалось включить микрофон.');
+    }
+  }
+  function startScenario() {
+    if (!activeScenario) {
+      setStatus('Сначала выбери ситуацию для разговора.');
+      return;
+    }
+    history = [];
+    renderChat();
+    const scenario = SCENARIOS.find(item => item.id === activeScenario);
+    const language = LANGUAGES.find(item => item.id === activeLanguage);
+    const level = activeLevel || selectedLevel(activeLanguage);
+    const instruction = 'Начни ролевой диалог на ' + language.name + ' (' + level + '). Сценарий: ' + scenario.prompt +
+      ' Учитывай мой уровень: используй понятные фразы, задавай только один вопрос за раз, дождись моего ответа. Не превращай разговор в лекцию. Если я ошибаюсь, мягко исправляй важную ошибку, коротко объясняй её по-русски и продолжай диалог. Для начального уровня добавляй краткий перевод трудных фраз. Начни с первой реплики персонажа.';
+    sendMessage(instruction,{displayText:'Начать разговор'});
+  }
+  function clearConversation() {
+    history = [];
+    saveHistory();
+    renderChat();
+    setStatus('История этого диалога очищена.');
+  }
+  function init() {
+    const page = document.getElementById('speaking');
+    if (!page || page.dataset.ready) return;
+    page.dataset.ready = '1';
+    const language = document.getElementById('eduSpeakingLanguage');
+    if (language) {
+      language.value = activeLanguage;
+      language.addEventListener('change',() => setLanguage(language.value));
+    }
+    const form = document.getElementById('eduSpeakingForm');
+    form?.addEventListener('submit',event => {
+      event.preventDefault();
+      if (speaking) return;
+      sendMessage(document.getElementById('eduSpeakingInput')?.value);
+    });
+    document.getElementById('eduSpeakingMic')?.addEventListener('click',toggleRecording);
+    document.getElementById('eduSpeakingStart')?.addEventListener('click',startScenario);
+    document.getElementById('eduSpeakingClear')?.addEventListener('click',clearConversation);
+    const input = document.getElementById('eduSpeakingInput');
+    input?.addEventListener('keydown',event => {
+      if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); form?.requestSubmit(); }
+    });
+    renderScenarios();
+    setLanguage(activeLanguage);
+  }
+
+  function renderSkillDashboard() {
+    const root = document.getElementById('eduSkillDashboard');
+    const languageSelect = document.getElementById('eduSkillLanguage');
+    if (!root || !languageSelect) return;
+    const language = languageSelect.value || 'en';
+    const level = selectedLevel(language);
+    const report = window.EDU?.quality?.report?.(courseKey(language,level));
+    const entries = report?.skills || [];
+    const used = entries.some(item => item.attempts > 0);
+    const weak = (report?.weak || []);
+    const latestMistakes = (report?.mistakes || []).slice(0,5);
+    const bars = entries.map(item => {
+      const percent = item.attempts ? item.accuracy : 0;
+      return '<div class="edu-skill-row"><div class="edu-skill-top"><span>' + esc(item.label) +
+        '</span><b>' + (item.attempts ? percent + '%' : 'Нет данных') + '</b></div><div class="edu-skill-track"><i style="width:' + percent + '%"></i></div><small>' +
+        item.attempts + ' попыток · ' + item.correct + ' верных ответов</small></div>';
+    }).join('');
+    const recommendation = weak.length
+      ? 'Сейчас больше всего внимания требуют: ' + weak.slice(0,3).map(item => item.label).join(', ') + '.'
+      : used ? 'Хорошая работа. Продолжай практику — по мере накопления ответов рекомендации станут точнее.'
+      : 'Пока недостаточно данных. Пройди несколько упражнений в выбранном курсе, и здесь появится твоя карта навыков.';
+    root.innerHTML = '<div class="edu-skill-summary"><span>' + esc((LANGUAGES.find(item => item.id === language) || LANGUAGES[0]).flag) +
+      ' ' + esc((LANGUAGES.find(item => item.id === language) || LANGUAGES[0]).name) + '</span><b>' + esc(level) + '</b></div>' +
+      '<div class="edu-skill-grid">' + bars + '</div>' +
+      '<div class="edu-skill-recommendation"><b>Рекомендация EDU</b><p>' + esc(recommendation) + '</p></div>' +
+      (latestMistakes.length ? '<div class="edu-skill-mistakes"><b>Последние ошибки</b>' + latestMistakes.map(item =>
+        '<article><span>' + esc(item.topic) + '</span><p>' + esc(item.prompt) + '</p><small>Твой ответ: ' + esc(item.response) + '</small></article>'
+      ).join('') + '</div>' : '') +
+      '<p class="edu-skill-footnote">Показатели основаны на выполненных упражнениях на этом устройстве. Точность не является официальной оценкой уровня CEFR.</p>';
+  }
+  function initSkills() {
+    const select = document.getElementById('eduSkillLanguage');
+    if (!select) return;
+    if (!select.dataset.ready) {
+      select.dataset.ready = '1';
+      select.value = localStorage.getItem('edu_last_language') || 'en';
+      select.addEventListener('change',renderSkillDashboard);
+    }
+    renderSkillDashboard();
+  }
+
+  window.initEduSpeaking = init;
+  window.initEduSkills = initSkills;
+  window.renderEduSkillDashboard = renderSkillDashboard;
+
+  if (!document.getElementById('edu-speaking-styles')) {
+    const style = document.createElement('style');
+    style.id = 'edu-speaking-styles';
+    style.textContent = [
+      '.edu-speaking-intro{padding:18px;border:1px solid #34465b;border-radius:20px;background:linear-gradient(145deg,#17283a,#14202c);margin:12px 0 15px}',
+      '.edu-speaking-intro h2{margin:5px 0 7px;font-size:20px}.edu-speaking-intro p{margin:0;color:#aab8c5;font-size:12px;line-height:1.55}',
+      '.edu-speaking-selects{display:flex;align-items:center;gap:10px;margin:12px 0}.edu-speaking-selects select{flex:1;min-width:0;background:#17232e;border:1px solid #34495a;border-radius:11px;color:#edf2f5;padding:11px;font-size:12px}',
+      '.edu-speaking-level{font-size:11px;color:#9eacb8;white-space:nowrap}',
+      '.edu-speaking-scenarios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 14px}',
+      '.edu-speaking-scenario{display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border:1px solid #2d4050;border-radius:14px;background:#151f29;min-width:0}',
+      '.edu-speaking-scenario.selected{border-color:#78c6c2;background:#1a3037;box-shadow:0 0 0 1px #78c6c233}',
+      '.edu-speaking-scenario-icon{width:34px;height:34px;display:grid;place-items:center;flex-shrink:0;border-radius:10px;background:#263a48;font-size:17px}',
+      '.edu-speaking-scenario b{display:block;font-size:12px}.edu-speaking-scenario small{display:block;color:#9eacb8;font-size:10px;margin-top:3px;line-height:1.3}',
+      '.edu-speaking-actions{display:flex;gap:8px;margin:10px 0}.edu-speaking-actions button{flex:1;padding:11px;border:1px solid #3c5262;border-radius:11px;background:#1b2b37;color:#edf2f5;font-size:12px;font-weight:700}',
+      '.edu-speaking-actions .primary{background:#78a9d4;color:#10202c;border-color:#78a9d4}',
+      '.edu-speaking-chat{display:flex;flex-direction:column;gap:11px;min-height:210px;max-height:46vh;overflow-y:auto;padding:14px;border:1px solid #293b49;border-radius:17px;background:#101a23}',
+      '.edu-speaking-message{max-width:92%;padding:11px 13px;border-radius:15px;font-size:13px;line-height:1.55;overflow-wrap:anywhere}',
+      '.edu-speaking-message.assistant{align-self:flex-start;background:#1c2b36;border:1px solid #2d4050;color:#e9f0f3}',
+      '.edu-speaking-message.user{align-self:flex-end;background:#263d4c;border:1px solid #3b586a;color:#f2f6f8}',
+      '.edu-speaking-message.error{border-color:#8b4e5c;background:#3b252c}',
+      '.edu-speaking-meta{display:block;margin-bottom:5px;color:#9fc4d9;font-size:9px;font-weight:800;letter-spacing:.7px;text-transform:uppercase}',
+      '.edu-speaking-body{white-space:pre-wrap}.edu-speaking-play{margin-top:8px;padding:5px 9px;border:1px solid #ffffff20;border-radius:9px;background:#ffffff09;color:#c5d6e0;font-size:10px}',
+      '.edu-speaking-typing{color:#aab8c5;font-size:11px;padding:6px}',
+      '.edu-speaking-composer{display:flex;align-items:flex-end;gap:7px;margin:10px 0;padding:7px;border:1px solid #34495a;border-radius:18px;background:#182630}',
+      '.edu-speaking-composer textarea{flex:1;min-width:0;min-height:40px;max-height:100px;resize:none;background:transparent;color:#edf2f5;padding:10px 7px;outline:0;font:inherit;font-size:13px}',
+      '.edu-speaking-composer button{width:40px;height:40px;border:0;border-radius:50%;background:#78a9d4;color:#10202c;font-size:18px;font-weight:800}',
+      '.edu-speaking-composer button.recording{background:#d77d88;color:#241418}',
+      '.edu-speaking-status{min-height:15px;color:#9eacb8;font-size:10px;margin:7px 3px}',
+      '.edu-speaking-voice{display:flex;align-items:center;gap:7px;color:#aab8c5;font-size:11px;margin:7px 2px}',
+      '.edu-skill-summary{display:flex;justify-content:space-between;padding:13px 15px;margin:10px 0;border:1px solid #34495a;border-radius:13px;background:#172630;font-size:13px}',
+      '.edu-skill-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;padding:15px;border:1px solid #2d4050;border-radius:16px;background:#151f29}',
+      '.edu-skill-top{display:flex;justify-content:space-between;gap:8px;font-size:11px;margin-bottom:7px}.edu-skill-top b{color:#9fc4d9}',
+      '.edu-skill-track{height:6px;border-radius:8px;background:#2c3b47;overflow:hidden}.edu-skill-track i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#78a9d4,#78c6c2)}',
+      '.edu-skill-row small{display:block;margin-top:5px;color:#8e9da8;font-size:9px;line-height:1.4}',
+      '.edu-skill-recommendation{margin:12px 0;padding:13px;border:1px solid #3c5262;border-radius:13px;background:#1a2a35}.edu-skill-recommendation b,.edu-skill-mistakes>b{font-size:12px}.edu-skill-recommendation p{margin:5px 0 0;color:#bdc9d1;font-size:12px;line-height:1.5}',
+      '.edu-skill-mistakes{margin-top:15px}.edu-skill-mistakes article{padding:11px 0;border-bottom:1px solid #293b49}.edu-skill-mistakes article span{font-size:10px;color:#9fc4d9}.edu-skill-mistakes article p{margin:4px 0;font-size:12px}.edu-skill-mistakes article small{color:#9eacb8;font-size:10px}',
+      '.edu-skill-footnote{margin-top:12px;color:#8495a2;font-size:10px;line-height:1.45}',
+      '@media(max-width:390px){.edu-speaking-scenarios{grid-template-columns:1fr 1fr;gap:6px}.edu-speaking-scenario{padding:9px 8px;gap:7px}.edu-speaking-scenario-icon{width:29px;height:29px}.edu-skill-grid{grid-template-columns:1fr}}'
+    ].join('');
+    document.head.appendChild(style);
+  }
+})();
