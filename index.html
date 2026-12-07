@@ -604,6 +604,49 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
 #profileEquippedExtras{display:block;font-size:10px;margin-top:3px;color:#aab8d7}
 @media(max-width:350px){.store-grid{gap:7px}.store-item{padding:10px}.store-item-preview{height:76px}}
 
+
+/* EDU visual rhythm: compact, calm, consistent and touch-friendly */
+.edu-lesson-fold{padding:0!important;overflow:hidden;margin:9px 0!important}
+.edu-lesson-fold>summary{list-style:none;display:flex;align-items:center;gap:9px;min-height:48px;padding:12px 14px;cursor:pointer;font-size:13px;font-weight:750;color:#e9edff;-webkit-tap-highlight-color:transparent}
+.edu-lesson-fold>summary::-webkit-details-marker{display:none}
+.edu-lesson-fold>summary:after{content:'＋';margin-left:auto;color:#aab8dc;font-size:17px;font-weight:400}
+.edu-lesson-fold[open]>summary:after{content:'−'}
+.edu-lesson-fold-content{padding:0 14px 13px;border-top:1px solid rgba(255,255,255,.07)}
+.edu-lesson-fold-content>p:first-child{margin-top:11px}
+.edu-lesson-fold .edu-textbook-section{padding:10px 0}
+.edu-lesson-fold .edu-grammar-note{padding:10px 0}
+.edu-lesson-fold .edu-textbook-mistakes{margin-top:8px}
+.app{padding-top:14px;padding-left:14px;padding-right:14px}
+header{margin-bottom:16px}
+.page>h1{margin-top:5px;margin-bottom:8px}
+.page>h2{margin:19px 0 9px}
+.page>p{margin:5px 0 11px;font-size:13px;line-height:1.5}
+.card{padding:14px;margin:8px 0;border-radius:16px}
+.stats{gap:7px;margin:10px 0}
+.stat{padding:10px}
+.tiles{gap:9px}
+.tile{min-height:116px;padding:12px;border-radius:16px}
+.tile .symbol{width:39px;height:39px;margin-bottom:11px;border-radius:13px}
+.level-grid{gap:8px;margin:11px 0}
+.level-card{min-height:90px;padding:12px}
+.language-course-summary{margin:10px 0;padding:12px}
+.edu-course-header{margin-bottom:8px!important}
+.edu-course-header h2{font-size:18px!important}
+.edu-unit-list{gap:7px!important}
+.edu-unit-summary{padding:10px 11px!important;grid-template-columns:36px minmax(0,1fr) 16px!important;gap:9px!important}
+.edu-unit-summary .edu-unit-mascot{width:36px!important;height:36px!important;border-radius:12px!important;font-size:16px!important}
+.edu-unit-card h3{font-size:13px!important}
+.edu-unit-subline{font-size:10px!important}
+.edu-unit-accordion .edu-stage-list{margin:0 10px 10px 56px!important;gap:5px!important}
+.edu-stage-button{min-height:40px!important;font-size:10px!important;border-radius:10px!important;touch-action:manipulation!important}
+.edu-practice-shortcuts{margin:10px 0 6px!important;gap:7px!important}
+.edu-practice-shortcuts .edu-review-entry{min-height:72px!important;padding:9px 8px!important}
+.edu-lesson-card{padding:14px!important;border-radius:16px!important}
+.edu-lesson-question{font-size:18px!important;margin:14px 0!important}
+.edu-lesson-theory{padding:11px!important;margin:10px 0!important}
+button{ -webkit-tap-highlight-color:transparent }
+button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-offset:2px}
+@media(max-width:380px){.app{padding-left:12px;padding-right:12px}.edu-unit-accordion .edu-stage-list{margin-left:10px!important;grid-template-columns:1fr!important}.edu-stage-button{min-height:42px!important}}
 </style>
 </head>
 <body>
@@ -4534,7 +4577,7 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
 </script>
  <script src="english-a1-curriculum.js?v=20261205-topic-alignment-2"></script>
  <script src="multilingual-curriculum.js?v=20261208-reading-comprehension-2"></script>
- <script src="education-engine.js?v=20261208-compact-accordion-2"></script>
+ <script src="education-engine.js?v=20261208-compact-accordion-3"></script>
  <script src="edu-quality-system.js?v=20261208-adaptive-learning-4"></script>
  <script src="edu-speaking-and-skills.js?v=20261208-clear-voice-3"></script>
 </body>
