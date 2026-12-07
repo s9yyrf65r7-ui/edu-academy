@@ -3,7 +3,7 @@ import vm from 'node:vm';
 
 const html = fs.readFileSync('index.html', 'utf8');
 const smartHandler = fs.readFileSync('supabase/functions/smart-handler/index.ts', 'utf8');
-const sourceFiles = ['english-a1-curriculum.js', 'multilingual-curriculum.js', 'education-engine.js'];
+const sourceFiles = ['english-a1-curriculum.js', 'multilingual-curriculum.js', 'education-engine.js', 'edu-quality-system.js', 'edu-speaking-and-skills.js'];
 
 sourceFiles.forEach((path) => {
   const source = fs.readFileSync(path, 'utf8');
@@ -21,6 +21,18 @@ inlineScripts.forEach(([, , code], index) => {
   new vm.Script(code, { filename: `index.html:inline-script-${index + 1}` });
 });
 
+for (const required of [
+  'data-page="speaking"',
+  'id="speaking"',
+  'id="progress"',
+  'id="eduSkillDashboard"',
+  'edu-speaking-and-skills.js',
+  'edu-quality-system.js'
+]) {
+  if (!html.includes(required)) throw new Error('New learning feature is missing from index.html: ' + required);
+}
+
+
 const sandbox = { window: {}, console };
 sourceFiles.slice(0, 2).forEach((path) => {
   vm.runInNewContext(fs.readFileSync(path, 'utf8'), sandbox, { filename: path });
@@ -30,36 +42,36 @@ const authored = sandbox.window.EDU?.authoredCurriculum;
 if (!authored) throw new Error('Authored curriculum did not initialize');
 
 const expectedCourses = [
-  { language: 'en', level: 'A1', units: 13, exercises: 9, minWords: 10 },
-  { language: 'en', level: 'A2', units: 8, exercises: 8, minWords: 10 },
-  { language: 'en', level: 'B1', units: 6, exercises: 8, minWords: 10 },
-  { language: 'en', level: 'B2', units: 6, exercises: 8, minWords: 10 },
-  { language: 'en', level: 'C1', units: 6, exercises: 8, minWords: 10 },
-  { language: 'en', level: 'C2', units: 6, exercises: 8, minWords: 10 },
-  { language: 'de', level: 'A1', units: 8, exercises: 8, minWords: 10 },
-  { language: 'de', level: 'A2', units: 6, exercises: 8, minWords: 10 },
-  { language: 'de', level: 'B1', units: 5, exercises: 8, minWords: 10 },
-  { language: 'de', level: 'B2', units: 5, exercises: 8, minWords: 10 },
-  { language: 'de', level: 'C1', units: 5, exercises: 8, minWords: 10 },
-  { language: 'de', level: 'C2', units: 5, exercises: 8, minWords: 10 },
-  { language: 'es', level: 'A1', units: 8, exercises: 8, minWords: 10 },
-  { language: 'es', level: 'A2', units: 6, exercises: 8, minWords: 10 },
-  { language: 'es', level: 'B1', units: 5, exercises: 8, minWords: 10 },
-  { language: 'es', level: 'B2', units: 5, exercises: 8, minWords: 10 },
-  { language: 'es', level: 'C1', units: 5, exercises: 8, minWords: 10 },
-  { language: 'es', level: 'C2', units: 5, exercises: 8, minWords: 10 },
-  { language: 'fr', level: 'A1', units: 8, exercises: 8, minWords: 10 },
-  { language: 'fr', level: 'A2', units: 6, exercises: 8, minWords: 10 },
-  { language: 'fr', level: 'B1', units: 5, exercises: 8, minWords: 10 },
-  { language: 'fr', level: 'B2', units: 5, exercises: 8, minWords: 10 },
-  { language: 'fr', level: 'C1', units: 5, exercises: 8, minWords: 10 },
-  { language: 'fr', level: 'C2', units: 5, exercises: 8, minWords: 10 },
-  { language: 'zh', level: 'HSK 1', units: 8, exercises: 8, minWords: 10 },
-  { language: 'zh', level: 'HSK 2', units: 6, exercises: 8, minWords: 10 },
-  { language: 'zh', level: 'HSK 3', units: 5, exercises: 8, minWords: 10 },
-  { language: 'zh', level: 'HSK 4', units: 5, exercises: 8, minWords: 10 },
-  { language: 'zh', level: 'HSK 5', units: 5, exercises: 8, minWords: 10 },
-  { language: 'zh', level: 'HSK 6', units: 5, exercises: 8, minWords: 10 }
+  { language: 'en', level: 'A1', units: 13, exercises: 10, minWords: 10 },
+  { language: 'en', level: 'A2', units: 8, exercises: 9, minWords: 10 },
+  { language: 'en', level: 'B1', units: 6, exercises: 9, minWords: 10 },
+  { language: 'en', level: 'B2', units: 6, exercises: 9, minWords: 10 },
+  { language: 'en', level: 'C1', units: 6, exercises: 9, minWords: 10 },
+  { language: 'en', level: 'C2', units: 6, exercises: 9, minWords: 10 },
+  { language: 'de', level: 'A1', units: 8, exercises: 9, minWords: 10 },
+  { language: 'de', level: 'A2', units: 6, exercises: 9, minWords: 10 },
+  { language: 'de', level: 'B1', units: 5, exercises: 9, minWords: 10 },
+  { language: 'de', level: 'B2', units: 5, exercises: 9, minWords: 10 },
+  { language: 'de', level: 'C1', units: 5, exercises: 9, minWords: 10 },
+  { language: 'de', level: 'C2', units: 5, exercises: 9, minWords: 10 },
+  { language: 'es', level: 'A1', units: 8, exercises: 9, minWords: 10 },
+  { language: 'es', level: 'A2', units: 6, exercises: 9, minWords: 10 },
+  { language: 'es', level: 'B1', units: 5, exercises: 9, minWords: 10 },
+  { language: 'es', level: 'B2', units: 5, exercises: 9, minWords: 10 },
+  { language: 'es', level: 'C1', units: 5, exercises: 9, minWords: 10 },
+  { language: 'es', level: 'C2', units: 5, exercises: 9, minWords: 10 },
+  { language: 'fr', level: 'A1', units: 8, exercises: 9, minWords: 10 },
+  { language: 'fr', level: 'A2', units: 6, exercises: 9, minWords: 10 },
+  { language: 'fr', level: 'B1', units: 5, exercises: 9, minWords: 10 },
+  { language: 'fr', level: 'B2', units: 5, exercises: 9, minWords: 10 },
+  { language: 'fr', level: 'C1', units: 5, exercises: 9, minWords: 10 },
+  { language: 'fr', level: 'C2', units: 5, exercises: 9, minWords: 10 },
+  { language: 'zh', level: 'HSK 1', units: 8, exercises: 9, minWords: 10 },
+  { language: 'zh', level: 'HSK 2', units: 6, exercises: 9, minWords: 10 },
+  { language: 'zh', level: 'HSK 3', units: 5, exercises: 9, minWords: 10 },
+  { language: 'zh', level: 'HSK 4', units: 5, exercises: 9, minWords: 10 },
+  { language: 'zh', level: 'HSK 5', units: 5, exercises: 9, minWords: 10 },
+  { language: 'zh', level: 'HSK 6', units: 5, exercises: 9, minWords: 10 }
 ];
 
 for (const expected of expectedCourses) {
@@ -79,6 +91,12 @@ for (const expected of expectedCourses) {
     }
     if (!unit.theory || !unit.dialogue || !unit.reading) {
       throw new Error(`${expected.language} unit ${index + 1}: missing theory, dialogue or reading`);
+    }
+    const readingExercise = (unit.exercises || []).find(exercise => exercise.skill === 'reading');
+    if (!readingExercise || readingExercise.type !== 'choice' || !readingExercise.theory
+      || !Array.isArray(readingExercise.options) || readingExercise.options.length < 3
+      || !readingExercise.options.includes(readingExercise.answer)) {
+      throw new Error(`${expected.language} ${expected.level} unit ${index + 1}: missing valid reading comprehension task`);
     }
     const vocabularyKeys = new Set();
     (unit.vocab || []).forEach((item, vocabIndex) => {
