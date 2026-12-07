@@ -137,7 +137,7 @@
       const lesson = EDU.authoredCurriculum.getLesson(ctx.language, ctx.level, unit.unitIndex);
       (lesson && Array.isArray(lesson.exercises) ? lesson.exercises : []).forEach((exercise, index) => {
         if (!exercise || !exercise.prompt || !exercise.answer) return;
-        const identity = String(exercise.type) + '|' + String(exercise.prompt).toLowerCase().trim() + (exercise.type === 'listening' ? '|' + String(exercise.audioText || '').toLowerCase().trim() : '');
+        const identity = String(exercise.type) + '|' + String(exercise.prompt).toLowerCase().trim() + (exercise.type === 'listening' ? '|' + String(exercise.audioText || '').toLowerCase().trim() : '') + (exercise.skill === 'reading' ? '|' + String(exercise.theory || '').toLowerCase().trim() : '');
         if (seen.has(identity)) return;
         seen.add(identity);
         pool.push({
@@ -383,6 +383,7 @@
       if (String(unit.theory || '').trim().length < 40) issues.push({ unit: unitIndex, title, issue: 'Недостаточно подробная теория' });
       if (!Array.isArray(unit.vocab) || unit.vocab.length < 4) issues.push({ unit: unitIndex, title, issue: 'Мало слов для изучения' });
       if (!Array.isArray(unit.exercises) || unit.exercises.length < 5) issues.push({ unit: unitIndex, title, issue: 'Меньше пяти упражнений' });
+      if (!Array.isArray(unit.exercises) || !unit.exercises.some(exercise => exercise.skill === 'reading')) issues.push({ unit: unitIndex, title, issue: 'Нет задания на понимание прочитанного' });
       const prompts = new Set();
       (unit.exercises || []).forEach((exercise, exerciseIndex) => {
         const prefix = 'Задание ' + (exerciseIndex + 1) + ': ';
