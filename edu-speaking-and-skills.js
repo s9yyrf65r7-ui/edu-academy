@@ -118,7 +118,7 @@
       return;
     }
     history.forEach(item => {
-      if (item.role === 'user' || item.role === 'assistant') addMessage(item.role, item.content);
+      if (item.role === 'user' || item.role === 'assistant') addMessage(item.role, item.display || item.content);
     });
   }
   function renderScenarios() {
@@ -152,7 +152,8 @@
     const message = String(raw || '').trim();
     const audioBlob = options && options.audioBlob;
     if (!message && !audioBlob) return;
-    if (!window.Telegram?.WebApp?.initData || !window.supabaseClient) {
+    const client = typeof supabaseClient !== 'undefined' ? supabaseClient : null;
+    if (!window.Telegram?.WebApp?.initData || !client) {
       addMessage('assistant','Открой EDU Academy через Telegram, чтобы начать разговор с преподавателем.',true);
       return;
     }
@@ -161,9 +162,9 @@
     const input = document.getElementById('eduSpeakingInput');
     if (send) send.disabled = true;
     if (input && !audioBlob) input.value = '';
-    const displayText = audioBlob ? 'Голосовое сообщение' : message;
+    const displayText = audioBlob ? 'Голосовое сообщение' : String(options?.displayText || message);
     addMessage('user', displayText);
-    if (!audioBlob) history.push({ role:'user', content:message });
+    if (!audioBlob) history.push({ role:'user', content:message, display:displayText });
     const chat = chatRoot();
     const typing = document.createElement('div');
     typing.className = 'edu-speaking-typing';
@@ -181,13 +182,13 @@
         form.append('context', JSON.stringify({ language:activeLanguage, level, mode:'speaking', scenario:scenario.title }));
         form.append('history', JSON.stringify(history.slice(-12)));
         form.append('audio', audioBlob, audioBlob.type.includes('mp4') ? 'speaking.m4a' : 'speaking.webm');
-        result = await window.supabaseClient.functions.invoke('ai-tutor', { body:form });
+        result = await client.functions.invoke('ai-tutor', { body:form });
       } else {
-        result = await window.supabaseClient.functions.invoke('ai-tutor', {
+        result = await client.functions.invoke('ai-tutor', {
           body:{
             initData:window.Telegram.WebApp.initData,
             context:{ language:activeLanguage, level, mode:'speaking', scenario:scenario.title },
-            history:history.slice(-12),
+            history:history.slice(-12).map(item => ({ role:item.role, content:item.content })),
             message
           }
         });
@@ -202,7 +203,7 @@
       if (audioBlob) {
         const transcript = String(data.transcript || '').trim();
         if (!transcript) throw new Error('Не удалось распознать речь. Попробуй говорить чуть медленнее.');
-        history.push({ role:'user', content:transcript });
+        history.push({ role:'user', content:transcript, display:'🎙 ' + transcript });
         const last = chat?.querySelector('.edu-speaking-message.user:last-of-type .edu-speaking-body');
         if (last) last.textContent = '🎙 ' + transcript;
       }
