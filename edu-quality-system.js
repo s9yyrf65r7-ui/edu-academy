@@ -1,0 +1,300 @@
+/* EDU Academy — adaptive learning quality layer.
+   Adds skill analytics, adaptive recommendations, unit-wide knowledge checks,
+   and contextual AI explanations without replacing existing learning/payment flows. */
+(function () {
+  'use strict';
+  const EDU = window.EDU = window.EDU || {};
+  const KEY = 'edu_learning_quality_v1';
+  const LABELS = {
+    grammar: 'Грамматика',
+    vocabulary: 'Словарь',
+    listening: 'Аудирование',
+    speaking: 'Речь',
+    writing: 'Письмо'
+  };
+  const SKILLS = Object.keys(LABELS);
+  let activeLevel = 'EN_A1';
+  let lastMistake = null;
+
+  function read() {
+    try {
+      const value = JSON.parse(localStorage.getItem(KEY) || '{}');
+      return value && typeof value === 'object' ? value : {};
+    } catch (_) { return {}; }
+  }
+  function write(value) {
+    try { localStorage.setItem(KEY, JSON.stringify(value)); } catch (_) {}
+  }
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[ch]));
+  }
+  function normalizeLevel(value) {
+    return String(value || activeLevel || 'EN_A1').toUpperCase().replace('-', '_');
+  }
+  function contextFor(level) {
+    const match = normalizeLevel(level).match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK[1-6])$/);
+    if (!match) return { language: 'en', level: 'A1', locale: 'en-US' };
+    return {
+      language: match[1].toLowerCase(),
+      level: match[2].startsWith('HSK') ? 'HSK ' + match[2].slice(3) : match[2],
+      locale: ({en:'en-US',de:'de-DE',es:'es-ES',fr:'fr-FR',zh:'zh-CN'})[match[1].toLowerCase()] || 'en-US'
+    };
+  }
+  function skillFor(exercise) {
+    if (exercise && SKILLS.includes(String(exercise.skill || '').toLowerCase())) {
+      return String(exercise.skill).toLowerCase();
+    }
+    const type = String(exercise && exercise.type || '').toLowerCase();
+    if (type === 'listening') return 'listening';
+    if (type === 'speaking') return 'speaking';
+    if (type === 'translate' || type === 'writing') return 'writing';
+    if (type === 'matching' || type === 'vocabulary') return 'vocabulary';
+    return 'grammar';
+  }
+  function record(level, lesson, exercise, result, response) {
+    const state = read();
+    const key = normalizeLevel(level);
+    const course = state[key] || (state[key] = { skills: {}, mistakes: [], exams: [] });
+    const skill = skillFor(exercise);
+    const stats = course.skills[skill] || (course.skills[skill] = { attempts: 0, correct: 0, wrong: 0 });
+    stats.attempts++;
+    if (result && result.correct) stats.correct++;
+    else stats.wrong++;
+    stats.lastAt = new Date().toISOString();
+    if (!result || !result.correct) {
+      course.mistakes.unshift({
+        id: String(exercise && exercise.id || Date.now()),
+        skill,
+        type: String(exercise && exercise.type || ''),
+        topic: String(lesson && (lesson.title || lesson.topic) || 'Текущая тема'),
+        prompt: String(exercise && exercise.prompt || '').slice(0, 400),
+        response: String(Array.isArray(response) ? response.join(' ') : response || '').slice(0, 300),
+        expected: String(result && result.expected != null ? result.expected : exercise && exercise.answer || '').slice(0, 300),
+        explanation: String(result && result.explanation || exercise && exercise.explanation || '').slice(0, 500),
+        at: Date.now()
+      });
+      course.mistakes = course.mistakes.slice(0, 100);
+    }
+    course.updatedAt = Date.now();
+    write(state);
+    if (!result || !result.correct) {
+      lastMistake = {
+        level: key,
+        language: contextFor(key).language,
+        topic: String(lesson && lesson.title || 'Текущая тема'),
+        prompt: String(exercise && exercise.prompt || ''),
+        response: String(Array.isArray(response) ? response.join(' ') : response || ''),
+        expected: String(result && result.expected != null ? result.expected : exercise && exercise.answer || ''),
+        explanation: String(result && result.explanation || exercise && exercise.explanation || '')
+      };
+    }
+  }
+  function report(level) {
+    const course = read()[normalizeLevel(level)] || {};
+    const skills = SKILLS.map(skill => {
+      const item = course.skills && course.skills[skill] || { attempts: 0, correct: 0, wrong: 0 };
+      const attempts = Number(item.attempts) || 0;
+      const correct = Number(item.correct) || 0;
+      return { id: skill, label: LABELS[skill], attempts, correct, wrong: Number(item.wrong) || 0,
+        accuracy: attempts ? Math.round(correct / attempts * 100) : 0 };
+    });
+    const weak = skills.filter(item => item.attempts >= 3 && item.accuracy < 75)
+      .sort((a,b) => a.accuracy - b.accuracy);
+    return { skills, weak, mistakes: Array.isArray(course.mistakes) ? course.mistakes : [],
+      exams: Array.isArray(course.exams) ? course.exams : [] };
+  }
+
+  if (EDU.lessonEngine && typeof EDU.lessonEngine.createSession === 'function' && !EDU.lessonEngine.__qualityWrapped) {
+    const originalCreateSession = EDU.lessonEngine.createSession;
+    EDU.lessonEngine.createSession = function (lesson) {
+      const session = originalCreateSession.apply(this, arguments);
+      if (!session || typeof session.submit !== 'function') return session;
+      const originalSubmit = session.submit;
+      session.submit = function (response) {
+        const exercise = typeof session.current === 'function' ? session.current() : null;
+        const result = originalSubmit.apply(this, arguments);
+        if (!result || result.error) return result;
+        record(activeLevel, lesson, exercise || {}, result, response);
+        return result;
+      };
+      return session;
+    };
+    EDU.lessonEngine.__qualityWrapped = true;
+  }
+
+  function collectQuestions(level) {
+    const ctx = contextFor(level);
+    const overview = EDU.learningProgress && EDU.learningProgress.getFullCourseOverview(level);
+    if (!overview || !EDU.authoredCurriculum || typeof EDU.authoredCurriculum.getLesson !== 'function') return [];
+    const units = (overview.units || []).filter(unit => unit.unlocked);
+    const pool = [];
+    const seen = new Set();
+    units.forEach(unit => {
+      const lesson = EDU.authoredCurriculum.getLesson(ctx.language, ctx.level, unit.unitIndex);
+      (lesson && Array.isArray(lesson.exercises) ? lesson.exercises : []).forEach((exercise, index) => {
+        if (!exercise || !exercise.prompt || !exercise.answer) return;
+        const identity = String(exercise.type) + '|' + String(exercise.prompt).toLowerCase().trim();
+        if (seen.has(identity)) return;
+        seen.add(identity);
+        pool.push({
+          ...exercise,
+          id: 'quality_exam_' + normalizeLevel(level) + '_' + unit.unitIndex + '_' + index,
+          topic: String(unit.title || lesson.title || 'Тема')
+        });
+      });
+    });
+    return pool;
+  }
+  function shuffle(items) {
+    const result = items.slice();
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+  }
+  function startKnowledgeCheck(container, level) {
+    const pool = collectQuestions(level);
+    if (pool.length < 5) {
+      const panel = container.querySelector('[data-edu-quality-message]');
+      if (panel) panel.textContent = 'Для контрольной нужно открыть больше учебных материалов. Продолжи первые уроки.';
+      return;
+    }
+    const questions = shuffle(pool).slice(0, Math.min(10, pool.length));
+    const lesson = {
+      id: 'quality_check_' + normalizeLevel(level) + '_' + Date.now(),
+      title: 'Контрольная работа',
+      exercises: questions,
+      passPercent: 80,
+      deferXP: true
+    };
+    activeLevel = normalizeLevel(level);
+    const session = EDU.lessonEngine.createSession(lesson);
+    function drawResult(result) {
+      const state = read();
+      const course = state[activeLevel] || (state[activeLevel] = { skills: {}, mistakes: [], exams: [] });
+      course.exams = Array.isArray(course.exams) ? course.exams : [];
+      course.exams.unshift({ at: Date.now(), score: result.percent, correct: result.correctCount, total: result.total, passed: result.passed });
+      course.exams = course.exams.slice(0, 20);
+      write(state);
+      const currentReport = report(activeLevel);
+      const weak = currentReport.weak.length
+        ? '<p>Зоны для работы: ' + currentReport.weak.map(item => esc(item.label)).join(', ') + '.</p>'
+        : '<p>Продолжай заниматься: данных пока недостаточно, чтобы определить слабые навыки.</p>';
+      container.innerHTML = '<section class="edu-quality-result"><div class="edu-quality-kicker">EDU · ПРОВЕРКА ЗНАНИЙ</div><h2>' +
+        (result.passed ? 'Отличный результат!' : 'Есть что закрепить') +
+        '</h2><div class="edu-quality-score">' + result.percent + '%</div><p>Правильных ответов: ' +
+        result.correctCount + ' из ' + result.total + '</p>' + weak +
+        '<p class="edu-quality-note">' + (result.passed ? 'Ты показал уверенное понимание изученных тем.' : 'Ошибки уже добавлены в повторение. Вернись к сложным темам и попробуй ещё раз.') + '</p>' +
+        '<button type="button" class="edu-quality-primary" data-quality-back>Вернуться к курсу</button></section>';
+      container.querySelector('[data-quality-back]')?.addEventListener('click', () => EDU.courseUI.renderOverview(container, level));
+    }
+    function onFinish(result) { drawResult(result); }
+    const first = session.current();
+    EDU.courseUI.renderExercise(first, session, container, { language: ctx.locale, onFinish });
+  }
+
+  function renderPanel(container, level) {
+    const host = container.querySelector('.edu-course-header');
+    if (!host || container.querySelector('.edu-quality-panel')) return;
+    const data = report(level);
+    const skillRows = data.skills.map(item => {
+      const value = item.attempts ? item.accuracy : 0;
+      const label = item.attempts ? value + '%' : 'Пока нет данных';
+      return '<div class="edu-quality-skill"><div><span>' + esc(item.label) + '</span><b>' + label + '</b></div><i><em style="width:' + value + '%"></em></i></div>';
+    }).join('');
+    const recommendation = data.weak.length
+      ? 'Сейчас стоит уделить внимание: ' + data.weak.slice(0,2).map(item => item.label).join(' и ') + '.'
+      : 'Выполни контрольную, чтобы EDU определил навыки, которым нужно больше практики.';
+    const latest = data.exams[0];
+    const examText = latest ? 'Последняя контрольная: ' + latest.score + '% · ' + (latest.passed ? 'пройдена' : 'нужно повторить') : 'Контрольная проверяет темы из уже открытых разделов.';
+    host.insertAdjacentHTML('afterend',
+      '<section class="edu-quality-panel">' +
+      '<div class="edu-quality-heading"><div><span class="edu-quality-kicker">ТВОЁ ОБУЧЕНИЕ</span><h3>Карта навыков</h3></div><span class="edu-quality-badge">EDU</span></div>' +
+      '<div class="edu-quality-skills">' + skillRows + '</div>' +
+      '<p class="edu-quality-recommendation">' + esc(recommendation) + '</p>' +
+      '<p class="edu-quality-exam-meta">' + esc(examText) + '</p>' +
+      '<button type="button" class="edu-quality-primary" data-quality-exam>Пройти контрольную · 10 вопросов</button>' +
+      '<p class="edu-quality-message" data-edu-quality-message aria-live="polite"></p>' +
+      '</section>');
+    container.querySelector('[data-quality-exam]')?.addEventListener('click', () => startKnowledgeCheck(container, level));
+  }
+
+  if (EDU.courseUI && typeof EDU.courseUI.renderOverview === 'function' && !EDU.courseUI.__qualityWrapped) {
+    const originalOverview = EDU.courseUI.renderOverview;
+    EDU.courseUI.renderOverview = function (container, level) {
+      activeLevel = normalizeLevel(level);
+      const result = originalOverview.apply(this, arguments);
+      renderPanel(container, level);
+      return result;
+    };
+    EDU.courseUI.__qualityWrapped = true;
+  }
+
+  function attachAiExplainButton(root) {
+    if (!lastMistake || !root || !root.querySelectorAll) return;
+    root.querySelectorAll('.edu-feedback.incorrect').forEach(feedback => {
+      if (feedback.querySelector('[data-edu-ai-explain]')) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'edu-quality-explain';
+      button.dataset.eduAiExplain = '1';
+      button.textContent = 'Объяснить ошибку с EDU AI';
+      button.addEventListener('click', () => {
+        const mistake = lastMistake;
+        const prompt = 'Я ошибся в упражнении по ' + mistake.topic + '. Задание: ' + mistake.prompt +
+          '. Мой ответ: ' + mistake.response + '. Правильный ответ: ' + mistake.expected +
+          '. Объяснение из урока: ' + mistake.explanation +
+          '. Объясни по-русски простыми словами, какое правило здесь работает, почему мой ответ не подходит, приведи два новых примера и задай один короткий вопрос для проверки понимания. Не выдавай ответ на проверочный вопрос заранее.';
+        if (typeof window.showPage === 'function') window.showPage('ai');
+        if (typeof window.eduAiSend === 'function') window.eduAiSend(prompt);
+        else {
+          const input = document.getElementById('aiInput');
+          if (input) input.value = prompt;
+        }
+      });
+      feedback.appendChild(button);
+    });
+  }
+  if (typeof MutationObserver !== 'undefined' && document.body) {
+    const observer = new MutationObserver(() => attachAiExplainButton(document));
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (!document.getElementById('edu-quality-styles')) {
+    const style = document.createElement('style');
+    style.id = 'edu-quality-styles';
+    style.textContent = [
+      '.edu-quality-panel{margin:14px 0 18px;padding:16px;border:1px solid #39466d;border-radius:18px;background:linear-gradient(145deg,#172342,#111a31);color:#eef0ff}',
+      '.edu-quality-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}',
+      '.edu-quality-heading h3{margin:4px 0 0;font-size:17px}',
+      '.edu-quality-kicker{font-size:9px;letter-spacing:1.3px;color:#a99aff;font-weight:800}',
+      '.edu-quality-badge{padding:5px 8px;border-radius:8px;background:#302d60;color:#d9d3ff;font-size:10px;font-weight:800}',
+      '.edu-quality-skills{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}',
+      '.edu-quality-skill>div{display:flex;justify-content:space-between;gap:6px;font-size:11px;margin-bottom:5px;color:#d9def4}',
+      '.edu-quality-skill b{font-size:10px;color:#b8c2e8}',
+      '.edu-quality-skill>i{display:block;height:5px;background:#303b60;border-radius:9px;overflow:hidden}',
+      '.edu-quality-skill em{display:block;height:100%;background:linear-gradient(90deg,#9d91ff,#77d7d0);border-radius:9px}',
+      '.edu-quality-recommendation{font-size:12px;line-height:1.45;color:#d4d8ec;margin:13px 0 5px}',
+      '.edu-quality-exam-meta,.edu-quality-message{font-size:10px;color:#aab5d5;margin:5px 0 10px}',
+      '.edu-quality-primary{width:100%;border:1px solid #9287e9;border-radius:12px;padding:12px;background:#343568;color:#f5f3ff;font:inherit;font-weight:750}',
+      '.edu-quality-primary:active{transform:scale(.99)}',
+      '.edu-quality-result{padding:24px 18px;border:1px solid #46558a;border-radius:20px;background:linear-gradient(145deg,#172342,#111a31);text-align:center;color:#f0f2ff}',
+      '.edu-quality-result h2{margin:12px 0 5px}',
+      '.edu-quality-score{font-size:48px;font-weight:850;color:#bdb5ff;letter-spacing:-2px}',
+      '.edu-quality-result p{font-size:13px;color:#c0c8e5;line-height:1.5}',
+      '.edu-quality-note{margin:16px 0!important}',
+      '.edu-quality-explain{display:block;margin-top:10px;width:100%;padding:10px 12px;border:1px solid #7168b4;border-radius:10px;background:#292f5b;color:#e8e5ff;font:inherit;font-size:12px;font-weight:700}',
+      '@media(max-width:360px){.edu-quality-skills{grid-template-columns:1fr}}'
+    ].join('');
+    document.head.appendChild(style);
+  }
+
+  EDU.quality = {
+    report,
+    startKnowledgeCheck,
+    getLastMistake: () => lastMistake
+  };
+})();
