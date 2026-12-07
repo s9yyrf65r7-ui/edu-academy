@@ -1863,5 +1863,46 @@
         if (!unit.lessonGuide) unit.lessonGuide = makeTextbookGuide(language,level,unit);
       });
     });
+  })
+  // Add one genuine reading-comprehension task to every authored unit.
+  // The passage is displayed as lesson theory; answer choices are sentences from
+  // other units in the same course, so only the current passage's first statement fits.
+  Object.entries(catalog).forEach(([language, levels]) => {
+    if (!levels || typeof levels !== 'object') return;
+    Object.entries(levels).forEach(([level, units]) => {
+      if (!Array.isArray(units) || units.length < 2) return;
+      const passages = units.map(unit => {
+        const text = String(unit.reading || unit.lessonGuide?.reading || '').trim();
+        const match = text.match(/[^.!?。！？]+[.!?。！？]?/u);
+        return match ? match[0].trim() : '';
+      });
+      units.forEach((unit, index) => {
+        const passage = String(unit.reading || unit.lessonGuide?.reading || '').trim();
+        if (!passage || (unit.exercises || []).some(exercise => exercise.skill === 'reading')) return;
+        const correct = passages[index];
+        if (!correct) return;
+        const distractors = passages.filter((sentence, otherIndex) =>
+          otherIndex !== index && sentence && sentence !== correct && !passage.toLowerCase().includes(sentence.toLowerCase())
+        );
+        if (!distractors.length) return;
+        const choices = [correct, ...distractors.slice(0, 3)];
+        const shift = index % choices.length;
+        const options = choices.slice(shift).concat(choices.slice(0, shift));
+        unit.exercises = Array.isArray(unit.exercises) ? unit.exercises : [];
+        unit.exercises.push({
+          id: String(language) + '_' + String(level).replace(/\s+/g, '_') + '_u' + (index + 1) + '_reading',
+          type: 'choice',
+          skill: 'reading',
+          theory: 'Текст для чтения:\n' + passage,
+          prompt: 'Прочитай текст и выбери верное утверждение.',
+          options,
+          answer: correct,
+          explanation: 'В тексте прямо сказано: ' + correct,
+          hint: 'Найди в тексте имена, числа и ключевые слова.',
+          hint2: 'Сверь каждое утверждение с информацией из текста.'
+        });
+      });
+    });
   });
+;
 })();
