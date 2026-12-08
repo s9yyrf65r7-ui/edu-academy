@@ -380,6 +380,39 @@ EDU.getCurriculum = getCurriculum;
       .slice(0, limit);
   }
 
+  // Put due mistakes back into practice before unseen questions.
+  // Keep the stage's normal rotation for the remaining unique exercises.
+  function selectAdaptiveExercises(exercises, stageId, reviewItems, limit = 5) {
+    const source = Array.isArray(exercises) ? exercises : [];
+    if (!source.length) return { exercises: [], reviewCount: 0 };
+    const byId = new Map(source.map(item => [String(item.id || ''), item]));
+    const stageIndex = ({ learn: 0, practice: 1, challenge: 2 })[stageId];
+    if (stageIndex === undefined) return { exercises: [], reviewCount: 0 };
+    const due = (Array.isArray(reviewItems) ? reviewItems : [])
+      .filter(item => item && byId.has(String(item.id || '')))
+      .sort((a, b) => (Number(b.mistakes) || 0) - (Number(a.mistakes) || 0)
+        || (Number(a.due) || 0) - (Number(b.due) || 0));
+    const selected = [];
+    const seen = new Set();
+    due.forEach(item => {
+      const id = String(item.id);
+      if (selected.length < limit && !seen.has(id)) {
+        selected.push(byId.get(id));
+        seen.add(id);
+      }
+    });
+    const start = (stageIndex * 2) % source.length;
+    for (let offset = 0; offset < source.length && selected.length < limit; offset++) {
+      const exercise = source[(start + offset) % source.length];
+      const id = String(exercise.id || '');
+      if (!seen.has(id)) {
+        selected.push(exercise);
+        seen.add(id);
+      }
+    }
+    return { exercises: selected, reviewCount: Math.min(due.length, selected.length) };
+  }
+
   function updateReview(id, correct) {
     const items = readReview();
     const item = items.find(entry => entry.id === id);
@@ -764,6 +797,7 @@ EDU.getCurriculum = getCurriculum;
     buildFillExercise,
     addToReview,
     getReviewQueue,
+    selectAdaptiveExercises,
     updateReview,
     speak,
     stopSpeaking,
@@ -4665,13 +4699,14 @@ EDU.getCurriculum = getCurriculum;
     const stageIndex = stages.indexOf(stage.stageId);
     if (stageIndex < 0) return;
 
-    // Give every stage at least five exercises. The three stage variants
-    // rotate through the unit bank so learners get different combinations.
-    const exerciseCount = Math.min(5, Math.max(1, sample.exercises.length));
-    const start = (stageIndex * 2) % sample.exercises.length;
-    const exercises = Array.from({ length: exerciseCount }, (_, offset) =>
-      sample.exercises[(start + offset) % sample.exercises.length]
+    // Practice and challenge adapt to mistakes already due for review.
+    const adaptive = EDU.lessonEngine.selectAdaptiveExercises(
+      sample.exercises,
+      stage.stageId,
+      stage.stageId === 'learn' ? [] : EDU.lessonEngine.getReviewQueue(30),
+      5
     );
+    const exercises = adaptive.exercises;
     const lesson = {
       ...sample,
       serverAuthoritative,
@@ -4711,6 +4746,7 @@ EDU.getCurriculum = getCurriculum;
       '<div class="eyebrow">' + languageNames[language] + ' · ' + escapeLessonText(courseLevel) + ' · ТЕМА ' + (stage.unitIndex + 1) + '</div>' +
       '<h1>' + escapeLessonText(lesson.title) + '</h1>' +
       (lessonGuideHTML || '<details class="card lesson-body edu-lesson-fold"><summary>📘 Объяснение темы</summary><div class="edu-lesson-fold-content"><p>' + escapeLessonText(sample.theory) + '</p></div></details>') + glossaryHTML + (vocabularyHTML ? '<details class="card lesson-body edu-lesson-fold"><summary>🗂 Новые слова</summary><div class="edu-lesson-fold-content">' + vocabularyHTML + '</div></details>' : '') + dialogueHTML + readingHTML +
+      (adaptive.reviewCount ? '<div class="notice edu-adaptive-note">Персональная практика: сначала повторим ' + adaptive.reviewCount + ' заданий, в которых раньше были ошибки.</div>' : '') +
       '<div id="eduEngineStageExercise"></div>';
     container.querySelector('[data-engine-back]')?.addEventListener('click', () => {
       renderEngineCourseMap();
