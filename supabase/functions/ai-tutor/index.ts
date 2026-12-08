@@ -162,7 +162,7 @@ async function rememberLearningMistakes(
       return;
     }
     const data = await response.json();
-    const raw = extractText(data).replace(/^```json\\s*|\\s*```$/g,"").trim();
+    const raw = extractText(data).replace(/^```json\s*|\s*```$/g,"").trim();
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed?.mistakes)) return;
     for (const item of parsed.mistakes.slice(0,3)) {
