@@ -137,7 +137,7 @@ async function rememberLearningMistakes(
   level: string, learnerMessage: string,
 ) {
   const targetTextCount = language === "zh"
-    ? (learnerMessage.match(/[\\u3400-\\u9FFF]/g) || []).length
+    ? (learnerMessage.match(/[\u3400-\u9FFF]/g) || []).length
     : (learnerMessage.match(/[A-Za-zÀ-ÖØ-öø-ÿ]/g) || []).length;
   if (targetTextCount < 5) return;
   const names:Record<string,string> = {en:"English",de:"German",es:"Spanish",fr:"French",zh:"Chinese"};
@@ -149,7 +149,7 @@ async function rememberLearningMistakes(
     "Never infer errors from missing context. Do not include personal data.",
     "Learner level: " + level,
     "Latest learner message: " + learnerMessage.slice(0,1200),
-  ].join("\\n");
+  ].join("\n");
   try {
     const response = await fetch("https://api.openai.com/v1/responses", {
       method:"POST",
@@ -283,7 +283,7 @@ Deno.serve(async(req:Request)=>{
       ? "ПАМЯТЬ ОБ УЧЕБНЫХ ОШИБКАХ УЧЕНИКА (учитывай деликатно, не перечисляй всё без повода):\\n"
         + learningMemory.map((item) => "- " + item.summary + " Исправление: " + item.correction
           + (item.example ? " Пример: " + item.example : "")
-          + " (повторялось: " + item.occurrences + ")").join("\\n")
+          + " (повторялось: " + item.occurrences + ")").join("\n")
         + "\\nЕсли ошибка повторяется, объясни её иначе и дай одно короткое целевое упражнение. Не утверждай, что ученик ошибся сейчас, если он этого не сделал."
       : "Пока нет сохранённых наблюдений об ошибках. Не выдумывай их.";
     const instructions=[
