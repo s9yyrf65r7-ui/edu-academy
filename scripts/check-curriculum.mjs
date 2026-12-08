@@ -23,6 +23,21 @@ englishA1.forEach((unit, index) => {
   assert.ok(unit.lessonGuide.sections.every(section => section.title && section.body && Array.isArray(section.examples) && section.examples.length), 'English A1 unit ' + (index + 1) + ' needs explanations and examples');
   assert.ok(Array.isArray(unit.lessonGuide.mistakes) && unit.lessonGuide.mistakes.length, 'English A1 unit ' + (index + 1) + ' needs common mistake guidance');
 });
+const englishMasteryLevels = ['A1','A2','B1','B2','C1','C2'];
+for (const level of englishMasteryLevels) {
+  const units = catalog.getCourse('en', level);
+  assert.ok(Array.isArray(units) && units.length >= 5, 'English Mastery ' + level + ' course must exist');
+  units.forEach((unit, index) => {
+    const plan = unit.learningStructure;
+    const label = 'English ' + level + ' unit ' + (index + 1);
+    assert.ok(plan && plan.why && plan.objective && plan.outcome, label + ': explain the purpose and practical outcome');
+    assert.ok(Array.isArray(plan.successCriteria) && plan.successCriteria.length >= 3, label + ': add clear mastery criteria');
+    assert.ok(Array.isArray(plan.sequence) && plan.sequence.length >= 5, label + ': add a complete learning sequence');
+    assert.ok(plan.sequence.every((phase, phaseIndex) => phase.order === phaseIndex + 1 && phase.itemCount > 0), label + ': sequence must be ordered and backed by real content');
+    assert.ok(unit.exercises.every(exercise => exercise.learningPurpose), label + ': every exercise must explain why it exists');
+  });
+}
+
 
 for (const [language, levels] of Object.entries(catalog)) {
   if (!levels || typeof levels !== 'object') continue;
