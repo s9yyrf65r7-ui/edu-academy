@@ -31,6 +31,11 @@ assert.ok(!taskSource.includes('addXP('), 'Daily task claim must not award XP in
 
 assert.ok(!engine.includes("id: 'daily_words'") && !engine.includes("id: 'daily_speaking'") && !engine.includes("id: 'weekly_words'"), 'Unverified local-only quest types must not be rewardable');
 assert.ok(engine.includes('supportedDaily') && engine.includes('supportedWeekly'), 'Old unsupported local quest states must be reset');
+const dailyCatalog = engine.slice(engine.indexOf('const DAILY_TEMPLATES ='), engine.indexOf('const WEEKLY_TEMPLATES'));
+const dailyIds = [...dailyCatalog.matchAll(/id: '([^']+)'/g)].map(match => match[1]);
+assert.equal(dailyIds.length, 8, 'Daily quest pool must contain eight varied templates');
+const expandedRewards = fs.readFileSync('supabase/migrations/20261208100000_expand_daily_quest_reward_catalog_v1.sql', 'utf8');
+for (const id of dailyIds) assert.ok(expandedRewards.includes("when '" + id + "'"), 'Server must verify and reward daily quest ' + id);
 console.log('Quest rewards OK: server-verified claims, server-synced progress, and XP credited to the spendable wallet.');
 
 assert.ok(sync.includes('body.action === "quest_state"'), 'Learning sync must expose authenticated quest-state hydration');
