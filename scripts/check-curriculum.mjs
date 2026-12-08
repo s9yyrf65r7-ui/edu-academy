@@ -85,7 +85,9 @@ for (const [language, level] of courses) {
 
 const engineSource = fs.readFileSync('education-engine.js', 'utf8');
 const syncSource = fs.readFileSync('supabase/functions/learning-sync/index.ts', 'utf8');
-assert.match(engineSource, /Math\.min\(5, Math\.max\(1, sample\.exercises\.length\)\)/, 'Each lesson stage must show up to five exercises');
+assert.match(engineSource, /selectAdaptiveExercises\(\s*sample\.exercises/, 'Practice stages must select exercises through the adaptive selector');
+assert.match(engineSource, /getReviewQueue\(30\)/, 'Practice and challenge must use due review items');
+assert.match(engineSource, /const exercises = adaptive\.exercises/, 'Adaptive selection must feed the lesson session');
 assert.match(syncSource, /Math\.min\(5, Math\.max\(1, unit\.exercises\.length\)\)/, 'Server must validate the same five-exercise stage set');
 assert.match(engineSource, /unitIndex < 3 \|\| previousCompleted/, 'First three units must be unlocked in the course map');
 assert.match(engineSource, /unitIndex < 3 \|\| \(previousCompleted && previousStageCompleted\)/, 'All stages in the first three units must be navigable');
