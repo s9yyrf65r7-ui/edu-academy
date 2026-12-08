@@ -688,7 +688,7 @@ button{ -webkit-tap-highlight-color:transparent }
 button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-offset:2px}
 @media(max-width:380px){.app{padding-left:12px;padding-right:12px}.edu-unit-accordion .edu-stage-list{margin-left:10px!important;grid-template-columns:1fr!important}.edu-stage-button{min-height:42px!important}}
 </style>
-</head>
+<style id="edu-collection-polish">.edu-achievement-card{position:relative;overflow:hidden}.edu-achievement-category{display:inline-flex;font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.72;margin:5px 0}.edu-achievement-rarity{display:inline-flex;align-self:flex-start;border-radius:999px;padding:4px 8px;margin-top:7px;font-size:10px;font-weight:800;background:rgba(255,255,255,.08);color:#c9d2ee}.edu-achievement-card[data-rarity="редкое"]{border-color:rgba(104,174,255,.55)}.edu-achievement-card[data-rarity="эпическое"]{border-color:rgba(174,130,255,.72);box-shadow:inset 0 0 24px rgba(146,104,255,.08)}.edu-achievement-card[data-rarity="легендарное"]{border-color:rgba(245,190,92,.8);box-shadow:inset 0 0 26px rgba(245,190,92,.1)}.edu-achievement-card.locked .edu-achievement-rarity{opacity:.55}.battle-streak-card{display:flex;flex-direction:column;gap:4px;padding:13px 15px;margin-bottom:12px;border:1px solid rgba(255,173,79,.32);border-radius:16px;background:linear-gradient(120deg,rgba(255,151,64,.12),rgba(70,80,130,.14))}.battle-streak-card strong{font-size:15px}.battle-streak-card small{opacity:.68}</style></head>
 <body>
 <div class="app">
 <header>
@@ -859,7 +859,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
  <p class="muted" style="font-size:10px;margin:12px 0 0">Время использования собирается с момента включения статистики. Время фоновой работы не засчитывается.</p>
 </section>
 <div id="eduProgressHub"></div>
-<div class="card" style="margin:15px 0"><div class="cardrow"><div><strong>Достижения</strong><p class="muted" id="eduAchievementSummary" style="margin:4px 0 0">Открывай награды за обучение и активность</p></div><span class="tag" id="eduAchievementCount">0 / 16</span></div></div>
+<div class="card" style="margin:15px 0"><div class="cardrow"><div><strong>Достижения</strong><p class="muted" id="eduAchievementSummary" style="margin:4px 0 0">Открывай награды за обучение и активность</p></div><span class="tag" id="eduAchievementCount">0 / 20</span></div></div>
 <div id="achievements" class="edu-achievements-grid"></div>
 </section>
 
@@ -3635,12 +3635,20 @@ async function createBattle(){
  status.textContent='Создаём вызов…';
  try{await friendsApi('battle_create',{targetId,language,level});closeBattleSetup();status.textContent='Вызов отправлен. Друг увидит его в своих батлах.';await loadBattles();}catch(error){status.textContent=error.message;}
 }
+function getBattleWinStreak(battles){
+ const me=String(tg?.initDataUnsafe?.user?.id||'');
+ const completed=(battles||[]).filter(b=>b.status==='completed').sort((a,b)=>new Date(b.completed_at||b.created_at)-new Date(a.completed_at||a.created_at));
+ let wins=0;
+ for(const battle of completed){if(!battle.winner_id)break;if(String(battle.winner_id)!==me)break;wins++;}
+ return wins;
+}
 function battleStatusLabel(status){return ({pending:'Ожидает ответа',active:'Идёт',completed:'Завершён',declined:'Отклонён',cancelled:'Отменён',expired:'Истёк'})[status]||status;}
 async function loadBattles(){
  const container=document.getElementById('battleList');if(!container)return;
  container.innerHTML='<div class="friend-empty">Загружаем батлы…</div>';
  try{const data=await friendsApi('battle_list');try{localStorage.setItem('edu_battles_completed',String(Number(data.completedBattleCount)||0));}catch(_){}refreshAchievements();loadEduLeaderboard();loadWeeklyLeaderboard();if(!data.battles.length){container.innerHTML='<div class="friend-empty">Пока нет батлов. Отправь первый вызов другу.</div>';return;}
- container.innerHTML=data.battles.map(b=>{const incoming=b.status==='pending'&&b.opponent_id===String(tg?.initDataUnsafe?.user?.id||'');const opponent=escapeHTML(b.opponent?.display_name||b.opponent?.username||'Друг');const language=escapeHTML(battleLanguages[b.language]?.name||b.language);const level=escapeHTML(b.level);let actions='';
+ const winStreak=getBattleWinStreak(data.battles);
+ container.innerHTML='<div class="battle-streak-card"><strong>🔥 Серия побед: '+winStreak+'</strong><small>Победы подряд в последних завершённых батлах</small></div>'+data.battles.map(b=>{const incoming=b.status==='pending'&&b.opponent_id===String(tg?.initDataUnsafe?.user?.id||'');const opponent=escapeHTML(b.opponent?.display_name||b.opponent?.username||'Друг');const language=escapeHTML(battleLanguages[b.language]?.name||b.language);const level=escapeHTML(b.level);let actions='';
  if(incoming)actions='<button class="primary" onclick="respondBattle(\''+b.id+'\',\'battle_accept\')">Принять</button><button class="secondary" onclick="respondBattle(\''+b.id+'\',\'battle_decline\')">Отклонить</button>';
  else if(b.status==='active')actions='<button class="primary" onclick="openBattle(\''+b.id+'\')">Продолжить</button>';
  else if(b.status==='pending')actions=b.challenger_id===String(tg?.initDataUnsafe?.user?.id||'')?'<button class="secondary" onclick="openBattle(\''+b.id+'\')">Статус</button><button class="ghost" onclick="cancelBattle(\''+b.id+'\')">Отменить</button>':'<button class="secondary" onclick="openBattle(\''+b.id+'\')">Статус</button>';
@@ -4229,7 +4237,11 @@ const EDU_ACHIEVEMENTS=[
  {id:'streak_100',title:'Стальная привычка',description:'Занимайся 100 дней подряд',icon:'✹',test:s=>s.streak>=100},
  {id:'first_friend',title:'Не один',description:'Добавь первого друга',icon:'♧',test:s=>s.friends>=1},
  {id:'first_battle',title:'Первый вызов',description:'Заверши первый батл',icon:'⚔',test:s=>s.battles>=1},
- {id:'five_battles',title:'Боец EDU',description:'Заверши 5 батлов',icon:'⚔',test:s=>s.battles>=5}
+ {id:'five_battles',title:'Боец EDU',description:'Заверши 5 батлов',icon:'⚔',test:s=>s.battles>=5},
+ {id:'ten_battles',title:'Закалённый боец',description:'Заверши 10 батлов',icon:'⚔',test:s=>s.battles>=10},
+ {id:'twentyfive_battles',title:'Гроза арены',description:'Заверши 25 батлов',icon:'♜',test:s=>s.battles>=25},
+ {id:'fifty_battles',title:'Легенда батлов',description:'Заверши 50 батлов',icon:'♛',test:s=>s.battles>=50},
+ {id:'hundred_battles',title:'Зал славы',description:'Заверши 100 батлов',icon:'✪',test:s=>s.battles>=100}
 ];
 let achievementToastQueue=[],achievementToastShowing=false;
 function getAchievementStats(){
@@ -4254,9 +4266,11 @@ function renderAchievementCards(){
  const summary=document.getElementById('eduAchievementSummary'),counter=document.getElementById('eduAchievementCount');
  if(summary)summary.textContent=count+' из '+EDU_ACHIEVEMENTS.length+' достижений открыто';
  if(counter)counter.textContent=count+' / '+EDU_ACHIEVEMENTS.length;
+ const categoryFor=a=>a.id.includes('battle')?'Батлы':a.id.includes('friend')?'Друзья':a.id.startsWith('streak')?'Активность':a.id.startsWith('xp')?'Опыт':'Обучение';
+ const rarityFor=a=>a.id.includes('hundred')||a.id.includes('fifty')?'Легендарное':a.id.includes('twentyfive')||a.id.includes('thirty')||a.id.includes('1000')?'Эпическое':a.id.includes('ten')||a.id.includes('500')?'Редкое':'Обычное';
  container.innerHTML=EDU_ACHIEVEMENTS.map(a=>{
-  const earned=unlocked.includes(a.id);
-  return '<article class="edu-achievement-card '+(earned?'unlocked':'locked')+'"><div class="achievement-icon">'+a.icon+'</div><strong>'+escapeHTML(a.title)+'</strong><small>'+escapeHTML(a.description)+'</small><span class="achievement-state">'+(earned?'✓ Открыто':'🔒 Не открыто')+'</span></article>';
+  const earned=unlocked.includes(a.id),rarity=rarityFor(a),category=categoryFor(a);
+  return '<article class="edu-achievement-card '+(earned?'unlocked':'locked')+'" data-rarity="'+rarity.toLowerCase()+'"><div class="achievement-icon">'+a.icon+'</div><span class="edu-achievement-category">'+category+'</span><strong>'+escapeHTML(a.title)+'</strong><small>'+escapeHTML(a.description)+'</small><span class="edu-achievement-rarity">'+rarity+'</span><span class="achievement-state">'+(earned?'✓ В коллекции':'🔒 Не открыто')+'</span></article>';
  }).join('');
 }
 function showAchievementToast(achievement){
