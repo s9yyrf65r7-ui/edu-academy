@@ -1842,6 +1842,18 @@ EDU.getCurriculum = getCurriculum;
     .edu-lesson-structure-step small { display:block; margin-top:3px; color:#aebbd2; font-size:9px; line-height:1.35; }
     .edu-lesson-structure-review { grid-column:1/-1; background:rgba(110,190,103,.09); }
     .edu-lesson-structure-review .edu-lesson-structure-number { background:rgba(110,190,103,.2); color:#c8f2bd; }
+    .edu-writing-task { margin:14px 0; padding:14px; border:1px solid rgba(115,183,170,.23); border-radius:16px; background:linear-gradient(145deg,rgba(81,168,151,.12),rgba(255,255,255,.025)); }
+    .edu-writing-task h3 { margin:0 0 7px; color:#e7fff8; font-size:14px; }
+    .edu-writing-task p { margin:6px 0; color:#c7d9d8; font-size:12px; line-height:1.5; }
+    .edu-writing-task textarea { display:block; width:100%; min-height:125px; margin-top:10px; padding:12px; border:1px solid rgba(255,255,255,.16); border-radius:12px; color:#f2fffc; background:rgba(0,0,0,.18); font:inherit; font-size:14px; line-height:1.5; resize:vertical; }
+    .edu-writing-tools { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; color:#b9ceca; font-size:10px; }
+    .edu-writing-save { padding:9px 13px; border:1px solid rgba(123,203,177,.3); border-radius:10px; color:#e5fff5; background:rgba(85,171,140,.18); font:inherit; font-size:11px; font-weight:800; }
+    .edu-writing-checklist { display:grid; gap:7px; margin:10px 0; padding:0; list-style:none; }
+    .edu-writing-checklist li { color:#c7d9d8; font-size:11px; line-height:1.4; }
+    .edu-writing-checklist li::before { content:'□'; margin-right:7px; color:#8dd9bc; font-weight:900; }
+    .edu-writing-example { margin-top:10px; border-top:1px solid rgba(255,255,255,.09); padding-top:9px; }
+    .edu-writing-example summary { color:#bde8d9; font-size:11px; font-weight:800; cursor:pointer; }
+    .edu-writing-example p { white-space:pre-wrap; }
     .edu-exercise-skill { display:inline-flex; align-items:center; width:max-content; max-width:100%; margin:14px 0 0; padding:5px 9px; border:1px solid rgba(151,174,237,.2); border-radius:20px; color:#c8d8fa; background:rgba(125,151,224,.1); font-size:9px; font-weight:900; letter-spacing:.07em; text-transform:uppercase; }
     @media (max-width:380px) { .edu-lesson-structure-steps { grid-template-columns:minmax(0,1fr); } .edu-lesson-structure-review { grid-column:auto; } }
 
@@ -4761,18 +4773,50 @@ EDU.getCurriculum = getCurriculum;
         '<div class="edu-lesson-structure-step edu-lesson-structure-review"><span class="edu-lesson-structure-number">✓</span><div><b>Повторение и проверка</b><small>' + escapeLessonText(structure.review.description) + '</small></div></div>' +
         '</div></section>'
       : '';
+    const writingTask = sample.writingTask;
+    const writingKey = 'edu_writing_drafts_v1';
+    let savedWritingDraft = '';
+    try {
+      const drafts = JSON.parse(localStorage.getItem(writingKey) || '{}');
+      savedWritingDraft = String(drafts[lesson.id] || '');
+    } catch (_) {}
+    const writingHTML = writingTask
+      ? '<section class="edu-writing-task"><h3>✍️ Письменная практика</h3><p>' + escapeLessonText(writingTask.instruction) + '</p><p><b>Фокус:</b> ' + escapeLessonText(writingTask.focus) + '</p><p>Ориентир: ' + writingTask.targetWords + ' слов. Сначала напиши самостоятельно, затем сверься с критериями.</p><textarea data-writing-draft placeholder="Начни писать здесь…">' + escapeLessonText(savedWritingDraft) + '</textarea><div class="edu-writing-tools"><span data-writing-count>0 слов</span><button type="button" class="edu-writing-save" data-writing-save>Сохранить черновик</button></div><ul class="edu-writing-checklist">' + writingTask.checklist.map(item=>'<li>' + escapeLessonText(item) + '</li>').join('') + '</ul><details class="edu-writing-example"><summary>Посмотреть пример текста</summary><p>' + escapeLessonText(writingTask.modelAnswer) + '</p></details><p data-writing-status aria-live="polite"></p></section>'
+      : '';
     const languageNames = {en:'АНГЛИЙСКИЙ',de:'НЕМЕЦКИЙ',es:'ИСПАНСКИЙ',fr:'ФРАНЦУЗСКИЙ',zh:'КИТАЙСКИЙ'};
     container.innerHTML =
       '<button class="back" type="button" data-engine-back>← К учебному маршруту</button>' +
       '<div class="eyebrow">' + languageNames[language] + ' · ' + escapeLessonText(courseLevel) + ' · ТЕМА ' + (stage.unitIndex + 1) + '</div>' +
       '<h1>' + escapeLessonText(lesson.title) + '</h1>' +
       structureHTML +
+      writingHTML +
       (lessonGuideHTML || '<details class="card lesson-body edu-lesson-fold"><summary>📘 Объяснение темы</summary><div class="edu-lesson-fold-content"><p>' + escapeLessonText(sample.theory) + '</p></div></details>') + glossaryHTML + (vocabularyHTML ? '<details class="card lesson-body edu-lesson-fold"><summary>🗂 Новые слова</summary><div class="edu-lesson-fold-content">' + vocabularyHTML + '</div></details>' : '') + dialogueHTML + readingHTML +
       (adaptive.reviewCount ? '<div class="notice edu-adaptive-note">Персональная практика: сначала повторим ' + adaptive.reviewCount + ' заданий, в которых раньше были ошибки.</div>' : '') +
       '<div id="eduEngineStageExercise"></div>';
     container.querySelector('[data-engine-back]')?.addEventListener('click', () => {
       renderEngineCourseMap();
       showPage('languageLevel');
+    });
+    const writingInput = container.querySelector('[data-writing-draft]');
+    const writingCount = container.querySelector('[data-writing-count]');
+    const updateWritingCount = () => {
+      if (!writingInput || !writingCount) return;
+      const count = writingInput.value.trim().split(/\s+/).filter(Boolean).length;
+      writingCount.textContent = count + ' слов из ' + (writingTask?.targetWords || 0);
+    };
+    updateWritingCount();
+    writingInput?.addEventListener('input', updateWritingCount);
+    container.querySelector('[data-writing-save]')?.addEventListener('click', () => {
+      try {
+        const drafts = JSON.parse(localStorage.getItem(writingKey) || '{}');
+        drafts[lesson.id] = writingInput?.value || '';
+        localStorage.setItem(writingKey, JSON.stringify(drafts));
+        const status = container.querySelector('[data-writing-status]');
+        if (status) status.textContent = 'Черновик сохранён на этом устройстве.';
+      } catch (_) {
+        const status = container.querySelector('[data-writing-status]');
+        if (status) status.textContent = 'Не удалось сохранить черновик. Скопируй текст перед выходом.';
+      }
     });
     const exerciseContainer = document.getElementById('eduEngineStageExercise');
     showPage('languageLesson');
