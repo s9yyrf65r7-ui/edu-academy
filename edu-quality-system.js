@@ -304,7 +304,7 @@
       activeLevel = normalizeLevel(level);
       const result = originalOverview.apply(this, arguments);
       const target = typeof container === 'string' ? document.querySelector(container) : container;
-      renderPanel(target, level);
+      // Карта навыков открывается отдельно из профиля; не вставляем большую панель в учебный маршрут.
       return result;
     };
     EDU.courseUI.__qualityWrapped = true;
