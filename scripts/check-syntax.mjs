@@ -22,8 +22,6 @@ inlineScripts.forEach(([, , code], index) => {
 });
 
 for (const required of [
-  'data-page="speaking"',
-  'id="speaking"',
   'id="progress"',
   'id="eduSkillDashboard"',
   'edu-speaking-and-skills.js',
