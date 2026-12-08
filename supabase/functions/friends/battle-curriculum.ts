@@ -2007,6 +2007,63 @@
       });
     });
   });
+
+  // English Mastery: original communicative course design using a clear textbook
+  // progression. The linked video course is a methodological reference only;
+  // no transcripts, exercises, or protected lesson text are copied.
+  const englishPhaseDefinitions = [
+    {id:'vocabulary',title:'Слова в ситуации',description:'Сначала понимаем ключевые слова и выражения в контексте',count:unit=>(unit.vocab||[]).length,available:unit=>(unit.vocab||[]).length>0},
+    {id:'grammar',title:'Понять правило',description:'Разбираем форму, значение, примеры и типичные ошибки',count:unit=>unit.lessonGuide?.sections?.length||0,available:unit=>(unit.lessonGuide?.sections||[]).length>0},
+    {id:'guided-practice',title:'Отработать с поддержкой',description:'Переходим от узнавания формы к самостоятельному построению',count:unit=>(unit.exercises||[]).filter(item=>!['reading','listening','speaking','writing'].includes(item.skill)&&!['listening','speaking','writing'].includes(item.type)).length,available:unit=>(unit.exercises||[]).some(item=>!['reading','listening','speaking','writing'].includes(item.skill)&&!['listening','speaking','writing'].includes(item.type))},
+    {id:'reading',title:'Прочитать и понять',description:'Находим смысл и детали в тексте с изучаемой конструкцией',count:unit=>(unit.exercises||[]).filter(item=>item.skill==='reading').length,available:unit=>(unit.exercises||[]).some(item=>item.skill==='reading')},
+    {id:'listening',title:'Услышать и распознать',description:'Учимся понимать звучащую речь, а не только видеть слова',count:unit=>(unit.exercises||[]).filter(item=>item.type==='listening'||item.skill==='listening').length,available:unit=>(unit.exercises||[]).some(item=>item.type==='listening'||item.skill==='listening')},
+    {id:'speaking',title:'Сказать самому',description:'Используем новые знания в собственной речи',count:unit=>(unit.exercises||[]).filter(item=>item.type==='speaking'||item.skill==='speaking').length,available:unit=>(unit.exercises||[]).some(item=>item.type==='speaking'||item.skill==='speaking')},
+    {id:'writing',title:'Написать самому',description:'Создаём собственный текст и проверяем точность языка',count:()=>1,available:unit=>Boolean(unit.writingTask)}
+  ];
+  const englishExercisePurposes = {
+    vocabulary:'Это задание помогает закрепить значение слова и научиться узнавать его без перевода по памяти.',
+    grammar:'Это задание тренирует конкретную грамматическую конструкцию, чтобы ты мог самостоятельно строить такие предложения.',
+    'language-use':'Здесь ты переносишь правило из объяснения в самостоятельное предложение. Это шаг от знания правила к его использованию.',
+    reading:'Это задание проверяет, умеешь ли ты извлекать смысл и детали из связного текста, а не переводить каждое слово.',
+    listening:'Это задание тренирует понимание английской речи на слух: важно узнавать знакомые слова в звучащем потоке.',
+    speaking:'Здесь ты сам произносишь фразу и тренируешь активную речь, а не только узнавание правильного ответа.',
+    writing:'Здесь ты самостоятельно создаёшь письменную фразу и учишься применять лексику и грамматику без готовых вариантов.'
+  };
+  Object.entries({A1:catalog.en?.A1,A2:catalog.en?.A2,B1:catalog.en?.B1,B2:catalog.en?.B2,C1:catalog.en?.C1,C2:catalog.en?.C2})
+    .forEach(([level,units])=>{
+      if(!Array.isArray(units)) return;
+      units.forEach(unit=>{
+        const outcome=String(unit.canDo||unit.lessonGuide?.goal||('Уверенно использовать тему «'+unit.title+'» в реальном общении.')).trim();
+        const action=outcome.replace(/^(Научишься|Сможешь|Научитесь|Сможете)\s*/i,'').replace(/^([А-ЯЁ])/u,letter=>letter.toLowerCase());
+        unit.learningStructure=unit.learningStructure||{};
+        unit.learningStructure.framework='EDU English Mastery · communicative, cumulative learning';
+        unit.learningStructure.objective=outcome;
+        unit.learningStructure.why='Эта тема нужна, чтобы знания не остались правилом в учебнике. Ты сможешь '+action.replace(/[.!?]+$/,'')+' в реальной ситуации.';
+        unit.learningStructure.outcome=outcome;
+        unit.learningStructure.successCriteria=[
+          'Я могу объяснить смысл новой конструкции своими словами.',
+          'Я могу выполнить задание без подсказки, а не только узнать готовый ответ.',
+          'Я могу применить тему в собственном предложении или разговоре.'
+        ];
+        unit.learningStructure.sequence=englishPhaseDefinitions
+          .filter(phase=>phase.available(unit))
+          .map((phase,phaseIndex)=>({id:phase.id,order:phaseIndex+1,title:phase.title,description:phase.description,itemCount:phase.count(unit)}));
+        unit.learningStructure.lessonPath=unit.learningStructure.sequence.map(phase=>({
+          ...phase,
+          reason:phase.id==='vocabulary'?'Без ключевых слов невозможно понять и применить тему.':
+            phase.id==='grammar'?'Сначала разбираемся, как устроена конструкция и когда она нужна.':
+            phase.id==='guided-practice'?'Сначала тренируемся с опорой, чтобы снизить количество случайных ошибок.':
+            phase.id==='reading'?'Проверяем, узнаёшь ли ты тему в связном тексте.':
+            phase.id==='listening'?'Проверяем, узнаёшь ли ты знакомые конструкции на слух.':
+            phase.id==='speaking'?'Переводим пассивное знание в самостоятельную речь.':
+            'Закрепляем тему в собственном тексте.'
+        }));
+        (unit.exercises||[]).forEach(exercise=>{
+          const skill=String(exercise.skill||(exercise.type==='listening'?'listening':exercise.type==='speaking'?'speaking':exercise.type==='writing'?'writing':'language-use'));
+          exercise.learningPurpose=englishExercisePurposes[skill]||englishExercisePurposes['language-use'];
+        });
+      });
+    });
 })();
 
 export const authoredCurriculum = (globalThis as typeof globalThis & { EDU: any }).EDU.authoredCurriculum;
