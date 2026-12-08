@@ -173,7 +173,7 @@ function battleView(battle: any, answers: any[], userId: string) {
 
 async function listBattles(userId: string) {
   const query = new URLSearchParams({
-    select: "id,challenger_id,opponent_id,language,level,status,created_at,expires_at,winner_id,challenger_reward_xp,opponent_reward_xp",
+    select: "id,challenger_id,opponent_id,language,level,status,created_at,completed_at,expires_at,winner_id,challenger_reward_xp,opponent_reward_xp",
     or: "(challenger_id.eq." + userId + ",opponent_id.eq." + userId + ")",
     order: "created_at.desc", limit: "30",
   });
