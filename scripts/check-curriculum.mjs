@@ -30,6 +30,10 @@ for (const [language, levels] of Object.entries(catalog)) {
     if (!Array.isArray(units)) continue;
     units.forEach((unit, index) => {
       assert.ok(unit.lessonGuide && unit.lessonGuide.goal, language + ' ' + level + ' unit ' + (index + 1) + ': missing textbook guide');
+      assert.ok(unit.learningStructure && unit.learningStructure.objective, language + ' ' + level + ' unit ' + (index + 1) + ': missing structured lesson objective');
+      assert.ok(Array.isArray(unit.learningStructure.sequence) && unit.learningStructure.sequence.length >= 3, language + ' ' + level + ' unit ' + (index + 1) + ': lesson sequence must contain at least three real learning blocks');
+      assert.ok(unit.learningStructure.sequence.every((section, sectionIndex) => section.order === sectionIndex + 1 && section.title && section.description && section.itemCount > 0), language + ' ' + level + ' unit ' + (index + 1) + ': learning blocks must be ordered and backed by content');
+      assert.ok(unit.learningStructure.review && unit.learningStructure.review.itemCount === unit.exercises.length, language + ' ' + level + ' unit ' + (index + 1) + ': review must include the complete authored exercise bank');
       assert.ok(Array.isArray(unit.lessonGuide.sections) && unit.lessonGuide.sections.length >= 1, language + ' ' + level + ' unit ' + (index + 1) + ': missing theory sections');
       assert.ok(unit.lessonGuide.sections.every(section => section.title && section.body && Array.isArray(section.examples) && section.examples.length), language + ' ' + level + ' unit ' + (index + 1) + ': theory needs examples');
       assert.ok(Array.isArray(unit.lessonGuide.mistakes) && unit.lessonGuide.mistakes.length, language + ' ' + level + ' unit ' + (index + 1) + ': missing common mistakes');
