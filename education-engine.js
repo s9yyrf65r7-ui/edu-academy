@@ -1835,6 +1835,11 @@ EDU.getCurriculum = getCurriculum;
     .edu-lesson-structure-head { display:grid; gap:7px; margin-bottom:12px; }
     .edu-lesson-structure-head > span { color:#9db7e7; font-size:9px; font-weight:900; letter-spacing:.13em; }
     .edu-lesson-structure-head > strong { color:#f1f5ff; font-size:13px; line-height:1.45; }
+    .edu-lesson-why { margin:0 0 12px; padding:10px 11px; border-radius:11px; background:rgba(255,255,255,.045); }
+    .edu-lesson-why b,.edu-lesson-success b { display:block; color:#dce8ff; font-size:11px; }
+    .edu-lesson-why p { margin:5px 0 0; color:#c0cde4; font-size:10px; line-height:1.45; }
+    .edu-lesson-success { grid-column:1/-1; margin-top:3px; padding:10px 11px; border-radius:11px; background:rgba(110,190,103,.08); }
+    .edu-lesson-success ul { margin:7px 0 0; padding-left:17px; color:#c7d9d8; font-size:10px; line-height:1.5; }
     .edu-lesson-structure-steps { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
     .edu-lesson-structure-step { display:flex; align-items:flex-start; gap:8px; min-width:0; padding:9px; border-radius:11px; background:rgba(255,255,255,.045); }
     .edu-lesson-structure-number { flex:0 0 20px; width:20px; height:20px; display:grid; place-items:center; border-radius:7px; color:#dce8ff; background:rgba(130,163,222,.2); font-size:10px; font-weight:900; }
@@ -1855,6 +1860,9 @@ EDU.getCurriculum = getCurriculum;
     .edu-writing-example summary { color:#bde8d9; font-size:11px; font-weight:800; cursor:pointer; }
     .edu-writing-example p { white-space:pre-wrap; }
     .edu-exercise-skill { display:inline-flex; align-items:center; width:max-content; max-width:100%; margin:14px 0 0; padding:5px 9px; border:1px solid rgba(151,174,237,.2); border-radius:20px; color:#c8d8fa; background:rgba(125,151,224,.1); font-size:9px; font-weight:900; letter-spacing:.07em; text-transform:uppercase; }
+    .edu-exercise-purpose { margin:9px 0 12px; padding:9px 11px; border-left:2px solid rgba(145,168,240,.55); border-radius:0 9px 9px 0; background:rgba(125,151,224,.055); }
+    .edu-exercise-purpose b { color:#cbd9f7; font-size:10px; }
+    .edu-exercise-purpose p { margin:4px 0 0; color:#aebbd2; font-size:10px; line-height:1.45; }
     @media (max-width:380px) { .edu-lesson-structure-steps { grid-template-columns:minmax(0,1fr); } .edu-lesson-structure-review { grid-column:auto; } }
 
     .edu-lesson-card {
@@ -2332,6 +2340,7 @@ EDU.getCurriculum = getCurriculum;
             ` : ''}
 
             <div class="edu-exercise-skill">${escapeHTML(skillLabel)}</div>
+            ${exercise.learningPurpose ? '<div class="edu-exercise-purpose"><b>Зачем это задание</b><p>' + escapeHTML(exercise.learningPurpose) + '</p></div>' : ''}
             <div class="edu-lesson-question">
               ${escapeHTML(exercise.prompt)}
             </div>
@@ -4768,9 +4777,12 @@ EDU.getCurriculum = getCurriculum;
     const readingHTML = sample.reading && stage.stageId === 'challenge' ? '<details class="card lesson-body edu-lesson-fold"><summary>📖 Текст для чтения</summary><div class="edu-lesson-fold-content"><p style="white-space:pre-line">' + escapeLessonText(sample.reading) + '</p></div></details>' : '';
     const structure = sample.learningStructure;
     const structureHTML = structure
-      ? '<section class="edu-lesson-structure"><div class="edu-lesson-structure-head"><span>ПЛАН ЗАНЯТИЯ</span><strong>' + escapeLessonText(structure.objective) + '</strong></div><div class="edu-lesson-structure-steps">' +
+      ? '<section class="edu-lesson-structure"><div class="edu-lesson-structure-head"><span>ТВОЯ ЦЕЛЬ НА ЭТОМ УРОКЕ</span><strong>' + escapeLessonText(structure.objective) + '</strong></div>' +
+        (structure.why ? '<div class="edu-lesson-why"><b>Зачем это нужно</b><p>' + escapeLessonText(structure.why) + '</p></div>' : '') +
+        '<div class="edu-lesson-structure-steps">' +
         structure.sequence.map((item,index)=>'<div class="edu-lesson-structure-step"><span class="edu-lesson-structure-number">' + (index+1) + '</span><div><b>' + escapeLessonText(item.title) + '</b><small>' + escapeLessonText(item.description) + '</small></div></div>').join('') +
         '<div class="edu-lesson-structure-step edu-lesson-structure-review"><span class="edu-lesson-structure-number">✓</span><div><b>Повторение и проверка</b><small>' + escapeLessonText(structure.review.description) + '</small></div></div>' +
+        (Array.isArray(structure.successCriteria) ? '<div class="edu-lesson-success"><b>К концу урока ты сможешь</b><ul>' + structure.successCriteria.map(item=>'<li>' + escapeLessonText(item) + '</li>').join('') + '</ul></div>' : '') +
         '</div></section>'
       : '';
     const writingTask = sample.writingTask;
@@ -4789,8 +4801,7 @@ EDU.getCurriculum = getCurriculum;
       '<div class="eyebrow">' + languageNames[language] + ' · ' + escapeLessonText(courseLevel) + ' · ТЕМА ' + (stage.unitIndex + 1) + '</div>' +
       '<h1>' + escapeLessonText(lesson.title) + '</h1>' +
       structureHTML +
-      writingHTML +
-      (lessonGuideHTML || '<details class="card lesson-body edu-lesson-fold"><summary>📘 Объяснение темы</summary><div class="edu-lesson-fold-content"><p>' + escapeLessonText(sample.theory) + '</p></div></details>') + glossaryHTML + (vocabularyHTML ? '<details class="card lesson-body edu-lesson-fold"><summary>🗂 Новые слова</summary><div class="edu-lesson-fold-content">' + vocabularyHTML + '</div></details>' : '') + dialogueHTML + readingHTML +
+      (lessonGuideHTML || '<details class="card lesson-body edu-lesson-fold"><summary>📘 Объяснение темы</summary><div class="edu-lesson-fold-content"><p>' + escapeLessonText(sample.theory) + '</p></div></details>') + glossaryHTML + (vocabularyHTML ? '<details class="card lesson-body edu-lesson-fold"><summary>🗂 Новые слова</summary><div class="edu-lesson-fold-content">' + vocabularyHTML + '</div></details>' : '') + dialogueHTML + readingHTML + writingHTML +
       (adaptive.reviewCount ? '<div class="notice edu-adaptive-note">Персональная практика: сначала повторим ' + adaptive.reviewCount + ' заданий, в которых раньше были ошибки.</div>' : '') +
       '<div id="eduEngineStageExercise"></div>';
     container.querySelector('[data-engine-back]')?.addEventListener('click', () => {
