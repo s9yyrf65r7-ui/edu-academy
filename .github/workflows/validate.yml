@@ -28,6 +28,8 @@ jobs:
         run: node scripts/check-word-order.mjs
       - name: Check AI speech locales
         run: node scripts/check-ai-voice.mjs
+      - name: Check game-style skill dashboard
+        run: node scripts/check-skill-dashboard.mjs
       - name: Check AI provider error handling
         run: node scripts/check-ai-errors.mjs
       - name: Check server-authoritative learning progress
