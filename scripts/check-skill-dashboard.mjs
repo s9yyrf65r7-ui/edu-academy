@@ -82,10 +82,11 @@ assert.doesNotMatch(home, /Навыки персонажа|Посмотреть 
 const languageLevelStart = html.indexOf('function openLanguageLevel(');
 const languageLevelEnd = html.indexOf('/* PLACEMENT TEST', languageLevelStart);
 const languageLevelCode = html.slice(languageLevelStart, languageLevelEnd);
-assert.match(languageLevelCode, /Навыки языка/,
-  'Language course page must provide a compact transition to the skill dashboard');
-assert.match(languageLevelCode, /onclick="openSkills\(\)"/,
-  'Language course shortcut must open the dedicated skill dashboard');
+assert.doesNotMatch(languageLevelCode, /Навыки языка|openSkills\(\)/,
+  'Learning route must not contain a skill-map card or shortcut');
+const quality = fs.readFileSync('edu-quality-system.js','utf8');
+assert.doesNotMatch(quality, /renderPanel\(target, level\)/,
+  'Large skill-map panel must not be injected into the learning route');
 assert.doesNotMatch(home, /id="eduSkillDashboard"/,
   'Skill cards must not be embedded in the learning home');
 assert.match(progressPage, /id="eduSkillDashboard"/,
