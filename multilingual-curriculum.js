@@ -2020,7 +2020,7 @@
       if(!Array.isArray(units)) return;
       units.forEach(unit=>{
         const outcome=String(unit.canDo||unit.lessonGuide?.goal||('Уверенно использовать тему «'+unit.title+'» в реальном общении.')).trim();
-        const action=outcome.replace(/^(Научишься|Сможешь|Научитесь|Сможете)\\s*/i,'').replace(/^([А-ЯЁ])/u,letter=>letter.toLowerCase());
+        const action=outcome.replace(/^(Научишься|Сможешь|Научитесь|Сможете)\s*/i,'').replace(/^([А-ЯЁ])/u,letter=>letter.toLowerCase());
         unit.learningStructure=unit.learningStructure||{};
         unit.learningStructure.framework='EDU English Mastery · communicative, cumulative learning';
         unit.learningStructure.objective=outcome;
