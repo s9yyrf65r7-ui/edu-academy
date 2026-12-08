@@ -549,6 +549,8 @@ EDU.getCurriculum = getCurriculum;
 
       if (result.correct) {
         correctCount++;
+        // A correctly recalled item leaves the due queue and gets a longer interval.
+        updateReview(exercise.id, true);
 
         if (!lesson.serverAuthoritative && !lesson.deferXP && typeof EDU.addXP === 'function') {
           EDU.addXP(exercise.xp || 5);
