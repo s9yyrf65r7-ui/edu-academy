@@ -4725,11 +4725,19 @@ EDU.getCurriculum = getCurriculum;
       : '';
     const dialogueHTML = sample.dialogue ? '<details class="card lesson-body edu-lesson-fold"><summary>💬 Живой диалог</summary><div class="edu-lesson-fold-content"><p style="white-space:pre-line">' + escapeLessonText(sample.dialogue) + '</p></div></details>' : '';
     const readingHTML = sample.reading && stage.stageId === 'challenge' ? '<details class="card lesson-body edu-lesson-fold"><summary>📖 Текст для чтения</summary><div class="edu-lesson-fold-content"><p style="white-space:pre-line">' + escapeLessonText(sample.reading) + '</p></div></details>' : '';
+    const structure = sample.learningStructure;
+    const structureHTML = structure
+      ? '<section class="edu-lesson-structure"><div class="edu-lesson-structure-head"><span>ПЛАН ЗАНЯТИЯ</span><strong>' + escapeLessonText(structure.objective) + '</strong></div><div class="edu-lesson-structure-steps">' +
+        structure.sequence.map((item,index)=>'<div class="edu-lesson-structure-step"><span class="edu-lesson-structure-number">' + (index+1) + '</span><div><b>' + escapeLessonText(item.title) + '</b><small>' + escapeLessonText(item.description) + '</small></div></div>').join('') +
+        '<div class="edu-lesson-structure-step edu-lesson-structure-review"><span class="edu-lesson-structure-number">✓</span><div><b>Повторение и проверка</b><small>' + escapeLessonText(structure.review.description) + '</small></div></div>' +
+        '</div></section>'
+      : '';
     const languageNames = {en:'АНГЛИЙСКИЙ',de:'НЕМЕЦКИЙ',es:'ИСПАНСКИЙ',fr:'ФРАНЦУЗСКИЙ',zh:'КИТАЙСКИЙ'};
     container.innerHTML =
       '<button class="back" type="button" data-engine-back>← К учебному маршруту</button>' +
       '<div class="eyebrow">' + languageNames[language] + ' · ' + escapeLessonText(courseLevel) + ' · ТЕМА ' + (stage.unitIndex + 1) + '</div>' +
       '<h1>' + escapeLessonText(lesson.title) + '</h1>' +
+      structureHTML +
       (lessonGuideHTML || '<details class="card lesson-body edu-lesson-fold"><summary>📘 Объяснение темы</summary><div class="edu-lesson-fold-content"><p>' + escapeLessonText(sample.theory) + '</p></div></details>') + glossaryHTML + (vocabularyHTML ? '<details class="card lesson-body edu-lesson-fold"><summary>🗂 Новые слова</summary><div class="edu-lesson-fold-content">' + vocabularyHTML + '</div></details>' : '') + dialogueHTML + readingHTML +
       (adaptive.reviewCount ? '<div class="notice edu-adaptive-note">Персональная практика: сначала повторим ' + adaptive.reviewCount + ' заданий, в которых раньше были ошибки.</div>' : '') +
       '<div id="eduEngineStageExercise"></div>';
