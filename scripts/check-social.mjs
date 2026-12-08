@@ -21,7 +21,7 @@ for (const [label, source, fragment] of [
   ['one-tap rematch UI', html, 'async function rematchBattle(battleId)'],
   ['rematch reuses previous opponent and language', html, "friendsApi('battle_create',{targetId,language:battle.language,level:battle.level})"],
   ['battle win streak display', html, 'function getBattleWinStreak(battles)'],
-  ['battle win streak card', html, 'Серия побед: '
+  ['battle win streak card', html, 'Серия побед: '],
   ['friend profile UI', html, 'function openFriendProfile(targetId)'],
   ['global leaderboard UI', html, 'async function loadEduLeaderboard()'],
   ['global leaderboard list', html, 'id="eduLeaderboard"'],
