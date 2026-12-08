@@ -1878,6 +1878,45 @@
       });
     });
   })
+  // Give every authored unit a consistent textbook-style learning sequence.
+  // Sections are marked available only when the unit contains real authored material.
+  const learningSectionDefinitions = [
+    { id:'vocabulary', title:'Лексика', description:'Новые слова и выражения в контексте', available:unit=>Array.isArray(unit.vocab)&&unit.vocab.length>0, count:unit=>(unit.vocab||[]).length },
+    { id:'grammar', title:'Грамматика', description:'Правило, схема, примеры и частые ошибки', available:unit=>Array.isArray(unit.lessonGuide?.sections)&&unit.lessonGuide.sections.length>0, count:unit=>unit.lessonGuide?.sections?.length||0 },
+    { id:'reading', title:'Чтение', description:'Понимание текста и поиск нужной информации', available:unit=>Boolean(unit.reading)||(unit.exercises||[]).some(item=>item.skill==='reading'), count:unit=>(unit.exercises||[]).filter(item=>item.skill==='reading').length+(unit.reading?1:0) },
+    { id:'listening', title:'Аудирование', description:'Понимание звучащей речи и деталей', available:unit=>(unit.exercises||[]).some(item=>item.type==='listening'||item.skill==='listening'), count:unit=>(unit.exercises||[]).filter(item=>item.type==='listening'||item.skill==='listening').length },
+    { id:'speaking', title:'Говорение', description:'Самостоятельные ответы и речевые ситуации', available:unit=>(unit.exercises||[]).some(item=>item.type==='speaking'||item.skill==='speaking'), count:unit=>(unit.exercises||[]).filter(item=>item.type==='speaking'||item.skill==='speaking').length },
+    { id:'writing', title:'Письмо', description:'Самостоятельное создание письменного текста', available:unit=>(unit.exercises||[]).some(item=>item.type==='writing'||item.skill==='writing'), count:unit=>(unit.exercises||[]).filter(item=>item.type==='writing'||item.skill==='writing').length }
+  ];
+  Object.entries(catalog).forEach(([language, levels]) => {
+    Object.entries(levels || {}).forEach(([level, units]) => {
+      if (!Array.isArray(units)) return;
+      units.forEach((unit, unitIndex) => {
+        (unit.exercises || []).forEach(exercise => {
+          if (!exercise.skill) {
+            exercise.skill = exercise.type === 'listening' ? 'listening'
+              : exercise.type === 'speaking' ? 'speaking'
+              : exercise.type === 'writing' ? 'writing'
+              : exercise.skill || 'language-use';
+          }
+        });
+        const sections = learningSectionDefinitions
+          .filter(section => section.available(unit))
+          .map((section, index) => ({
+            id:section.id, order:index+1, title:section.title,
+            description:section.description, itemCount:section.count(unit)
+          }));
+        unit.learningStructure = {
+          framework:'CEFR-inspired communicative syllabus',
+          objective:unit.canDo || unit.lessonGuide?.goal || ('После темы «'+String(unit.title||'')+'» ученик сможет применять новую лексику и грамматику в контексте.'),
+          sequence:sections,
+          review:{title:'Повторение и проверка', description:'Смешанная практика по материалу темы', itemCount:(unit.exercises||[]).length},
+          coverage:sections.map(section=>section.id)
+        };
+      });
+    });
+  });
+
   // Add one genuine reading-comprehension task to every authored unit.
   // The passage is displayed as lesson theory; answer choices are sentences from
   // other units in the same course, so only the current passage's first statement fits.
@@ -1921,6 +1960,25 @@
     });
   });
 ;
+  // Finalize roadmap after all generated reading/listening tasks have been added.
+  Object.values(catalog).forEach(levels => {
+    Object.values(levels || {}).forEach(units => {
+      if (!Array.isArray(units)) return;
+      units.forEach(unit => {
+        const sections = unit.learningStructure?.sequence || [];
+        const hasReading = (unit.exercises || []).some(item => item.skill === 'reading');
+        if (hasReading && !sections.some(item => item.id === 'reading')) {
+          sections.push({id:'reading',order:0,title:'Чтение',description:'Понимание текста и поиск нужной информации',itemCount:(unit.exercises||[]).filter(item=>item.skill==='reading').length});
+        }
+        sections.forEach((section,index)=>{ section.order=index+1; });
+        if (unit.learningStructure) {
+          unit.learningStructure.review.itemCount = (unit.exercises || []).length;
+          unit.learningStructure.sequence = sections;
+          unit.learningStructure.coverage = sections.map(section=>section.id);
+        }
+      });
+    });
+  });
 })();
 
 export const authoredCurriculum = (globalThis as typeof globalThis & { EDU: any }).EDU.authoredCurriculum;
