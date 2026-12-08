@@ -21,14 +21,14 @@ const due = [
 
 const practice = selectAdaptiveExercises(bank, 'practice', due, 5);
 assert.equal(practice.exercises.length, 5, 'Practice must contain five unique tasks');
-assert.deepEqual(practice.exercises.slice(0, 3).map(item => item.id), ['q2', 'q4', 'q6'],
+assert.equal(JSON.stringify(practice.exercises.slice(0, 3).map(item => item.id)), JSON.stringify(['q2', 'q4', 'q6']),
   'Due mistakes must be prioritized by mistake count');
 assert.equal(practice.reviewCount, 3, 'Only matching due mistakes count as personalized review');
 assert.equal(new Set(practice.exercises.map(item => item.id)).size, 5,
   'Adaptive selection must not duplicate tasks');
 
 const learn = selectAdaptiveExercises(bank, 'learn', [], 5);
-assert.deepEqual(learn.exercises.map(item => item.id), ['q1', 'q2', 'q3', 'q4', 'q5'],
+assert.equal(JSON.stringify(learn.exercises.map(item => item.id)), JSON.stringify(['q1', 'q2', 'q3', 'q4', 'q5']),
   'Learn stage must retain its normal first-pass order');
 assert.equal(learn.reviewCount, 0);
 
