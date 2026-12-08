@@ -39,4 +39,25 @@ assert.equal(challenge.exercises.length, 5);
 assert.equal(selectAdaptiveExercises(bank, 'unknown', due, 5).exercises.length, 0,
   'Unknown stage must not produce an exercise set');
 
-console.log('Adaptive practice OK: due mistakes prioritized, unit-scoped, unique tasks, five-question limit and unchanged first-pass learning.');
+const sessionStart = source.indexOf('  function createSession(lesson)');
+const sessionEnd = source.indexOf('\n  let speechRequestId', sessionStart);
+assert.ok(sessionStart >= 0 && sessionEnd > sessionStart, 'Lesson session factory was not found');
+const updateCalls = [];
+const sessionContext = {
+  checkExercise: () => ({ correct: true, expected: 'hello', explanation: '' }),
+  updateReview: (id, correct) => updateCalls.push({ id, correct }),
+  addToReview() {},
+  EDU: {}
+};
+const createSession = vm.runInNewContext('(' + source.slice(sessionStart, sessionEnd).trim() + ')', sessionContext);
+const session = createSession({
+  id: 'adaptive-test',
+  serverAuthoritative: true,
+  exercises: [{ id: 'q2', type: 'fill', answer: 'hello' }]
+});
+session.submit('hello');
+assert.equal(updateCalls.length, 1, 'Correctly recalled due item must update its review schedule');
+assert.equal(updateCalls[0].id, 'q2');
+assert.equal(updateCalls[0].correct, true);
+
+console.log('Adaptive practice OK: due mistakes prioritized, unit-scoped, unique tasks, five-question limit, first-pass learning preserved and successful recall rescheduled.');
