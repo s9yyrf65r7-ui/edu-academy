@@ -323,36 +323,70 @@
     setLanguage(activeLanguage);
   }
 
+  const SKILL_GAME_META = {
+    grammar: { icon:'📘', color:'#83b8df', glow:'rgba(91,157,207,.24)', subtitle:'Строитель фраз' },
+    vocabulary: { icon:'💎', color:'#b6a0f4', glow:'rgba(154,119,229,.24)', subtitle:'Коллекционер слов' },
+    listening: { icon:'🎧', color:'#80c9c0', glow:'rgba(80,185,170,.22)', subtitle:'Слуховой радар' },
+    speaking: { icon:'🗣️', color:'#efad83', glow:'rgba(222,143,98,.22)', subtitle:'Голос и диалог' },
+    reading: { icon:'📖', color:'#d5b875', glow:'rgba(196,158,78,.22)', subtitle:'Исследователь текстов' },
+    writing: { icon:'✍️', color:'#e69bb5', glow:'rgba(205,119,155,.22)', subtitle:'Создатель фраз' }
+  };
+  function skillRank(level) {
+    if (level >= 10) return 'Легенда';
+    if (level >= 7) return 'Мастер';
+    if (level >= 5) return 'Эксперт';
+    if (level >= 4) return 'Знаток';
+    if (level >= 3) return 'Практик';
+    if (level >= 2) return 'Ученик';
+    return 'Новичок';
+  }
   function renderSkillDashboard() {
     const root = document.getElementById('eduSkillDashboard');
     const languageSelect = document.getElementById('eduSkillLanguage');
     if (!root || !languageSelect) return;
     const language = languageSelect.value || 'en';
     const level = selectedLevel(language);
+    const languageInfo = LANGUAGES.find(item => item.id === language) || LANGUAGES[0];
     const report = window.EDU?.quality?.report?.(courseKey(language,level));
     const entries = report?.skills || [];
     const used = entries.some(item => item.attempts > 0);
     const weak = (report?.weak || []);
     const latestMistakes = (report?.mistakes || []).slice(0,5);
-    const bars = entries.map(item => {
-      const percent = item.attempts ? item.accuracy : 0;
-      return '<div class="edu-skill-row"><div class="edu-skill-top"><span>' + esc(item.label) +
-        '</span><b>' + (item.attempts ? percent + '%' : 'Нет данных') + '</b></div><div class="edu-skill-track"><i style="width:' + percent + '%"></i></div><small>' +
-        item.attempts + ' попыток · ' + item.correct + ' верных ответов</small></div>';
+    const totalCorrect = entries.reduce((sum,item) => sum + (Number(item.correct) || 0),0);
+    const totalAttempts = entries.reduce((sum,item) => sum + (Number(item.attempts) || 0),0);
+    const overallLevel = Math.floor(totalCorrect / 10) + 1;
+    const cards = entries.map(item => {
+      const meta = SKILL_GAME_META[item.id] || { icon:'✦', color:'#9fc4d9', glow:'rgba(120,169,212,.2)', subtitle:'Тренировка навыка' };
+      const correct = Math.max(0,Number(item.correct) || 0);
+      const attempts = Math.max(0,Number(item.attempts) || 0);
+      const accuracy = attempts ? Math.max(0,Math.min(100,Number(item.accuracy) || 0)) : 0;
+      const skillLevel = Math.floor(correct / 5) + 1;
+      const xp = correct % 5;
+      const nodes = Array.from({length:5},(_,index) => '<i class="' + (index < xp ? 'filled' : '') + '"></i>').join('');
+      return '<article class="edu-skill-game-card" style="--skill-color:' + meta.color + ';--skill-glow:' + meta.glow + '">' +
+        '<div class="edu-skill-game-head"><span class="edu-skill-game-icon">' + meta.icon + '</span><span class="edu-skill-game-rank">' + esc(skillRank(skillLevel)) + '</span></div>' +
+        '<h3>' + esc(item.label) + '</h3><p class="edu-skill-game-subtitle">' + esc(meta.subtitle) + '</p>' +
+        '<div class="edu-skill-game-level"><b>Уровень ' + skillLevel + '</b><span>' + xp + ' / 5 XP</span></div>' +
+        '<div class="edu-skill-game-xp" aria-label="' + xp + ' из 5 очков до следующего уровня">' + nodes + '</div>' +
+        '<div class="edu-skill-game-foot"><span>' + (attempts ? correct + ' верно из ' + attempts : 'Начни тренироваться') + '</span>' +
+        '<span class="edu-skill-game-accuracy" style="--accuracy:' + accuracy + '%">' + (attempts ? accuracy + '%' : '—') + '</span></div>' +
+        '</article>';
     }).join('');
     const recommendation = weak.length
       ? 'Сейчас больше всего внимания требуют: ' + weak.slice(0,3).map(item => item.label).join(', ') + '.'
       : used ? 'Хорошая работа. Продолжай практику — по мере накопления ответов рекомендации станут точнее.'
-      : 'Пока недостаточно данных. Пройди несколько упражнений в выбранном курсе, и здесь появится твоя карта навыков.';
-    root.innerHTML = '<div class="edu-skill-summary"><span>' + esc((LANGUAGES.find(item => item.id === language) || LANGUAGES[0]).flag) +
-      ' ' + esc((LANGUAGES.find(item => item.id === language) || LANGUAGES[0]).name) + '</span><b>' + esc(level) + '</b></div>' +
-      '<div class="edu-skill-grid">' + bars + '</div>' +
+      : 'Пока нет результатов. Пройди несколько упражнений — навыки начнут получать опыт и повышать уровень.';
+    root.innerHTML = '<div class="edu-skill-game-overview">' +
+      '<div class="edu-skill-game-overview-top"><span class="edu-skill-game-language">' + esc(languageInfo.flag) + ' ' + esc(languageInfo.name) + ' · ' + esc(level) + '</span><span class="edu-skill-game-total">✦ ' + totalCorrect + ' XP навыков</span></div>' +
+      '<div class="edu-skill-game-player"><div class="edu-skill-game-player-emblem">◆</div><div><small>ОБЩИЙ УРОВЕНЬ НАВЫКОВ</small><strong>Уровень ' + overallLevel + '</strong><span>' + totalAttempts + ' тренировок · ' + totalCorrect + ' верных ответов</span></div></div>' +
+      '</div><div class="edu-skill-game-section-title"><b>Навыки персонажа</b><span>+1 XP за верный ответ</span></div>' +
+      '<div class="edu-skill-game-grid">' + cards + '</div>' +
       '<div class="edu-skill-recommendation"><b>Рекомендация EDU</b><p>' + esc(recommendation) + '</p></div>' +
       '<button type="button" class="edu-speaking-start-practice" data-skill-practice>Тренировать слабые навыки · 5 вопросов</button>' +
       (latestMistakes.length ? '<div class="edu-skill-mistakes"><b>Последние ошибки</b>' + latestMistakes.map(item =>
         '<article><span>' + esc(item.topic) + '</span><p>' + esc(item.prompt) + '</p><small>Твой ответ: ' + esc(item.response) + '</small></article>'
       ).join('') + '</div>' : '') +
-      '<p class="edu-skill-footnote">Показатели сохраняются в приложении и синхронизируются с аккаунтом при подключении. Точность не является официальной оценкой уровня CEFR.</p>';
+      '<p class="edu-skill-footnote">Опыт навыков начисляется за правильные ответы в упражнениях выбранного языка и уровня. Это отдельная игровая статистика, она не списывает и не меняет XP профиля.</p>';
     root.querySelector('[data-skill-practice]')?.addEventListener('click', () => {
       if (window.EDU?.quality?.startTargetedPractice) {
         window.EDU.quality.startTargetedPractice(root, courseKey(language,level));
@@ -412,6 +446,20 @@
       '.edu-skill-recommendation{margin:12px 0;padding:13px;border:1px solid #3c5262;border-radius:13px;background:#1a2a35}.edu-skill-recommendation b,.edu-skill-mistakes>b{font-size:12px}.edu-skill-recommendation p{margin:5px 0 0;color:#bdc9d1;font-size:12px;line-height:1.5}',
       '.edu-skill-mistakes{margin-top:15px}.edu-skill-mistakes article{padding:11px 0;border-bottom:1px solid #293b49}.edu-skill-mistakes article span{font-size:10px;color:#9fc4d9}.edu-skill-mistakes article p{margin:4px 0;font-size:12px}.edu-skill-mistakes article small{color:#9eacb8;font-size:10px}',
       '.edu-skill-footnote{margin-top:12px;color:#8495a2;font-size:10px;line-height:1.45}',
+
+      '.edu-skill-game-overview{padding:14px;margin:10px 0 15px;border:1px solid #40556a;border-radius:20px;background:radial-gradient(circle at 90% 0,rgba(120,169,212,.2),transparent 42%),linear-gradient(145deg,#1d3040,#17232d 70%);box-shadow:0 12px 25px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.07)}',
+      '.edu-skill-game-overview-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.edu-skill-game-language{font-size:11px;color:#b9cddd;font-weight:750}.edu-skill-game-total{font-size:10px;color:#e3c987;padding:6px 9px;border-radius:9px;background:rgba(229,194,123,.1);border:1px solid rgba(229,194,123,.2)}',
+      '.edu-skill-game-player{display:flex;align-items:center;gap:12px;margin-top:16px}.edu-skill-game-player-emblem{width:53px;height:53px;display:grid;place-items:center;flex-shrink:0;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background:linear-gradient(145deg,#b9d6e8,#577e9c 60%,#29445a);color:#152633;text-shadow:0 1px rgba(255,255,255,.45);font-size:26px;filter:drop-shadow(0 5px 5px #0006)}.edu-skill-game-player>div:last-child{display:grid;gap:3px}.edu-skill-game-player small{font-size:9px;letter-spacing:1px;color:#9ebbd0}.edu-skill-game-player strong{font-size:22px}.edu-skill-game-player span{font-size:10px;color:#9eacb8}',
+      '.edu-skill-game-section-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:18px 2px 10px}.edu-skill-game-section-title b{font-size:15px}.edu-skill-game-section-title span{font-size:9px;color:#91b8b2}',
+      '.edu-skill-game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}',
+      '.edu-skill-game-card{position:relative;overflow:hidden;min-width:0;padding:13px 11px 11px;border:1px solid color-mix(in srgb,var(--skill-color) 35%,#263744);border-radius:17px;background:radial-gradient(circle at 100% 0,var(--skill-glow),transparent 52%),linear-gradient(150deg,#1d2b37,#151f29 78%);box-shadow:0 7px 14px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.06)}.edu-skill-game-card:after{content:"";position:absolute;right:-18px;bottom:-30px;width:75px;height:75px;border:1px solid color-mix(in srgb,var(--skill-color) 16%,transparent);transform:rotate(35deg);border-radius:18px;pointer-events:none}',
+      '.edu-skill-game-head{display:flex;justify-content:space-between;align-items:center;gap:5px}.edu-skill-game-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,color-mix(in srgb,var(--skill-color) 32%,#263744),#17232d);border:1px solid color-mix(in srgb,var(--skill-color) 45%,#34495a);font-size:21px;box-shadow:0 4px 0 color-mix(in srgb,var(--skill-color) 18%,#101820),0 7px 12px #0005}.edu-skill-game-rank{font-size:9px;font-weight:800;color:var(--skill-color);padding:5px 7px;border-radius:8px;background:color-mix(in srgb,var(--skill-color) 11%,transparent);border:1px solid color-mix(in srgb,var(--skill-color) 22%,transparent)}',
+      '.edu-skill-game-card h3{margin:11px 0 2px;font-size:13px;line-height:1.25}.edu-skill-game-subtitle{margin:0;color:#91a0ac;font-size:9px;line-height:1.35;min-height:24px}',
+      '.edu-skill-game-level{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-top:12px}.edu-skill-game-level b{font-size:11px}.edu-skill-game-level span{font-size:9px;color:var(--skill-color);font-weight:750}',
+      '.edu-skill-game-xp{display:flex;gap:5px;margin-top:8px}.edu-skill-game-xp i{display:block;flex:1;height:6px;border-radius:5px;background:#34424c;border:1px solid #43515a}.edu-skill-game-xp i.filled{background:linear-gradient(180deg,color-mix(in srgb,var(--skill-color) 75%,white),var(--skill-color));border-color:color-mix(in srgb,var(--skill-color) 70%,white);box-shadow:0 0 7px var(--skill-glow)}',
+      '.edu-skill-game-foot{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-top:9px;color:#91a0ac;font-size:9px}.edu-skill-game-accuracy{display:grid;place-items:center;min-width:31px;height:31px;border-radius:50%;font-size:8px;font-weight:800;color:#dfe9ef;background:radial-gradient(circle at center,#1a2833 58%,transparent 60%),conic-gradient(var(--skill-color) var(--accuracy),#34424c 0)}',
+      '.edu-skill-game-card .edu-skill-game-foot,.edu-skill-game-card .edu-skill-game-level,.edu-skill-game-card .edu-skill-game-xp{position:relative;z-index:1}',
+      '@media(max-width:370px){.edu-skill-game-grid{grid-template-columns:1fr}.edu-skill-game-card{padding:14px}.edu-skill-game-card h3{font-size:14px}}',
       '@media(max-width:390px){.edu-speaking-scenarios{grid-template-columns:1fr 1fr;gap:6px}.edu-speaking-scenario{padding:9px 8px;gap:7px}.edu-speaking-scenario-icon{width:29px;height:29px}.edu-skill-grid{grid-template-columns:1fr}}'
     ].join('');
     document.head.appendChild(style);
