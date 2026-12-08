@@ -456,6 +456,10 @@ if (!html.includes('.profile-identity.store-theme-midnight')
   throw new Error('Equipped profile theme and battle aura must have visible effects and load with the profile');
 }
 const educationSource = fs.readFileSync('education-engine.js', 'utf8');
+if (!educationSource.includes('edu-exercise-purpose') || !educationSource.includes('edu-lesson-why')
+  || !educationSource.includes('edu-lesson-success') || !educationSource.includes('Зачем это задание')) {
+  throw new Error('English lessons must explain the purpose of each exercise and the practical lesson outcome');
+}
 const practiceShortcuts = educationSource.slice(educationSource.indexOf('aria-label="Дополнительная практика"'), educationSource.indexOf('<div class="edu-unit-list">', educationSource.indexOf('aria-label="Дополнительная практика"')));
 if (!practiceShortcuts.includes('data-open-listening') || !practiceShortcuts.includes('data-open-vocabulary') || !practiceShortcuts.includes('data-open-review')
   || educationSource.indexOf('aria-label="Дополнительная практика"') > educationSource.indexOf('<div class="edu-unit-list">')) {
