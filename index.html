@@ -3240,7 +3240,7 @@ function openLanguageLevel(id,level){
    <p class="muted">${EDU.authoredCurriculum.getCourse(id,level).length} тематических разделов · изучение, практика и закрепление</p>
    <div class="language-course-facts"><span>${EDU.authoredCurriculum.getCourse(id,level).length} тем</span><span>3 этапа на тему</span><span>${escapeHTML(level)}</span></div>
   </div>
-  <div class="card edu-skill-link-card" style="margin-top:12px"><div class="cardrow"><div><strong>Навыки языка</strong><p class="muted" style="margin:4px 0 0">Отдельная карта грамматики, словаря, аудирования и других навыков</p></div><span aria-hidden="true" style="font-size:24px">🎮</span></div><button class="secondary" type="button" style="width:100%;margin-top:10px" onclick="openSkills()">Перейти к навыкам →</button></div>
+  <button class="text-button" type="button" style="margin:10px 0 2px;padding:8px 0" onclick="openSkills()">Посмотреть мои навыки →</button>
     <h2>Твой учебный маршрут</h2><div id="eduEngineCourseMap"></div>
   <button class="secondary" style="width:100%;margin-top:14px" onclick="openLanguage('${id}')">К уровням языка</button>`;
   renderLanguageCourses();renderStats();showPage('languageLevel');return;
