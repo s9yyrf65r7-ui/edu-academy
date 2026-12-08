@@ -1946,4 +1946,23 @@
     });
   });
 ;
+  // Finalize roadmap after all generated reading/listening tasks have been added.
+  Object.values(catalog).forEach(levels => {
+    Object.values(levels || {}).forEach(units => {
+      if (!Array.isArray(units)) return;
+      units.forEach(unit => {
+        const sections = unit.learningStructure?.sequence || [];
+        const hasReading = (unit.exercises || []).some(item => item.skill === 'reading');
+        if (hasReading && !sections.some(item => item.id === 'reading')) {
+          sections.push({id:'reading',order:0,title:'Чтение',description:'Понимание текста и поиск нужной информации',itemCount:(unit.exercises||[]).filter(item=>item.skill==='reading').length});
+        }
+        sections.forEach((section,index)=>{ section.order=index+1; });
+        if (unit.learningStructure) {
+          unit.learningStructure.review.itemCount = (unit.exercises || []).length;
+          unit.learningStructure.sequence = sections;
+          unit.learningStructure.coverage = sections.map(section=>section.id);
+        }
+      });
+    });
+  });
 })();
