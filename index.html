@@ -709,6 +709,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 <button class="tile lang" onclick="openLanguage('fr')"><span class="symbol">🇫🇷</span><strong>Французский</strong><small>A1–C2 · 34 темы · 272 упражнения</small></button>
 <button class="tile lang" onclick="openLanguage('zh')"><span class="symbol">🇨🇳</span><strong>Китайский</strong><small>HSK 1–6 · 34 темы · 272 упражнения</small></button>
 </div>
+<div class="card edu-skills-shortcut"><div class="cardrow"><div><div class="eyebrow">ТВОЙ ПРОГРЕСС</div><strong>Навыки персонажа</strong><p class="muted" style="margin:4px 0 0">Уровни, опыт и развитие шести языковых навыков</p></div><span aria-hidden="true" style="font-size:27px">🎮</span></div><button class="secondary" style="width:100%;margin-top:12px" type="button" onclick="openSkills()">Посмотреть мои навыки →</button></div>
 <div class="card battle-home-card"><div class="cardrow"><div><div class="eyebrow">EDU ACADEMY · DUELS</div><strong>Батлы с друзьями</strong><p class="muted" style="margin:4px 0 0">Дуэли 1 на 1 · 10 вопросов · играй с друзьями</p></div><div class="battle-home-icon">⚔</div></div><button class="secondary" style="width:100%;margin-top:12px" onclick="showPage('learn')">Открыть батлы →</button></div>
 <div class="card"><div class="eyebrow">EDU AI</div><h2 style="margin:10px 0">Твой личный преподаватель</h2><p>Разбирай ошибки, задавай вопросы и тренируй разговорный язык.</p><button class="secondary" onclick="showPage('ai')">Открыть EDU AI →</button></div>
 </section>
@@ -783,7 +784,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 <section id="review" class="page"><div class="eyebrow">ЛИЧНАЯ ПРАКТИКА</div><h1>Повторение</h1><p>Возвращайся к словам, которые уже изучал. Повторение помогает закрепить их в памяти.</p><div class="card"><div class="cardrow"><strong>Английский · твой уровень</strong><span class="tag" id="reviewDueCount">0 карточек</span></div><p class="muted">Карточки из открытых тем и пройденных этапов.</p></div><div id="eduReviewTabContent"></div></section>
 
 <section id="progress" class="page">
- <button class="back" onclick="showPage('profile')">← Профиль</button>
+ <button class="back" onclick="closeSkills()">← Назад</button>
  <div class="eyebrow">EDU · ТВОЙ ПРОГРЕСС</div>
  <h1>Карта навыков</h1>
  <p class="muted">Смотри, что уже получается хорошо и какие навыки стоит потренировать.</p>
@@ -799,7 +800,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 <section id="profile" class="page profile-page">
 <div class="eyebrow">ПРОФИЛЬ</div><h1>Мой профиль</h1>
 <div class="profile-premium"><div><strong>EDU Premium</strong><p class="muted" id="premiumStatus">Статус: бесплатный аккаунт</p></div><button class="secondary" onclick="showPage('premium')">Тарифы</button></div>
-<div class="card" style="margin:14px 0"><div class="cardrow"><div><strong>Мои навыки</strong><p class="muted" style="margin:4px 0 0">Грамматика, словарь, аудирование и речь</p></div><button class="secondary" onclick="showPage('progress')">Открыть →</button></div></div>
+<div class="card" style="margin:14px 0"><div class="cardrow"><div><strong>Мои навыки</strong><p class="muted" style="margin:4px 0 0">Грамматика, словарь, аудирование и речь</p></div><button class="secondary" onclick="openSkills()">Посмотреть →</button></div></div>
 <div class="profile-identity">
   <div class="profile-initial" id="profileAvatar" aria-label="Аватар профиля">У</div>
   <div class="profile-name-wrap"><strong id="profileName">Ученик EDU</strong><span class="muted profile-public-id" id="profilePublicId">ID · назначается…</span><span class="muted" id="profileRole" hidden></span><button class="secondary" id="claimCreatorButton" type="button" onclick="claimEduCreator()" hidden>Подтвердить аккаунт создателя</button><span class="muted" id="level">Уровень 1</span><span class="edu-equipped-title" id="profileEquippedTitle" hidden></span><span class="muted" id="profileEquippedExtras" hidden></span></div>
@@ -1163,6 +1164,16 @@ es:{title:'Знакомство: первые фразы',word:'¡Hola!',pronunc
 fr:{title:'Знакомство: первые фразы',word:'Bonjour!',pronunciation:'бонжур',translation:'Здравствуйте! / Добрый день!',extra:"Je m'appelle Anna. — Меня зовут Анна.",question:'Как по-французски сказать «Меня зовут Анна»?',options:["Je m'appelle Anna","Je suis nom Anna","Moi appelle Anna"],correct:0,explanation:"Je m'appelle Anna — правильная фраза для представления: «Меня зовут Анна».",next:"Попробуй произнести: Bonjour ! Je m'appelle Anna."},
 zh:{title:'Знакомство: первые фразы',word:'你好',pronunciation:'nǐ hǎo (ни хао)',translation:'Привет! / Здравствуйте!',extra:'我叫安娜。— Меня зовут Анна.',question:'Как переводится выражение 你好?',options:['Спасибо','Привет / Здравствуйте','До свидания'],correct:1,explanation:'你好 (nǐ hǎo) — приветствие. Буквально: «ты хорошо».',next:'Попробуй произнести: 你好！我叫安娜。'}
 };
+
+let eduSkillsReturnPage = 'home';
+function openSkills(){
+ eduSkillsReturnPage=document.querySelector('.page.active')?.id||'home';
+ if(eduSkillsReturnPage==='progress')eduSkillsReturnPage='home';
+ showPage('progress');
+}
+function closeSkills(){
+ showPage(eduSkillsReturnPage==='progress'?'home':eduSkillsReturnPage);
+}
 
 function showPage(page){
  if(eduPremiumRestrictedPages.has(page)&&!eduPremiumAccessActive){
