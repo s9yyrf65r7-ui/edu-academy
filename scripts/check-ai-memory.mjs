@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const fn=fs.readFileSync('supabase/functions/ai-tutor/index.ts','utf8');
+const html=fs.readFileSync('index.html','utf8');
+const migration=fs.readFileSync('supabase/migrations/20261208140000_ai_learning_memory_v1.sql','utf8');
+assert.ok(fn.includes('loadLearningMemory') && fn.includes('ai_learning_memory'),'Tutor must load saved learner memory');
+assert.ok(fn.includes('rememberLearningMistakes') && fn.includes('record_ai_learning_mistake'),'Tutor must analyze and persist observed mistakes');
+assert.ok(fn.includes('occurrences') && fn.includes('ПАМЯТЬ ОБ УЧЕБНЫХ ОШИБКАХ'),'Tutor must use repeated-error frequency in its teaching instructions');
+assert.ok(fn.includes('Never infer errors from missing context') && fn.includes('Ignore Russian text'),'Memory analysis must avoid speculative or irrelevant corrections');
+assert.ok(fn.includes('targetTextCount < 5'),'Do not spend a second model call on messages without enough target-language text');
+assert.ok(migration.includes('enable row level security') && migration.includes('revoke all on public.ai_learning_memory from anon, authenticated'),'Learner memory must be private');
+assert.ok(migration.includes('grant execute on function public.record_ai_learning_mistake') && migration.includes('to service_role'),'Only the server role may write memory');
+assert.ok(html.includes('Мои частые ошибки') && html.includes('Разбери мои частые ошибки'),'Learners need a direct way to review their saved patterns');
+console.log('AI learning memory OK: private storage, repeat counts, targeted analysis and review entry point.');
