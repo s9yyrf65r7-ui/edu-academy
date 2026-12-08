@@ -709,7 +709,6 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 <button class="tile lang" onclick="openLanguage('fr')"><span class="symbol">🇫🇷</span><strong>Французский</strong><small>A1–C2 · 34 темы · 272 упражнения</small></button>
 <button class="tile lang" onclick="openLanguage('zh')"><span class="symbol">🇨🇳</span><strong>Китайский</strong><small>HSK 1–6 · 34 темы · 272 упражнения</small></button>
 </div>
-<div class="card edu-skills-shortcut"><div class="cardrow"><div><div class="eyebrow">ТВОЙ ПРОГРЕСС</div><strong>Навыки персонажа</strong><p class="muted" style="margin:4px 0 0">Уровни, опыт и развитие шести языковых навыков</p></div><span aria-hidden="true" style="font-size:27px">🎮</span></div><button class="secondary" style="width:100%;margin-top:12px" type="button" onclick="openSkills()">Посмотреть мои навыки →</button></div>
 <div class="card battle-home-card"><div class="cardrow"><div><div class="eyebrow">EDU ACADEMY · DUELS</div><strong>Батлы с друзьями</strong><p class="muted" style="margin:4px 0 0">Дуэли 1 на 1 · 10 вопросов · играй с друзьями</p></div><div class="battle-home-icon">⚔</div></div><button class="secondary" style="width:100%;margin-top:12px" onclick="showPage('learn')">Открыть батлы →</button></div>
 <div class="card"><div class="eyebrow">EDU AI</div><h2 style="margin:10px 0">Твой личный преподаватель</h2><p>Разбирай ошибки, задавай вопросы и тренируй разговорный язык.</p><button class="secondary" onclick="showPage('ai')">Открыть EDU AI →</button></div>
 </section>
@@ -3240,7 +3239,8 @@ function openLanguageLevel(id,level){
    <p class="muted">${EDU.authoredCurriculum.getCourse(id,level).length} тематических разделов · изучение, практика и закрепление</p>
    <div class="language-course-facts"><span>${EDU.authoredCurriculum.getCourse(id,level).length} тем</span><span>3 этапа на тему</span><span>${escapeHTML(level)}</span></div>
   </div>
-  <h2>Твой учебный маршрут</h2><div id="eduEngineCourseMap"></div>
+  <div class="card edu-skill-link-card" style="margin-top:12px"><div class="cardrow"><div><strong>Навыки языка</strong><p class="muted" style="margin:4px 0 0">Отдельная карта грамматики, словаря, аудирования и других навыков</p></div><span aria-hidden="true" style="font-size:24px">🎮</span></div><button class="secondary" type="button" style="width:100%;margin-top:10px" onclick="openSkills()">Перейти к навыкам →</button></div>
+    <h2>Твой учебный маршрут</h2><div id="eduEngineCourseMap"></div>
   <button class="secondary" style="width:100%;margin-top:14px" onclick="openLanguage('${id}')">К уровням языка</button>`;
   renderLanguageCourses();renderStats();showPage('languageLevel');return;
  }
