@@ -1825,6 +1825,26 @@ EDU.getCurriculum = getCurriculum;
       .edu-stage-button { font-size: 9px; padding: 6px 3px; }
     }
 
+    .edu-lesson-structure {
+      margin: 14px 0 16px;
+      padding: 14px;
+      border: 1px solid rgba(139,174,225,.2);
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(91,124,184,.13), rgba(255,255,255,.025));
+    }
+    .edu-lesson-structure-head { display:grid; gap:7px; margin-bottom:12px; }
+    .edu-lesson-structure-head > span { color:#9db7e7; font-size:9px; font-weight:900; letter-spacing:.13em; }
+    .edu-lesson-structure-head > strong { color:#f1f5ff; font-size:13px; line-height:1.45; }
+    .edu-lesson-structure-steps { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .edu-lesson-structure-step { display:flex; align-items:flex-start; gap:8px; min-width:0; padding:9px; border-radius:11px; background:rgba(255,255,255,.045); }
+    .edu-lesson-structure-number { flex:0 0 20px; width:20px; height:20px; display:grid; place-items:center; border-radius:7px; color:#dce8ff; background:rgba(130,163,222,.2); font-size:10px; font-weight:900; }
+    .edu-lesson-structure-step b { display:block; color:#edf2ff; font-size:11px; line-height:1.25; }
+    .edu-lesson-structure-step small { display:block; margin-top:3px; color:#aebbd2; font-size:9px; line-height:1.35; }
+    .edu-lesson-structure-review { grid-column:1/-1; background:rgba(110,190,103,.09); }
+    .edu-lesson-structure-review .edu-lesson-structure-number { background:rgba(110,190,103,.2); color:#c8f2bd; }
+    .edu-exercise-skill { display:inline-flex; align-items:center; width:max-content; max-width:100%; margin:14px 0 0; padding:5px 9px; border:1px solid rgba(151,174,237,.2); border-radius:20px; color:#c8d8fa; background:rgba(125,151,224,.1); font-size:9px; font-weight:900; letter-spacing:.07em; text-transform:uppercase; }
+    @media (max-width:380px) { .edu-lesson-structure-steps { grid-template-columns:minmax(0,1fr); } .edu-lesson-structure-review { grid-column:auto; } }
+
     .edu-lesson-card {
       background: var(--card-bg, #19232d);
       border-radius: 18px;
@@ -2273,6 +2293,14 @@ EDU.getCurriculum = getCurriculum;
         `;
       }
 
+      const skillLabels = {
+        vocabulary:'Лексика', grammar:'Грамматика', reading:'Чтение',
+        listening:'Аудирование', speaking:'Говорение', writing:'Письмо',
+        'language-use':'Языковая практика'
+      };
+      const skillKey = exercise.skill || (exercise.type === 'listening' ? 'listening' : exercise.type === 'speaking' ? 'speaking' : exercise.type === 'writing' ? 'writing' : 'language-use');
+      const skillLabel = skillLabels[skillKey] || skillLabels['language-use'];
+
       container.innerHTML = `
         <section class="edu-learning">
           <div class="edu-lesson-card">
@@ -2291,6 +2319,7 @@ EDU.getCurriculum = getCurriculum;
               </div>
             ` : ''}
 
+            <div class="edu-exercise-skill">${escapeHTML(skillLabel)}</div>
             <div class="edu-lesson-question">
               ${escapeHTML(exercise.prompt)}
             </div>
