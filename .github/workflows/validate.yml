@@ -24,6 +24,8 @@ jobs:
         run: node scripts/check-curriculum.mjs
       - name: Check spaced vocabulary review
         run: node scripts/check-spaced-review.mjs
+      - name: Check adaptive practice selection
+        run: node scripts/check-adaptive-practice.mjs
       - name: Check word-order exercise shuffling
         run: node scripts/check-word-order.mjs
       - name: Check AI speech locales
