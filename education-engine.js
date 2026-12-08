@@ -4778,7 +4778,7 @@ EDU.getCurriculum = getCurriculum;
     let savedWritingDraft = '';
     try {
       const drafts = JSON.parse(localStorage.getItem(writingKey) || '{}');
-      savedWritingDraft = String(drafts[lesson.id] || '');
+      savedWritingDraft = String(drafts[sample.id + '_writing'] || '');
     } catch (_) {}
     const writingHTML = writingTask
       ? '<section class="edu-writing-task"><h3>✍️ Письменная практика</h3><p>' + escapeLessonText(writingTask.instruction) + '</p><p><b>Фокус:</b> ' + escapeLessonText(writingTask.focus) + '</p><p>Ориентир: ' + writingTask.targetWords + ' слов. Сначала напиши самостоятельно, затем сверься с критериями.</p><textarea data-writing-draft placeholder="Начни писать здесь…">' + escapeLessonText(savedWritingDraft) + '</textarea><div class="edu-writing-tools"><span data-writing-count>0 слов</span><button type="button" class="edu-writing-save" data-writing-save>Сохранить черновик</button></div><ul class="edu-writing-checklist">' + writingTask.checklist.map(item=>'<li>' + escapeLessonText(item) + '</li>').join('') + '</ul><details class="edu-writing-example"><summary>Посмотреть пример текста</summary><p>' + escapeLessonText(writingTask.modelAnswer) + '</p></details><p data-writing-status aria-live="polite"></p></section>'
@@ -4809,7 +4809,7 @@ EDU.getCurriculum = getCurriculum;
     container.querySelector('[data-writing-save]')?.addEventListener('click', () => {
       try {
         const drafts = JSON.parse(localStorage.getItem(writingKey) || '{}');
-        drafts[lesson.id] = writingInput?.value || '';
+        drafts[sample.id + '_writing'] = writingInput?.value || '';
         localStorage.setItem(writingKey, JSON.stringify(drafts));
         const status = container.querySelector('[data-writing-status]');
         if (status) status.textContent = 'Черновик сохранён на этом устройстве.';
