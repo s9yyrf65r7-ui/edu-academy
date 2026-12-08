@@ -77,14 +77,19 @@ const home = html.slice(homeStart, homeEnd);
 const progressStart = html.indexOf('<section id="progress"');
 const progressEnd = html.indexOf('<section id="profile"', progressStart);
 const progressPage = html.slice(progressStart, progressEnd);
-assert.match(home, /Посмотреть мои навыки/,
-  'Home must provide a shortcut to the separate skill dashboard');
-assert.match(home, /onclick="openSkills\(\)"/,
-  'Home shortcut must open the skill dashboard');
+assert.doesNotMatch(home, /Навыки персонажа|Посмотреть мои навыки|edu-skills-shortcut/,
+  'Skill dashboard shortcut must not occupy the main home page');
+const languageLevelStart = html.indexOf('function openLanguageLevel(');
+const languageLevelEnd = html.indexOf('/* PLACEMENT TEST', languageLevelStart);
+const languageLevelCode = html.slice(languageLevelStart, languageLevelEnd);
+assert.match(languageLevelCode, /Навыки языка/,
+  'Language course page must provide a compact transition to the skill dashboard');
+assert.match(languageLevelCode, /onclick="openSkills\(\)"/,
+  'Language course shortcut must open the dedicated skill dashboard');
 assert.doesNotMatch(home, /id="eduSkillDashboard"/,
   'Skill cards must not be embedded in the learning home');
 assert.match(progressPage, /id="eduSkillDashboard"/,
   'Skill cards must remain on their dedicated page');
 assert.match(progressPage, /onclick="closeSkills\(\)"/,
   'Skill page must return to the page that opened it');
-console.log('Skill dashboard OK: six game-style cards, XP levels, mastery ranks, accuracy, dedicated page and home/profile shortcuts.');
+console.log('Skill dashboard OK: six game-style cards, XP levels, mastery ranks, accuracy, dedicated page, language-course shortcut and no home shortcut.');
