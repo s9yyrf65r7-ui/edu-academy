@@ -34,6 +34,8 @@ jobs:
         run: node scripts/check-skill-dashboard.mjs
       - name: Check AI provider error handling
         run: node scripts/check-ai-errors.mjs
+      - name: Check persistent AI learning memory
+        run: node scripts/check-ai-memory.mjs
       - name: Check server-authoritative learning progress
         run: node scripts/check-progress-sync.mjs
       - name: Check server-authoritative quest rewards
