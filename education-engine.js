@@ -3795,31 +3795,14 @@ EDU.getCurriculum = getCurriculum;
   const QUEST_KEY = 'edu_quests_v1';
 
   const DAILY_TEMPLATES = [
-    {
-      id: 'daily_lesson',
-      title: 'Первый урок',
-      description: 'Заверши 1 урок',
-      metric: 'lessons',
-      target: 1,
-      reward: 20
-    },
-    {
-      id: 'daily_three_lessons',
-      title: 'Учебный марафон',
-      description: 'Заверши 3 урока',
-      metric: 'lessons',
-      target: 3,
-      reward: 40
-    },
-    {
-      id: 'daily_xp',
-      title: 'Набери обороты',
-      description: 'Получи 50 XP',
-      metric: 'xp',
-      target: 50,
-      reward: 25
-    },
-
+    { id: 'daily_lesson', title: 'Первый урок', description: 'Заверши 1 урок', metric: 'lessons', target: 1, reward: 20 },
+    { id: 'daily_two_lessons', title: 'Два шага вперёд', description: 'Заверши 2 урока', metric: 'lessons', target: 2, reward: 30 },
+    { id: 'daily_three_lessons', title: 'Учебный марафон', description: 'Заверши 3 урока', metric: 'lessons', target: 3, reward: 40 },
+    { id: 'daily_five_lessons', title: 'На полной скорости', description: 'Заверши 5 уроков', metric: 'lessons', target: 5, reward: 60 },
+    { id: 'daily_xp_30', title: 'Разогрев', description: 'Получи 30 XP за уроки', metric: 'xp', target: 30, reward: 15 },
+    { id: 'daily_xp', title: 'Набери обороты', description: 'Получи 50 XP за уроки', metric: 'xp', target: 50, reward: 25 },
+    { id: 'daily_xp_80', title: 'Большой рывок', description: 'Получи 80 XP за уроки', metric: 'xp', target: 80, reward: 35 },
+    { id: 'daily_xp_100', title: 'Сотня опыта', description: 'Получи 100 XP за уроки', metric: 'xp', target: 100, reward: 45 }
   ];
 
   const WEEKLY_TEMPLATES = [
