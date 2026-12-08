@@ -71,4 +71,20 @@ const skillShortcut = html.indexOf('<strong>Мои навыки</strong>',profil
 const premiumShortcut = html.indexOf('<strong>EDU Premium</strong>',profileStart);
 assert.ok(premiumShortcut >= 0 && skillShortcut > premiumShortcut,
   'Profile skill shortcut must be below the Premium tariff entry');
-console.log('Skill dashboard OK: six game-style skill cards, XP levels, mastery ranks, accuracy and Premium-first profile order.');
+const homeStart = html.indexOf('<section id="home"');
+const homeEnd = html.indexOf('<section id="learn"', homeStart);
+const home = html.slice(homeStart, homeEnd);
+const progressStart = html.indexOf('<section id="progress"');
+const progressEnd = html.indexOf('<section id="profile"', progressStart);
+const progressPage = html.slice(progressStart, progressEnd);
+assert.match(home, /Посмотреть мои навыки/,
+  'Home must provide a shortcut to the separate skill dashboard');
+assert.match(home, /onclick="openSkills\(\)"/,
+  'Home shortcut must open the skill dashboard');
+assert.doesNotMatch(home, /id="eduSkillDashboard"/,
+  'Skill cards must not be embedded in the learning home');
+assert.match(progressPage, /id="eduSkillDashboard"/,
+  'Skill cards must remain on their dedicated page');
+assert.match(progressPage, /onclick="closeSkills\(\)"/,
+  'Skill page must return to the page that opened it');
+console.log('Skill dashboard OK: six game-style cards, XP levels, mastery ranks, accuracy, dedicated page and home/profile shortcuts.');
