@@ -102,6 +102,86 @@ async function releasePersistentQuota(telegramId: string, reservedAt: string | n
   }
 }
 
+
+async function supabaseServiceRequest(path: string, method = "GET", body?: unknown, prefer?: string) {
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) throw new Error("AI memory database is not configured");
+  const headers: Record<string,string> = { apikey:key, Authorization:"Bearer "+key, "Content-Type":"application/json" };
+  if (prefer) headers.Prefer = prefer;
+  const response = await fetch(url + "/rest/v1/" + path, {
+    method, headers, body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const raw = await response.text();
+  if (!response.ok) throw new Error("AI memory database request failed: " + raw.slice(0,250));
+  return raw ? JSON.parse(raw) : null;
+}
+
+async function loadLearningMemory(telegramId: string, language: string) {
+  try {
+    const query = "ai_learning_memory?select=category,summary,correction,example,occurrences,last_seen_at"
+      + "&telegram_id=eq." + encodeURIComponent(telegramId)
+      + "&language=eq." + encodeURIComponent(language)
+      + "&order=occurrences.desc,last_seen_at.desc&limit=8";
+    return await supabaseServiceRequest(query) as Array<{
+      category:string; summary:string; correction:string; example:string; occurrences:number;
+    }>;
+  } catch (error) {
+    console.error("AI learning memory read failed", error);
+    return [];
+  }
+}
+
+async function rememberLearningMistakes(
+  apiKey: string, model: string, telegramId: string, language: string,
+  level: string, learnerMessage: string,
+) {
+  const targetTextCount = language === "zh"
+    ? (learnerMessage.match(/[\\u3400-\\u9FFF]/g) || []).length
+    : (learnerMessage.match(/[A-Za-zÀ-ÖØ-öø-ÿ]/g) || []).length;
+  if (targetTextCount < 5) return;
+  const names:Record<string,string> = {en:"English",de:"German",es:"Spanish",fr:"French",zh:"Chinese"};
+  const prompt = [
+    "Analyze only the learner's latest message for clear, teachable errors in " + (names[language] || "the target language") + ".",
+    "Ignore Russian text, typos that do not affect language learning, stylistic preferences, and already-correct natural language.",
+    "Return ONLY valid JSON: {\"mistakes\":[{\"key\":\"stable_short_snake_case\",\"category\":\"grammar|word_order|vocabulary|spelling|pronunciation_hint\",\"summary\":\"short explanation in Russian\",\"correction\":\"correct form\",\"example\":\"one short example\"}]}",
+    "Return at most 3 mistakes. If there are no clear errors, return {\"mistakes\":[]}.",
+    "Never infer errors from missing context. Do not include personal data.",
+    "Learner level: " + level,
+    "Latest learner message: " + learnerMessage.slice(0,1200),
+  ].join("\\n");
+  try {
+    const response = await fetch("https://api.openai.com/v1/responses", {
+      method:"POST",
+      headers:{Authorization:"Bearer "+apiKey,"Content-Type":"application/json"},
+      body:JSON.stringify({model,input:prompt,max_output_tokens:350,store:false}),
+      signal:AbortSignal.timeout(18_000),
+    });
+    if (!response.ok) {
+      console.error("AI memory analysis failed", response.status, (await response.text()).slice(0,300));
+      return;
+    }
+    const data = await response.json();
+    const raw = extractText(data).replace(/^```json\\s*|\\s*```$/g,"").trim();
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed?.mistakes)) return;
+    for (const item of parsed.mistakes.slice(0,3)) {
+      const key = String(item?.key || "").toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,64);
+      const category = String(item?.category || "grammar").slice(0,40);
+      const summary = String(item?.summary || "").trim().slice(0,400);
+      const correction = String(item?.correction || "").trim().slice(0,300);
+      const example = String(item?.example || "").trim().slice(0,300);
+      if (!key || !summary || !correction) continue;
+      await supabaseServiceRequest("rpc/record_ai_learning_mistake","POST",{
+        p_telegram_id:telegramId,p_language:language,p_mistake_key:key,
+        p_category:category,p_summary:summary,p_correction:correction,p_example:example,
+      });
+    }
+  } catch (error) {
+    console.error("AI learning memory update failed", error);
+  }
+}
+
 function providerFailure(status: number, detail: string, stage: "audio" | "chat") {
   let code = "";
   try { code = String(JSON.parse(detail)?.error?.code || ""); } catch { /* non-JSON provider error */ }
@@ -198,6 +278,14 @@ Deno.serve(async(req:Request)=>{
     const language=String(context.language||"en").slice(0,8);
     const level=String(context.level||"A1").slice(0,20);
     const langNames:Record<string,string>={en:"английский",de:"немецкий",es:"испанский",fr:"французский",zh:"китайский"};
+    const learningMemory = await loadLearningMemory(telegramId, language);
+    const memoryInstructions = learningMemory.length
+      ? "ПАМЯТЬ ОБ УЧЕБНЫХ ОШИБКАХ УЧЕНИКА (учитывай деликатно, не перечисляй всё без повода):\\n"
+        + learningMemory.map((item) => "- " + item.summary + " Исправление: " + item.correction
+          + (item.example ? " Пример: " + item.example : "")
+          + " (повторялось: " + item.occurrences + ")").join("\\n")
+        + "\\nЕсли ошибка повторяется, объясни её иначе и дай одно короткое целевое упражнение. Не утверждай, что ученик ошибся сейчас, если он этого не сделал."
+      : "Пока нет сохранённых наблюдений об ошибках. Не выдумывай их.";
     const instructions=[
       "Ты — EDU AI, живой, умный и внимательный собеседник и персональный преподаватель языков. Общайся естественно, как хороший человеческий собеседник: понимай намерение, отвечай по существу и поддерживай нить разговора.",
       "Не начинай каждый ответ с приветствия. Не повторяй вопрос пользователя. Не используй шаблонные вступления, канцелярит, чрезмерные заголовки и длинные списки там, где достаточно пары предложений.",
@@ -209,7 +297,8 @@ Deno.serve(async(req:Request)=>{
       "Учитывай историю диалога и местоимения, не теряй тему. Если сообщение неоднозначно, задай один короткий уточняющий вопрос вместо догадок.",
       "Не выдумывай слова пользователя, правила, факты, результаты уроков или данные профиля. Тебе доступны только переданные сообщения и контекст.",
       "Для голосового ввода текст уже распознан отдельной моделью. Если фраза выглядит странно или противоречит контексту, не делай уверенных выводов: мягко уточни, что именно пользователь имел в виду.",
-      "Пиши живо и понятно, без роботизированных фраз. Обычно 1–5 предложений достаточно; разворачивай ответ, только если вопрос сложный или пользователь просит подробностей."
+      "Пиши живо и понятно, без роботизированных фраз. Обычно 1–5 предложений достаточно; разворачивай ответ, только если вопрос сложный или пользователь просит подробностей.",
+      memoryInstructions
     ].join("\n");
     const history=cleanHistory(body?.history);
     if(history.length===0||history[history.length-1].role!=="user"||history[history.length-1].content!==message){
@@ -235,6 +324,7 @@ Deno.serve(async(req:Request)=>{
     const text=extractText(data);
     if(!text){await releasePersistentQuota(telegramId,quotaReservedAt);quotaReservedAt=null;return reply({success:false,error:"Не удалось получить текстовый ответ. Попробуй переформулировать вопрос."},502);}
     quotaReservedAt=null;
+    await rememberLearningMistakes(apiKey, model, telegramId, language, level, message);
     return reply({success:true,reply:text,model,...(audioFile?{transcript:message}:{})});
   }catch(error){
     await releasePersistentQuota(quotaTelegramId,quotaReservedAt);
