@@ -1946,15 +1946,43 @@
     });
   });
 ;
-  // Finalize roadmap after all generated reading/listening tasks have been added.
-  Object.values(catalog).forEach(levels => {
-    Object.values(levels || {}).forEach(units => {
+  // Complete each unit with a guided writing assignment and finalize its textbook roadmap.
+  Object.entries(catalog).forEach(([language, levels]) => {
+    Object.entries(levels || {}).forEach(([level, units]) => {
       if (!Array.isArray(units)) return;
       units.forEach(unit => {
         const sections = unit.learningStructure?.sequence || [];
         const hasReading = (unit.exercises || []).some(item => item.skill === 'reading');
         if (hasReading && !sections.some(item => item.id === 'reading')) {
           sections.push({id:'reading',order:0,title:'Чтение',description:'Понимание текста и поиск нужной информации',itemCount:(unit.exercises||[]).filter(item=>item.skill==='reading').length});
+        }
+        const levelCode = String(level).toUpperCase();
+        const levelMatch = levelCode.match(/(?:A|B|C)([12])|HSK\s*([1-6])/);
+        const band = levelCode.startsWith('HSK') ? Number(levelMatch?.[2] || 1) : Number(levelMatch?.[1] || 1);
+        const writingTargets = levelCode.startsWith('HSK') ? [20,35,55,80,110,140] : [25,40,65,90,120,150];
+        const targetWords = writingTargets[Math.max(0,Math.min(5,band-1))];
+        const dialogueSample = String(unit.dialogue || '').split('\n')
+          .map(line=>line.replace(/^[AB]:\s*/,'').split(/\s+[—–-]\s+/)[0].trim())
+          .filter(line=>line && !/^[AB]:$/.test(line));
+        const modelAnswer = String(unit.reading || '').trim()
+          || dialogueSample.join(' ')
+          || (unit.exercises || []).map(item=>String(item.answer || '').trim()).filter(Boolean).slice(0,4).join(' ');
+        unit.writingTask = {
+          title:'Напиши собственный текст',
+          instruction:'Напиши на изучаемом языке текст по теме «'+String(unit.title || 'тема урока')+'». Передай свою мысль, а не переписывай пример дословно.',
+          targetWords,
+          focus: String(unit.grammar || 'Используй новую лексику и грамматические конструкции темы.'),
+          modelAnswer,
+          checklist:[
+            'Я ответил на задание и раскрыл тему.',
+            'Я использовал не менее трёх выражений из новой лексики.',
+            'Я применил грамматическую конструкцию этого урока.',
+            'Мои предложения связаны по смыслу.',
+            'Я проверил порядок слов, окончания и пунктуацию.'
+          ]
+        };
+        if (!sections.some(item=>item.id==='writing')) {
+          sections.push({id:'writing',order:0,title:'Письмо',description:'Самостоятельный текст с опорой на лексику и грамматику темы',itemCount:1});
         }
         sections.forEach((section,index)=>{ section.order=index+1; });
         if (unit.learningStructure) {
