@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 
 const stats = [
   { id:'grammar', label:'Грамматика', attempts:8, correct:6, accuracy:75 },
-  { id:'vocabulary', label:'Словарь', attempts:10, correct:9, accuracy:90 },
+  { id:'vocabulary', label:'Словарь', attempts:40, correct:34, accuracy:85 },
   { id:'listening', label:'Аудирование', attempts:4, correct:2, accuracy:50 },
   { id:'speaking', label:'Речь', attempts:3, correct:1, accuracy:33 },
   { id:'reading', label:'Чтение', attempts:0, correct:0, accuracy:0 },
-  { id:'writing', label:'Письмо', attempts:5, correct:5, accuracy:100 }
+  { id:'writing', label:'Письмо', attempts:30, correct:30, accuracy:100 }
 ];
 const root = {
   innerHTML:'',
@@ -57,7 +57,7 @@ assert.equal((root.innerHTML.match(/class="edu-skill-game-card"/g) || []).length
 assert.match(root.innerHTML,/Навыки персонажа/);
 assert.match(root.innerHTML,/Уровень 2/);
 assert.match(root.innerHTML,/6 верно из 8/);
-assert.match(root.innerHTML,/6 XP навыков/);
+assert.match(root.innerHTML,/73 XP навыков/);
 assert.match(root.innerHTML,/Новичок/);
 assert.match(root.innerHTML,/Мастер/);
 assert.doesNotMatch(root.innerHTML,/edu-skill-track/,
