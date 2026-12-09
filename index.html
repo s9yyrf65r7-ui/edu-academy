@@ -4208,7 +4208,8 @@ function eduAiSpeechSegments(text){
 let eduAiAudioPlayback=null;
 let eduAiAudioObjectUrl=null;
 let eduAiSpeechPending=false;
-async function eduAiSpeak(text){
+function eduAiSpeak(text){return eduAiSpeakNeural(text);}
+async function eduAiSpeakNeural(text){
  if(!eduAiVoiceEnabled||!text)return;
  const clean=String(text).replace(/\\s+/g,' ').slice(0,1600);
  eduAiStopSpeaking();
