@@ -4362,7 +4362,7 @@ async function eduAiStartContinuousCapture(){
   recorder.start(250);eduAiListening=true;
   eduAiSetVoiceModeState('listening','Слушаю тебя. Говори свободно — после паузы я отвечу.');
   const mic=document.getElementById('aiMic');
-  if(mic){mic.classList.add('listening');mic.innerHTML='<span class="ai-mic-icon">■</span><span>Стоп</span>';mic.setAttribute('aria-label','Завершить разговор');}
+  if(mic){mic.classList.add('listening');mic.innerHTML='<span class="ai-mic-icon" aria-hidden="true"></span>';mic.setAttribute('aria-label','Завершить разговор');}
   if(eduAiVoiceAnalyser)eduAiSilenceFrame=requestAnimationFrame(eduAiWatchForSilence);
   else eduAiVoiceStatus('Слушаю тебя. Говори и нажми «Стоп», когда закончишь фразу.');
  }catch(error){
@@ -4377,7 +4377,7 @@ async function eduAiToggleMic(){
  eduAiOpenVoiceScreen();
  eduAiUnlockPlayback();
  const mic=document.getElementById('aiMic');
- if(mic){mic.classList.add('listening');mic.innerHTML='<span class="ai-mic-icon">■</span><span>Стоп</span>';mic.setAttribute('aria-label','Завершить разговор');}
+ if(mic){mic.classList.add('listening');mic.innerHTML='<span class="ai-mic-icon" aria-hidden="true"></span>';mic.setAttribute('aria-label','Завершить разговор');}
  await eduAiStartContinuousCapture();
 }
 let eduAiBusy=false;
