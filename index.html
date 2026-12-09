@@ -688,7 +688,123 @@ button{ -webkit-tap-highlight-color:transparent }
 button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-offset:2px}
 @media(max-width:380px){.app{padding-left:12px;padding-right:12px}.edu-unit-accordion .edu-stage-list{margin-left:10px!important;grid-template-columns:1fr!important}.edu-stage-button{min-height:42px!important}}
 </style>
-<style id="edu-collection-polish">.edu-achievement-card{position:relative;overflow:hidden}.edu-achievement-category{display:inline-flex;font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.72;margin:5px 0}.edu-achievement-rarity{display:inline-flex;align-self:flex-start;border-radius:999px;padding:4px 8px;margin-top:7px;font-size:10px;font-weight:800;background:rgba(255,255,255,.08);color:#c9d2ee}.edu-achievement-card[data-rarity="редкое"]{border-color:rgba(104,174,255,.55)}.edu-achievement-card[data-rarity="эпическое"]{border-color:rgba(174,130,255,.72);box-shadow:inset 0 0 24px rgba(146,104,255,.08)}.edu-achievement-card[data-rarity="легендарное"]{border-color:rgba(245,190,92,.8);box-shadow:inset 0 0 26px rgba(245,190,92,.1)}.edu-achievement-card.locked .edu-achievement-rarity{opacity:.55}.battle-streak-card{display:flex;flex-direction:column;gap:4px;padding:13px 15px;margin-bottom:12px;border:1px solid rgba(255,173,79,.32);border-radius:16px;background:linear-gradient(120deg,rgba(255,151,64,.12),rgba(70,80,130,.14))}.battle-streak-card strong{font-size:15px}.battle-streak-card small{opacity:.68}</style></head>
+<style id="edu-collection-polish">.edu-achievement-card{position:relative;overflow:hidden}.edu-achievement-category{display:inline-flex;font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.72;margin:5px 0}.edu-achievement-rarity{display:inline-flex;align-self:flex-start;border-radius:999px;padding:4px 8px;margin-top:7px;font-size:10px;font-weight:800;background:rgba(255,255,255,.08);color:#c9d2ee}.edu-achievement-card[data-rarity="редкое"]{border-color:rgba(104,174,255,.55)}.edu-achievement-card[data-rarity="эпическое"]{border-color:rgba(174,130,255,.72);box-shadow:inset 0 0 24px rgba(146,104,255,.08)}.edu-achievement-card[data-rarity="легендарное"]{border-color:rgba(245,190,92,.8);box-shadow:inset 0 0 26px rgba(245,190,92,.1)}.edu-achievement-card.locked .edu-achievement-rarity{opacity:.55}.battle-streak-card{display:flex;flex-direction:column;gap:4px;padding:13px 15px;margin-bottom:12px;border:1px solid rgba(255,173,79,.32);border-radius:16px;background:linear-gradient(120deg,rgba(255,151,64,.12),rgba(70,80,130,.14))}.battle-streak-card strong{font-size:15px}.battle-streak-card small{opacity:.68}</style>
+<style id="edu-compact-interface">
+:root{
+ --bg:#101722;--panel:#182231;--panel2:#202d3d;--line:#2d3b4e;
+ --muted:#9ba9bd;--text:#edf1fb;--accent:#a99aff;--cyan:#91c9c4;
+ --good:#8dc6a5;--bad:#d58e98;--gold:#d8bd8c;
+}
+html{background:var(--bg)}
+body{background:radial-gradient(ellipse at 50% -18%,#26324b 0,transparent 52%),#101722!important;color:var(--text)}
+.app{max-width:720px;padding:12px 14px calc(92px + env(safe-area-inset-bottom))}
+header{margin-bottom:13px}
+.brand{font-size:16px;gap:8px}.brandmark{width:33px;height:33px;border-radius:10px}
+.avatar{width:36px;height:36px;border-radius:11px}
+.page>h1{font-size:25px;line-height:1.13;margin:5px 0 7px;letter-spacing:-.6px}
+.page>h2{font-size:16px;margin:16px 0 8px}
+.page>p{font-size:12px;line-height:1.45;margin:4px 0 9px}
+.eyebrow{font-size:9px;letter-spacing:1.15px}
+.card{padding:12px;margin:7px 0;border-radius:14px;background:linear-gradient(145deg,#1b2635,#17212e);border-color:#303f52}
+.cardrow{gap:9px}
+.card p,.muted{line-height:1.42}
+.primary,.secondary,.ghost{min-height:40px;padding:9px 13px;border-radius:10px;font-size:12px}
+.primary{background:linear-gradient(145deg,#bcb2ff,#9182ed)!important;color:#17152d!important;border-color:#d2caff!important;box-shadow:0 2px 0 #6255b5!important}
+.secondary,.ghost{background:#242e43!important;border:1px solid #465577!important;color:#e8eaff!important;box-shadow:none!important}
+.nav{background:rgba(15,22,34,.94);border-color:#2b384b}
+.navinner{padding:6px 6px calc(5px + env(safe-area-inset-bottom));gap:4px}
+.nav button{min-height:44px;font-size:9px;gap:3px}
+.nav button b{font-size:18px}
+.hero.edu-hero{position:relative;min-height:0;padding:19px 17px;border-radius:17px;background:linear-gradient(120deg,#202d43,#1b2737 70%,#1a2c39)!important;border-color:#3a4b64!important;overflow:hidden}
+.hero.edu-hero h1{font-size:clamp(25px,6.6vw,31px);line-height:1.08;margin:8px 0 7px;max-width:70%}
+.hero.edu-hero p{font-size:11px;line-height:1.4;max-width:66%;margin:0 0 11px;color:#c0ccdc}
+.hero.edu-hero .primary{position:relative;z-index:3;min-height:39px;padding:9px 12px}
+.hero-art{right:-2px;bottom:-24px;width:43%;height:100%;opacity:.48;pointer-events:none}
+.hero-art svg{max-width:210px}
+.home-activity-card{padding:10px 12px;margin:8px 0;border-radius:14px;background:linear-gradient(120deg,#252b39,#1c2834);border-color:#3a4659}
+.home-activity-card .cardrow strong{font-size:13px}
+.home-streak-line{margin:4px 0 7px;gap:7px}
+.home-streak-line strong{font-size:28px}
+.home-streak-line span{font-size:11px}
+.home-calendar{margin:5px 0 4px!important}
+.home-calendar-grid{gap:3px}
+.home-calendar-date{min-height:25px;border-radius:7px;font-size:10px}
+.home-calendar-weekday{font-size:9px;padding:1px 0 3px}
+.home-calendar-blank{min-height:25px}
+.home-calendar-date.active i{width:3px;height:3px;bottom:2px}
+.home-activity-note{font-size:10px;line-height:1.35;margin:5px 0 0}
+#home>h2{font-size:15px;margin:14px 0 7px}
+#continueCard{padding:11px 12px;margin:0}
+#continueCard p{font-size:11px;margin:0 0 8px}
+.home-language-link{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:9px 0 2px;padding:10px 12px;border:1px solid #303f52;border-radius:13px;background:#182434}
+.home-language-link strong,.home-language-link small{display:block}
+.home-language-link strong{font-size:12px}.home-language-link small{font-size:10px;color:var(--muted);margin-top:3px}
+#languageCourses{gap:7px;margin:10px 0}
+#languageCourses .language-card{min-height:60px;padding:9px 10px;border-radius:12px}
+#languageCourses .language-flag{width:35px;height:35px;min-width:35px;border-radius:10px;font-size:20px}
+.level-grid{gap:7px;margin:9px 0}
+.level-card{min-height:78px;padding:10px;border-radius:12px}
+.edu-course-header{margin-bottom:7px!important}
+.edu-unit-list{gap:6px!important}
+.edu-unit-summary{padding:9px 10px!important;grid-template-columns:33px minmax(0,1fr) 14px!important;gap:8px!important}
+.edu-unit-summary .edu-unit-mascot{width:33px!important;height:33px!important;border-radius:10px!important}
+.edu-unit-card h3{font-size:12px!important}
+.edu-unit-subline{font-size:9px!important}
+.edu-unit-accordion .edu-stage-list{margin:0 9px 9px 50px!important;gap:5px!important}
+.edu-stage-button{min-height:39px!important;padding:8px 9px!important;font-size:10px!important;border-radius:9px!important;box-shadow:none!important}
+.edu-practice-shortcuts{margin:8px 0 5px!important;gap:6px!important}
+.edu-practice-shortcuts .edu-review-entry{min-height:64px!important;padding:8px 7px!important;border-radius:11px!important;box-shadow:none!important}
+.edu-lesson-card{padding:12px!important;border-radius:14px!important}
+.edu-lesson-question{font-size:17px!important;margin:11px 0!important}
+.edu-lesson-theory{padding:10px!important;margin:8px 0!important}
+.edu-lesson-fold{margin:7px 0!important}
+.edu-lesson-fold>summary{min-height:42px;padding:9px 11px;font-size:12px}
+.edu-lesson-fold-content{padding:0 11px 10px}
+.edu-lesson-structure{padding:11px!important;margin:8px 0!important}
+.profile-page .card{padding:11px;margin:7px 0}
+.profile-page h1{margin-bottom:10px}
+.profile-premium{padding:10px 12px;border-radius:13px}
+.profile-identity{padding:10px 0;gap:10px}
+.profile-avatar-tools{gap:6px;margin:7px 0 3px}
+.edu-settings-fold{margin:10px 0;border:1px solid var(--line);border-radius:13px;background:#182231;overflow:hidden}
+.edu-settings-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:12px;cursor:pointer;list-style:none;font-size:12px;font-weight:700}
+.edu-settings-fold>summary::-webkit-details-marker{display:none}
+.edu-settings-fold>summary:after{content:"＋";color:var(--muted);font-size:16px;font-weight:400}
+.edu-settings-fold[open]>summary:after{content:"−"}
+.edu-settings-fold>summary small{font-size:10px;color:var(--muted);font-weight:400;margin-left:auto}
+.edu-settings-content{padding:0 10px 10px;border-top:1px solid var(--line)}
+.edu-language-setting{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:10px 2px}
+.edu-language-setting strong,.edu-language-setting small{display:block}
+.edu-language-setting strong{font-size:12px}.edu-language-setting small{font-size:10px;color:var(--muted);margin-top:3px}
+.edu-language-setting select{max-width:145px;padding:8px 10px;border:1px solid #465577;border-radius:9px;background:#202d42;color:var(--text);font:inherit;font-size:11px}
+#eduReminderCard{background:transparent!important;border:0!important;padding:8px 2px 0!important;box-shadow:none!important}
+#eduReminderCard .cardrow strong{font-size:12px}
+#eduReminderCard p{font-size:10px}
+#eduReminderHour{padding:8px!important}
+.edu-admin-panel{padding:11px!important}
+.edu-admin-summary{gap:6px;margin:9px 0}
+.edu-admin-metric{padding:8px!important;border-radius:9px!important}
+.battle-hero{padding:15px!important;border-radius:15px!important}
+.battle-emblem{width:46px;height:46px;border-radius:14px;margin-bottom:10px}
+.battle-rule{padding:9px 0;gap:10px}
+.battle-rule>span{width:29px;height:29px;flex-basis:29px;border-radius:9px}
+.store-wallet,.store-exchange-card{padding:14px;border-radius:15px}
+.store-item{padding:10px;border-radius:13px}
+.store-item-preview{height:72px}
+.ai-hero{padding:14px;border-radius:15px}
+.ai-hero h1{font-size:23px}
+@media(max-width:390px){
+ .app{padding-left:11px;padding-right:11px}
+ .hero.edu-hero{padding:16px 14px}
+ .hero.edu-hero h1{font-size:25px;max-width:73%}
+ .hero.edu-hero p{font-size:10px;max-width:72%}
+ .hero-art{right:-10px;width:43%;opacity:.4}
+ .home-calendar-date,.home-calendar-blank{min-height:23px}
+ .edu-settings-fold>summary{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
 <body>
 <div class="app">
 <header>
@@ -697,20 +813,13 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 </header>
 
 <section id="home" class="page active">
-<div class="card" style="margin:0 0 12px;padding:10px 13px"><div class="cardrow" style="align-items:center;justify-content:space-between;gap:12px"><div style="min-width:0"><strong style="font-size:13px">🌐 Язык приложения / App language</strong><p class="muted" style="font-size:11px;margin:3px 0 0">Русский или English</p></div><select id="eduHomeLanguage" aria-label="App language" onchange="setEduInterfaceLanguage(this.value)" style="min-width:116px;background:#17213a;color:#f4f6ff;border:1px solid #53658f;border-radius:11px;padding:10px 12px;font:inherit;font-size:13px;font-weight:700"><option value="ru">🇷🇺 Русский</option><option value="en">🇬🇧 English</option></select></div></div>
+
 <div class="hero edu-hero"><div class="hero-copy"><div class="eyebrow">EDU ACADEMY · LANGUAGE LEARNING</div><h1>Открой мир<br>новых языков.</h1><p>Учись в своём ритме. Практикуйся каждый день. Замечай, как растёт твой уровень.</p><button class="primary" onclick="showPage('languages')">Начать обучение <span aria-hidden="true">↗</span></button></div><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 300 260" role="img"><defs><linearGradient id="orbA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#83e4dc"/><stop offset="1" stop-color="#318fbd"/></linearGradient><linearGradient id="bookA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a88cff"/><stop offset="1" stop-color="#6653c9"/></linearGradient><linearGradient id="bookB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd58c"/><stop offset="1" stop-color="#e88a62"/></linearGradient><filter id="softShadow" x="-40%" y="-40%" width="180%" height="190%"><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dy="9"/><feComponentTransfer><feFuncA type="linear" slope=".28"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><ellipse cx="153" cy="225" rx="104" ry="15" fill="#09152c" opacity=".28"/><circle cx="191" cy="83" r="55" fill="url(#orbA)" filter="url(#softShadow)"/><path d="M166 78c10-15 25-15 36 0M166 94c10 15 25 15 36 0" fill="none" stroke="#e9fffb" stroke-width="5" stroke-linecap="round"/><path d="M188 29c-14 16-21 34-21 54s7 38 21 54M194 29c14 16 21 34 21 54s-7 38-21 54" fill="none" stroke="#e9fffb" stroke-width="3" opacity=".7"/><path d="M133 149l76-20 38 24-76 22z" fill="#3c3a86"/><path d="M133 149v19l38 23v-16z" fill="#564bb0"/><path d="M171 175l76-22v20l-76 24z" fill="#302b75"/><path d="M89 125l76-23 42 25-77 25z" fill="url(#bookA)" filter="url(#softShadow)"/><path d="M130 152l77-25v22l-77 27z" fill="#4d3eaa"/><path d="M89 125v22l41 29v-24z" fill="#6654cf"/><path d="M130 152l77-25" stroke="#d7ccff" stroke-width="2" opacity=".8"/><path d="M67 165l60-18 37 22-60 19z" fill="url(#bookB)" filter="url(#softShadow)"/><path d="M104 188l60-19v19l-60 20z" fill="#c96e50"/><path d="M67 165v19l37 24v-20z" fill="#e99a6e"/><path d="M80 169l25-8 20 12-25 8z" fill="#fff1d7" opacity=".95"/><path d="M229 37l7-14 7 14 14 7-14 7-7 14-7-14-14-7z" fill="#ffd58c"/><circle cx="66" cy="78" r="8" fill="#ffd58c"/><circle cx="245" cy="178" r="6" fill="#8fe6d9"/><path d="M42 111c12-12 24-12 36 0" stroke="#9d91ff" stroke-width="5" stroke-linecap="round" fill="none"/></svg><div class="hero-orbit hero-orbit-one"></div><div class="hero-orbit hero-orbit-two"></div></div></div>
 <div class="card home-activity-card"><div class="cardrow"><strong>Твоя серия</strong><span class="home-flame">🔥</span></div><div class="home-streak-line"><strong><span id="streak">0</span></strong><span>дней подряд</span></div><div class="home-calendar" id="homeActivityCalendar" aria-label="Календарь активности за текущий месяц"></div><p class="home-activity-note" id="homeActivityNote">Каждый урок приближает тебя к цели.</p></div>
 
 <h2>Продолжить обучение</h2><div class="card" id="continueCard"><p>Выбери язык и начни свой первый урок.</p><button class="secondary" onclick="showPage('languages')">Мои языки →</button></div>
-<h2>Выбери язык</h2><div class="tiles">
-<button class="tile lang" onclick="openLanguage('en')"><span class="symbol">🇬🇧</span><strong>Английский</strong><small>A1–C2 · 45 тем · 360 упражнений</small></button>
-<button class="tile lang" onclick="openLanguage('de')"><span class="symbol">🇩🇪</span><strong>Немецкий</strong><small>A1–C2 · 34 темы · 272 упражнения</small></button>
-<button class="tile lang" onclick="openLanguage('es')"><span class="symbol">🇪🇸</span><strong>Испанский</strong><small>A1–C2 · 34 темы · 272 упражнения</small></button>
-<button class="tile lang" onclick="openLanguage('fr')"><span class="symbol">🇫🇷</span><strong>Французский</strong><small>A1–C2 · 34 темы · 272 упражнения</small></button>
-<button class="tile lang" onclick="openLanguage('zh')"><span class="symbol">🇨🇳</span><strong>Китайский</strong><small>HSK 1–6 · 34 темы · 272 упражнения</small></button>
-</div>
-<div class="card battle-home-card"><div class="cardrow"><div><div class="eyebrow">EDU ACADEMY · DUELS</div><strong>Батлы с друзьями</strong><p class="muted" style="margin:4px 0 0">Дуэли 1 на 1 · 10 вопросов · играй с друзьями</p></div><div class="battle-home-icon">⚔</div></div><button class="secondary" style="width:100%;margin-top:12px" onclick="showPage('learn')">Открыть батлы →</button></div>
-<div class="card"><div class="eyebrow">EDU AI</div><h2 style="margin:10px 0">Твой личный преподаватель</h2><p>Разбирай ошибки, задавай вопросы и тренируй разговорный язык.</p><button class="secondary" onclick="showPage('ai')">Открыть EDU AI →</button></div>
+<div class="home-language-link"><div><strong>Изучай новый язык</strong><small>5 языков · уровни A1–C2 и HSK</small></div><button class="secondary" onclick="showPage('languages')">Все курсы →</button></div>
+
 </section>
 
 <section id="learn" class="page">
@@ -810,7 +919,11 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 <div class="card store-profile-entry" style="margin:14px 0"><div class="cardrow"><div><strong>EDU Store</strong><p class="muted" style="margin:4px 0 0">Трать XP на рамки, титулы и эффекты</p></div><button class="secondary" onclick="openEduStore()">Открыть →</button></div></div>
 <div class="card" style="margin:15px 0"><div class="cardrow"><div><strong>Друзья</strong><p class="muted" style="margin:4px 0 0">Находи учеников EDU и учись вместе</p></div><button class="secondary" onclick="openFriends()">Открыть →</button></div></div>
 
-<div class="card" id="eduReminderCard" style="margin:14px 0">
+<details class="edu-settings-fold">
+ <summary><span>Настройки приложения</span><small>Язык интерфейса и напоминания</small></summary>
+ <div class="edu-settings-content">
+  <div class="edu-language-setting"><div><strong>Язык интерфейса</strong><small>Русский или English</small></div><select id="eduHomeLanguage" aria-label="App language" onchange="setEduInterfaceLanguage(this.value)"><option value="ru">🇷🇺 Русский</option><option value="en">🇬🇧 English</option></select></div>
+  <div class="card" id="eduReminderCard" style="margin:10px 0 0">
  <div class="cardrow"><div><strong>Напоминания об уроках</strong><p class="muted" style="margin:4px 0 0">Одно сообщение в Telegram в день, если сегодня ещё не было занятия</p></div></div>
  <div style="display:flex;gap:9px;align-items:center;margin-top:12px">
   <select id="eduReminderHour" aria-label="Время напоминания" onchange="saveEduReminderHour()" style="flex:1;min-width:0;background:#17213a;color:#f4f6ff;border:1px solid #40517a;border-radius:10px;padding:11px">
@@ -819,7 +932,9 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
   <button class="secondary" id="eduReminderToggle" type="button" onclick="toggleEduReminders()">Включить</button>
  </div>
  <p class="muted" id="eduReminderStatus" role="status" style="margin:9px 0 0">Загружаем настройки…</p>
-</div>
+  </div>
+ </div>
+</details>
 
 <section id="eduAdminPanel" class="edu-admin-panel" hidden>
  <div class="edu-admin-head"><div><div class="eyebrow">OWNER DASHBOARD</div><strong>Пользователи EDU</strong><p>Регистрации, посещения, время и рейтинг</p></div><button class="secondary" type="button" onclick="loadEduAdminUsers()">Обновить</button></div>
