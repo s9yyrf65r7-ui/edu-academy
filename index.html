@@ -4211,6 +4211,11 @@ async function eduAiSpeak(text){
  const clean=String(text).replace(/\\s+/g,' ').slice(0,1600);
  eduAiStopSpeaking();
  const requestId=++eduAiSpeechRequestId;
+ if(!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance){
+  const engine=window.EDU?.lessonEngine;
+  if(engine?.speak)engine.speak(clean,eduAiLocaleForText(clean));
+  return;
+ }
  eduAiSetVoiceModeState('thinking','Готовлю естественную озвучку…');
  try{
   const result=await supabaseClient.functions.invoke('ai-tutor',{body:{action:'speech',initData:window.Telegram?.WebApp?.initData||'',text:clean}});
@@ -4232,7 +4237,10 @@ async function eduAiSpeak(text){
   eduAiSetVoiceModeState('idle','Ответ готов. Естественная озвучка пока недоступна — проверь модель голоса в FlintBeam.');
   if('speechSynthesis' in window&&window.SpeechSynthesisUtterance){
    const segments=eduAiSpeechSegments(clean);
-   segments.forEach(segment=>{const utterance=new SpeechSynthesisUtterance(segment.text);utterance.lang=segment.locale;utterance.rate=.96;window.speechSynthesis.speak(utterance);});
+   window.setTimeout(()=>{
+    if(requestId!==eduAiSpeechRequestId)return;
+    segments.forEach(segment=>{const utterance=new SpeechSynthesisUtterance(segment.text);utterance.lang=segment.locale;utterance.rate=.96;window.speechSynthesis.speak(utterance);});
+   },80);
   }
  }
 }
