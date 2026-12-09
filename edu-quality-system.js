@@ -70,7 +70,7 @@
     course.attemptHistory = Array.isArray(course.attemptHistory) ? course.attemptHistory : [];
     const prompt = String(exercise && exercise.prompt || '').slice(0, 400);
     const topic = String(exercise && exercise.topic || lesson && (lesson.title || lesson.topic) || 'Текущая тема');
-    const promptKey = prompt.toLowerCase().replace(/\\s+/g, ' ').trim();
+    const promptKey = prompt.toLowerCase().replace(/\s+/g, ' ').trim();
     course.attemptHistory.unshift({
       id: String(exercise && exercise.id || Date.now()),
       skill, topic, promptKey, correct: isCorrect, at: Date.now()
@@ -253,11 +253,11 @@
     const recentMistakes = data.mistakes.slice(0, 20);
     const mistakePrompts = new Set(recentMistakes.map(item => item.promptKey || String(item.prompt || '').toLowerCase().trim()));
     let candidates = pool.filter(item =>
-      mistakePrompts.has(String(item.prompt || '').toLowerCase().replace(/\\s+/g, ' ').trim())
+      mistakePrompts.has(String(item.prompt || '').toLowerCase().replace(/\s+/g, ' ').trim())
       || weakSkills.includes(skillFor(item))
     );
     if (candidates.length < 5) candidates = pool;
-    const mistakePriority = item => mistakePrompts.has(String(item.prompt || '').toLowerCase().replace(/\\s+/g, ' ').trim()) ? 1 : 0;
+    const mistakePriority = item => mistakePrompts.has(String(item.prompt || '').toLowerCase().replace(/\s+/g, ' ').trim()) ? 1 : 0;
     candidates = candidates.slice().sort((a,b) => mistakePriority(b) - mistakePriority(a));
     const priority = candidates.filter(item => mistakePriority(item));
     const others = candidates.filter(item => !mistakePriority(item));
@@ -297,7 +297,7 @@
     const prompts = new Set(data.mistakes.slice(0, 30)
       .map(item => item.promptKey || String(item.prompt || '').toLowerCase().trim()));
     const questions = shuffle(pool.filter(item =>
-      prompts.has(String(item.prompt || '').toLowerCase().replace(/\\s+/g, ' ').trim())
+      prompts.has(String(item.prompt || '').toLowerCase().replace(/\s+/g, ' ').trim())
     )).slice(0, 10);
     if (!questions.length) {
       const message = container.querySelector('[data-edu-quality-message]');
