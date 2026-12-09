@@ -92,6 +92,7 @@
       mistake.at = Date.now();
       mistake.repetitions = 0;
       mistake.intervalDays = 0;
+      mistake.mastered = false;
       mistake.dueAt = Date.now() + 10 * 60 * 1000;
       mistake.lastCorrectAt = null;
       mistake.lapses = (Number(mistake.lapses) || 0) + 1;
