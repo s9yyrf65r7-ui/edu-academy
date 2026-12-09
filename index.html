@@ -4289,7 +4289,7 @@ function eduAiWatchForSilence(){
  eduAiVoiceAnalyser.getByteTimeDomainData(samples);
  let sum=0;for(let i=0;i<samples.length;i++){const v=(samples[i]-128)/128;sum+=v*v;}
  const rms=Math.sqrt(sum/samples.length),now=performance.now();
- if(rms>0.022){eduAiVoiceLastSound=now;if(!eduAiVoiceStartedAt)eduAiVoiceStartedAt=now;}
+ if(rms>0.018){eduAiVoiceLastSound=now;if(!eduAiVoiceStartedAt)eduAiVoiceStartedAt=now;}
  if(eduAiVoiceStartedAt&&now-eduAiVoiceLastSound>1050){
   if(eduAiRecorder&&eduAiRecorder.state!=='inactive')eduAiRecorder.stop();
   return;
@@ -4320,7 +4320,7 @@ async function eduAiStartContinuousCapture(){
   const recorder=new MediaRecorder(eduAiAudioStream,mimeType?{mimeType}:undefined);
   eduAiRecorder=recorder;eduAiAudioChunks=[];eduAiVoiceStartedAt=0;eduAiVoiceLastSound=performance.now();
   recorder.ondataavailable=event=>{if(event.data&&event.data.size)eduAiAudioChunks.push(event.data);};
-  recorder.onerror=()=>{eduAiReleaseMic();eduAiVoiceStatus('Проблема с микрофоном. Нажми «Стоп» и начни разговор снова.');};
+  recorder.onerror=()=>{eduAiContinuousSession=false;eduAiReleaseMic();eduAiSetVoiceModeState('idle','Проблема с микрофоном. Нажми «Начать разговор», чтобы попробовать снова.');};
   recorder.onstop=async()=>{
    const type=recorder.mimeType||eduAiAudioChunks[0]?.type||'audio/webm';
    const blob=new Blob(eduAiAudioChunks,{type});
