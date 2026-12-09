@@ -473,27 +473,61 @@
       ? EDU.authoredCurriculum.getCourse(String(language || 'en').toLowerCase(), String(level || 'A1').toUpperCase()) : null;
     if (!Array.isArray(units)) return { success: false, error: 'Курс не найден.', issues: [] };
     const issues = [];
+    let checkedExercises = 0;
     units.forEach((unit, unitIndex) => {
       const title = String(unit.title || 'Тема ' + (unitIndex + 1));
+      const exercises = Array.isArray(unit.exercises) ? unit.exercises : [];
       if (String(unit.theory || '').trim().length < 40) issues.push({ unit: unitIndex, title, issue: 'Недостаточно подробная теория' });
       if (!Array.isArray(unit.vocab) || unit.vocab.length < 4) issues.push({ unit: unitIndex, title, issue: 'Мало слов для изучения' });
-      if (!Array.isArray(unit.exercises) || unit.exercises.length < 5) issues.push({ unit: unitIndex, title, issue: 'Меньше пяти упражнений' });
-      if (!Array.isArray(unit.exercises) || !unit.exercises.some(exercise => exercise.skill === 'reading')) issues.push({ unit: unitIndex, title, issue: 'Нет задания на понимание прочитанного' });
+      if (exercises.length < 5) issues.push({ unit: unitIndex, title, issue: 'Меньше пяти упражнений' });
+      if (!exercises.some(exercise => exercise.skill === 'reading' || exercise.type === 'reading' || exercise.type === 'comprehension')) {
+        issues.push({ unit: unitIndex, title, issue: 'Нет задания на понимание прочитанного' });
+      }
+      const types = new Set();
       const prompts = new Set();
-      (unit.exercises || []).forEach((exercise, exerciseIndex) => {
+      let productionTasks = 0;
+      exercises.forEach((exercise, exerciseIndex) => {
+        checkedExercises++;
         const prefix = 'Задание ' + (exerciseIndex + 1) + ': ';
+        const type = String(exercise && exercise.type || '').toLowerCase();
+        if (type) types.add(type);
+        if (['translate','writing','word_order','speaking'].includes(type)) productionTasks++;
         if (!exercise.prompt || !String(exercise.prompt).trim()) issues.push({ unit: unitIndex, title, issue: prefix + 'нет формулировки' });
-        if (exercise.type !== 'matching' && (exercise.answer == null || String(exercise.answer).trim() === '')) issues.push({ unit: unitIndex, title, issue: prefix + 'нет правильного ответа' });
-        if (!String(exercise.explanation || '').trim()) issues.push({ unit: unitIndex, title, issue: prefix + 'нет объяснения ответа' });
-        if (exercise.type === 'choice' && (!Array.isArray(exercise.options) || !exercise.options.includes(exercise.answer))) issues.push({ unit: unitIndex, title, issue: prefix + 'правильного ответа нет среди вариантов' });
-        if (exercise.type === 'word_order' && (!Array.isArray(exercise.words) || exercise.words.length < 2)) issues.push({ unit: unitIndex, title, issue: prefix + 'неверный набор слов' });
-        if (exercise.type === 'listening' && (!String(exercise.audioText || '').trim())) issues.push({ unit: unitIndex, title, issue: prefix + 'нет отдельного аудиотекста' });
-        const promptKey = String(exercise.prompt || '').toLowerCase().trim() + (exercise.type === 'listening' ? '|' + String(exercise.audioText || '').toLowerCase().trim() : '');
+        if (type !== 'matching' && (exercise.answer == null || String(exercise.answer).trim() === '')) issues.push({ unit: unitIndex, title, issue: prefix + 'нет правильного ответа' });
+        if (String(exercise.explanation || '').trim().length < 12) issues.push({ unit: unitIndex, title, issue: prefix + 'объяснение слишком короткое или отсутствует' });
+        if (type === 'choice') {
+          if (!Array.isArray(exercise.options) || !exercise.options.includes(exercise.answer)) {
+            issues.push({ unit: unitIndex, title, issue: prefix + 'правильного ответа нет среди вариантов' });
+          } else if (new Set(exercise.options.map(option => String(option).trim().toLowerCase())).size !== exercise.options.length) {
+            issues.push({ unit: unitIndex, title, issue: prefix + 'есть повторяющиеся варианты ответа' });
+          }
+        }
+        if (type === 'word_order' && (!Array.isArray(exercise.words) || exercise.words.length < 2)) {
+          issues.push({ unit: unitIndex, title, issue: prefix + 'неверный набор слов' });
+        }
+        if (type === 'listening' && !String(exercise.audioText || '').trim()) {
+          issues.push({ unit: unitIndex, title, issue: prefix + 'нет отдельного аудиотекста' });
+        }
+        if (Array.isArray(exercise.accept) && exercise.answer != null &&
+            !exercise.accept.some(answer => String(answer).trim().toLowerCase() === String(exercise.answer).trim().toLowerCase())) {
+          issues.push({ unit: unitIndex, title, issue: prefix + 'основной ответ отсутствует в списке допустимых ответов' });
+        }
+        const promptKey = String(exercise.prompt || '').toLowerCase().trim() +
+          (type === 'listening' ? '|' + String(exercise.audioText || '').toLowerCase().trim() : '');
         if (promptKey && prompts.has(promptKey)) issues.push({ unit: unitIndex, title, issue: prefix + 'повторяется формулировка задания' });
         if (promptKey) prompts.add(promptKey);
       });
+      if (types.size < 3) issues.push({ unit: unitIndex, title, issue: 'Мало разнообразия форматов упражнений' });
+      if (exercises.length >= 5 && productionTasks === 0) {
+        issues.push({ unit: unitIndex, title, issue: 'Нет задания на самостоятельное построение фразы' });
+      }
     });
-    return { success: true, language, level, units: units.length, issueCount: issues.length, issues };
+    const issueCount = issues.length;
+    const qualityScore = Math.max(0, Math.round(100 - issueCount / Math.max(1, units.length) * 12));
+    return {
+      success: true, language, level, units: units.length,
+      checkedExercises, issueCount, qualityScore, issues
+    };
   }
 
   EDU.quality = {
