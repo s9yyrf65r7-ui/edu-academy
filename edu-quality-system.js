@@ -523,10 +523,9 @@
       }
     });
     const issueCount = issues.length;
-    const qualityScore = Math.max(0, Math.round(100 - issueCount / Math.max(1, units.length) * 12));
     return {
       success: true, language, level, units: units.length,
-      checkedExercises, issueCount, qualityScore, issues
+      checkedExercises, issueCount, issues
     };
   }
 
