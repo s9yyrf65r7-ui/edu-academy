@@ -4316,8 +4316,8 @@ function eduAiWatchForSilence(){
  eduAiVoiceAnalyser.getByteTimeDomainData(samples);
  let sum=0;for(let i=0;i<samples.length;i++){const v=(samples[i]-128)/128;sum+=v*v;}
  const rms=Math.sqrt(sum/samples.length),now=performance.now();
- if(rms>0.018){eduAiVoiceLastSound=now;if(!eduAiVoiceStartedAt)eduAiVoiceStartedAt=now;}
- if(eduAiVoiceStartedAt&&now-eduAiVoiceLastSound>1050){
+ if(rms>0.012){eduAiVoiceLastSound=now;if(!eduAiVoiceStartedAt)eduAiVoiceStartedAt=now;}
+ if(eduAiVoiceStartedAt&&now-eduAiVoiceLastSound>1300){
   if(eduAiRecorder&&eduAiRecorder.state!=='inactive')eduAiRecorder.stop();
   return;
  }
