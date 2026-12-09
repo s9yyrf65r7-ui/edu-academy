@@ -386,9 +386,13 @@ button:active{filter:brightness(1.12)}
 @keyframes eduOrbThink{50%{transform:scale(.96);filter:hue-rotate(15deg)}}
 @keyframes eduOrbSpeak{50%{transform:scale(1.09);box-shadow:0 0 48px #b69affbb,0 0 100px #7758dd77}}
 @keyframes eduOrbSpin{to{transform:rotate(385deg)}}
-.ai-mic{min-width:104px;width:auto;padding:0 15px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:22px;font-size:12px;font-weight:700}
-.ai-mic .ai-mic-icon{font-size:17px}
-.ai-mic.listening{background:linear-gradient(145deg,#a84f75,#6b315e);border-color:#e49ab5;animation:aiMicPulse 1.2s infinite}
+.ai-mic{position:relative;width:50px;height:50px;min-width:50px;padding:0;display:grid;place-items:center;flex:0 0 50px;border:1px solid #9a82ed88;border-radius:50%;background:radial-gradient(circle at 32% 24%,#6556a9 0%,#39306f 42%,#211d49 76%,#17152f 100%);box-shadow:inset 0 2px 5px #ffffff38,inset 0 -5px 12px #08091d99,0 0 0 3px #8d78e51c,0 5px 12px #08091d88;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.ai-mic::before{content:"";position:absolute;inset:5px;border-radius:50%;border:1px solid #ffffff25;box-shadow:inset 0 1px 5px #ffffff20;pointer-events:none}
+.ai-mic .ai-mic-icon{position:relative;width:25px;height:25px;border-radius:50%;background:radial-gradient(circle at 32% 24%,#f2edff 0%,#c9b9ff 22%,#987be9 48%,#654cc1 72%,#49348e 100%);box-shadow:inset 0 2px 3px #ffffffa6,0 0 13px #b69aff99,0 2px 5px #09091f99}
+.ai-mic .ai-mic-icon::after{content:"";position:absolute;left:5px;top:4px;width:7px;height:4px;border-radius:50%;background:#ffffffa8;filter:blur(1px);transform:rotate(-35deg)}
+.ai-mic:active{transform:scale(.94)}
+.ai-mic.listening{border-color:#f0a8c8;background:radial-gradient(circle at 32% 24%,#a65d88 0%,#703d78 48%,#3a234f 100%);animation:aiMicPulse 1.2s infinite}
+.ai-mic.listening .ai-mic-icon{background:radial-gradient(circle at 32% 24%,#ffe8f2,#f4a8d1 35%,#d45b9d 72%,#8c376f);box-shadow:0 0 16px #f28cbdcc}
 .ai-voice-status{min-height:14px}
 @media(prefers-reduced-motion:reduce){.ai-live-orb,.ai-live-orb::before,.ai-live-orb::after,.ai-live-orb-ring{animation:none!important}}
 
@@ -1102,7 +1106,7 @@ header{margin-bottom:13px}
   <button class="ai-prompt" type="button" data-ai-prompt="Разбери мои частые ошибки, которые ты запомнил, и дай одно короткое упражнение на самую повторяющуюся.">Мои частые ошибки</button>
  </div>
  <div class="ai-compose-wrap"><p class="ai-voice-status" id="aiVoiceStatus" aria-live="polite">Нажми «Начать разговор» — дальше можно общаться без кнопок между репликами.</p>
-  <form id="aiForm" class="ai-compose"><textarea id="aiInput" rows="1" maxlength="1600" placeholder="Спроси EDU AI…" aria-label="Сообщение репетитору"></textarea><button class="ai-mic" id="aiMic" type="button" aria-label="Открыть голосовой режим" title="Голосовой разговор"><span class="ai-mic-icon">◉</span><span>Голос</span></button><button class="ai-send" id="aiSend" type="submit" aria-label="Отправить">↑</button></form>
+  <form id="aiForm" class="ai-compose"><textarea id="aiInput" rows="1" maxlength="1600" placeholder="Спроси EDU AI…" aria-label="Сообщение репетитору"></textarea><button class="ai-mic" id="aiMic" type="button" aria-label="Начать голосовой разговор" title="Голосовой разговор"><span class="ai-mic-icon" aria-hidden="true"></span></button><button class="ai-send" id="aiSend" type="submit" aria-label="Отправить">↑</button></form>
   <div class="ai-compose-bottom"><label class="ai-voice-toggle"><input id="aiSpeakEnabled" type="checkbox" checked> Озвучивать ответы</label><span>AI может ошибаться</span></div>
  </div>
 </div>
@@ -4293,7 +4297,7 @@ function eduAiStopContinuousSession(){
  eduAiStopSpeaking();
  eduAiSetVoiceModeState('idle','Разговор завершён. Нажми «Начать разговор», когда захочешь продолжить.');
  const mic=document.getElementById('aiMic');
- if(mic){mic.classList.remove('listening');mic.innerHTML='<span class="ai-mic-icon">◉</span><span>Голос</span>';mic.setAttribute('aria-label','Открыть голосовой режим');}
+ if(mic){mic.classList.remove('listening');mic.innerHTML='<span class="ai-mic-icon" aria-hidden="true"></span>';mic.setAttribute('aria-label','Открыть голосовой режим');}
 }
 function eduAiReleaseMic(){
  if(eduAiSilenceFrame)cancelAnimationFrame(eduAiSilenceFrame);
@@ -4304,7 +4308,7 @@ function eduAiReleaseMic(){
   if(eduAiVoiceAudioContext){try{eduAiVoiceAudioContext.close();}catch(_){}eduAiVoiceAudioContext=null;eduAiVoiceAnalyser=null;}
  }
  const mic=document.getElementById('aiMic');
- if(mic){mic.classList.toggle('listening',eduAiContinuousSession);mic.innerHTML=eduAiContinuousSession?'<span class="ai-mic-icon">■</span><span>Стоп</span>':'<span class="ai-mic-icon">◉</span><span>Начать разговор</span>';mic.setAttribute('aria-label',eduAiContinuousSession?'Завершить разговор':'Начать голосовой разговор');}
+ if(mic){mic.classList.toggle('listening',eduAiContinuousSession);mic.innerHTML='<span class="ai-mic-icon" aria-hidden="true"></span>';mic.setAttribute('aria-label',eduAiContinuousSession?'Завершить разговор':'Начать голосовой разговор');}
 }
 function eduAiWatchForSilence(){
  if(!eduAiContinuousSession||!eduAiListening||!eduAiVoiceAnalyser)return;
@@ -4493,7 +4497,7 @@ function eduAiSetVoiceModeState(state,message){
  const title=document.getElementById('aiVoiceTitle');
  if(title)title.textContent=state==='speaking'?'Отвечаю':state==='thinking'?'Думаю':state==='listening'?'Я слушаю':'Голосовой режим';
  const mic=document.getElementById('aiMic');
- if(mic){const active=eduAiContinuousSession;mic.classList.toggle('listening',active);mic.innerHTML=active?'<span class="ai-mic-icon">■</span><span>Стоп</span>':'<span class="ai-mic-icon">◉</span><span>Начать разговор</span>';mic.setAttribute('aria-label',active?'Завершить разговор':'Начать голосовой разговор');}
+ if(mic){const active=eduAiContinuousSession;mic.classList.toggle('listening',active);mic.innerHTML='<span class="ai-mic-icon" aria-hidden="true"></span>';mic.setAttribute('aria-label',active?'Завершить разговор':'Начать голосовой разговор');}
 }
 function initEduAi(){
  const form=document.getElementById('aiForm');if(!form||form.dataset.ready)return;form.dataset.ready='1';
