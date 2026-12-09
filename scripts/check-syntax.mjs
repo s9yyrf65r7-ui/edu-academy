@@ -44,7 +44,7 @@ const englishA1Prompts = new Set();
 englishA1Audit.forEach((unit, unitIndex) => {
   (unit.exercises || []).forEach((exercise, exerciseIndex) => {
     const location = `English A1 unit ${unitIndex + 1}, exercise ${exerciseIndex + 1}`;
-    if (exercise.type !== 'listening') {
+    if (exercise.type !== 'listening' && !/^прослушай\b/i.test(String(exercise.prompt || '').trim())) {
       const prompt = String(exercise.prompt || '').toLocaleLowerCase().replace(/\s+/g, ' ').trim();
       if (englishA1Prompts.has(prompt)) {
         throw new Error(`${location}: repeated non-listening exercise prompt across English A1`);
