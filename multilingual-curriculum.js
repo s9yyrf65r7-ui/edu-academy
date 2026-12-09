@@ -1864,6 +1864,65 @@
       });
     });
   })
+  // Add real dialogue-comprehension listening and response practice to every authored course.
+  // Unlike isolated word playback, these tasks use a complete conversational turn and its meaning.
+  Object.entries(catalog).forEach(([language, levels]) => {
+    Object.entries(levels || {}).forEach(([level, units]) => {
+      if (!Array.isArray(units) || !units.length) return;
+      const dialogueItems = units.map(unit => {
+        const lines = String(unit.dialogue || '').split('\\n');
+        const aLine = lines.find(line => /^\\s*A\\s*:/i.test(line));
+        const bLine = lines.find(line => /^\\s*B\\s*:/i.test(line));
+        const parseLine = line => {
+          if (!line) return null;
+          const body = line.replace(/^\\s*[AB]\\s*:\\s*/i, '').trim();
+          const parts = body.split(/\\s+[—–-]\\s+/);
+          if (parts.length < 2) return null;
+          return { spoken:parts[0].trim(), meaning:parts.slice(1).join(' — ').trim() };
+        };
+        return { a:parseLine(aLine), b:parseLine(bLine) };
+      });
+      units.forEach((unit, unitIndex) => {
+        const dialogue = dialogueItems[unitIndex];
+        if (!dialogue?.b?.spoken || !dialogue.b.meaning) return;
+        const hasDialogueListening = (unit.exercises || []).some(item => item.type === 'listening' && item.dialogueComprehension);
+        if (!hasDialogueListening) {
+          const distractors = dialogueItems
+            .filter((item, index) => index !== unitIndex && item?.b?.meaning && item.b.meaning !== dialogue.b.meaning)
+            .map(item => item.b.meaning);
+          const uniqueOptions = Array.from(new Set([dialogue.b.meaning, ...distractors])).slice(0, 4);
+          if (uniqueOptions.length >= 3) {
+            const shift = unitIndex % uniqueOptions.length;
+            const options = uniqueOptions.slice(shift).concat(uniqueOptions.slice(0, shift));
+            unit.exercises = Array.isArray(unit.exercises) ? unit.exercises : [];
+            unit.exercises.push({
+              id:String(language) + '_' + String(level).replace(/\\s+/g, '_') + '_u' + (unitIndex + 1) + '_dialogue_listening',
+              type:'listening', skill:'listening', dialogueComprehension:true,
+              prompt:'Прослушай реплику из диалога и выбери, что собеседник сообщает.',
+              audioText:dialogue.b.spoken, options, answer:dialogue.b.meaning,
+              explanation:'В реплике говорится: ' + dialogue.b.meaning,
+              hint:'Не пытайся переводить каждое слово. Определи, какую информацию передаёт собеседник.',
+              hint2:'Прослушай ключевые слова и соотнеси их с одним из вариантов.'
+            });
+          }
+        }
+        const hasSpeaking = (unit.exercises || []).some(item => item.type === 'speaking' || item.skill === 'speaking');
+        if (!hasSpeaking && dialogue.a?.spoken) {
+          unit.exercises = Array.isArray(unit.exercises) ? unit.exercises : [];
+          unit.exercises.push({
+            id:String(language) + '_' + String(level).replace(/\\s+/g, '_') + '_u' + (unitIndex + 1) + '_dialogue_speaking',
+            type:'speaking', skill:'speaking', dialogueResponse:true,
+            prompt:'Ответь вслух на реплику собеседника: «' + dialogue.a.spoken + '»',
+            answer:dialogue.b.spoken, accept:[dialogue.b.spoken],
+            explanation:'Сравни ответ с репликой из диалога. Смысл и естественная формулировка важнее механического повторения.',
+            hint:'Сначала сформулируй короткий естественный ответ по теме диалога.',
+            hint2:'Вспомни лексику урока и сохрани порядок слов изучаемого языка.'
+          });
+        }
+      });
+    });
+  });
+
   // Give every authored unit a consistent textbook-style learning sequence.
   // Sections are marked available only when the unit contains real authored material.
   const learningSectionDefinitions = [
