@@ -15,7 +15,7 @@ assert.match(exhausted.payload.error,/Баланс AI-провайдера ис�
 const exhausted429=mapper(429,JSON.stringify({error:{code:'credit_balance_exhausted',type:'insufficient_quota'}}),'chat');
 assert.equal(exhausted429.status,402,'OpenAI credit exhaustion must not be confused with ordinary rate limiting');
 assert.match(exhausted429.payload.error,/Баланс AI-провайдера исчерпан/);
-assert.match(source,/const model=Deno\\.env\\.get\\("AI_MODEL"\\)\\|\\|\\(flintbeamKey\\?"openai\\/gpt-4o-mini":"gpt-4o-mini"\\)/,'Tutor should use the configured cost-efficient default model for each provider');
+assert.ok(source.includes('const model=Deno.env.get("AI_MODEL")||(flintbeamKey?"openai/gpt-4o-mini":"gpt-4o-mini");'),'Tutor should use the configured cost-efficient default model for each provider');
 const rate=mapper(429,JSON.stringify({error:{code:'rate_limit_exceeded'}}),'chat');
 assert.equal(rate.status,429);
 assert.match(rate.payload.error,/Слишком много запросов к AI-провайдеру/);
