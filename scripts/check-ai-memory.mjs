@@ -5,7 +5,7 @@ const html=fs.readFileSync('index.html','utf8');
 const migration=fs.readFileSync('supabase/migrations/20261208140000_ai_learning_memory_v1.sql','utf8');
 assert.ok(fn.includes('loadLearningMemory') && fn.includes('ai_learning_memory'),'Tutor must load saved learner memory');
 assert.ok(!fn.includes('rememberLearningMistakes') && !fn.includes('EdgeRuntime.waitUntil'),'Each tutor reply must avoid an extra background model call for mistake analysis');
-assert.ok(fn.includes('loadLearnerProgress') && fn.includes('completed_stages'),'Tutor must load the learner’s confirmed course and completed-stage progress');
+assert.ok(fn.includes('loadLearnerProgress') && fn.includes('completed_lessons') && fn.includes('course_key'),'Tutor must load the learner’s confirmed course and completed-stage progress');
 assert.ok(fn.includes('loadLearningMemory') && fn.includes('memory'),'Tutor must use previously stored learning memory when available');
 assert.ok(fn.includes('loadLearnerProgress'),'Progress context must be retrieved from the database, not guessed by the model');
 assert.ok(migration.includes('enable row level security') && migration.includes('revoke all on public.ai_learning_memory from anon, authenticated'),'Learner memory must be private');
