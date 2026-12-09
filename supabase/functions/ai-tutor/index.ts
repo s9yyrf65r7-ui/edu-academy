@@ -54,6 +54,18 @@ function allowed(id: string) {
   if(recent.length>=12){rateLimits.set(id,recent);return false;}
   recent.push(now);rateLimits.set(id,recent);return true;
 }
+async function hasActivePremium(telegramId: string) {
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) throw new Error("Premium access check is not configured");
+  const response = await fetch(url + "/rest/v1/premium_subscriptions?telegram_id=eq." + encodeURIComponent(telegramId) + "&select=expires_at&limit=1", {
+    headers: { apikey: key, Authorization: "Bearer " + key },
+  });
+  if (!response.ok) throw new Error("Premium access check failed");
+  const rows = await response.json();
+  return Boolean(rows?.[0]?.expires_at && new Date(rows[0].expires_at).getTime() > Date.now());
+}
+
 async function isOwner(telegramId: string) {
   const url = Deno.env.get("SUPABASE_URL");
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -133,7 +145,7 @@ async function loadLearningMemory(telegramId: string, language: string) {
 }
 
 async function rememberLearningMistakes(
-  apiKey: string, folderId: string, model: string, telegramId: string, language: string,
+  apiKey: string, baseUrl: string, model: string, telegramId: string, language: string,
   level: string, learnerMessage: string,
 ) {
   const targetTextCount = language === "zh"
@@ -151,19 +163,10 @@ async function rememberLearningMistakes(
     "Latest learner message: " + learnerMessage.slice(0,1200),
   ].join("\n");
   try {
-    const response = await fetch("https://ai.api.cloud.yandex.net/v1/chat/completions", {
+    const response = await fetch(baseUrl + "/responses", {
       method:"POST",
-      headers:{
-        Authorization:"Api-Key "+apiKey,
-        "OpenAI-Project":folderId,
-        "Content-Type":"application/json",
-      },
-      body:JSON.stringify({
-        model,
-        messages:[{role:"user",content:prompt}],
-        max_tokens:350,
-        temperature:0.1,
-      }),
+      headers:{Authorization:"Bearer "+apiKey,"Content-Type":"application/json"},
+      body:JSON.stringify({model,input:prompt,max_output_tokens:350,store:false}),
       signal:AbortSignal.timeout(18_000),
     });
     if (!response.ok) {
@@ -171,7 +174,7 @@ async function rememberLearningMistakes(
       return;
     }
     const data = await response.json();
-    const raw = String(data?.choices?.[0]?.message?.content || "").replace(/^```json\s*|\s*```$/g,"").trim();
+    const raw = extractText(data).replace(/^```json\s*|\s*```$/g,"").trim();
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed?.mistakes)) return;
     for (const item of parsed.mistakes.slice(0,3)) {
@@ -195,12 +198,12 @@ function providerFailure(status: number, detail: string, stage: "audio" | "chat"
   let code = "";
   try { code = String(JSON.parse(detail)?.error?.code || ""); } catch { /* non-JSON provider error */ }
   if (code === "credit_balance_exhausted" || code === "insufficient_quota") {
-    return reply({success:false,error:"Недостаточно средств или исчерпан лимит AI-провайдера. Проверь баланс и лимиты Yandex Cloud."},402);
+    return reply({success:false,error:"Баланс AI-провайдера исчерпан. Пополни баланс FlintBeam и попробуй снова."},402);
   }
   if (status === 429) {
     return reply({success:false,error:"Слишком много запросов к AI-провайдеру. Подожди немного и попробуй снова."},429);
   }
-  console.error(stage === "audio" ? "Speech transcription error" : "Yandex AI API error",status,detail.slice(0,500));
+  console.error(stage === "audio" ? "AI transcription provider error" : "AI provider error",status,detail.slice(0,500));
   return reply({success:false,error:stage === "audio" ? "Не удалось распознать голос. Попробуй записать сообщение ещё раз." : "AI-провайдер временно недоступен. Попробуй позже."},502);
 }
 
@@ -251,13 +254,57 @@ Deno.serve(async(req:Request)=>{
     if(!user?.id)return reply({success:false,error:"Telegram session is invalid or expired"},401);
     const telegramId=String(user.id);
     quotaTelegramId = telegramId;
-    const ownerAccess = await isOwner(telegramId);
+    const [ownerAccess, premiumAccess] = await Promise.all([
+      isOwner(telegramId),
+      hasActivePremium(telegramId),
+    ]);
+    if (!ownerAccess && !premiumAccess) {
+      return reply({success:false,error:"Для EDU AI нужна активная подписка EDU Premium. Выбери тариф, чтобы продолжить занятия с ИИ."},403);
+    }
     if(!ownerAccess && !allowed(telegramId))return reply({success:false,error:"Слишком много сообщений. Подожди минуту и попробуй снова."},429);
+    const isSpeechRequest=body?.action==="speech";
     let message=typeof body?.message==="string"?body.message.trim():"";
-    if(!audioFile&&(!message||message.length>1600))return reply({success:false,error:"Сообщение должно содержать от 1 до 1600 символов."},400);
-    const apiKey=Deno.env.get("YANDEX_API_KEY");
-    const folderId=Deno.env.get("YANDEX_FOLDER_ID");
-    if(!apiKey||!folderId)return reply({success:false,error:"Yandex AI is not configured. Add YANDEX_API_KEY and YANDEX_FOLDER_ID in Supabase secrets."},503);
+    if(!audioFile&&!isSpeechRequest&&(!message||message.length>1600))return reply({success:false,error:"Сообщение должно содержать от 1 до 1600 символов."},400);
+    const flintbeamKey=Deno.env.get("FLINTBEAM_API_KEY");
+    const apiKey=flintbeamKey||Deno.env.get("OPENAI_API_KEY");
+    const baseUrl=flintbeamKey
+      ? (Deno.env.get("FLINTBEAM_BASE_URL")||"https://api.flintbeam.com/v1")
+      : "https://api.openai.com/v1";
+    if(!apiKey)return reply({success:false,error:"AI provider key is not configured"},503);
+    if(isSpeechRequest){
+      const speechText=typeof body?.text==="string"?body.text.trim().slice(0,1600):"";
+      if(!speechText)return reply({success:false,error:"Нет текста для озвучивания."},400);
+      const speechModel=Deno.env.get("AI_TTS_MODEL")||(flintbeamKey?"openai/tts-1-hd":"tts-1-hd");
+      const speechVoice=Deno.env.get("AI_TTS_VOICE")||"nova";
+      let speechResponse:Response;
+      try{
+        speechResponse=await fetch(baseUrl+"/audio/speech",{
+          method:"POST",
+          headers:{Authorization:"Bearer "+apiKey,"Content-Type":"application/json"},
+          body:JSON.stringify({model:speechModel,voice:speechVoice,input:speechText,response_format:"mp3"}),
+          signal:AbortSignal.timeout(45_000),
+        });
+      }catch(error){
+        console.error("AI speech provider request failed",error);
+        return reply({success:false,error:"Сервис естественной озвучки временно недоступен."},502);
+      }
+      if(!speechResponse.ok){
+        const detail=await speechResponse.text();
+        console.error("AI speech provider error",speechResponse.status,detail.slice(0,500));
+        if(speechResponse.status===401||speechResponse.status===403||speechResponse.status===404){
+          return reply({success:false,error:"В FlintBeam нужно разрешить модель озвучки openai/tts-1-hd для API-ключа."},502);
+        }
+        if(speechResponse.status===429)return reply({success:false,error:"Лимит озвучки временно исчерпан. Попробуй чуть позже."},429);
+        return reply({success:false,error:"Не удалось создать голосовой ответ."},502);
+      }
+      const audioBytes=new Uint8Array(await speechResponse.arrayBuffer());
+      if(!audioBytes.length||audioBytes.length>8*1024*1024)return reply({success:false,error:"Голосовой ответ получился слишком большим."},502);
+      let binary="";
+      for(let offset=0;offset<audioBytes.length;offset+=0x8000){
+        binary+=String.fromCharCode(...audioBytes.subarray(offset,offset+0x8000));
+      }
+      return reply({success:true,audio:btoa(binary),mimeType:"audio/mpeg",voice:speechVoice});
+    }
     const quotaRequestAt = new Date().toISOString();
     if (!ownerAccess) {
       const quotaAllowed=await consumePersistentQuota(telegramId);
@@ -265,14 +312,12 @@ Deno.serve(async(req:Request)=>{
       quotaReservedAt = quotaRequestAt;
     }
     if(audioFile){
-      const transcriptionKey=Deno.env.get("OPENAI_API_KEY");
-      if(!transcriptionKey){await releasePersistentQuota(telegramId,quotaReservedAt);quotaReservedAt=null;return reply({success:false,error:"Голосовой ввод временно недоступен: подключение распознавания речи ещё не настроено."},503);}
       const audioForm=new FormData();
       audioForm.append("file",audioFile,audioFile.name||"voice-message.webm");
-      audioForm.append("model",Deno.env.get("OPENAI_TRANSCRIPTION_MODEL")||"gpt-4o-mini-transcribe");
+      audioForm.append("model",Deno.env.get("AI_TRANSCRIPTION_MODEL")||(flintbeamKey?"openai/gpt-4o-mini-transcribe":"gpt-4o-mini-transcribe"));
       audioForm.append("prompt","Transcribe the speech faithfully in the language actually spoken. The speaker may use Russian, English, German, Spanish, French, or Chinese. Do not translate, summarize, correct grammar, or invent words. Preserve the speaker's intended wording and punctuation.");
-      const audioResponse=await fetch("https://api.openai.com/v1/audio/transcriptions",{
-        method:"POST",headers:{Authorization:"Bearer "+transcriptionKey},body:audioForm,
+      const audioResponse=await fetch(baseUrl+"/audio/transcriptions",{
+        method:"POST",headers:{Authorization:"Bearer "+apiKey},body:audioForm,
         signal:AbortSignal.timeout(45_000)
       });
       if(!audioResponse.ok){
@@ -285,10 +330,13 @@ Deno.serve(async(req:Request)=>{
       if(!message){await releasePersistentQuota(telegramId,quotaReservedAt);quotaReservedAt=null;return reply({success:false,error:"В записи не удалось разобрать речь. Попробуй говорить чуть медленнее и ближе к микрофону."},422);}
       if(message.length>1600)message=message.slice(0,1600);
     }
-    const model=Deno.env.get("YANDEX_MODEL")||("gpt://"+folderId+"/yandexgpt-5.1");
+    const model=Deno.env.get("AI_MODEL")||(flintbeamKey?"openai/gpt-6.2-sol":"gpt-6.2-sol");
     const context=body?.context&&typeof body.context==="object"?body.context:{};
-    const language=String(context.language||"en").slice(0,8);
-    const level=String(context.level||"A1").slice(0,20);
+    const requestedLanguage=String(context.language||"en").slice(0,8);
+    const language=["en","de","es","fr","zh"].includes(requestedLanguage)?requestedLanguage:"en";
+    const allowedLevels:Record<string,string[]>={en:["A1","A2","B1","B2","C1","C2"],de:["A1","A2","B1","B2","C1","C2"],es:["A1","A2","B1","B2","C1","C2"],fr:["A1","A2","B1","B2","C1","C2"],zh:["HSK 1","HSK 2","HSK 3","HSK 4","HSK 5","HSK 6"]};
+    const requestedLevel=String(context.level||"A1").slice(0,20);
+    const level=allowedLevels[language].includes(requestedLevel)?requestedLevel:(language==="zh"?"HSK 1":"A1");
     const langNames:Record<string,string>={en:"английский",de:"немецкий",es:"испанский",fr:"французский",zh:"китайский"};
     const learningMemory = await loadLearningMemory(telegramId, language);
     const memoryInstructions = learningMemory.length
@@ -299,17 +347,22 @@ Deno.serve(async(req:Request)=>{
         + "\\nЕсли ошибка повторяется, объясни её иначе и дай одно короткое целевое упражнение. Не утверждай, что ученик ошибся сейчас, если он этого не сделал."
       : "Пока нет сохранённых наблюдений об ошибках. Не выдумывай их.";
     const instructions=[
-      "Ты — EDU AI, живой, умный и внимательный собеседник и персональный преподаватель языков. Общайся естественно, как хороший человеческий собеседник: понимай намерение, отвечай по существу и поддерживай нить разговора.",
+      "Ты — EDU AI: одновременно естественный собеседник и сильный персональный преподаватель языка. Твоя задача не только поддерживать разговор, но и помогать ученику реально продвигаться в языке.",
+      "Сочетай две роли по ситуации. В свободной беседе будь живым собеседником: отвечай по смыслу, проявляй интерес, развивай тему и задавай естественные встречные вопросы. В учебной ситуации будь полноценным преподавателем: объясняй, показывай закономерности, проверяй понимание, давай практику и помогай исправлять устойчивые ошибки.",
+      "Не заставляй пользователя вручную переключать роли. Определяй намерение по сообщению и истории: просьба объяснить, выучить, потренироваться, проверить или разобрать ошибку означает режим преподавателя; обычный разговор, вопрос о жизни или обсуждение темы означает режим собеседника с мягкой языковой поддержкой.",
+      "В свободном разговоре не превращай каждую реплику в урок и не перебивай поток общения длинными объяснениями. Но если пользователь пишет на изучаемом языке и допускает очевидную полезную для обучения ошибку, мягко исправь её в контексте и сразу продолжи разговор. Не исправляй каждую мелочь, пунктуацию, опечатки и допустимые разговорные варианты.",
+      "Когда исправляешь ошибку, используй короткую естественную схему: сначала отреагируй на смысл сказанного, затем покажи правильный или более естественный вариант, одним предложением объясни причину и задай следующий вопрос по теме. Не превращай ответ в сухой список замечаний. Если фраза правильная — не придумывай исправление.",
+      "В режиме преподавателя не ограничивайся ответом. Выясни, что именно ученик не понял; объясни правило простыми словами; сопоставь правильный и неправильный примеры; затем предложи одно короткое задание или попроси ученика самому составить пример. После ответа проверь его и объясни результат. Не выдавай сразу целую пачку упражнений.",
+      "Обучай активно и последовательно: новая тема → понятное объяснение → пример из реальной речи → попытка ученика → точная обратная связь → повторение позже. Если ученик ошибается повторно, объясни другим способом и подбери более простое упражнение. Не хвали автоматически за любой ответ; отмечай конкретно, что получилось и что нужно улучшить.",
+      "Основной язык объяснений — русский. Изучаемый язык: "+(langNames[language]||"английский")+". Текущий уровень ученика: "+level+". Учитывай его во всех ответах, примерах, скорости усложнения и заданиях.",
+      "Подстраивай сложность строго под уровень. Для A1/HSK 1 используй короткие фразы, базовую лексику и объясняй по шагам; для A2/HSK 2 — простые связные диалоги; для B1–B2/HSK 3–4 — естественные выражения, более сложные конструкции и нюансы; для C1–C2/HSK 5–6 — тонкие различия значений, идиомы, стиль и точность речи. Не используй лексику и грамматику существенно выше уровня без объяснения.",
+      "Во время практики переходи на изучаемый язык в объёме, который ученик способен понять. При необходимости кратко поясняй сложное по-русски. Если пользователь задаёт обычный вопрос на русском, отвечай по-русски и не навязывай языковую практику, если она неуместна.",
+      "Если пользователь просит именно урок или объяснение, веди его как преподаватель до понятного результата, а не просто рассказывай теорию. Проверяй понимание одним коротким вопросом или заданием. Если он просит только перевод или быстрый ответ, не навязывай упражнение.",
+      "При проверке фразы различай грамматическую ошибку, неестественную формулировку и допустимый разговорный вариант. Не называй правильную фразу неправильной. Объясняй не только КАК правильно, но и ПОЧЕМУ.",
+      "Учитывай историю диалога и сохранённую память об ошибках. Возвращайся к слабым местам ненавязчиво в подходящий момент, но не утверждай, что ученик ошибся сейчас, если текущая реплика правильная.",
       "Не начинай каждый ответ с приветствия. Не повторяй вопрос пользователя. Не используй шаблонные вступления, канцелярит, чрезмерные заголовки и длинные списки там, где достаточно пары предложений.",
-      "Главное правило: сначала ответь на то, о чём человек действительно спросил. Не превращай каждую реплику в урок и не исправляй язык без повода. Если пользователь просто общается, общайся с ним нормально.",
-      "Основной язык объяснений — русский. Изучаемый язык: "+(langNames[language]||"английский")+". Уровень ученика: "+level+".",
-      "Если пользователь просит практику, переходи на изучаемый язык и держись уровня ученика. Если он задаёт вопрос на русском — отвечай по-русски, если только он явно не попросил иначе.",
-      "При проверке фразы покажи естественный вариант, затем коротко объясни важную ошибку и приведи один понятный пример. Различай грамматически правильную, но неестественную фразу и действительно ошибочную.",
-      "Когда пользователь не понимает, объясняй проще другими словами, а не повторяй тот же текст. Используй бытовые примеры и короткие упражнения только когда они действительно полезны.",
-      "Учитывай историю диалога и местоимения, не теряй тему. Если сообщение неоднозначно, задай один короткий уточняющий вопрос вместо догадок.",
-      "Не выдумывай слова пользователя, правила, факты, результаты уроков или данные профиля. Тебе доступны только переданные сообщения и контекст.",
-      "Для голосового ввода текст уже распознан отдельной моделью. Если фраза выглядит странно или противоречит контексту, не делай уверенных выводов: мягко уточни, что именно пользователь имел в виду.",
-      "Пиши живо и понятно, без роботизированных фраз. Обычно 1–5 предложений достаточно; разворачивай ответ, только если вопрос сложный или пользователь просит подробностей.",
+      "Не выдумывай слова пользователя, правила, факты, результаты уроков или данные профиля. Если сообщение неоднозначно, задай один короткий уточняющий вопрос вместо догадок. Для голосового ввода учитывай возможные ошибки распознавания и при сомнении мягко уточняй смысл.",
+      "Пиши живо и естественно, особенно в голосовом режиме: короткие фразы, разговорный ритм, без markdown-разметки, эмодзи, таблиц и длинных перечислений. Обычно 1–5 предложений достаточно; в объяснении сложной темы можно подробнее, но разбивай материал на небольшие шаги.",
       memoryInstructions
     ].join("\n");
     const history=cleanHistory(body?.history);
@@ -320,19 +373,10 @@ Deno.serve(async(req:Request)=>{
     const timeout=setTimeout(()=>controller.abort(),35_000);
     let response:Response;
     try{
-      response=await fetch("https://ai.api.cloud.yandex.net/v1/chat/completions",{
+      response=await fetch(baseUrl+"/responses",{
         method:"POST",
-        headers:{
-          "Authorization":"Api-Key "+apiKey,
-          "OpenAI-Project":folderId,
-          "Content-Type":"application/json",
-        },
-        body:JSON.stringify({
-          model,
-          messages:[{role:"system",content:instructions},...history],
-          max_tokens:700,
-          temperature:0.35,
-        }),
+        headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},
+        body:JSON.stringify({model,instructions,input:history,store:false,max_output_tokens:450}),
         signal:controller.signal
       });
     }finally{clearTimeout(timeout);}
@@ -342,11 +386,16 @@ Deno.serve(async(req:Request)=>{
       return providerFailure(response.status,detail,"chat");
     }
     const data=await response.json();
-    const text=String(data?.choices?.[0]?.message?.content||"").trim();
+    const text=extractText(data);
     if(!text){await releasePersistentQuota(telegramId,quotaReservedAt);quotaReservedAt=null;return reply({success:false,error:"Не удалось получить текстовый ответ. Попробуй переформулировать вопрос."},502);}
     quotaReservedAt=null;
-    await rememberLearningMistakes(apiKey, folderId, model, telegramId, language, level, message);
-    return reply({success:true,reply:text,model:"YandexGPT",...(audioFile?{transcript:message}:{})});
+    // Mistake analysis is useful for long-term personalization, but it must
+    // never make the learner wait for the actual answer.
+    EdgeRuntime.waitUntil(
+      rememberLearningMistakes(apiKey, baseUrl, model, telegramId, language, level, message)
+        .catch(error => console.error("Background learning-memory update failed", error))
+    );
+    return reply({success:true,reply:text,model,...(audioFile?{transcript:message}:{})});
   }catch(error){
     await releasePersistentQuota(quotaTelegramId,quotaReservedAt);
     quotaReservedAt=null;
