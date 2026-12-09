@@ -26,7 +26,7 @@ assert.deepEqual(mixed.map(item=>item.locale),['ru-RU','en-US','zh-CN']);
 assert.deepEqual(mixed.map(item=>item.text),['Привет!','I am happy.','你好']);
 const german=segmenter(()=> 'de-DE')('Guten Morgen. Я изучаю Deutsch.');
 assert.deepEqual(german.map(item=>item.locale),['de-DE','ru-RU','de-DE']);
-assert.ok(html.includes('utterance.lang=segment.locale'),'Each speech segment must use its matching voice locale');
+assert.ok(html.includes('function eduAiSpeakNeural(text)') && html.includes("action:'speech'"),'Assistant voice replies must use neural TTS rather than browser speech synthesis');
 assert.ok(html.includes('let eduAiSpeechRequestId=0') && html.includes('if(requestId!==eduAiSpeechRequestId)return'), 'AI speech must cancel stale responses');
 assert.ok(html.includes("functions.invoke('ai-tutor',{body:{action:'speech'"), 'Voice replies must use the neural speech endpoint');
 assert.ok(html.includes('eduAiAudioPlayback.onended'), 'Voice playback must handle completion and resume the conversation session');
