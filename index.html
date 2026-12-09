@@ -4215,6 +4215,7 @@ function eduAiSpeechSegments(text){
 let eduAiAudioPlayback=null;
 let eduAiAudioObjectUrl=null;
 let eduAiSpeechPending=false;
+let eduAiFallbackSpeaking=false;
 function eduAiSpeak(text){return eduAiSpeakNeural(text);}
 async function eduAiSpeakNeural(text){
  if(!eduAiVoiceEnabled||!text)return;
@@ -4251,10 +4252,10 @@ async function eduAiSpeakNeural(text){
   eduAiSetVoiceModeState('idle','Ответ готов. Естественная озвучка пока недоступна — проверь модель голоса в FlintBeam.');
   if('speechSynthesis' in window&&window.SpeechSynthesisUtterance){
    const segments=eduAiSpeechSegments(clean);
-   window.setTimeout(()=>{
-    if(requestId!==eduAiSpeechRequestId)return;
-    segments.forEach((segment,index)=>{const utterance=new SpeechSynthesisUtterance(segment.text);utterance.lang=segment.locale;utterance.rate=.96;if(index===segments.length-1)utterance.onend=()=>{if(eduAiContinuousSession)eduAiStartContinuousCapture();};window.speechSynthesis.speak(utterance);});
-   },80);
+   if(segments.length){eduAiFallbackSpeaking=true;window.setTimeout(()=>{
+    if(requestId!==eduAiSpeechRequestId){eduAiFallbackSpeaking=false;return;}
+    segments.forEach((segment,index)=>{const utterance=new SpeechSynthesisUtterance(segment.text);utterance.lang=segment.locale;utterance.rate=.96;if(index===segments.length-1){utterance.onend=()=>{eduAiFallbackSpeaking=false;if(eduAiContinuousSession)eduAiStartContinuousCapture();};utterance.onerror=()=>{eduAiFallbackSpeaking=false;if(eduAiContinuousSession)eduAiStartContinuousCapture();};}window.speechSynthesis.speak(utterance);});
+   },80);}
   }
  }
 }
@@ -4453,7 +4454,7 @@ async function eduAiSubmit({message='',audioBlob=null}={}){
   eduAiAddMessage('assistant',text.includes('OPENAI_API_KEY')?'AI-модель ещё не подключена. Нужно добавить ключ OpenAI в защищённые секреты Supabase.':text,true);
  }finally{
   document.getElementById('aiTyping')?.remove();eduAiBusy=false;if(send)send.disabled=false;input?.focus();
-  if(!eduAiSpeechPending&&!eduAiAudioPlayback&&(!('speechSynthesis' in window)||!window.speechSynthesis.speaking))eduAiSetVoiceModeState('idle');
+  if(!eduAiSpeechPending&&!eduAiAudioPlayback&&!eduAiFallbackSpeaking&&(!('speechSynthesis' in window)||!window.speechSynthesis.speaking)){if(eduAiContinuousSession){eduAiSetVoiceModeState('thinking','Слушаю тебя…');eduAiStartContinuousCapture();}else eduAiSetVoiceModeState('idle');}
  }
 }
 function eduAiSend(raw){return eduAiSubmit({message:raw});}
