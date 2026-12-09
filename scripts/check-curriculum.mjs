@@ -101,6 +101,11 @@ for (const [language, level] of courses) {
         assert.ok(!seenAudio.has(key), label + ': repeated audio prompt in course');
         seenAudio.add(key);
       }
+
+      if (unit.dialogue && exercise.dialogueComprehension) {
+        assert.ok(exercise.audioText && exercise.options?.length >= 3, label + ': dialogue listening must use a real spoken turn and three or more meanings');
+        assert.ok(exercise.options.some(option => normalize(option) === normalize(exercise.answer)), label + ': dialogue listening answer must be among its choices');
+      }
     }
   });
 }
@@ -116,6 +121,8 @@ assert.match(engineSource, /unitIndex < 3 \|\| \(previousCompleted && previousSt
 assert.match(syncSource, /unitIndex >= 3 && \(!premiumExpiry/, 'Premium gate must start after the first three free units');
 assert.match(engineSource, /function getLessonGrammarGlossary/, 'Lessons must explain grammar terms in beginner-friendly language');
 assert.match(engineSource, /const lessonGuideHTML = guide/, 'Lesson engine must render structured textbook explanations');
+assert.match(engineSource, /data-writing-review/, 'Writing tasks must offer AI assessment, not only a local checklist');
+assert.match(engineSource, /mode:'writing_review'/, 'AI writing assessment must send the lesson and level context');
 assert.match(engineSource, /Частые ошибки/, 'Lesson engine must render common mistakes');
 assert.match(engineSource, /Схема:/, 'Lesson engine must render grammar formulas');
 
