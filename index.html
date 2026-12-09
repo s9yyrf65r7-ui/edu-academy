@@ -975,8 +975,13 @@ header{margin-bottom:13px}
  <p class="muted" style="font-size:10px;margin:12px 0 0">Время использования собирается с момента включения статистики. Время фоновой работы не засчитывается.</p>
 </section>
 <div id="eduProgressHub"></div>
-<div class="card" style="margin:15px 0"><div class="cardrow"><div><strong>Достижения</strong><p class="muted" id="eduAchievementSummary" style="margin:4px 0 0">Открывай награды за обучение и активность</p></div><span class="tag" id="eduAchievementCount">0 / 20</span></div></div>
-<div id="achievements" class="edu-achievements-grid"></div>
+<details class="edu-achievements-fold">
+ <summary class="edu-achievements-summary">
+  <span class="edu-achievements-heading"><strong>Достижения</strong><small id="eduAchievementSummary">Открывай награды за обучение и активность</small></span>
+  <span class="edu-achievements-count tag" id="eduAchievementCount">0 / 20</span>
+ </summary>
+ <div id="achievements" class="edu-achievements-grid"></div>
+</details>
 </section>
 
 <section id="store" class="page">
@@ -4743,6 +4748,20 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
  <script src="education-engine.js?v=20261208-adaptive-practice-1"></script>
  <script src="edu-quality-system.js?v=20261208-adaptive-learning-4"></script>
  <script src="edu-speaking-and-skills.js?v=20261208-clear-voice-3"></script>
+<style id="edu-achievements-fold-style">
+.edu-achievements-fold{margin:13px 0 18px;border:1px solid #39305d;border-radius:14px;background:linear-gradient(145deg,#1d1834,#151229);overflow:hidden}
+.edu-achievements-summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;cursor:pointer;min-height:62px}
+.edu-achievements-summary::-webkit-details-marker{display:none}
+.edu-achievements-heading{display:grid;gap:3px;min-width:0}
+.edu-achievements-heading strong{font-size:14px;color:#eeeaff}
+.edu-achievements-heading small{font-size:10px;line-height:1.35;color:#aaa4c8}
+.edu-achievements-count{flex:0 0 auto;background:#302653!important;border:1px solid #67569b;color:#e3dcff!important}
+.edu-achievements-summary:after{content:'＋';color:#b9a8ff;font-size:18px;margin-left:1px}
+.edu-achievements-fold[open] .edu-achievements-summary:after{content:'−'}
+.edu-achievements-fold #achievements{display:grid!important;padding:0 11px 12px;margin:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.edu-achievements-fold .edu-achievement-card{border-radius:11px;background:linear-gradient(145deg,#211b3a,#18142d);padding:11px}
+@media(max-width:350px){.edu-achievements-fold #achievements{grid-template-columns:1fr}}
+</style>
 </body>
 </html>
 
