@@ -382,7 +382,8 @@
       '</div><div class="edu-skill-game-section-title"><b>Навыки персонажа</b><span>+1 XP за верный ответ</span></div>' +
       '<div class="edu-skill-game-grid">' + cards + '</div>' +
       '<div class="edu-skill-recommendation"><b>Рекомендация EDU</b><p>' + esc(recommendation) + '</p></div>' +
-      '<button type="button" class="edu-speaking-start-practice" data-skill-practice>Тренировать слабые навыки · 5 вопросов</button>' +
+      '<button type="button" class="edu-speaking-start-practice" data-skill-practice>Персональная тренировка · 5 вопросов</button>' +
+      (latestMistakes.length ? '<button type="button" class="edu-speaking-start-practice edu-speaking-mistake-practice" data-skill-mistakes>Повторить мои ошибки · ' + Math.min(10,latestMistakes.length) + ' вопросов</button>' : '') +
       (latestMistakes.length ? '<div class="edu-skill-mistakes"><b>Последние ошибки</b>' + latestMistakes.map(item =>
         '<article><span>' + esc(item.topic) + '</span><p>' + esc(item.prompt) + '</p><small>Твой ответ: ' + esc(item.response) + '</small></article>'
       ).join('') + '</div>' : '') +
@@ -390,6 +391,11 @@
     root.querySelector('[data-skill-practice]')?.addEventListener('click', () => {
       if (window.EDU?.quality?.startTargetedPractice) {
         window.EDU.quality.startTargetedPractice(root, courseKey(language,level));
+      }
+    });
+    root.querySelector('[data-skill-mistakes]')?.addEventListener('click', () => {
+      if (window.EDU?.quality?.startMistakeReview) {
+        window.EDU.quality.startMistakeReview(root, courseKey(language,level));
       }
     });
   }
@@ -413,6 +419,7 @@
     style.id = 'edu-speaking-styles';
     style.textContent = [
       '.edu-speaking-intro{padding:18px;border:1px solid #34465b;border-radius:20px;background:linear-gradient(145deg,#17283a,#14202c);margin:12px 0 15px}',
+      '.edu-speaking-mistake-practice{margin-top:8px;background:linear-gradient(135deg,#31264e,#211b3a)!important;border-color:#67569b!important}',
       '.edu-speaking-intro h2{margin:5px 0 7px;font-size:20px}.edu-speaking-intro p{margin:0;color:#aab8c5;font-size:12px;line-height:1.55}',
       '.edu-speaking-selects{display:flex;align-items:center;gap:10px;margin:12px 0}.edu-speaking-selects select{flex:1;min-width:0;background:#17232e;border:1px solid #34495a;border-radius:11px;color:#edf2f5;padding:11px;font-size:12px}',
       '.edu-speaking-level{font-size:11px;color:#9eacb8;white-space:nowrap}',
