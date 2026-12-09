@@ -122,6 +122,8 @@ assert.match(syncSource, /unitIndex >= 3 && \(!premiumExpiry/, 'Premium gate mus
 assert.match(engineSource, /function getLessonGrammarGlossary/, 'Lessons must explain grammar terms in beginner-friendly language');
 assert.match(engineSource, /const lessonGuideHTML = guide/, 'Lesson engine must render structured textbook explanations');
 assert.match(engineSource, /data-writing-review/, 'Writing tasks must offer AI assessment, not only a local checklist');
+assert.match(engineSource, /data-reading-review/, 'Reading must include open-ended comprehension checked against the source passage');
+assert.match(engineSource, /mode:'reading_comprehension'/, 'Reading assessment must receive the course and lesson context');
 assert.match(engineSource, /mode:'writing_review'/, 'AI writing assessment must send the lesson and level context');
 assert.match(engineSource, /Частые ошибки/, 'Lesson engine must render common mistakes');
 assert.match(engineSource, /Схема:/, 'Lesson engine must render grammar formulas');
