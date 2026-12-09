@@ -4180,6 +4180,7 @@ function eduAiVoiceStatus(message){const el=document.getElementById('aiVoiceStat
 let eduAiSpeechRequestId=0;
 function eduAiStopSpeaking(){
  eduAiSpeechRequestId++;
+ eduAiSpeechPending=false;
  if(eduAiAudioPlayback){eduAiAudioPlayback.pause();eduAiAudioPlayback=null;}
  if(eduAiAudioObjectUrl){URL.revokeObjectURL(eduAiAudioObjectUrl);eduAiAudioObjectUrl=null;}
  const engine=window.EDU?.lessonEngine;
@@ -4206,14 +4207,17 @@ function eduAiSpeechSegments(text){
 }
 let eduAiAudioPlayback=null;
 let eduAiAudioObjectUrl=null;
+let eduAiSpeechPending=false;
 async function eduAiSpeak(text){
  if(!eduAiVoiceEnabled||!text)return;
  const clean=String(text).replace(/\\s+/g,' ').slice(0,1600);
  eduAiStopSpeaking();
  const requestId=++eduAiSpeechRequestId;
+ eduAiSpeechPending=true;
  if(!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance){
   const engine=window.EDU?.lessonEngine;
   if(engine?.speak)engine.speak(clean,eduAiLocaleForText(clean));
+  eduAiSpeechPending=false;
   return;
  }
  eduAiSetVoiceModeState('thinking','Готовлю естественную озвучку…');
@@ -4222,6 +4226,7 @@ async function eduAiSpeak(text){
   const data=result?.data;
   if(result?.error||!data?.success||!data?.audio)throw new Error(data?.error||'TTS unavailable');
   if(requestId!==eduAiSpeechRequestId)return;
+  eduAiSpeechPending=false;
   const binary=atob(data.audio),bytes=new Uint8Array(binary.length);
   for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
   const blob=new Blob([bytes],{type:data.mimeType||'audio/mpeg'});
@@ -4233,6 +4238,7 @@ async function eduAiSpeak(text){
   await eduAiAudioPlayback.play();
  }catch(error){
   if(requestId!==eduAiSpeechRequestId)return;
+  eduAiSpeechPending=false;
   console.warn('EDU natural voice unavailable',error);
   eduAiSetVoiceModeState('idle','Ответ готов. Естественная озвучка пока недоступна — проверь модель голоса в FlintBeam.');
   if('speechSynthesis' in window&&window.SpeechSynthesisUtterance){
@@ -4387,7 +4393,7 @@ async function eduAiSubmit({message='',audioBlob=null}={}){
   eduAiAddMessage('assistant',text.includes('OPENAI_API_KEY')?'AI-модель ещё не подключена. Нужно добавить ключ OpenAI в защищённые секреты Supabase.':text,true);
  }finally{
   document.getElementById('aiTyping')?.remove();eduAiBusy=false;if(send)send.disabled=false;input?.focus();
-  if(!eduAiAudioPlayback)eduAiSetVoiceModeState('idle');
+  if(!eduAiSpeechPending&&!eduAiAudioPlayback&&(!('speechSynthesis' in window)||!window.speechSynthesis.speaking))eduAiSetVoiceModeState('idle');
  }
 }
 function eduAiSend(raw){return eduAiSubmit({message:raw});}
