@@ -599,6 +599,13 @@ for (const expectedInterval of [1, 3, 7]) {
 if (!trackedMistake.mastered || qualityReport.dueMistakes.length !== 0) {
   throw new Error('A repeatedly recalled item must be marked mastered and leave the due queue');
 }
+const lapseSession = qualitySandbox.window.EDU.lessonEngine.createSession({ id: 'srs-regression', exercises: [qualityExercise] });
+lapseSession.submit('wrong');
+qualityReport = qualitySandbox.window.EDU.quality.report('EN_A1');
+trackedMistake = qualityReport.mistakes[0];
+if (trackedMistake.mastered || trackedMistake.repetitions !== 0 || trackedMistake.dueAt > Date.now() + 11 * 60 * 1000) {
+  throw new Error('A new mistake must revoke mastery and restart short-interval review');
+}
 console.log(`JavaScript syntax OK: ${sourceFiles.join(', ')} + ${inlineScripts.length} inline script(s); curriculum content OK for ${expectedCourses.length} courses with varied, typed exercises`);
 
 if (html.includes('id="eduStreakFreezeCard"') || !html.includes('Бесплатная подписка закончилась')
