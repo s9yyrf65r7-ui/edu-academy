@@ -288,7 +288,7 @@ Deno.serve(async(req:Request)=>{
     const rateLimitKey=(isSpeechRequest?"speech:":"chat:")+telegramId;
     if(!ownerAccess && !allowed(rateLimitKey))return reply({success:false,error:isSpeechRequest?"Слишком много голосовых ответов подряд. Подожди минуту.":"Слишком много сообщений. Подожди минуту и попробуй снова."},429);
     let message=typeof body?.message==="string"?body.message.trim():"";
-    if(!audioFile&&!isSpeechRequest&&(!message||message.length>1600))return reply({success:false,error:"Сообщение должно содержать от 1 до 1600 символов."},400);
+    if(!audioFile&&!isSpeechRequest&&(!message||message.length>8000))return reply({success:false,error:"Запрос должен содержать от 1 до 8000 символов."},400);
     const flintbeamKey=Deno.env.get("FLINTBEAM_API_KEY");
     const apiKey=flintbeamKey||Deno.env.get("OPENAI_API_KEY");
     const baseUrl=flintbeamKey
