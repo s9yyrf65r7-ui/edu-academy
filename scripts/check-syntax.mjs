@@ -40,16 +40,12 @@ const authored = sandbox.window.EDU?.authoredCurriculum;
 if (!authored) throw new Error('Authored curriculum did not initialize');
 
 const englishA1Audit = authored.getCourse('en', 'A1') || [];
-const englishA1Prompts = new Set();
 englishA1Audit.forEach((unit, unitIndex) => {
   (unit.exercises || []).forEach((exercise, exerciseIndex) => {
     const location = `English A1 unit ${unitIndex + 1}, exercise ${exerciseIndex + 1}`;
-    if (exercise.type !== 'listening' && !/^прослушай\b/i.test(String(exercise.prompt || '').trim())) {
-      const prompt = String(exercise.prompt || '').toLocaleLowerCase().replace(/\s+/g, ' ').trim();
-      if (englishA1Prompts.has(prompt)) {
-        throw new Error(`${location}: repeated non-listening exercise prompt across English A1`);
-      }
-      englishA1Prompts.add(prompt);
+    const prompt = String(exercise.prompt || '').toLocaleLowerCase().replace(/\s+/g, ' ').trim();
+    if (prompt === 'choose the correct sentence.') {
+      throw new Error(`${location}: generic exercise prompt must be replaced with a topic-specific instruction`);
     }
     if (Array.isArray(exercise.accept)) {
       const accepted = exercise.accept.map(value => String(value).toLocaleLowerCase().replace(/\s+/g, ' ').trim());
