@@ -1848,6 +1848,14 @@ EDU.getCurriculum = getCurriculum;
     .edu-lesson-structure-review { grid-column:1/-1; background:rgba(110,190,103,.09); }
     .edu-lesson-structure-review .edu-lesson-structure-number { background:rgba(110,190,103,.2); color:#c8f2bd; }
     .edu-writing-task { margin:14px 0; padding:14px; border:1px solid rgba(115,183,170,.23); border-radius:16px; background:linear-gradient(145deg,rgba(81,168,151,.12),rgba(255,255,255,.025)); }
+    .edu-reading-task { margin:14px 0; padding:14px; border:1px solid rgba(130,159,224,.25); border-radius:16px; background:linear-gradient(145deg,rgba(85,112,181,.14),rgba(255,255,255,.025)); }
+    .edu-reading-task h3 { margin:0 0 9px; color:#e7edff; font-size:14px; }
+    .edu-reading-task p { color:#c7d2eb; font-size:12px; line-height:1.55; }
+    .edu-reading-passage { padding:12px; border-radius:11px; background:rgba(0,0,0,.18); white-space:pre-line; }
+    .edu-reading-task textarea { display:block; width:100%; min-height:100px; padding:12px; border:1px solid rgba(255,255,255,.16); border-radius:12px; color:#f2f5ff; background:rgba(0,0,0,.18); font:inherit; font-size:14px; line-height:1.5; resize:vertical; }
+    .edu-reading-review { padding:10px 13px; border:1px solid rgba(139,162,229,.36); border-radius:10px; color:#edf1ff; background:rgba(103,129,196,.22); font:inherit; font-size:11px; font-weight:800; }
+    .edu-reading-review:disabled { opacity:.6; }
+    .edu-reading-ai-feedback { margin-top:12px; padding:12px; border:1px solid rgba(139,162,229,.25); border-radius:12px; color:#e4eaff; background:rgba(84,105,159,.16); font-size:12px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
     .edu-writing-task h3 { margin:0 0 7px; color:#e7fff8; font-size:14px; }
     .edu-writing-task p { margin:6px 0; color:#c7d9d8; font-size:12px; line-height:1.5; }
     .edu-writing-task textarea { display:block; width:100%; min-height:125px; margin-top:10px; padding:12px; border:1px solid rgba(255,255,255,.16); border-radius:12px; color:#f2fffc; background:rgba(0,0,0,.18); font:inherit; font-size:14px; line-height:1.5; resize:vertical; }
@@ -4777,7 +4785,9 @@ EDU.getCurriculum = getCurriculum;
         '</div></details>'
       : '';
     const dialogueHTML = sample.dialogue ? '<details class="card lesson-body edu-lesson-fold"><summary>💬 Живой диалог</summary><div class="edu-lesson-fold-content"><p style="white-space:pre-line">' + escapeLessonText(sample.dialogue) + '</p></div></details>' : '';
-    const readingHTML = sample.reading && stage.stageId === 'challenge' ? '<details class="card lesson-body edu-lesson-fold"><summary>📖 Текст для чтения</summary><div class="edu-lesson-fold-content"><p style="white-space:pre-line">' + escapeLessonText(sample.reading) + '</p></div></details>' : '';
+    const readingHTML = sample.reading && stage.stageId === 'challenge'
+      ? '<section class="edu-reading-task"><h3>📖 Чтение с проверкой понимания</h3><p class="edu-reading-passage">' + escapeLessonText(sample.reading) + '</p><p><b>Задание:</b> перескажи прочитанное на изучаемом языке в 1–3 предложениях. Назови минимум два факта из текста и не копируй его целиком.</p><textarea data-reading-response placeholder="Напиши краткий пересказ своими словами…"></textarea><div class="edu-reading-tools"><button type="button" class="edu-reading-review" data-reading-review>Проверить понимание с ИИ</button></div><div data-reading-feedback aria-live="polite"></div></section>'
+      : '';
     const structure = sample.learningStructure;
     const structureHTML = structure
       ? '<section class="edu-lesson-structure"><div class="edu-lesson-structure-head"><span>ТВОЯ ЦЕЛЬ НА ЭТОМ УРОКЕ</span><strong>' + escapeLessonText(structure.objective) + '</strong></div>' +
@@ -4820,6 +4830,49 @@ EDU.getCurriculum = getCurriculum;
     };
     updateWritingCount();
     writingInput?.addEventListener('input', updateWritingCount);
+    container.querySelector('[data-reading-review]')?.addEventListener('click', async event => {
+      const button = event.currentTarget;
+      const response = String(container.querySelector('[data-reading-response]')?.value || '').trim();
+      const feedback = container.querySelector('[data-reading-feedback]');
+      if (!response || response.split(/\\s+/).filter(Boolean).length < 3) {
+        if (feedback) feedback.textContent = 'Напиши хотя бы короткий пересказ, чтобы проверить понимание.';
+        return;
+      }
+      if (typeof supabaseClient === 'undefined' || !supabaseClient?.functions?.invoke) {
+        if (feedback) feedback.textContent = 'Проверка ИИ сейчас недоступна.';
+        return;
+      }
+      button.disabled = true;
+      button.textContent = 'Проверяю…';
+      if (feedback) feedback.textContent = 'Сверяю факты из твоего пересказа с текстом…';
+      const languageNames = {en:'английском',de:'немецком',es:'испанском',fr:'французском',zh:'китайском'};
+      const prompt = [
+        'Проверь понимание прочитанного учеником EDU Academy.',
+        'Язык: ' + (languageNames[language] || language) + '. Уровень: ' + courseLevel + '. Тема: ' + sample.title + '.',
+        'Исходный текст:',
+        String(sample.reading || ''),
+        'Пересказ ученика:',
+        response,
+        'Отвечай по-русски. Оцени отдельно: точность понимания (0–100), насколько полно переданы факты, и качество языка для указанного уровня.',
+        'Укажи, какие факты переданы верно, что пропущено или искажено. Исправь только реальные языковые ошибки, покажи естественный вариант пересказа и задай один вопрос по содержанию текста.',
+        'Не требуй дословного перевода. Принимай корректные перефразирования и не выдумывай факты, которых нет в исходном тексте.'
+      ].join('\\n');
+      try {
+        const result = await supabaseClient.functions.invoke('ai-tutor', {
+          body:{initData:window.Telegram?.WebApp?.initData || '',message:prompt,history:[],context:{language,level:courseLevel,lessonTitle:sample.title,mode:'reading_comprehension'}}
+        });
+        if (result?.error || !result?.data?.success) throw new Error(result?.data?.error || 'Не удалось проверить пересказ. Возможно, нужна активная подписка Premium.');
+        if (feedback) {
+          feedback.className = 'edu-reading-ai-feedback';
+          feedback.textContent = String(result.data.reply || 'ИИ не вернул разбор.');
+        }
+      } catch (error) {
+        if (feedback) feedback.textContent = error?.message || 'Не удалось проверить ответ. Попробуй позже.';
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Проверить понимание с ИИ';
+      }
+    });
     container.querySelector('[data-writing-save]')?.addEventListener('click', () => {
       try {
         const drafts = JSON.parse(localStorage.getItem(writingKey) || '{}');
