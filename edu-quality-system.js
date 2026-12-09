@@ -90,8 +90,11 @@
       mistake.expected = String(result && result.expected != null ? result.expected : exercise && exercise.answer || '').slice(0, 300);
       mistake.explanation = String(result && result.explanation || exercise && exercise.explanation || '').slice(0, 500);
       mistake.at = Date.now();
+      mistake.repetitions = 0;
+      mistake.intervalDays = 0;
       mistake.dueAt = Date.now() + 10 * 60 * 1000;
       mistake.lastCorrectAt = null;
+      mistake.lapses = (Number(mistake.lapses) || 0) + 1;
       if (!existing) course.mistakes.unshift(mistake);
       course.mistakes = course.mistakes.slice(0, 100);
       lastMistake = {
@@ -101,8 +104,13 @@
     } else {
       const resolved = (course.mistakes || []).find(item => item.promptKey === promptKey && item.skill === skill);
       if (resolved) {
-        resolved.lastCorrectAt = Date.now();
-        resolved.dueAt = Date.now() + 24 * 60 * 60 * 1000;
+        const now = Date.now();
+        resolved.repetitions = (Number(resolved.repetitions) || 0) + 1;
+        const intervals = [1, 3, 7, 14, 30];
+        resolved.intervalDays = intervals[Math.min(resolved.repetitions - 1, intervals.length - 1)];
+        resolved.lastCorrectAt = now;
+        resolved.dueAt = now + resolved.intervalDays * 24 * 60 * 60 * 1000;
+        resolved.mastered = resolved.repetitions >= 3;
       }
     }
     course.updatedAt = Date.now();
