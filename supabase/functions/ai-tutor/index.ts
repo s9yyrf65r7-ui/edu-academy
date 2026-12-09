@@ -182,7 +182,8 @@ async function loadLearnerProgress(telegramId: string, language: string, preferr
         const unit = Number(match[3]);
         if (!byUnit.has(unit)) byUnit.set(unit,new Map());
         const stages = byUnit.get(unit)!;
-        if (!stages.has(match[4])) stages.set(match[4],attempt);
+        const previous = stages.get(match[4]);
+        if (!previous || (attempt.completed === true && previous.completed !== true)) stages.set(match[4],attempt);
       }
       const units = [...byUnit.keys()].sort((a,b)=>b-a);
       const latestUnit = units[0];
