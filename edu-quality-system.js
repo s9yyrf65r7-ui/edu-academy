@@ -58,54 +58,87 @@
   function record(level, lesson, exercise, result, response) {
     const state = read();
     const key = normalizeLevel(level);
-    const course = state[key] || (state[key] = { skills: {}, mistakes: [], exams: [] });
+    const course = state[key] || (state[key] = { skills: {}, mistakes: [], exams: [], attemptHistory: [] });
     const skill = skillFor(exercise);
     const stats = course.skills[skill] || (course.skills[skill] = { attempts: 0, correct: 0, wrong: 0 });
+    const isCorrect = Boolean(result && result.correct);
     stats.attempts++;
-    if (result && result.correct) stats.correct++;
+    if (isCorrect) stats.correct++;
     else stats.wrong++;
     stats.lastAt = new Date().toISOString();
-    if (!result || !result.correct) {
-      course.mistakes.unshift({
+
+    course.attemptHistory = Array.isArray(course.attemptHistory) ? course.attemptHistory : [];
+    const prompt = String(exercise && exercise.prompt || '').slice(0, 400);
+    const topic = String(exercise && exercise.topic || lesson && (lesson.title || lesson.topic) || 'Текущая тема');
+    const promptKey = prompt.toLowerCase().replace(/\\s+/g, ' ').trim();
+    course.attemptHistory.unshift({
+      id: String(exercise && exercise.id || Date.now()),
+      skill, topic, promptKey, correct: isCorrect, at: Date.now()
+    });
+    course.attemptHistory = course.attemptHistory.slice(0, 160);
+
+    if (!isCorrect) {
+      course.mistakes = Array.isArray(course.mistakes) ? course.mistakes : [];
+      const existing = course.mistakes.find(item => item.promptKey === promptKey && item.skill === skill);
+      const mistake = existing || {
         id: String(exercise && exercise.id || Date.now()),
-        skill,
-        type: String(exercise && exercise.type || ''),
-        topic: String(exercise && exercise.topic || lesson && (lesson.title || lesson.topic) || 'Текущая тема'),
-        prompt: String(exercise && exercise.prompt || '').slice(0, 400),
-        response: String(Array.isArray(response) ? response.join(' ') : response || '').slice(0, 300),
-        expected: String(result && result.expected != null ? result.expected : exercise && exercise.answer || '').slice(0, 300),
-        explanation: String(result && result.explanation || exercise && exercise.explanation || '').slice(0, 500),
-        at: Date.now()
-      });
+        skill, type: String(exercise && exercise.type || ''),
+        topic, prompt, promptKey, occurrences: 0, firstAt: Date.now()
+      };
+      mistake.occurrences = (Number(mistake.occurrences) || 0) + 1;
+      mistake.response = String(Array.isArray(response) ? response.join(' ') : response || '').slice(0, 300);
+      mistake.expected = String(result && result.expected != null ? result.expected : exercise && exercise.answer || '').slice(0, 300);
+      mistake.explanation = String(result && result.explanation || exercise && exercise.explanation || '').slice(0, 500);
+      mistake.at = Date.now();
+      mistake.dueAt = Date.now() + 10 * 60 * 1000;
+      mistake.lastCorrectAt = null;
+      if (!existing) course.mistakes.unshift(mistake);
       course.mistakes = course.mistakes.slice(0, 100);
+      lastMistake = {
+        level: key, language: contextFor(key).language, topic, prompt,
+        response: mistake.response, expected: mistake.expected, explanation: mistake.explanation
+      };
+    } else {
+      const resolved = (course.mistakes || []).find(item => item.promptKey === promptKey && item.skill === skill);
+      if (resolved) {
+        resolved.lastCorrectAt = Date.now();
+        resolved.dueAt = Date.now() + 24 * 60 * 60 * 1000;
+      }
     }
     course.updatedAt = Date.now();
     write(state);
-    if (!result || !result.correct) {
-      lastMistake = {
-        level: key,
-        language: contextFor(key).language,
-        topic: String(lesson && lesson.title || 'Текущая тема'),
-        prompt: String(exercise && exercise.prompt || ''),
-        response: String(Array.isArray(response) ? response.join(' ') : response || ''),
-        expected: String(result && result.expected != null ? result.expected : exercise && exercise.answer || ''),
-        explanation: String(result && result.explanation || exercise && exercise.explanation || '')
-      };
-    }
   }
   function report(level) {
     const course = read()[normalizeLevel(level)] || {};
+    const history = Array.isArray(course.attemptHistory) ? course.attemptHistory : [];
     const skills = SKILLS.map(skill => {
       const item = course.skills && course.skills[skill] || { attempts: 0, correct: 0, wrong: 0 };
       const attempts = Number(item.attempts) || 0;
       const correct = Number(item.correct) || 0;
-      return { id: skill, label: LABELS[skill], attempts, correct, wrong: Number(item.wrong) || 0,
-        accuracy: attempts ? Math.round(correct / attempts * 100) : 0 };
+      const events = history.filter(event => event.skill === skill).slice(0, 20);
+      const recentAttempts = events.length;
+      const recentCorrect = events.filter(event => event.correct).length;
+      const recentAccuracy = recentAttempts ? Math.round(recentCorrect / recentAttempts * 100) : null;
+      const totalAccuracy = attempts ? Math.round(correct / attempts * 100) : 0;
+      const accuracy = recentAccuracy === null
+        ? totalAccuracy
+        : Math.round(totalAccuracy * 0.4 + recentAccuracy * 0.6);
+      return {
+        id: skill, label: LABELS[skill], attempts, correct,
+        wrong: Number(item.wrong) || 0, accuracy, totalAccuracy,
+        recentAccuracy, recentAttempts
+      };
     });
-    const weak = skills.filter(item => item.attempts >= 3 && item.accuracy < 75)
-      .sort((a,b) => a.accuracy - b.accuracy);
-    return { skills, weak, mistakes: Array.isArray(course.mistakes) ? course.mistakes : [],
-      exams: Array.isArray(course.exams) ? course.exams : [] };
+    const weak = skills.filter(item => {
+      if (item.attempts < 3) return false;
+      return item.accuracy < 75 || (item.recentAttempts >= 3 && item.recentAccuracy < 70);
+    }).sort((a,b) => a.accuracy - b.accuracy);
+    const mistakes = Array.isArray(course.mistakes) ? course.mistakes.slice().sort((a,b) => (b.at || 0) - (a.at || 0)) : [];
+    return {
+      skills, weak, mistakes,
+      dueMistakes: mistakes.filter(item => !item.lastCorrectAt || Number(item.dueAt || 0) <= Date.now()),
+      exams: Array.isArray(course.exams) ? course.exams : []
+    };
   }
 
   if (EDU.lessonEngine && typeof EDU.lessonEngine.createSession === 'function' && !EDU.lessonEngine.__qualityWrapped) {
@@ -215,10 +248,20 @@
       if (message) message.textContent = 'Сначала открой несколько тем курса, чтобы собрать задания для тренировки.';
       return;
     }
-    const weakSkills = report(level).weak.map(item => item.id);
-    let candidates = weakSkills.length ? pool.filter(item => weakSkills.includes(skillFor(item))) : pool;
+    const data = report(level);
+    const weakSkills = data.weak.map(item => item.id);
+    const recentMistakes = data.mistakes.slice(0, 20);
+    const mistakePrompts = new Set(recentMistakes.map(item => item.promptKey || String(item.prompt || '').toLowerCase().trim()));
+    let candidates = pool.filter(item =>
+      mistakePrompts.has(String(item.prompt || '').toLowerCase().replace(/\\s+/g, ' ').trim())
+      || weakSkills.includes(skillFor(item))
+    );
     if (candidates.length < 5) candidates = pool;
-    const questions = shuffle(candidates).slice(0, Math.min(5, candidates.length));
+    const mistakePriority = item => mistakePrompts.has(String(item.prompt || '').toLowerCase().replace(/\\s+/g, ' ').trim()) ? 1 : 0;
+    candidates = candidates.slice().sort((a,b) => mistakePriority(b) - mistakePriority(a));
+    const priority = candidates.filter(item => mistakePriority(item));
+    const others = candidates.filter(item => !mistakePriority(item));
+    const questions = shuffle(priority).concat(shuffle(others)).slice(0, Math.min(5, candidates.length));
     const lesson = {
       id: 'quality_targeted_' + normalizeLevel(level) + '_' + Date.now(),
       title: 'Персональная тренировка',
@@ -235,7 +278,7 @@
           '<h2>' + (result.passed ? 'Хорошая работа!' : 'Закрепим ещё раз') + '</h2>' +
           '<div class="edu-quality-score">' + result.percent + '%</div>' +
           '<p>Правильных ответов: ' + result.correctCount + ' из ' + result.total + '</p>' +
-          '<p>Тренировка подобрана по навыкам, которым сейчас нужно больше внимания.</p>' +
+          '<p>В тренировку включены твои недавние ошибки и навыки, которым нужно больше внимания.</p>' +
           '<button type="button" class="edu-quality-primary" data-quality-return>Вернуться к навыкам</button></section>';
         container.querySelector('[data-quality-return]')?.addEventListener('click', () => {
           if (container.id === 'eduSkillDashboard') {
@@ -243,6 +286,44 @@
           } else {
             EDU.courseUI.renderOverview(container, level);
           }
+        });
+      }
+    });
+  }
+
+  function startMistakeReview(container, level) {
+    const pool = collectQuestions(level);
+    const data = report(level);
+    const prompts = new Set(data.mistakes.slice(0, 30)
+      .map(item => item.promptKey || String(item.prompt || '').toLowerCase().trim()));
+    const questions = shuffle(pool.filter(item =>
+      prompts.has(String(item.prompt || '').toLowerCase().replace(/\\s+/g, ' ').trim())
+    )).slice(0, 10);
+    if (!questions.length) {
+      const message = container.querySelector('[data-edu-quality-message]');
+      if (message) message.textContent = 'Ошибок для повторения пока нет. Продолжай занятия — EDU будет собирать сложные задания здесь.';
+      return;
+    }
+    activeLevel = normalizeLevel(level);
+    const lesson = {
+      id: 'quality_mistakes_' + activeLevel + '_' + Date.now(),
+      title: 'Повторение сложных заданий',
+      exercises: questions,
+      passPercent: 80,
+      deferXP: true
+    };
+    const session = EDU.lessonEngine.createSession(lesson);
+    EDU.courseUI.renderExercise(session.current(), session, container, {
+      language: contextFor(level).locale,
+      onFinish: result => {
+        container.innerHTML = '<section class="edu-quality-result"><div class="edu-quality-kicker">EDU · РАБОТА НАД ОШИБКАМИ</div>' +
+          '<h2>' + (result.passed ? 'Ошибки стали реже' : 'Эти темы нужно закрепить') + '</h2>' +
+          '<div class="edu-quality-score">' + result.percent + '%</div>' +
+          '<p>Правильных ответов: ' + result.correctCount + ' из ' + result.total + '</p>' +
+          '<p>EDU снова проверил задания, в которых раньше возникали трудности.</p>' +
+          '<button type="button" class="edu-quality-primary" data-quality-return>Вернуться к навыкам</button></section>';
+        container.querySelector('[data-quality-return]')?.addEventListener('click', () => {
+          if (typeof window.renderEduSkillDashboard === 'function') window.renderEduSkillDashboard();
         });
       }
     });
@@ -405,6 +486,7 @@
     report,
     startKnowledgeCheck,
     startTargetedPractice,
+    startMistakeReview,
     auditCurriculum,
     getLastMistake: () => lastMistake
   };
