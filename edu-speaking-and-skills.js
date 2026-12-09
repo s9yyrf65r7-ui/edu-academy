@@ -352,6 +352,7 @@
     const used = entries.some(item => item.attempts > 0);
     const weak = (report?.weak || []);
     const latestMistakes = (report?.mistakes || []).slice(0,5);
+    const latestExam = (report?.exams || [])[0] || null;
     const totalCorrect = entries.reduce((sum,item) => sum + (Number(item.correct) || 0),0);
     const totalAttempts = entries.reduce((sum,item) => sum + (Number(item.attempts) || 0),0);
     const overallLevel = Math.floor(totalCorrect / 10) + 1;
@@ -382,12 +383,19 @@
       '</div><div class="edu-skill-game-section-title"><b>Навыки персонажа</b><span>+1 XP за верный ответ</span></div>' +
       '<div class="edu-skill-game-grid">' + cards + '</div>' +
       '<div class="edu-skill-recommendation"><b>Рекомендация EDU</b><p>' + esc(recommendation) + '</p></div>' +
+      (latestExam ? '<div class="edu-skill-exam-result"><b>Последняя контрольная</b><span>' + Number(latestExam.score || 0) + '% · ' + (latestExam.passed ? 'зачтено' : 'нужно закрепить') + '</span></div>' : '') +
+      '<button type="button" class="edu-speaking-start-practice edu-speaking-knowledge-check" data-skill-exam>Контрольная знаний · 10 вопросов</button>' +
       '<button type="button" class="edu-speaking-start-practice" data-skill-practice>Персональная тренировка · 5 вопросов</button>' +
       (latestMistakes.length ? '<button type="button" class="edu-speaking-start-practice edu-speaking-mistake-practice" data-skill-mistakes>Повторить мои ошибки · ' + Math.min(10,latestMistakes.length) + ' вопросов</button>' : '') +
       (latestMistakes.length ? '<div class="edu-skill-mistakes"><b>Последние ошибки</b>' + latestMistakes.map(item =>
         '<article><span>' + esc(item.topic) + '</span><p>' + esc(item.prompt) + '</p><small>Твой ответ: ' + esc(item.response) + '</small></article>'
       ).join('') + '</div>' : '') +
       '<p class="edu-skill-footnote">Опыт навыков начисляется за правильные ответы в упражнениях выбранного языка и уровня. Это отдельная игровая статистика, она не списывает и не меняет XP профиля.</p>';
+    root.querySelector('[data-skill-exam]')?.addEventListener('click', () => {
+      if (window.EDU?.quality?.startKnowledgeCheck) {
+        window.EDU.quality.startKnowledgeCheck(root, courseKey(language,level));
+      }
+    });
     root.querySelector('[data-skill-practice]')?.addEventListener('click', () => {
       if (window.EDU?.quality?.startTargetedPractice) {
         window.EDU.quality.startTargetedPractice(root, courseKey(language,level));
@@ -420,6 +428,8 @@
     style.textContent = [
       '.edu-speaking-intro{padding:18px;border:1px solid #34465b;border-radius:20px;background:linear-gradient(145deg,#17283a,#14202c);margin:12px 0 15px}',
       '.edu-speaking-mistake-practice{margin-top:8px;background:linear-gradient(135deg,#31264e,#211b3a)!important;border-color:#67569b!important}',
+      '.edu-speaking-knowledge-check{margin-bottom:8px;background:linear-gradient(135deg,#302b5d,#211b3e)!important;border-color:#7467b8!important}',
+      '.edu-skill-exam-result{display:flex;justify-content:space-between;gap:12px;margin:12px 0;padding:11px 13px;border:1px solid #3c4566;border-radius:12px;background:#171e34;color:#e5e9ff;font-size:12px}.edu-skill-exam-result span{color:#bdb5ff;font-weight:750}',
       '.edu-speaking-intro h2{margin:5px 0 7px;font-size:20px}.edu-speaking-intro p{margin:0;color:#aab8c5;font-size:12px;line-height:1.55}',
       '.edu-speaking-selects{display:flex;align-items:center;gap:10px;margin:12px 0}.edu-speaking-selects select{flex:1;min-width:0;background:#17232e;border:1px solid #34495a;border-radius:11px;color:#edf2f5;padding:11px;font-size:12px}',
       '.edu-speaking-level{font-size:11px;color:#9eacb8;white-space:nowrap}',
