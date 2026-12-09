@@ -4232,15 +4232,9 @@ let eduAiFallbackSpeaking=false;
 function eduAiSpeak(text){return eduAiSpeakNeural(text);}
 async function eduAiSpeakNeural(text){
  if(!eduAiVoiceEnabled||!text)return;
- // Use the same neural voice for casual chat and teaching. Do not fall back
- // to browser speechSynthesis, whose system voices sound robotic.
- const clean=String(text)
-  .replace(/\\s+/g,' ')
-  .replace(/\\*\\*(.*?)\\*\\*/g,'$1')
-  .replace(/(^|\\s)#+\\s*/g,'$1')
-  .replace(/\\[([^\\]]+)\\]\\([^)]*\\)/g,'$1')
-  .replace(/[•▪●]/g,' ')
-  .trim().slice(0,1600);
+ // One neural voice for both casual conversation and teaching.
+ // Avoid browser speechSynthesis: its system voices sound robotic.
+ const clean=String(text).replace(/\s+/g,' ').replaceAll('**','').replaceAll('#','').replace(/[•▪●]/g,' ').trim().slice(0,1600);
  if(!clean)return;
  eduAiStopSpeaking();
  const requestId=++eduAiSpeechRequestId;
