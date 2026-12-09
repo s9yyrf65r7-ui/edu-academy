@@ -184,6 +184,15 @@ for (const expected of expectedCourses) {
     if (exerciseTypes.size < 4) {
       throw new Error(`${expected.language} ${expected.level} unit ${index + 1}: insufficient exercise variety (${[...exerciseTypes].join(', ')})`);
     }
+    if (!unit.exercises.some(exercise => exercise.type === 'listening')) {
+      throw new Error(`${expected.language} ${expected.level} unit ${index + 1}: missing listening practice`);
+    }
+    if (!unit.exercises.some(exercise => exercise.type === 'speaking')) {
+      throw new Error(`${expected.language} ${expected.level} unit ${index + 1}: missing speaking practice`);
+    }
+    if (!unit.exercises.some(exercise => ['translate','word_order','writing'].includes(exercise.type))) {
+      throw new Error(`${expected.language} ${expected.level} unit ${index + 1}: missing productive language task`);
+    }
   });
 }
 
