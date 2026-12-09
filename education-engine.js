@@ -1853,6 +1853,9 @@ EDU.getCurriculum = getCurriculum;
     .edu-writing-task textarea { display:block; width:100%; min-height:125px; margin-top:10px; padding:12px; border:1px solid rgba(255,255,255,.16); border-radius:12px; color:#f2fffc; background:rgba(0,0,0,.18); font:inherit; font-size:14px; line-height:1.5; resize:vertical; }
     .edu-writing-tools { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; color:#b9ceca; font-size:10px; }
     .edu-writing-save { padding:9px 13px; border:1px solid rgba(123,203,177,.3); border-radius:10px; color:#e5fff5; background:rgba(85,171,140,.18); font:inherit; font-size:11px; font-weight:800; }
+    .edu-writing-review { padding:9px 13px; border:1px solid rgba(155,137,239,.38); border-radius:10px; color:#f0eaff; background:linear-gradient(135deg,rgba(117,91,191,.35),rgba(83,72,151,.24)); font:inherit; font-size:11px; font-weight:800; }
+    .edu-writing-review:disabled { opacity:.6; }
+    .edu-writing-ai-feedback { margin-top:12px; padding:12px; border:1px solid rgba(155,137,239,.25); border-radius:12px; color:#e8e4ff; background:rgba(93,78,157,.15); font-size:12px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
     .edu-writing-checklist { display:grid; gap:7px; margin:10px 0; padding:0; list-style:none; }
     .edu-writing-checklist li { color:#c7d9d8; font-size:11px; line-height:1.4; }
     .edu-writing-checklist li::before { content:'□'; margin-right:7px; color:#8dd9bc; font-weight:900; }
