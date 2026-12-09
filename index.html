@@ -4974,6 +4974,24 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
 @media(prefers-reduced-motion:reduce){#ai .ai-live-orb,#ai .ai-live-orb::before,#ai .ai-live-orb::after,#ai .ai-live-orb-ring{animation:none!important}}
 </style>
 
+
+<style id="edu-ai-active-voice-orb-visibility">
+#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.listening) .ai-welcome,
+#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.thinking) .ai-welcome,
+#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.speaking) .ai-welcome{display:block;padding:8px 10px 12px}
+#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.listening) .ai-live-orb,
+#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.thinking) .ai-live-orb,
+#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.speaking) .ai-live-orb{width:58px;height:58px;margin:0 auto 8px}
+#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.listening) .ai-live-orb-core,
+#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.thinking) .ai-live-orb-core,
+#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.speaking) .ai-live-orb-core{width:27px;height:27px}
+#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.listening) .ai-welcome h1,
+#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.thinking) .ai-welcome h1,
+#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.speaking) .ai-welcome h1{font-size:14px;margin:0 0 3px}
+#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.listening) .ai-welcome p,
+#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.thinking) .ai-welcome p,
+#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.speaking) .ai-welcome p{font-size:10px}
+</style>
 </body>
 </html>
 
