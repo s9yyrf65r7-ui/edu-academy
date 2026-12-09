@@ -483,6 +483,12 @@
       if (!exercises.some(exercise => exercise.skill === 'reading' || exercise.type === 'reading' || exercise.type === 'comprehension')) {
         issues.push({ unit: unitIndex, title, issue: 'Нет задания на понимание прочитанного' });
       }
+      if (!exercises.some(exercise => exercise.type === 'listening')) {
+        issues.push({ unit: unitIndex, title, issue: 'Нет практики аудирования' });
+      }
+      if (!exercises.some(exercise => exercise.type === 'speaking')) {
+        issues.push({ unit: unitIndex, title, issue: 'Нет задания на разговорную речь' });
+      }
       const types = new Set();
       const prompts = new Set();
       let productionTasks = 0;
