@@ -1070,7 +1070,7 @@ header{margin-bottom:13px}
 <section id="ai" class="page">
 <button class="back" onclick="showPage('home')">← Главная</button>
 <div class="ai-shell">
- <div class="ai-topbar"><div class="ai-topbrand"><div class="ai-orb">✧</div><div><strong>EDU AI</strong><span>Твой личный помощник</span></div></div><div class="ai-context"><label class="ai-language-picker" for="aiLanguageSelect">Изучаю<select id="aiLanguageSelect" aria-label="Язык для занятий с EDU AI"><option value="en">🇬🇧 Английский</option><option value="de">🇩🇪 Немецкий</option><option value="es">🇪🇸 Испанский</option><option value="fr">🇫🇷 Французский</option><option value="zh">🇨🇳 Китайский</option></select></label><span id="aiLevelTag">Уровень A1</span></div></div>
+ <div class="ai-topbar"><div class="ai-topbrand"><div class="ai-orb">✧</div><div><strong>EDU AI</strong><span>Твой личный помощник</span></div></div><div class="ai-context"><label class="ai-language-picker" for="aiLanguageSelect">Изучаю<select id="aiLanguageSelect" aria-label="Язык для занятий с EDU AI"><option value="en">🇬🇧 Английский</option><option value="de">🇩🇪 Немецкий</option><option value="es">🇪🇸 Испанский</option><option value="fr">🇫🇷 Французский</option><option value="zh">🇨🇳 Китайский</option></select></label><label class="ai-level-picker" for="aiLevelSelect">Уровень<select id="aiLevelSelect" aria-label="Уровень занятий с EDU AI"></select></label></div></div>
  <div class="ai-welcome"><div class="ai-welcome-mark">✳</div><h1>Чем займёмся?</h1><p>Спроси что угодно или продолжи учиться вместе со мной.</p></div>
  <div id="aiChat" class="ai-chat" role="log" aria-live="polite"><div class="ai-msg assistant"><div class="ai-msg-meta">EDU AI</div>Привет! Я на связи. Можем просто поговорить, разобрать сложную тему или потренировать язык. С чего начнём?</div></div>
  <div class="ai-prompts" aria-label="Идеи для разговора">
@@ -4239,16 +4239,35 @@ async function eduAiToggleMic(){
  }
 }
 let eduAiBusy=false;
+const EDU_AI_LEVELS={en:['A1','A2','B1','B2','C1','C2'],de:['A1','A2','B1','B2','C1','C2'],es:['A1','A2','B1','B2','C1','C2'],fr:['A1','A2','B1','B2','C1','C2'],zh:['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6']};
+const eduAiLevelPreferences=(()=>{try{return JSON.parse(localStorage.getItem('edu_ai_levels')||'{}')}catch(_){return {}}})();
+let eduAiSelectedLevel=String(eduAiLevelPreferences[eduAiSelectedLanguage]||selectedLevels[eduAiSelectedLanguage]||(eduAiSelectedLanguage==='zh'?'HSK 1':'A1'));
+function eduAiRenderLevelOptions(){
+ const select=document.getElementById('aiLevelSelect');if(!select)return;
+ const levels=EDU_AI_LEVELS[eduAiSelectedLanguage]||EDU_AI_LEVELS.en;
+ if(!levels.includes(eduAiSelectedLevel))eduAiSelectedLevel=String(selectedLevels[eduAiSelectedLanguage]||(eduAiSelectedLanguage==='zh'?'HSK 1':'A1'));
+ if(!levels.includes(eduAiSelectedLevel))eduAiSelectedLevel=levels[0];
+ select.innerHTML=levels.map(level=>'<option value="'+level+'">'+level+'</option>').join('');
+ select.value=eduAiSelectedLevel;
+}
+function eduAiChangeLevel(level){
+ const levels=EDU_AI_LEVELS[eduAiSelectedLanguage]||EDU_AI_LEVELS.en;
+ if(!levels.includes(level))return;
+ eduAiSelectedLevel=level;
+ eduAiLevelPreferences[eduAiSelectedLanguage]=level;
+ try{localStorage.setItem('edu_ai_levels',JSON.stringify(eduAiLevelPreferences));}catch(_){}
+ eduAiHistory.length=0;
+ const chat=document.getElementById('aiChat');
+ if(chat)chat.innerHTML='';
+ eduAiAddMessage('assistant','Уровень занятий изменён на '+level+'. Буду подбирать объяснения, примеры и практику под этот уровень.');
+}
 function eduAiContext(){
  const allowed=['en','de','es','fr','zh'];
  const lang=allowed.includes(eduAiSelectedLanguage)?eduAiSelectedLanguage:'en';
- const level=selectedLevels[lang]||(lang==='zh'?'HSK 1':'A1');
- const levelText=String(level||'A1');
  const selector=document.getElementById('aiLanguageSelect');
- const levelEl=document.getElementById('aiLevelTag');
  if(selector&&selector.value!==lang)selector.value=lang;
- if(levelEl)levelEl.textContent='Уровень '+levelText;
- return {language:lang,level:levelText,completedLessons:Array.isArray(completedLessons)?completedLessons.length:0,xp:Number(xp)||0};
+ eduAiRenderLevelOptions();
+ return {language:lang,level:eduAiSelectedLevel,completedLessons:Array.isArray(completedLessons)?completedLessons.length:0,xp:Number(xp)||0};
 }
 function eduAiChangeLanguage(language){
  const allowed=['en','de','es','fr','zh'];
@@ -4256,6 +4275,7 @@ function eduAiChangeLanguage(language){
  if(language===eduAiSelectedLanguage)return;
  eduAiSelectedLanguage=language;
  localStorage.setItem('edu_ai_language',language);
+ eduAiSelectedLevel=String(eduAiLevelPreferences[language]||selectedLevels[language]||(language==='zh'?'HSK 1':'A1'));
  eduAiHistory.length=0;
  const chat=document.getElementById('aiChat');
  if(chat)chat.innerHTML='';
@@ -4329,6 +4349,9 @@ function initEduAi(){
  eduAiContext();
  const languageSelect=document.getElementById('aiLanguageSelect');
  if(languageSelect){languageSelect.value=eduAiSelectedLanguage;languageSelect.addEventListener('change',()=>eduAiChangeLanguage(languageSelect.value));}
+ eduAiRenderLevelOptions();
+ const levelSelect=document.getElementById('aiLevelSelect');
+ levelSelect?.addEventListener('change',()=>eduAiChangeLevel(levelSelect.value));
  form.addEventListener('submit',event=>{event.preventDefault();if(eduAiListening&&eduAiRecorder?.state!=='inactive'){eduAiRecorder.stop();return;}eduAiSend(document.getElementById('aiInput')?.value);});
  const composer=document.getElementById('aiInput');
  composer?.addEventListener('input',()=>{composer.style.height='auto';composer.style.height=Math.min(composer.scrollHeight,130)+'px';});
@@ -4769,6 +4792,13 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
 .home-language-setting-card .edu-language-setting strong{font-size:11px}
 .home-language-setting-card .edu-language-setting small{font-size:9px}
 .home-language-setting-card .edu-language-setting select{min-width:108px;max-width:130px}
+</style>
+<style id="edu-ai-level-picker-style">
+#ai .ai-context{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#ai .ai-level-picker{display:flex;align-items:center;gap:5px;color:#c3b9e8;font-size:10px;white-space:nowrap}
+#ai .ai-level-picker select{min-width:76px;max-width:94px;padding:7px 22px 7px 8px;border:1px solid #55477e;border-radius:10px;background:#251d43;color:#f0eaff;font:inherit;font-size:11px;outline:none}
+#ai .ai-level-picker select:focus{border-color:#aa91ff}
+@media(max-width:390px){#ai .ai-topbar{align-items:flex-start}#ai .ai-topbar .ai-context{justify-content:flex-end;max-width:68%}#ai .ai-language-picker select{max-width:112px}#ai .ai-level-picker select{max-width:82px}}
 </style>
 </body>
 </html>
