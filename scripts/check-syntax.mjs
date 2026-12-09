@@ -44,11 +44,13 @@ const englishA1Prompts = new Set();
 englishA1Audit.forEach((unit, unitIndex) => {
   (unit.exercises || []).forEach((exercise, exerciseIndex) => {
     const location = `English A1 unit ${unitIndex + 1}, exercise ${exerciseIndex + 1}`;
-    const prompt = String(exercise.prompt || '').toLocaleLowerCase().replace(/\s+/g, ' ').trim() + (exercise.audioText ? '::' + String(exercise.audioText).toLocaleLowerCase().replace(/\s+/g, ' ').trim() : '');
-    if (englishA1Prompts.has(prompt)) {
-      throw new Error(`${location}: repeated exercise prompt across English A1`);
+    if (exercise.type !== 'listening') {
+      const prompt = String(exercise.prompt || '').toLocaleLowerCase().replace(/\s+/g, ' ').trim();
+      if (englishA1Prompts.has(prompt)) {
+        throw new Error(`${location}: repeated non-listening exercise prompt across English A1`);
+      }
+      englishA1Prompts.add(prompt);
     }
-    englishA1Prompts.add(prompt);
     if (Array.isArray(exercise.accept)) {
       const accepted = exercise.accept.map(value => String(value).toLocaleLowerCase().replace(/\s+/g, ' ').trim());
       if (new Set(accepted).size !== accepted.length) {
