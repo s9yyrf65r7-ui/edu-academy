@@ -352,6 +352,7 @@
     const used = entries.some(item => item.attempts > 0);
     const weak = (report?.weak || []);
     const latestMistakes = (report?.mistakes || []).slice(0,5);
+    const dueMistakes = report?.dueMistakes || [];
     const latestExam = (report?.exams || [])[0] || null;
     const totalCorrect = entries.reduce((sum,item) => sum + (Number(item.correct) || 0),0);
     const totalAttempts = entries.reduce((sum,item) => sum + (Number(item.attempts) || 0),0);
@@ -386,7 +387,7 @@
       (latestExam ? '<div class="edu-skill-exam-result"><b>Последняя контрольная</b><span>' + Number(latestExam.score || 0) + '% · ' + (latestExam.passed ? 'зачтено' : 'нужно закрепить') + '</span></div>' : '') +
       '<button type="button" class="edu-speaking-start-practice edu-speaking-knowledge-check" data-skill-exam>Контрольная знаний · 10 вопросов</button>' +
       '<button type="button" class="edu-speaking-start-practice" data-skill-practice>Персональная тренировка · 5 вопросов</button>' +
-      (latestMistakes.length ? '<button type="button" class="edu-speaking-start-practice edu-speaking-mistake-practice" data-skill-mistakes>Повторить мои ошибки · ' + Math.min(10,latestMistakes.length) + ' вопросов</button>' : '') +
+      (dueMistakes.length ? '<button type="button" class="edu-speaking-start-practice edu-speaking-mistake-practice" data-skill-mistakes>Повторить ошибки по расписанию · ' + Math.min(10,dueMistakes.length) + '</button>' : '') +
       (latestMistakes.length ? '<div class="edu-skill-mistakes"><b>Последние ошибки</b>' + latestMistakes.map(item =>
         '<article><span>' + esc(item.topic) + '</span><p>' + esc(item.prompt) + '</p><small>Твой ответ: ' + esc(item.response) + '</small></article>'
       ).join('') + '</div>' : '') +
