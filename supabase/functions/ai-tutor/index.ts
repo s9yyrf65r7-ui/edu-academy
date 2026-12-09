@@ -216,56 +216,6 @@ async function loadLearnerProgress(telegramId: string, language: string, preferr
   }
 }
 
-async function rememberLearningMistakes(
-  apiKey: string, baseUrl: string, model: string, telegramId: string, language: string,
-  level: string, learnerMessage: string,
-) {
-  const targetTextCount = language === "zh"
-    ? (learnerMessage.match(/[\u3400-\u9FFF]/g) || []).length
-    : (learnerMessage.match(/[A-Za-zÀ-ÖØ-öø-ÿ]/g) || []).length;
-  if (targetTextCount < 5) return;
-  const names:Record<string,string> = {en:"English",de:"German",es:"Spanish",fr:"French",zh:"Chinese"};
-  const prompt = [
-    "Analyze only the learner's latest message for clear, teachable errors in " + (names[language] || "the target language") + ".",
-    "Ignore Russian text, typos that do not affect language learning, stylistic preferences, and already-correct natural language.",
-    "Return ONLY valid JSON: {\"mistakes\":[{\"key\":\"stable_short_snake_case\",\"category\":\"grammar|word_order|vocabulary|spelling|pronunciation_hint\",\"summary\":\"short explanation in Russian\",\"correction\":\"correct form\",\"example\":\"one short example\"}]}",
-    "Return at most 3 mistakes. If there are no clear errors, return {\"mistakes\":[]}.",
-    "Never infer errors from missing context. Do not include personal data.",
-    "Learner level: " + level,
-    "Latest learner message: " + learnerMessage.slice(0,1200),
-  ].join("\n");
-  try {
-    const response = await fetch(baseUrl + "/responses", {
-      method:"POST",
-      headers:{Authorization:"Bearer "+apiKey,"Content-Type":"application/json"},
-      body:JSON.stringify({model,input:prompt,max_output_tokens:350,store:false}),
-      signal:AbortSignal.timeout(18_000),
-    });
-    if (!response.ok) {
-      console.error("AI memory analysis failed", response.status, (await response.text()).slice(0,300));
-      return;
-    }
-    const data = await response.json();
-    const raw = extractText(data).replace(/^```json\s*|\s*```$/g,"").trim();
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed?.mistakes)) return;
-    for (const item of parsed.mistakes.slice(0,3)) {
-      const key = String(item?.key || "").toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,64);
-      const category = String(item?.category || "grammar").slice(0,40);
-      const summary = String(item?.summary || "").trim().slice(0,400);
-      const correction = String(item?.correction || "").trim().slice(0,300);
-      const example = String(item?.example || "").trim().slice(0,300);
-      if (!key || !summary || !correction) continue;
-      await supabaseServiceRequest("rpc/record_ai_learning_mistake","POST",{
-        p_telegram_id:telegramId,p_language:language,p_mistake_key:key,
-        p_category:category,p_summary:summary,p_correction:correction,p_example:example,
-      });
-    }
-  } catch (error) {
-    console.error("AI learning memory update failed", error);
-  }
-}
-
 function providerFailure(status: number, detail: string, stage: "audio" | "chat") {
   let code = "";
   try { code = String(JSON.parse(detail)?.error?.code || ""); } catch { /* non-JSON provider error */ }
@@ -469,12 +419,9 @@ Deno.serve(async(req:Request)=>{
     const text=extractText(data);
     if(!text){await releasePersistentQuota(telegramId,quotaReservedAt);quotaReservedAt=null;return reply({success:false,error:"Не удалось получить текстовый ответ. Попробуй переформулировать вопрос."},502);}
     quotaReservedAt=null;
-    // Mistake analysis is useful for long-term personalization, but it must
-    // never make the learner wait for the actual answer.
-    EdgeRuntime.waitUntil(
-      rememberLearningMistakes(apiKey, baseUrl, model, telegramId, language, level, message)
-        .catch(error => console.error("Background learning-memory update failed", error))
-    );
+    // Do not make a second AI-provider request for every chat turn.
+    // Learner progress remains sourced from EDU's saved course and lesson records;
+    // previously stored mistake memory is still loaded into the tutor context.
     return reply({success:true,reply:text,model,...(audioFile?{transcript:message}:{})});
   }catch(error){
     await releasePersistentQuota(quotaTelegramId,quotaReservedAt);
