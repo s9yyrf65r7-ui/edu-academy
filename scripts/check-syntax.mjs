@@ -39,6 +39,25 @@ sourceFiles.slice(0, 2).forEach((path) => {
 const authored = sandbox.window.EDU?.authoredCurriculum;
 if (!authored) throw new Error('Authored curriculum did not initialize');
 
+const englishA1Audit = authored.getCourse('en', 'A1') || [];
+const englishA1Prompts = new Set();
+englishA1Audit.forEach((unit, unitIndex) => {
+  (unit.exercises || []).forEach((exercise, exerciseIndex) => {
+    const location = `English A1 unit ${unitIndex + 1}, exercise ${exerciseIndex + 1}`;
+    const prompt = String(exercise.prompt || '').toLocaleLowerCase().replace(/\\s+/g, ' ').trim();
+    if (englishA1Prompts.has(prompt)) {
+      throw new Error(`${location}: repeated exercise prompt across English A1`);
+    }
+    englishA1Prompts.add(prompt);
+    if (Array.isArray(exercise.accept)) {
+      const accepted = exercise.accept.map(value => String(value).toLocaleLowerCase().replace(/\\s+/g, ' ').trim());
+      if (new Set(accepted).size !== accepted.length) {
+        throw new Error(`${location}: duplicate accepted answer`);
+      }
+    }
+  });
+});
+
 const expectedCourses = [
   { language: 'en', level: 'A1', units: 13, exercises: 10, minWords: 10 },
   { language: 'en', level: 'A2', units: 8, exercises: 9, minWords: 10 },
