@@ -234,7 +234,13 @@
         result.correctCount + ' из ' + result.total + '</p>' + weak +
         '<p class="edu-quality-note">' + (result.passed ? 'Ты показал уверенное понимание изученных тем.' : 'Ошибки уже добавлены в повторение. Вернись к сложным темам и попробуй ещё раз.') + '</p>' +
         '<button type="button" class="edu-quality-primary" data-quality-back>Вернуться к курсу</button></section>';
-      container.querySelector('[data-quality-back]')?.addEventListener('click', () => EDU.courseUI.renderOverview(container, level));
+      container.querySelector('[data-quality-back]')?.addEventListener('click', () => {
+        if (container.id === 'eduSkillDashboard') {
+          if (typeof window.renderEduSkillDashboard === 'function') window.renderEduSkillDashboard();
+        } else {
+          EDU.courseUI.renderOverview(container, level);
+        }
+      });
     }
     function onFinish(result) { drawResult(result); }
     const first = session.current();
