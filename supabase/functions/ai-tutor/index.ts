@@ -133,7 +133,7 @@ async function loadLearningMemory(telegramId: string, language: string) {
 }
 
 async function rememberLearningMistakes(
-  apiKey: string, model: string, telegramId: string, language: string,
+  apiKey: string, folderId: string, model: string, telegramId: string, language: string,
   level: string, learnerMessage: string,
 ) {
   const targetTextCount = language === "zh"
@@ -151,10 +151,19 @@ async function rememberLearningMistakes(
     "Latest learner message: " + learnerMessage.slice(0,1200),
   ].join("\n");
   try {
-    const response = await fetch("https://api.openai.com/v1/responses", {
+    const response = await fetch("https://ai.api.cloud.yandex.net/v1/chat/completions", {
       method:"POST",
-      headers:{Authorization:"Bearer "+apiKey,"Content-Type":"application/json"},
-      body:JSON.stringify({model,input:prompt,max_output_tokens:350,store:false}),
+      headers:{
+        Authorization:"Api-Key "+apiKey,
+        "OpenAI-Project":folderId,
+        "Content-Type":"application/json",
+      },
+      body:JSON.stringify({
+        model,
+        messages:[{role:"user",content:prompt}],
+        max_tokens:350,
+        temperature:0.1,
+      }),
       signal:AbortSignal.timeout(18_000),
     });
     if (!response.ok) {
@@ -162,7 +171,7 @@ async function rememberLearningMistakes(
       return;
     }
     const data = await response.json();
-    const raw = extractText(data).replace(/^```json\s*|\s*```$/g,"").trim();
+    const raw = String(data?.choices?.[0]?.message?.content || "").replace(/^```json\s*|\s*```$/g,"").trim();
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed?.mistakes)) return;
     for (const item of parsed.mistakes.slice(0,3)) {
@@ -186,12 +195,12 @@ function providerFailure(status: number, detail: string, stage: "audio" | "chat"
   let code = "";
   try { code = String(JSON.parse(detail)?.error?.code || ""); } catch { /* non-JSON provider error */ }
   if (code === "credit_balance_exhausted" || code === "insufficient_quota") {
-    return reply({success:false,error:"Баланс OpenAI API исчерпан. Пополни баланс в OpenAI Platform → Billing, затем повтори запрос."},402);
+    return reply({success:false,error:"Недостаточно средств или исчерпан лимит AI-провайдера. Проверь баланс и лимиты Yandex Cloud."},402);
   }
   if (status === 429) {
     return reply({success:false,error:"Слишком много запросов к AI-провайдеру. Подожди немного и попробуй снова."},429);
   }
-  console.error(stage === "audio" ? "OpenAI transcription error" : "OpenAI API error",status,detail.slice(0,500));
+  console.error(stage === "audio" ? "Speech transcription error" : "Yandex AI API error",status,detail.slice(0,500));
   return reply({success:false,error:stage === "audio" ? "Не удалось распознать голос. Попробуй записать сообщение ещё раз." : "AI-провайдер временно недоступен. Попробуй позже."},502);
 }
 
@@ -246,8 +255,9 @@ Deno.serve(async(req:Request)=>{
     if(!ownerAccess && !allowed(telegramId))return reply({success:false,error:"Слишком много сообщений. Подожди минуту и попробуй снова."},429);
     let message=typeof body?.message==="string"?body.message.trim():"";
     if(!audioFile&&(!message||message.length>1600))return reply({success:false,error:"Сообщение должно содержать от 1 до 1600 символов."},400);
-    const apiKey=Deno.env.get("OPENAI_API_KEY");
-    if(!apiKey)return reply({success:false,error:"OPENAI_API_KEY is not configured"},503);
+    const apiKey=Deno.env.get("YANDEX_API_KEY");
+    const folderId=Deno.env.get("YANDEX_FOLDER_ID");
+    if(!apiKey||!folderId)return reply({success:false,error:"Yandex AI is not configured. Add YANDEX_API_KEY and YANDEX_FOLDER_ID in Supabase secrets."},503);
     const quotaRequestAt = new Date().toISOString();
     if (!ownerAccess) {
       const quotaAllowed=await consumePersistentQuota(telegramId);
@@ -255,12 +265,14 @@ Deno.serve(async(req:Request)=>{
       quotaReservedAt = quotaRequestAt;
     }
     if(audioFile){
+      const transcriptionKey=Deno.env.get("OPENAI_API_KEY");
+      if(!transcriptionKey){await releasePersistentQuota(telegramId,quotaReservedAt);quotaReservedAt=null;return reply({success:false,error:"Голосовой ввод временно недоступен: подключение распознавания речи ещё не настроено."},503);}
       const audioForm=new FormData();
       audioForm.append("file",audioFile,audioFile.name||"voice-message.webm");
       audioForm.append("model",Deno.env.get("OPENAI_TRANSCRIPTION_MODEL")||"gpt-4o-mini-transcribe");
       audioForm.append("prompt","Transcribe the speech faithfully in the language actually spoken. The speaker may use Russian, English, German, Spanish, French, or Chinese. Do not translate, summarize, correct grammar, or invent words. Preserve the speaker's intended wording and punctuation.");
       const audioResponse=await fetch("https://api.openai.com/v1/audio/transcriptions",{
-        method:"POST",headers:{Authorization:"Bearer "+apiKey},body:audioForm,
+        method:"POST",headers:{Authorization:"Bearer "+transcriptionKey},body:audioForm,
         signal:AbortSignal.timeout(45_000)
       });
       if(!audioResponse.ok){
@@ -273,7 +285,7 @@ Deno.serve(async(req:Request)=>{
       if(!message){await releasePersistentQuota(telegramId,quotaReservedAt);quotaReservedAt=null;return reply({success:false,error:"В записи не удалось разобрать речь. Попробуй говорить чуть медленнее и ближе к микрофону."},422);}
       if(message.length>1600)message=message.slice(0,1600);
     }
-    const model=Deno.env.get("OPENAI_MODEL")||"gpt-6.2-sol";
+    const model=Deno.env.get("YANDEX_MODEL")||("gpt://"+folderId+"/yandexgpt-5.1");
     const context=body?.context&&typeof body.context==="object"?body.context:{};
     const language=String(context.language||"en").slice(0,8);
     const level=String(context.level||"A1").slice(0,20);
@@ -308,10 +320,19 @@ Deno.serve(async(req:Request)=>{
     const timeout=setTimeout(()=>controller.abort(),35_000);
     let response:Response;
     try{
-      response=await fetch("https://api.openai.com/v1/responses",{
+      response=await fetch("https://ai.api.cloud.yandex.net/v1/chat/completions",{
         method:"POST",
-        headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},
-        body:JSON.stringify({model,instructions,input:history,store:false,max_output_tokens:700}),
+        headers:{
+          "Authorization":"Api-Key "+apiKey,
+          "OpenAI-Project":folderId,
+          "Content-Type":"application/json",
+        },
+        body:JSON.stringify({
+          model,
+          messages:[{role:"system",content:instructions},...history],
+          max_tokens:700,
+          temperature:0.35,
+        }),
         signal:controller.signal
       });
     }finally{clearTimeout(timeout);}
@@ -321,11 +342,11 @@ Deno.serve(async(req:Request)=>{
       return providerFailure(response.status,detail,"chat");
     }
     const data=await response.json();
-    const text=extractText(data);
+    const text=String(data?.choices?.[0]?.message?.content||"").trim();
     if(!text){await releasePersistentQuota(telegramId,quotaReservedAt);quotaReservedAt=null;return reply({success:false,error:"Не удалось получить текстовый ответ. Попробуй переформулировать вопрос."},502);}
     quotaReservedAt=null;
-    await rememberLearningMistakes(apiKey, model, telegramId, language, level, message);
-    return reply({success:true,reply:text,model,...(audioFile?{transcript:message}:{})});
+    await rememberLearningMistakes(apiKey, folderId, model, telegramId, language, level, message);
+    return reply({success:true,reply:text,model:"YandexGPT",...(audioFile?{transcript:message}:{})});
   }catch(error){
     await releasePersistentQuota(quotaTelegramId,quotaReservedAt);
     quotaReservedAt=null;
