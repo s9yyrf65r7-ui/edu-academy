@@ -1092,10 +1092,7 @@ header{margin-bottom:13px}
 <button class="back" onclick="showPage('home')">← Главная</button>
 <div class="ai-shell">
  <div class="ai-topbar"><div class="ai-topbrand"><div class="ai-orb">✧</div><div><strong>EDU AI</strong><span>Твой личный помощник</span></div></div><div class="ai-context"><label class="ai-language-picker" for="aiLanguageSelect">Изучаю<select id="aiLanguageSelect" aria-label="Язык для занятий с EDU AI"><option value="en">🇬🇧 Английский</option><option value="de">🇩🇪 Немецкий</option><option value="es">🇪🇸 Испанский</option><option value="fr">🇫🇷 Французский</option><option value="zh">🇨🇳 Китайский</option></select></label><label class="ai-level-picker" for="aiLevelSelect">Уровень<select id="aiLevelSelect" aria-label="Уровень занятий с EDU AI"></select></label></div></div>
- <div class="ai-welcome">
-  <div class="ai-live-orb" id="aiVoiceOrb" aria-hidden="true"><div class="ai-live-orb-core"></div><div class="ai-live-orb-ring"></div></div>
-  <h1>Я на связи</h1><p id="aiVoiceCaption">Напиши мне или нажми «Говорить» — отвечу голосом.</p>
- </div>
+ <div class="ai-welcome ai-welcome-clean"><h1>Чем займёмся сегодня?</h1><p>Задай вопрос или потренируй язык с EDU AI.</p></div>
  <div id="aiChat" class="ai-chat" role="log" aria-live="polite"><div class="ai-msg assistant"><div class="ai-msg-meta">EDU AI</div>Привет! Я на связи. Можем просто поговорить, разобрать сложную тему или потренировать язык. С чего начнём?</div></div>
  <div class="ai-prompts" aria-label="Идеи для разговора">
   <button class="ai-prompt" type="button" data-ai-prompt="Объясни простыми словами тему, которую я сейчас изучаю.">Объяснить тему</button>
@@ -1105,10 +1102,15 @@ header{margin-bottom:13px}
   <button class="ai-prompt" type="button" data-ai-prompt="Разбери мои частые ошибки, которые ты запомнил, и дай одно короткое упражнение на самую повторяющуюся.">Мои частые ошибки</button>
  </div>
  <div class="ai-compose-wrap"><p class="ai-voice-status" id="aiVoiceStatus" aria-live="polite">Нажми «Начать разговор» — дальше можно общаться без кнопок между репликами.</p>
-  <form id="aiForm" class="ai-compose"><textarea id="aiInput" rows="1" maxlength="1600" placeholder="Спроси EDU AI…" aria-label="Сообщение репетитору"></textarea><button class="ai-mic" id="aiMic" type="button" aria-label="Начать голосовой разговор" title="Непрерывный голосовой разговор"><span class="ai-mic-icon">◉</span><span>Начать разговор</span></button><button class="ai-send" id="aiSend" type="submit" aria-label="Отправить">↑</button></form>
+  <form id="aiForm" class="ai-compose"><textarea id="aiInput" rows="1" maxlength="1600" placeholder="Спроси EDU AI…" aria-label="Сообщение репетитору"></textarea><button class="ai-mic" id="aiMic" type="button" aria-label="Открыть голосовой режим" title="Голосовой разговор"><span class="ai-mic-icon">◉</span><span>Голос</span></button><button class="ai-send" id="aiSend" type="submit" aria-label="Отправить">↑</button></form>
   <div class="ai-compose-bottom"><label class="ai-voice-toggle"><input id="aiSpeakEnabled" type="checkbox" checked> Озвучивать ответы</label><span>AI может ошибаться</span></div>
  </div>
 </div>
+ <div class="ai-voice-screen" id="aiVoiceScreen" aria-hidden="true">
+  <div class="ai-voice-screen-top"><span>EDU AI · голосовой разговор</span><button type="button" id="aiVoiceClose" aria-label="Закрыть голосовой режим">×</button></div>
+  <div class="ai-voice-screen-center"><div class="ai-live-orb" id="aiVoiceOrb" role="img" aria-label="Голосовой помощник"><div class="ai-live-orb-core"></div><div class="ai-live-orb-ring"></div></div><h2 id="aiVoiceTitle">Я слушаю</h2><p id="aiVoiceCaption">Говори свободно. Я отвечу голосом.</p></div>
+  <div class="ai-voice-screen-bottom"><button type="button" id="aiVoiceStop" class="ai-voice-stop">■ Завершить разговор</button><span>Микрофон включается только во время разговора</span></div>
+ </div>
  </section>
 </div>
 
@@ -4214,6 +4216,17 @@ function eduAiSpeechSegments(text){
 }
 let eduAiAudioPlayback=null;
 let eduAiAudioObjectUrl=null;
+let eduAiPlaybackAudioContext=null;
+function eduAiUnlockPlayback(){
+ try{
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)return;
+  if(!eduAiPlaybackAudioContext)eduAiPlaybackAudioContext=new AudioContextClass();
+  if(eduAiPlaybackAudioContext.state==='suspended')eduAiPlaybackAudioContext.resume();
+  const buffer=eduAiPlaybackAudioContext.createBuffer(1,1,eduAiPlaybackAudioContext.sampleRate);
+  const source=eduAiPlaybackAudioContext.createBufferSource();source.buffer=buffer;source.connect(eduAiPlaybackAudioContext.destination);source.start(0);
+ }catch(error){console.warn('EDU audio unlock failed',error);}
+}
 let eduAiSpeechPending=false;
 let eduAiFallbackSpeaking=false;
 function eduAiSpeak(text){return eduAiSpeakNeural(text);}
@@ -4259,8 +4272,17 @@ async function eduAiSpeakNeural(text){
   }
  }
 }
+function eduAiCloseVoiceScreen(){
+ const screen=document.getElementById('aiVoiceScreen');
+ if(screen){screen.classList.remove('open');screen.setAttribute('aria-hidden','true');}
+}
+function eduAiOpenVoiceScreen(){
+ const screen=document.getElementById('aiVoiceScreen');
+ if(screen){screen.classList.add('open');screen.setAttribute('aria-hidden','false');}
+}
 function eduAiStopContinuousSession(){
  eduAiContinuousSession=false;
+ eduAiCloseVoiceScreen();
  if(eduAiSilenceFrame)cancelAnimationFrame(eduAiSilenceFrame);
  eduAiSilenceFrame=0;
  if(eduAiRecorder&&eduAiRecorder.state!=='inactive'){try{eduAiRecorder.stop();}catch(_){}}
@@ -4270,7 +4292,7 @@ function eduAiStopContinuousSession(){
  eduAiStopSpeaking();
  eduAiSetVoiceModeState('idle','Разговор завершён. Нажми «Начать разговор», когда захочешь продолжить.');
  const mic=document.getElementById('aiMic');
- if(mic){mic.classList.remove('listening');mic.innerHTML='<span class="ai-mic-icon">◉</span><span>Начать разговор</span>';mic.setAttribute('aria-label','Начать голосовой разговор');}
+ if(mic){mic.classList.remove('listening');mic.innerHTML='<span class="ai-mic-icon">◉</span><span>Голос</span>';mic.setAttribute('aria-label','Открыть голосовой режим');}
 }
 function eduAiReleaseMic(){
  if(eduAiSilenceFrame)cancelAnimationFrame(eduAiSilenceFrame);
@@ -4347,6 +4369,8 @@ async function eduAiToggleMic(){
  if(eduAiContinuousSession){eduAiStopContinuousSession();return;}
  eduAiContinuousSession=true;
  eduAiStopSpeaking();
+ eduAiOpenVoiceScreen();
+ eduAiUnlockPlayback();
  const mic=document.getElementById('aiMic');
  if(mic){mic.classList.add('listening');mic.innerHTML='<span class="ai-mic-icon">■</span><span>Стоп</span>';mic.setAttribute('aria-label','Завершить разговор');}
  await eduAiStartContinuousCapture();
@@ -4402,7 +4426,7 @@ function eduAiAddMessage(role,text,isError=false){
  const meta=document.createElement('div');meta.className='ai-msg-meta';meta.textContent=role==='user'?'Ты':'EDU AI · репетитор';
  const body=document.createElement('div');body.textContent=text;
  item.append(meta,body);chat.appendChild(item);
- if(role==='assistant'&&!isError&&eduAiVoiceEnabled){const speak=document.createElement('button');speak.type='button';speak.className='ai-speak';speak.textContent='🔊 Прослушать';speak.addEventListener('click',()=>eduAiSpeak(text));item.appendChild(speak);}
+
  chat.scrollTop=chat.scrollHeight;
  return item;
 }
@@ -4462,9 +4486,11 @@ function eduAiSendAudio(blob){return eduAiSubmit({audioBlob:blob});}
 function eduAiSetVoiceModeState(state,message){
  const orb=document.getElementById('aiVoiceOrb');
  if(orb){orb.classList.remove('listening','thinking','speaking');if(state&&state!=='idle')orb.classList.add(state);}
- const labels={idle:'Напиши сообщение или начни голосовой разговор.',listening:'Слушаю тебя… можешь говорить свободно.',thinking:'Подбираю ответ…',speaking:'Говорю…'};
+ const labels={idle:'Готов к разговору.',listening:'Слушаю тебя… говори свободно.',thinking:'Думаю над ответом…',speaking:'Говорю…'};
  const caption=document.getElementById('aiVoiceCaption');
  if(caption)caption.textContent=message||labels[state]||labels.idle;
+ const title=document.getElementById('aiVoiceTitle');
+ if(title)title.textContent=state==='speaking'?'Отвечаю':state==='thinking'?'Думаю':state==='listening'?'Я слушаю':'Голосовой режим';
  const mic=document.getElementById('aiMic');
  if(mic){const active=eduAiContinuousSession;mic.classList.toggle('listening',active);mic.innerHTML=active?'<span class="ai-mic-icon">■</span><span>Стоп</span>':'<span class="ai-mic-icon">◉</span><span>Начать разговор</span>';mic.setAttribute('aria-label',active?'Завершить разговор':'Начать голосовой разговор');}
 }
@@ -4476,11 +4502,13 @@ function initEduAi(){
  eduAiRenderLevelOptions();
  const levelSelect=document.getElementById('aiLevelSelect');
  levelSelect?.addEventListener('change',()=>eduAiChangeLevel(levelSelect.value));
- form.addEventListener('submit',event=>{event.preventDefault();const typed=document.getElementById('aiInput')?.value||'';if(typed.trim()){eduAiSend(typed);return;}if(eduAiListening&&eduAiRecorder?.state!=='inactive'){eduAiRecorder.stop();return;} });
+ form.addEventListener('submit',event=>{event.preventDefault();eduAiUnlockPlayback();const typed=document.getElementById('aiInput')?.value||'';if(typed.trim()){eduAiSend(typed);return;}if(eduAiListening&&eduAiRecorder?.state!=='inactive'){eduAiRecorder.stop();return;} });
  const composer=document.getElementById('aiInput');
  composer?.addEventListener('input',()=>{composer.style.height='auto';composer.style.height=Math.min(composer.scrollHeight,130)+'px';});
  composer?.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();form.requestSubmit();}});
  const mic=document.getElementById('aiMic');mic?.addEventListener('click',eduAiToggleMic);
+ document.getElementById('aiVoiceStop')?.addEventListener('click',eduAiStopContinuousSession);
+ document.getElementById('aiVoiceClose')?.addEventListener('click',eduAiStopContinuousSession);
  const speakToggle=document.getElementById('aiSpeakEnabled');if(speakToggle){speakToggle.addEventListener('change',()=>{eduAiVoiceEnabled=speakToggle.checked;if(!eduAiVoiceEnabled)eduAiStopSpeaking();eduAiVoiceStatus(eduAiVoiceEnabled?'Голосовые ответы включены.':'Голосовые ответы выключены.');});}
  if(!('speechSynthesis' in window))eduAiVoiceStatus('Озвучивание ответов не поддерживается этим браузером.');
  document.querySelectorAll('[data-ai-prompt]').forEach(button=>button.addEventListener('click',()=>eduAiSend(button.dataset.aiPrompt)));
@@ -5051,6 +5079,27 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
 #ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.listening) .ai-welcome p,
 #ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.thinking) .ai-welcome p,
 #ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.speaking) .ai-welcome p{font-size:10px}
+</style>
+
+<style id="edu-ai-voice-screen">
+#ai .ai-welcome-clean{padding:clamp(28px,8vh,70px) 12px 20px}
+#ai .ai-welcome-clean h1{font-size:clamp(25px,6vw,32px);font-weight:750;letter-spacing:-.9px;color:#f5f2ff}
+#ai .ai-welcome-clean p{font-size:13px;color:#aeb8d8}
+#ai .ai-voice-screen{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;justify-content:space-between;padding:calc(18px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 43%,#28224e 0%,#111329 48%,#080b18 100%);opacity:0;visibility:hidden;pointer-events:none;transform:scale(.985);transition:opacity .22s ease,transform .22s ease,visibility .22s}
+#ai .ai-voice-screen.open{opacity:1;visibility:visible;pointer-events:auto;transform:scale(1)}
+#ai .ai-voice-screen-top{display:flex;align-items:center;justify-content:space-between;color:#c7c0e8;font-size:13px;font-weight:650}
+#ai .ai-voice-screen-top button{width:40px;height:40px;border:1px solid #ffffff20;border-radius:50%;background:#ffffff0b;color:#f5f2ff;font-size:26px;line-height:1}
+#ai .ai-voice-screen-center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;flex:1}
+#ai .ai-voice-screen-center .ai-live-orb{width:clamp(150px,43vw,205px);height:clamp(150px,43vw,205px);margin:0 auto 34px;cursor:default}
+#ai .ai-voice-screen-center .ai-live-orb-core{width:48%;height:48%}
+#ai .ai-voice-screen-center h2{margin:0 0 9px;color:#f5f2ff;font-size:24px;letter-spacing:-.5px}
+#ai .ai-voice-screen-center p{max-width:290px;min-height:40px;margin:0;color:#b9b4d2;font-size:14px;line-height:1.55}
+#ai .ai-voice-screen-bottom{display:flex;flex-direction:column;align-items:center;gap:12px}
+#ai .ai-voice-stop{min-height:52px;padding:0 25px;border:1px solid #bd8acb77;border-radius:99px;background:linear-gradient(145deg,#704d78,#4b315e);color:#fff;font-size:14px;font-weight:700;box-shadow:0 8px 26px #05061155}
+#ai .ai-voice-screen-bottom span{color:#77758f;font-size:10px;text-align:center}
+#ai .ai-mic{min-width:42px}
+#ai .ai-mic span:last-child{display:inline}
+@media(prefers-reduced-motion:reduce){#ai .ai-voice-screen{transition:none}}
 </style>
 </body>
 </html>
