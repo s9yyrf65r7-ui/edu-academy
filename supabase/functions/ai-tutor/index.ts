@@ -144,6 +144,77 @@ async function loadLearningMemory(telegramId: string, language: string) {
   }
 }
 
+
+async function loadLearnerProgress(telegramId: string, language: string, preferredLevel: string) {
+  try {
+    const [courses, attempts] = await Promise.all([
+      supabaseServiceRequest(
+        "learning_course_progress?select=course_key,language_code,level_code,current_unit,completed_lessons,status,last_studied_at"
+        + "&telegram_id=eq." + encodeURIComponent(telegramId)
+        + "&language_code=eq." + encodeURIComponent(language)
+        + "&order=last_studied_at.desc.nullslast&limit=8"
+      ) as Promise<Array<{
+        course_key:string; language_code:string; level_code:string; current_unit:number;
+        completed_lessons:number; status:string; last_studied_at:string|null;
+      }>>,
+      supabaseServiceRequest(
+        "learning_lesson_attempts?select=course_key,lesson_key,attempt_number,score,completed,completed_at,started_at"
+        + "&telegram_id=eq." + encodeURIComponent(telegramId)
+        + "&order=started_at.desc&limit=100"
+      ) as Promise<Array<{
+        course_key:string; lesson_key:string; attempt_number:number; score:number|null;
+        completed:boolean; completed_at:string|null; started_at:string;
+      }>>
+    ]);
+    const names:Record<string,string> = {en:"английский",de:"немецкий",es:"испанский",fr:"французский",zh:"китайский"};
+    const stageNames:Record<string,string> = {learn:"изучение",practice:"практика",challenge:"проверка"};
+    const languageAttempts = attempts.filter(item => String(item.course_key || "").startsWith(language + ":"));
+    const summaries = courses.slice().sort((a,b) => {
+      if (a.level_code === preferredLevel && b.level_code !== preferredLevel) return -1;
+      if (b.level_code === preferredLevel && a.level_code !== preferredLevel) return 1;
+      return String(b.last_studied_at || "").localeCompare(String(a.last_studied_at || ""));
+    }).slice(0,4).map(course => {
+      const byUnit = new Map<number,Map<string,any>>();
+      for (const attempt of languageAttempts) {
+        if (attempt.course_key !== course.course_key) continue;
+        const match = String(attempt.lesson_key || "").match(/^(en|de|es|fr|zh):(.+):unit-(\d+):(learn|practice|challenge)$/);
+        if (!match) continue;
+        const unit = Number(match[3]);
+        if (!byUnit.has(unit)) byUnit.set(unit,new Map());
+        const stages = byUnit.get(unit)!;
+        if (!stages.has(match[4])) stages.set(match[4],attempt);
+      }
+      const units = [...byUnit.keys()].sort((a,b)=>b-a);
+      const latestUnit = units[0];
+      let stageSummary = "";
+      if (latestUnit) {
+        const stages = byUnit.get(latestUnit)!;
+        const done = ["learn","practice","challenge"].filter(key=>stages.get(key)?.completed===true);
+        const missing = ["learn","practice","challenge"].filter(key=>stages.get(key)?.completed!==true);
+        stageSummary = done.length===3
+          ? "Модуль " + latestUnit + " полностью завершён (изучение, практика, проверка); следующий по порядку — модуль " + (latestUnit+1) + "."
+          : "Последний начатый модуль — " + latestUnit + ": завершено " + done.length + " из 3 этапов"
+            + (missing.length ? "; ещё предстоит: " + missing.map(key=>stageNames[key]).join(", ") : "") + ".";
+      }
+      const lastAttempt = languageAttempts.find(item=>item.course_key===course.course_key);
+      return "Уровень " + course.level_code + ": завершено уроков по счётчику курса — "
+        + Number(course.completed_lessons||0) + "; статус — " + course.status + ". "
+        + stageSummary
+        + (lastAttempt?.score!==null && lastAttempt?.score!==undefined
+          ? " Последняя попытка: " + Math.round(Number(lastAttempt.score)) + "%."
+          : "");
+    });
+    if (!summaries.length) return "Для " + (names[language]||language) + " в базе пока нет сохранённых завершённых курсов. Не утверждай, что ученик уже проходил уроки.";
+    return "ПОДТВЕРЖДЁННЫЙ УЧЕБНЫЙ ПРОГРЕСС ИЗ БАЗЫ EDU:\\n"
+      + "Изучаемый язык: " + (names[language]||language) + ".\\n"
+      + summaries.join("\\n")
+      + "\\nЕсли ученик спрашивает о прогрессе или возвращается к занятиям, назови конкретный уровень и последний этап, а затем предложи продолжить со следующего незавершённого шага. Не говори, что модуль завершён, если все три этапа не отмечены completed=true. Не перечисляй прогресс без повода и не повторяй его в каждом ответе.";
+  } catch (error) {
+    console.error("AI learner progress read failed", error);
+    return "Данные учебного прогресса сейчас недоступны. Не выдумывай уровень, модуль или завершённые уроки; при необходимости честно скажи, что не можешь проверить прогресс.";
+  }
+}
+
 async function rememberLearningMistakes(
   apiKey: string, baseUrl: string, model: string, telegramId: string, language: string,
   level: string, learnerMessage: string,
@@ -261,8 +332,10 @@ Deno.serve(async(req:Request)=>{
     if (!ownerAccess && !premiumAccess) {
       return reply({success:false,error:"Для EDU AI нужна активная подписка EDU Premium. Выбери тариф, чтобы продолжить занятия с ИИ."},403);
     }
-    if(!ownerAccess && !allowed(telegramId))return reply({success:false,error:"Слишком много сообщений. Подожди минуту и попробуй снова."},429);
     const isSpeechRequest=body?.action==="speech";
+    // Keep speech synthesis in a separate bucket so it cannot block the learner's next question.
+    const rateLimitKey=(isSpeechRequest?"speech:":"chat:")+telegramId;
+    if(!ownerAccess && !allowed(rateLimitKey))return reply({success:false,error:isSpeechRequest?"Слишком много голосовых ответов подряд. Подожди минуту.":"Слишком много сообщений. Подожди минуту и попробуй снова."},429);
     let message=typeof body?.message==="string"?body.message.trim():"";
     if(!audioFile&&!isSpeechRequest&&(!message||message.length>1600))return reply({success:false,error:"Сообщение должно содержать от 1 до 1600 символов."},400);
     const flintbeamKey=Deno.env.get("FLINTBEAM_API_KEY");
@@ -330,7 +403,7 @@ Deno.serve(async(req:Request)=>{
       if(!message){await releasePersistentQuota(telegramId,quotaReservedAt);quotaReservedAt=null;return reply({success:false,error:"В записи не удалось разобрать речь. Попробуй говорить чуть медленнее и ближе к микрофону."},422);}
       if(message.length>1600)message=message.slice(0,1600);
     }
-    const model=Deno.env.get("AI_MODEL")||(flintbeamKey?"openai/gpt-6.2-sol":"gpt-6.2-sol");
+    const model=Deno.env.get("AI_MODEL")||(flintbeamKey?"openai/gpt-4o-mini":"gpt-4o-mini");
     const context=body?.context&&typeof body.context==="object"?body.context:{};
     const requestedLanguage=String(context.language||"en").slice(0,8);
     const language=["en","de","es","fr","zh"].includes(requestedLanguage)?requestedLanguage:"en";
@@ -338,12 +411,15 @@ Deno.serve(async(req:Request)=>{
     const requestedLevel=String(context.level||"A1").slice(0,20);
     const level=allowedLevels[language].includes(requestedLevel)?requestedLevel:(language==="zh"?"HSK 1":"A1");
     const langNames:Record<string,string>={en:"английский",de:"немецкий",es:"испанский",fr:"французский",zh:"китайский"};
-    const learningMemory = await loadLearningMemory(telegramId, language);
+    const [learningMemory, progressInstructions] = await Promise.all([
+      loadLearningMemory(telegramId, language),
+      loadLearnerProgress(telegramId, language, level),
+    ]);
     const memoryInstructions = learningMemory.length
       ? "ПАМЯТЬ ОБ УЧЕБНЫХ ОШИБКАХ УЧЕНИКА (учитывай деликатно, не перечисляй всё без повода):\\n"
         + learningMemory.map((item) => "- " + item.summary + " Исправление: " + item.correction
           + (item.example ? " Пример: " + item.example : "")
-          + " (повторялось: " + item.occurrences + ")").join("\n")
+          + " (повторялось: " + item.occurrences + ")").join("\\n")
         + "\\nЕсли ошибка повторяется, объясни её иначе и дай одно короткое целевое упражнение. Не утверждай, что ученик ошибся сейчас, если он этого не сделал."
       : "Пока нет сохранённых наблюдений об ошибках. Не выдумывай их.";
     const instructions=[
@@ -360,8 +436,11 @@ Deno.serve(async(req:Request)=>{
       "Если пользователь просит именно урок или объяснение, веди его как преподаватель до понятного результата, а не просто рассказывай теорию. Проверяй понимание одним коротким вопросом или заданием. Если он просит только перевод или быстрый ответ, не навязывай упражнение.",
       "При проверке фразы различай грамматическую ошибку, неестественную формулировку и допустимый разговорный вариант. Не называй правильную фразу неправильной. Объясняй не только КАК правильно, но и ПОЧЕМУ.",
       "Учитывай историю диалога и сохранённую память об ошибках. Возвращайся к слабым местам ненавязчиво в подходящий момент, но не утверждай, что ученик ошибся сейчас, если текущая реплика правильная.",
+      "У тебя есть подтверждённая из базы EDU история прогресса ученика. Если он спрашивает, где остановился, как продвигается или возвращается к учёбе, назови фактический язык, уровень, последний начатый или завершённый модуль и конкретный следующий шаг. Можно иногда естественно отметить прогресс фразой «Вижу, ты уже прошёл...», но не начинай так каждый ответ. Не выдумывай выполненные задания, проценты, даты и достижения; незавершённые этапы называй незавершёнными.",
+      progressInstructions,
       "Не начинай каждый ответ с приветствия. Не повторяй вопрос пользователя. Не используй шаблонные вступления, канцелярит, чрезмерные заголовки и длинные списки там, где достаточно пары предложений.",
       "Не выдумывай слова пользователя, правила, факты, результаты уроков или данные профиля. Если сообщение неоднозначно, задай один короткий уточняющий вопрос вместо догадок. Для голосового ввода учитывай возможные ошибки распознавания и при сомнении мягко уточняй смысл.",
+      "Всегда отвечай на последнее содержательное сообщение пользователя. Если в нём уже есть вопрос, просьба или тема, не говори «задай мне вопрос», «спроси меня» или «с чего начнём» вместо ответа. Просить пользователя задать вопрос можно только если он действительно не написал никакого содержательного запроса.",
       "Пиши живо и естественно, особенно в голосовом режиме: короткие фразы, разговорный ритм, без markdown-разметки, эмодзи, таблиц и длинных перечислений. Обычно 1–5 предложений достаточно; в объяснении сложной темы можно подробнее, но разбивай материал на небольшие шаги.",
       memoryInstructions
     ].join("\n");
@@ -376,7 +455,7 @@ Deno.serve(async(req:Request)=>{
       response=await fetch(baseUrl+"/responses",{
         method:"POST",
         headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},
-        body:JSON.stringify({model,instructions,input:history,store:false,max_output_tokens:450}),
+        body:JSON.stringify({model,instructions,input:history,store:false,max_output_tokens:320}),
         signal:controller.signal
       });
     }finally{clearTimeout(timeout);}
