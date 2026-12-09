@@ -533,6 +533,63 @@ if (achievementMetrics.lessons !== 12 || achievementMetrics.xp !== 850 || achiev
   throw new Error('Achievements must merge live gamification totals with social counters instead of relying only on legacy storage');
 }
 
+// Adaptive learning regression: a missed item must return quickly, then expand intervals after recall.
+const qualityStorage = new Map();
+const qualitySandbox = {
+  window: {
+    EDU: {
+      lessonEngine: {
+        createSession(lesson) {
+          let answered = false;
+          return {
+            current: () => lesson.exercises[0],
+            submit(response) {
+              if (answered) return { error: 'already answered' };
+              answered = true;
+              return {
+                correct: response === 'correct',
+                expected: 'correct',
+                explanation: 'Use the correct grammatical form in this sentence.'
+              };
+            }
+          };
+        }
+      }
+    }
+  },
+  localStorage: {
+    getItem: key => qualityStorage.has(key) ? qualityStorage.get(key) : null,
+    setItem: (key, value) => qualityStorage.set(key, String(value))
+  },
+  document: {
+    body: null,
+    head: { appendChild() {} },
+    getElementById: () => null,
+    createElement: () => ({})
+  },
+  console
+};
+vm.runInNewContext(fs.readFileSync('edu-quality-system.js', 'utf8'), qualitySandbox, { filename: 'edu-quality-system.js:regression' });
+const qualityExercise = { id: 'srs-regression-1', type: 'choice', prompt: 'Choose the correct form: She ___ ready.', answer: 'is', explanation: 'Use is with she.' };
+const wrongSession = qualitySandbox.window.EDU.lessonEngine.createSession({ id: 'srs-regression', exercises: [qualityExercise] });
+wrongSession.submit('wrong');
+let qualityReport = qualitySandbox.window.EDU.quality.report('EN_A1');
+let trackedMistake = qualityReport.mistakes[0];
+if (!trackedMistake || trackedMistake.dueAt <= Date.now() || trackedMistake.dueAt > Date.now() + 11 * 60 * 1000) {
+  throw new Error('A new mistake must be scheduled for a short retry interval');
+}
+for (const expectedInterval of [1, 3, 7]) {
+  const correctSession = qualitySandbox.window.EDU.lessonEngine.createSession({ id: 'srs-regression', exercises: [qualityExercise] });
+  correctSession.submit('correct');
+  qualityReport = qualitySandbox.window.EDU.quality.report('EN_A1');
+  trackedMistake = qualityReport.mistakes[0];
+  if (trackedMistake.intervalDays !== expectedInterval || trackedMistake.repetitions !== [1,3,7].indexOf(expectedInterval) + 1) {
+    throw new Error('Spaced repetition interval did not advance to ' + expectedInterval + ' day(s)');
+  }
+}
+if (!trackedMistake.mastered || qualityReport.dueMistakes.length !== 0) {
+  throw new Error('A repeatedly recalled item must be marked mastered and leave the due queue');
+}
 console.log(`JavaScript syntax OK: ${sourceFiles.join(', ')} + ${inlineScripts.length} inline script(s); curriculum content OK for ${expectedCourses.length} courses with varied, typed exercises`);
 
 if (html.includes('id="eduStreakFreezeCard"') || !html.includes('Бесплатная подписка закончилась')
