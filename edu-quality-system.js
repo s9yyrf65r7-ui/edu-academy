@@ -136,7 +136,7 @@
     const mistakes = Array.isArray(course.mistakes) ? course.mistakes.slice().sort((a,b) => (b.at || 0) - (a.at || 0)) : [];
     return {
       skills, weak, mistakes,
-      dueMistakes: mistakes.filter(item => !item.lastCorrectAt || Number(item.dueAt || 0) <= Date.now()),
+      dueMistakes: mistakes.filter(item => Number(item.dueAt || 0) <= Date.now()),
       exams: Array.isArray(course.exams) ? course.exams : []
     };
   }
@@ -300,7 +300,7 @@
   function startMistakeReview(container, level) {
     const pool = collectQuestions(level);
     const data = report(level);
-    const prompts = new Set(data.mistakes.slice(0, 30)
+    const prompts = new Set(data.dueMistakes.slice(0, 30)
       .map(item => item.promptKey || String(item.prompt || '').toLowerCase().trim()));
     const questions = shuffle(pool.filter(item =>
       prompts.has(String(item.prompt || '').toLowerCase().replace(/\s+/g, ' ').trim())
