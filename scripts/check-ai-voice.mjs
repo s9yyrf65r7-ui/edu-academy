@@ -12,7 +12,10 @@ assert.equal(en('Это объяснение на русском языке.'),'
 assert.equal(en('This is an English explanation.'),'en-US');
 assert.equal(zh('你好，我叫安娜。'),'zh-CN');
 assert.equal(zh('Это русское объяснение.'),'ru-RU');
-assert.ok(html.includes('engine.speak(clean,eduAiLocaleForText(clean))'),'Lesson engine must receive detected speech locale');
+const engine=fs.readFileSync('education-engine.js','utf8');
+assert.ok(engine.includes('recognizeSpeech(lang)'),'Lesson speaking exercises must use the browser speech recognizer');
+assert.ok(engine.includes('language: speechLocale'),'Lesson engine must receive the selected course language locale');
+assert.ok(engine.includes('recognition.lang = lang'),'Speech recognition must be configured for the selected language');
 const segmentStart=html.indexOf('function eduAiSpeechSegments(');
 const segmentEnd=html.indexOf('function eduAiSpeak(',segmentStart);
 assert.ok(segmentStart>=0&&segmentEnd>segmentStart,'Mixed-language speech segmentation missing');
