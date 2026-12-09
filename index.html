@@ -4232,17 +4232,20 @@ let eduAiFallbackSpeaking=false;
 function eduAiSpeak(text){return eduAiSpeakNeural(text);}
 async function eduAiSpeakNeural(text){
  if(!eduAiVoiceEnabled||!text)return;
- const clean=String(text).replace(/\\s+/g,' ').slice(0,1600);
+ // Use the same neural voice for casual chat and teaching. Do not fall back
+ // to browser speechSynthesis, whose system voices sound robotic.
+ const clean=String(text)
+  .replace(/\\s+/g,' ')
+  .replace(/\\*\\*(.*?)\\*\\*/g,'$1')
+  .replace(/(^|\\s)#+\\s*/g,'$1')
+  .replace(/\\[([^\\]]+)\\]\\([^)]*\\)/g,'$1')
+  .replace(/[•▪●]/g,' ')
+  .trim().slice(0,1600);
+ if(!clean)return;
  eduAiStopSpeaking();
  const requestId=++eduAiSpeechRequestId;
  eduAiSpeechPending=true;
- if(!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance){
-  const engine=window.EDU?.lessonEngine;
-  if(engine?.speak)engine.speak(clean,eduAiLocaleForText(clean));
-  eduAiSpeechPending=false;
-  return;
- }
- eduAiSetVoiceModeState('thinking','Готовлю естественную озвучку…');
+ eduAiSetVoiceModeState('thinking','Готовлю голосовой ответ…');
  try{
   const result=await supabaseClient.functions.invoke('ai-tutor',{body:{action:'speech',initData:window.Telegram?.WebApp?.initData||'',text:clean}});
   const data=result?.data;
@@ -4255,21 +4258,25 @@ async function eduAiSpeakNeural(text){
   eduAiAudioObjectUrl=URL.createObjectURL(blob);
   eduAiAudioPlayback=new Audio(eduAiAudioObjectUrl);
   eduAiAudioPlayback.onplay=()=>eduAiSetVoiceModeState('speaking');
-  eduAiAudioPlayback.onended=()=>{eduAiAudioPlayback=null;if(eduAiAudioObjectUrl){URL.revokeObjectURL(eduAiAudioObjectUrl);eduAiAudioObjectUrl=null;}if(eduAiContinuousSession){eduAiSetVoiceModeState('thinking','Готов слушать дальше…');eduAiStartContinuousCapture();}else eduAiSetVoiceModeState('idle');};
-  eduAiAudioPlayback.onerror=()=>{eduAiAudioPlayback=null;eduAiSetVoiceModeState('idle','Не удалось воспроизвести голосовой ответ.');if(eduAiContinuousSession)eduAiStartContinuousCapture();};
+  eduAiAudioPlayback.onended=()=>{
+   eduAiAudioPlayback=null;
+   if(eduAiAudioObjectUrl){URL.revokeObjectURL(eduAiAudioObjectUrl);eduAiAudioObjectUrl=null;}
+   if(eduAiContinuousSession){eduAiSetVoiceModeState('thinking','Готов слушать дальше…');eduAiStartContinuousCapture();}
+   else eduAiSetVoiceModeState('idle');
+  };
+  eduAiAudioPlayback.onerror=()=>{
+   eduAiAudioPlayback=null;
+   if(eduAiAudioObjectUrl){URL.revokeObjectURL(eduAiAudioObjectUrl);eduAiAudioObjectUrl=null;}
+   eduAiSetVoiceModeState('idle','Не удалось воспроизвести голосовой ответ. Попробуй ещё раз.');
+   if(eduAiContinuousSession)eduAiStartContinuousCapture();
+  };
   await eduAiAudioPlayback.play();
  }catch(error){
   if(requestId!==eduAiSpeechRequestId)return;
   eduAiSpeechPending=false;
-  console.warn('EDU natural voice unavailable',error);
-  eduAiSetVoiceModeState('idle','Ответ готов. Естественная озвучка пока недоступна — проверь модель голоса в FlintBeam.');
-  if('speechSynthesis' in window&&window.SpeechSynthesisUtterance){
-   const segments=eduAiSpeechSegments(clean);
-   if(segments.length){eduAiFallbackSpeaking=true;window.setTimeout(()=>{
-    if(requestId!==eduAiSpeechRequestId){eduAiFallbackSpeaking=false;return;}
-    segments.forEach((segment,index)=>{const utterance=new SpeechSynthesisUtterance(segment.text);utterance.lang=segment.locale;utterance.rate=.96;if(index===segments.length-1){utterance.onend=()=>{eduAiFallbackSpeaking=false;if(eduAiContinuousSession)eduAiStartContinuousCapture();};utterance.onerror=()=>{eduAiFallbackSpeaking=false;if(eduAiContinuousSession)eduAiStartContinuousCapture();};}window.speechSynthesis.speak(utterance);});
-   },80);}
-  }
+  console.warn('EDU neural voice unavailable',error);
+  eduAiSetVoiceModeState('idle','Не удалось подготовить естественный голос. Проверь подключение голосовой модели.');
+  if(eduAiContinuousSession)eduAiStartContinuousCapture();
  }
 }
 function eduAiCloseVoiceScreen(){
