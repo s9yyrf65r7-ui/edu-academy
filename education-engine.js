@@ -4793,7 +4793,7 @@ EDU.getCurriculum = getCurriculum;
       savedWritingDraft = String(drafts[sample.id + '_writing'] || '');
     } catch (_) {}
     const writingHTML = writingTask
-      ? '<section class="edu-writing-task"><h3>✍️ Письменная практика</h3><p>' + escapeLessonText(writingTask.instruction) + '</p><p><b>Фокус:</b> ' + escapeLessonText(writingTask.focus) + '</p><p>Ориентир: ' + writingTask.targetWords + ' слов. Сначала напиши самостоятельно, затем сверься с критериями.</p><textarea data-writing-draft placeholder="Начни писать здесь…">' + escapeLessonText(savedWritingDraft) + '</textarea><div class="edu-writing-tools"><span data-writing-count>0 слов</span><button type="button" class="edu-writing-save" data-writing-save>Сохранить черновик</button></div><ul class="edu-writing-checklist">' + writingTask.checklist.map(item=>'<li>' + escapeLessonText(item) + '</li>').join('') + '</ul><details class="edu-writing-example"><summary>Посмотреть пример текста</summary><p>' + escapeLessonText(writingTask.modelAnswer) + '</p></details><p data-writing-status aria-live="polite"></p></section>'
+      ? '<section class="edu-writing-task"><h3>✍️ Письменная практика</h3><p>' + escapeLessonText(writingTask.instruction) + '</p><p><b>Фокус:</b> ' + escapeLessonText(writingTask.focus) + '</p><p>Ориентир: ' + writingTask.targetWords + ' слов. Сначала напиши самостоятельно, затем получи разбор.</p><textarea data-writing-draft placeholder="Начни писать здесь…">' + escapeLessonText(savedWritingDraft) + '</textarea><div class="edu-writing-tools"><span data-writing-count>0 слов</span><button type="button" class="edu-writing-save" data-writing-save>Сохранить черновик</button><button type="button" class="edu-writing-review" data-writing-review>Проверить с ИИ</button></div><ul class="edu-writing-checklist">' + writingTask.checklist.map(item=>'<li>' + escapeLessonText(item) + '</li>').join('') + '</ul><details class="edu-writing-example"><summary>Посмотреть пример текста</summary><p>' + escapeLessonText(writingTask.modelAnswer) + '</p></details><div data-writing-feedback aria-live="polite"></div><p data-writing-status aria-live="polite"></p></section>'
       : '';
     const languageNames = {en:'АНГЛИЙСКИЙ',de:'НЕМЕЦКИЙ',es:'ИСПАНСКИЙ',fr:'ФРАНЦУЗСКИЙ',zh:'КИТАЙСКИЙ'};
     container.innerHTML =
@@ -4827,6 +4827,68 @@ EDU.getCurriculum = getCurriculum;
       } catch (_) {
         const status = container.querySelector('[data-writing-status]');
         if (status) status.textContent = 'Не удалось сохранить черновик. Скопируй текст перед выходом.';
+      }
+    });
+    container.querySelector('[data-writing-review]')?.addEventListener('click', async event => {
+      const button = event.currentTarget;
+      const draft = String(writingInput?.value || '').trim();
+      const feedback = container.querySelector('[data-writing-feedback]');
+      const status = container.querySelector('[data-writing-status]');
+      const words = draft.split(/\\s+/).filter(Boolean).length;
+      if (!draft || words < 5) {
+        if (status) status.textContent = 'Напиши хотя бы пять слов, чтобы получить содержательную проверку.';
+        return;
+      }
+      if (draft.length > 5000) {
+        if (status) status.textContent = 'Сократи текст до 5 000 символов и отправь ещё раз.';
+        return;
+      }
+      if (typeof supabaseClient === 'undefined' || !supabaseClient?.functions?.invoke) {
+        if (status) status.textContent = 'Проверка ИИ сейчас недоступна.';
+        return;
+      }
+      button.disabled = true;
+      button.textContent = 'Проверяю…';
+      if (status) status.textContent = 'Проверяю грамматику, лексику и естественность текста…';
+      if (feedback) feedback.textContent = '';
+      const languageNames = {en:'английском',de:'немецком',es:'испанском',fr:'французском',zh:'китайском'};
+      const prompt = [
+        'Проведи подробную, но понятную проверку письменной работы ученика EDU Academy.',
+        'Язык: ' + (languageNames[language] || language) + '. Уровень: ' + courseLevel + '. Тема урока: ' + sample.title + '.',
+        'Цель и грамматический фокус: ' + String(writingTask.focus || sample.grammar || 'материал урока') + '.',
+        'Задание: ' + String(writingTask.instruction || ''),
+        'Текст ученика:',
+        draft,
+        'Отвечай по-русски, сохрани исходный смысл. Структура ответа:',
+        '1. Итоговая оценка 0–100 и краткое объяснение.',
+        '2. Исправленный вариант целиком.',
+        '3. Таблица ошибок: фрагмент ученика → исправление → объяснение простыми словами.',
+        '4. Что уже хорошо получилось (конкретно, без пустой похвалы).',
+        '5. Одно короткое упражнение на самую важную повторяющуюся ошибку.',
+        'Не считай допустимые разговорные варианты ошибками. Не выдумывай ошибки и не завышай оценку. Если уровень текста выше или ниже указанного, скажи об этом.'
+      ].join('\\n');
+      try {
+        const result = await supabaseClient.functions.invoke('ai-tutor', {
+          body: {
+            initData:window.Telegram?.WebApp?.initData || '',
+            message:prompt,
+            history:[],
+            context:{language,level:courseLevel,lessonTitle:sample.title,mode:'writing_review'}
+          }
+        });
+        if (result?.error || !result?.data?.success) {
+          throw new Error(result?.data?.error || 'Не удалось проверить текст. Возможно, нужна активная подписка Premium.');
+        }
+        if (feedback) {
+          feedback.className = 'edu-writing-ai-feedback';
+          feedback.textContent = String(result.data.reply || 'ИИ не вернул разбор.');
+        }
+        if (status) status.textContent = 'Проверка завершена. Исправления и упражнение выше.';
+      } catch (error) {
+        if (status) status.textContent = error?.message || 'Не удалось проверить текст. Попробуй позже.';
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Проверить с ИИ';
       }
     });
     const exerciseContainer = document.getElementById('eduEngineStageExercise');
