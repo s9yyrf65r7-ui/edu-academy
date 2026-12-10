@@ -3902,19 +3902,17 @@ EDU.getCurriculum = getCurriculum;
   ];
 
   function dateKey(date = new Date()) {
-    return [
-      date.getFullYear(),
-      String(date.getMonth() + 1).padStart(2, '0'),
-      String(date.getDate()).padStart(2, '0')
-    ].join('-');
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Moscow',
+      year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(date);
+    const value = Object.fromEntries(parts.map(part => [part.type, part.value]));
+    return value.year + '-' + value.month + '-' + value.day;
   }
 
   function getWeekKey(date = new Date()) {
-    const d = new Date(Date.UTC(
-      date.getFullYear(),
-      date.getMonth(),
-      date.getDate()
-    ));
+    const [year, month, dayOfMonth] = dateKey(date).split('-').map(Number);
+    const d = new Date(Date.UTC(year, month - 1, dayOfMonth));
 
     const day = d.getUTCDay() || 7;
     d.setUTCDate(d.getUTCDate() + 4 - day);
@@ -3963,16 +3961,20 @@ EDU.getCurriculum = getCurriculum;
     };
   }
 
-  function selectDaily(date) {
-    const shuffled = [...DAILY_TEMPLATES]
-      .sort(() => Math.random() - 0.5);
-
-    return shuffled
-      .slice(0, 3)
-      .map(template => createQuest(
-        template,
-        date
-      ));
+  function selectDaily(date, previousQuests = []) {
+    const previousIds = (Array.isArray(previousQuests) ? previousQuests : [])
+      .map(item => String(item?.id || '')).sort().join('|');
+    let selected = [];
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const shuffled = [...DAILY_TEMPLATES];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      selected = shuffled.slice(0, 3);
+      if (selected.map(item => item.id).sort().join('|') !== previousIds) break;
+    }
+    return selected.map(template => createQuest(template, date));
   }
 
   function selectWeekly(week) {
@@ -3992,7 +3994,7 @@ EDU.getCurriculum = getCurriculum;
     if (!state.daily || state.daily.date !== today ||
         !Array.isArray(state.daily.quests) ||
         state.daily.quests.some(item => !supportedDaily.has(item.id))) {
-      state.daily = { date: today, quests: selectDaily(today) };
+      state.daily = { date: today, quests: selectDaily(today, state.daily?.quests) };
     }
 
     if (!state.weekly || state.weekly.week !== week ||
