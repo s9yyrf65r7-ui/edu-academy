@@ -42,6 +42,8 @@ for (const id of dailyIds) {
   assert.ok(rewardExists, 'Server must verify and reward daily quest ' + id);
 }
 assert.ok(engine.includes("['lessons', 'xp', 'highAccuracyLessons']"), 'Daily set must contain one lesson, XP, and accuracy goal');
+assert.ok(engine.includes('const bonusPool = DAILY_TEMPLATES.filter'), 'Daily set must include an optional bonus challenge');
+assert.ok(engine.includes('bonus: true') || engine.includes('createQuest(bonus, date, true)'), 'Bonus challenge must be marked optional');
 console.log('Quest rewards OK: server-verified claims, server-synced progress, and XP credited to the spendable wallet.');
 
 assert.ok(sync.includes('body.action === "quest_state"'), 'Learning sync must expose authenticated quest-state hydration');
