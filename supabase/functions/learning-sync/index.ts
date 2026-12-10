@@ -253,6 +253,12 @@ Deno.serve(async (req) => {
     }
 
     if (body.action === "track_campaign") {
+      // Owner/admin visits must never contaminate advertising acquisition metrics.
+      const campaignProfile = await db("learning_profiles?select=role&telegram_id=eq." + encodeURIComponent(telegramId));
+      const campaignRole = Array.isArray(campaignProfile) ? String(campaignProfile[0]?.role || "") : "";
+      if (campaignRole === "owner" || campaignRole === "admin") {
+        return reply({ success: true, ignored: true });
+      }
       const campaignCode = String(body.campaignCode || "").trim().toLowerCase();
       if (!/^[a-z0-9_-]{1,48}$/.test(campaignCode)) {
         return reply({ success: false, error: "Некорректная рекламная метка." }, 400);
