@@ -94,20 +94,20 @@ async function db(path: string, options: RequestInit = {}) {
   return body ? JSON.parse(body) : null;
 }
 
-function selectStageExercises(source: any[], stageId: string, limit = 5, unitIndex = 0) {
+function selectStageExercises(source, stageId, limit = 5, unitIndex = 0) {
   const items = (Array.isArray(source) ? source : []).filter(Boolean);
-  const typeOf = (item: any) => String(item.type || "").toLowerCase();
-  const skillOf = (item: any) => String(item.skill || "").toLowerCase();
-  const isChallenge = (item: any) => {
+  const typeOf = item => String(item.type || "").toLowerCase();
+  const skillOf = item => String(item.skill || "").toLowerCase();
+  const isChallenge = item => {
     const type = typeOf(item), skill = skillOf(item);
     return ["listening","speaking","reading","writing","comprehension"].includes(type)
       || ["listening","speaking","reading","writing"].includes(skill);
   };
-  const isVocabulary = (item: any) => ["vocabulary","matching"].includes(typeOf(item))
+  const isVocabulary = item => ["vocabulary","matching"].includes(typeOf(item))
     || skillOf(item) === "vocabulary";
-  const isGuided = (item: any) => ["translate","word_order","fill"].includes(typeOf(item))
+  const isGuided = item => ["translate","word_order","fill"].includes(typeOf(item))
     || ["grammar","language-use","writing"].includes(skillOf(item));
-  const isFoundation = (item: any) => isVocabulary(item)
+  const isFoundation = item => isVocabulary(item)
     || ["choice","fill"].includes(typeOf(item))
     || skillOf(item) === "grammar";
   const rotate = (list: any[]) => {
@@ -122,10 +122,10 @@ function selectStageExercises(source: any[], stageId: string, limit = 5, unitInd
       : stageId === "challenge"
         ? [items.filter(item => isChallenge(item)), items.filter(item => isGuided(item) && !isChallenge(item)), items.filter(item => isFoundation(item)), items.filter(item => isVocabulary(item))]
         : [];
-  const selected: any[] = [];
-  const seen = new Set<string>();
+  const selected = [];
+  const seen = new Set();
   priority.forEach(group => {
-    rotate(group).forEach((exercise: any) => {
+    rotate(group).forEach(exercise => {
       const key = String(exercise.id || exercise.prompt || "");
       if (selected.length < limit && !seen.has(key)) {
         selected.push(exercise);
