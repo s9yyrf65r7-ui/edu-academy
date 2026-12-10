@@ -6503,3 +6503,22 @@ input:focus,textarea:focus,select:focus{outline:none!important;border-color:#a88
  #friends .weekly-xp{font-size:10px!important}
 }
 </style>
+
+<style id="home-course-parent-card-auto-height">
+/* Let the outer "Мои курсы" card grow to fit the complete swipe carousel. */
+#continueCard.ea-course-card{
+ height:auto!important;
+ min-height:0!important;
+ max-height:none!important;
+ overflow:hidden!important;
+ box-sizing:border-box!important;
+ padding:14px!important;
+}
+#continueCard .home-course-slider-wrap{display:block;width:100%;min-height:0}
+#continueCard .home-course-slider{height:auto;min-height:300px}
+#continueCard .home-course-slide{height:auto;min-height:300px}
+@media(max-width:390px){
+ #continueCard .home-course-slider,
+ #continueCard .home-course-slide{min-height:286px}
+}
+</style>
