@@ -2022,9 +2022,8 @@ function showPage(page){
  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
  document.getElementById(page)?.classList.add('active');
  let navPage=page;
- if(['languages','languageDetail','languageLevel','placement','languageLesson'].includes(page))navPage='home';
- if(page==='battleGame')navPage='learn';
- if(page==='progress')navPage='profile';
+ if(['learn','battleGame','languages','languageDetail','languageLevel','placement','languageLesson'].includes(page))navPage='home';
+ if(['progress','premium','eduAdminPanel'].includes(page))navPage='profile';
  document.querySelectorAll('.nav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.page===navPage));
  window.scrollTo({top:0,behavior:'smooth'});renderStats();
  if(page==='premium')checkPremiumStatus();
