@@ -252,6 +252,26 @@ Deno.serve(async (req) => {
       return reply(result);
     }
 
+    if (body.action === "track_campaign") {
+      const campaignCode = String(body.campaignCode || "").trim().toLowerCase();
+      if (!/^[a-z0-9_-]{1,48}$/.test(campaignCode)) {
+        return reply({ success: false, error: "Некорректная рекламная метка." }, 400);
+      }
+      const result = await db("rpc/track_edu_campaign_attribution", {
+        method: "POST",
+        body: JSON.stringify({ p_telegram_id: telegramId, p_campaign_code: campaignCode }),
+      });
+      return reply(result);
+    }
+
+    if (body.action === "admin_campaign_stats") {
+      const result = await db("rpc/get_edu_campaign_stats", {
+        method: "POST",
+        body: JSON.stringify({ p_telegram_id: telegramId }),
+      });
+      return reply(result);
+    }
+
     if (body.action === "admin_users") {
       const result = await db("rpc/get_edu_admin_users", {
         method: "POST",
