@@ -94,6 +94,48 @@ async function db(path: string, options: RequestInit = {}) {
   return body ? JSON.parse(body) : null;
 }
 
+function selectStageExercises(source: any[], stageId: string, limit = 5, unitIndex = 0) {
+  const items = (Array.isArray(source) ? source : []).filter(Boolean);
+  const typeOf = (item: any) => String(item.type || "").toLowerCase();
+  const skillOf = (item: any) => String(item.skill || "").toLowerCase();
+  const isChallenge = (item: any) => {
+    const type = typeOf(item), skill = skillOf(item);
+    return ["listening","speaking","reading","writing","comprehension"].includes(type)
+      || ["listening","speaking","reading","writing"].includes(skill);
+  };
+  const isVocabulary = (item: any) => ["vocabulary","matching"].includes(typeOf(item))
+    || skillOf(item) === "vocabulary";
+  const isGuided = (item: any) => ["translate","word_order","fill"].includes(typeOf(item))
+    || ["grammar","language-use","writing"].includes(skillOf(item));
+  const isFoundation = (item: any) => isVocabulary(item)
+    || ["choice","fill"].includes(typeOf(item))
+    || skillOf(item) === "grammar";
+  const rotate = (list: any[]) => {
+    if (list.length < 2) return list.slice();
+    const offset = (Math.max(0, Number(unitIndex) || 0) * 2) % list.length;
+    return list.slice(offset).concat(list.slice(0, offset));
+  };
+  const priority = stageId === "learn"
+    ? [items.filter(item => isVocabulary(item)), items.filter(item => isFoundation(item) && !isChallenge(item)), items.filter(item => isGuided(item) && !isChallenge(item)), items.filter(item => isChallenge(item))]
+    : stageId === "practice"
+      ? [items.filter(item => isGuided(item) && !isChallenge(item)), items.filter(item => isFoundation(item) && !isVocabulary(item) && !isChallenge(item)), items.filter(item => isVocabulary(item)), items.filter(item => isChallenge(item))]
+      : stageId === "challenge"
+        ? [items.filter(item => isChallenge(item)), items.filter(item => isGuided(item) && !isChallenge(item)), items.filter(item => isFoundation(item)), items.filter(item => isVocabulary(item))]
+        : [];
+  const selected: any[] = [];
+  const seen = new Set<string>();
+  priority.forEach(group => {
+    rotate(group).forEach((exercise: any) => {
+      const key = String(exercise.id || exercise.prompt || "");
+      if (selected.length < limit && !seen.has(key)) {
+        selected.push(exercise);
+        seen.add(key);
+      }
+    });
+  });
+  return selected.slice(0, limit);
+}
+
 function getStageExercises(courseKey: string, unitIndex: number, stageId: string) {
   const match = String(courseKey || "").match(/^(en|de|es|fr|zh):(.+)$/);
   if (!match) return null;
@@ -102,13 +144,10 @@ function getStageExercises(courseKey: string, unitIndex: number, stageId: string
   const units = authoredCurriculum.getCourse(language, level);
   if (!Array.isArray(units) || !Number.isInteger(unitIndex) || unitIndex < 0 || unitIndex >= units.length) return null;
   const unit = units[unitIndex];
-  const stageIndex = STAGES.indexOf(stageId);
-  if (stageIndex < 0 || !Array.isArray(unit?.exercises) || !unit.exercises.length) return null;
+  if (!STAGES.includes(stageId) || !Array.isArray(unit?.exercises) || !unit.exercises.length) return null;
   const exerciseCount = Math.min(5, Math.max(1, unit.exercises.length));
-  const start = (stageIndex * 2) % unit.exercises.length;
-  const exercises = Array.from({ length: exerciseCount }, (_, offset) =>
-    unit.exercises[(start + offset) % unit.exercises.length]
-  );
+  const exercises = selectStageExercises(unit.exercises, stageId, exerciseCount, unitIndex);
+  if (exercises.length !== exerciseCount) return null;
   return { language, level, unitCount: units.length, exercises };
 }
 
