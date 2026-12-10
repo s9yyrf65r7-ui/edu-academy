@@ -1714,6 +1714,15 @@ body{background:radial-gradient(ellipse at 75% -8%,rgba(104,62,178,.2),transpare
  #premium.page.active>.card{padding:15px!important}
 }
 </style>
+<style id="edu-home-premium-entry-2026">
+.ea-plans-cta{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:13px 15px;margin:2px 0 3px;border-radius:18px;border:1px solid rgba(183,151,255,.28);background:linear-gradient(112deg,#302052,#211b39 68%,#1b1a30);color:#f4efff;box-shadow:inset 0 1px rgba(255,255,255,.07),0 8px 18px rgba(0,0,0,.2)}
+.ea-plans-cta .ea-plans-icon{width:39px;height:39px;display:grid;place-items:center;flex:0 0 39px;border-radius:13px;background:linear-gradient(145deg,#b78aff,#7742cf);font-size:23px;color:white;box-shadow:0 4px 12px #9b64ff44}
+.ea-plans-cta span:nth-child(2){display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.ea-plans-cta b{font-size:13px;font-weight:750}
+.ea-plans-cta small{font-size:10px;color:#c6b8e3;line-height:1.35}
+.ea-plans-cta strong{font-size:10px;white-space:nowrap;color:#d9c4ff}
+@media(max-width:390px){.ea-plans-cta{padding:11px 12px;gap:9px}.ea-plans-cta strong{font-size:9px}.ea-plans-cta b{font-size:12px}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1731,6 +1740,7 @@ body{background:radial-gradient(ellipse at 75% -8%,rgba(104,62,178,.2),transpare
   <div class="ea-streak-card"><div class="ea-big-emoji">🔥</div><div><strong><span id="streak">0</span></strong><small>дней подряд</small></div><span class="ea-chevron">›</span></div>
   <div class="ea-level-card"><div class="ea-level-copy"><strong id="homeLevel">Lv.1</strong><small>Beginner</small><div class="ea-level-progress"><i id="eaLevelBar"></i></div><small class="ea-xp-caption"><span id="eaLevelXp">0</span> / 1 000 XP</small></div><span class="ea-crown">👑</span></div>
  </div>
+ <button class="ea-plans-cta" onclick="showPage('premium')"><span class="ea-plans-icon">✦</span><span><b>Тарифы EDU Premium</b><small>Открой все возможности обучения</small></span><strong>Смотреть →</strong></button>
  <div class="ea-shortcuts">
   <button onclick="showPage('languages')"><span class="ea-shortcut-art"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bk" x2="1" y2="1"><stop stop-color="#f0e7ff"/><stop offset=".5" stop-color="#a77aff"/><stop offset="1" stop-color="#5520b8"/></linearGradient></defs><path d="M7 16Q21 9 31 17Q43 9 57 16V50Q43 42 32 51Q20 42 7 50Z" fill="#45208e"/><path d="M10 15Q22 9 31 17V46Q20 39 10 44Z" fill="url(#bk)" stroke="#eee3ff"/><path d="M54 15Q42 9 33 17V46Q44 39 54 44Z" fill="#e1d5ff" stroke="#fff"/><path d="M14 22q8-3 13 0m-13 7q8-3 13 0m-13 7q8-3 13 0m11-14q8-3 13 0m-13 7q8-3 13 0m-13 7q8-3 13 0" fill="none" stroke="#9272d5" stroke-width="1.7"/></svg></span><small>Мои<br>курсы</small></button>
   <button onclick="showPage('learn')"><span class="ea-shortcut-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 9 51 51M51 9 13 51" stroke="#70401f" stroke-width="9" stroke-linecap="round"/><path d="M10 7 55 53l-5 5L5 12Zm44 0L9 53l5 5 45-46Z" fill="#dbe5f8" stroke="#fff" stroke-width="1.4"/><path d="m8 43 12 12m-7-17 12 12m19-7 12 12m-7-17 12 12" stroke="#e9b568" stroke-width="3.5" stroke-linecap="round"/></svg></span><small>Битвы<br>с друзьями</small></button>
@@ -1832,7 +1842,7 @@ body{background:radial-gradient(ellipse at 75% -8%,rgba(104,62,178,.2),transpare
 
 <section id="profile" class="page profile-page">
 <div class="eyebrow">ПРОФИЛЬ</div><h1>Мой профиль</h1>
-<div class="profile-premium"><div><strong>EDU Premium</strong><p class="muted" id="premiumStatus">Статус: бесплатный аккаунт</p></div><button class="secondary" onclick="showPage('premium')">Тарифы</button></div>
+
 <div class="profile-identity">
   <div class="profile-initial" id="profileAvatar" aria-label="Аватар профиля">У</div>
   <div class="profile-name-wrap"><strong id="profileName">Ученик EDU</strong><span class="muted profile-public-id" id="profilePublicId">ID · назначается…</span><span class="muted" id="profileRole" hidden></span><button class="secondary" id="claimCreatorButton" type="button" onclick="claimEduCreator()" hidden>Подтвердить аккаунт создателя</button><span class="muted" id="level">Уровень 1</span><span class="edu-equipped-title" id="profileEquippedTitle" hidden></span><span class="muted" id="profileEquippedExtras" hidden></span></div>
