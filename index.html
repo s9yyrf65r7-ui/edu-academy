@@ -1064,6 +1064,95 @@ body{background:radial-gradient(ellipse at 75% -8%,#35245c66,transparent 38%),#0
 @media(max-width:430px){.app{padding-left:13px!important;padding-right:13px!important}.ea-course-card{height:218px}.ea-course-content{width:65%;padding:16px 13px}.ea-course-language strong{font-size:19px}.ea-shortcuts button{min-height:119px}.ea-shortcuts button span{font-size:31px}.ea-shortcuts small{font-size:10px}.ea-ai-card img{width:37%}.ea-section-title h2{font-size:22px}}
 @media(max-width:365px){.ea-main-stats{gap:7px}.ea-streak-card,.ea-level-card{padding:10px;min-height:120px}.ea-big-emoji{font-size:39px}.ea-streak-card strong{font-size:29px}.ea-crown{font-size:34px}.ea-shortcuts{gap:5px}.ea-shortcuts button{min-height:108px}.ea-shortcuts small{font-size:9px}.ea-course-content{width:70%}.ea-course-language>span{font-size:32px}}
 </style>
+
+<style id="edu-all-pages-reference-system-2026">
+/* Shared visual language for every inner screen; behavior and layout flow stay intact. */
+:root{
+ --edu-violet:#8950f5;--edu-violet-2:#b18aff;--edu-violet-soft:rgba(137,80,245,.18);
+ --edu-panel:#191a2b;--edu-panel-2:#202137;--edu-line:rgba(190,166,255,.16);
+ --edu-text:#f6f3ff;--edu-muted:#b8b2d1;
+}
+body{background-color:#0d0e19}
+.page:not(#home){color:var(--edu-text)}
+.page:not(#home) h1,.page:not(#home) h2,.page:not(#home) h3,
+.page:not(#home) .section-title,.page:not(#home) .page-title{
+ color:#f8f5ff;letter-spacing:-.025em
+}
+.page:not(#home) .card,.page:not(#home) .panel,.page:not(#home) .section-card,
+.page:not(#home) .course-card,.page:not(#home) .lesson-card,
+.page:not(#home) .battle-card,.page:not(#home) .friend-card,
+.page:not(#home) .achievement-card,.page:not(#home) .stat-card,
+.page:not(#home) .setting-card,.page:not(#home) .shop-card,
+.page:not(#home) .premium-card,.page:not(#home) .ai-card{
+ background:linear-gradient(145deg,rgba(37,34,61,.96),rgba(21,22,39,.98))!important;
+ border:1px solid var(--edu-line)!important;border-radius:22px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 12px 30px rgba(0,0,0,.22)!important
+}
+.page:not(#home) .card:before,.page:not(#home) .panel:before{border-color:rgba(177,138,255,.12)}
+.page:not(#home) button,.page:not(#home) .btn,.page:not(#home) .primary-btn{
+ border-radius:16px
+}
+.page:not(#home) button.primary,.page:not(#home) .btn-primary,
+.page:not(#home) .primary-btn,.page:not(#home) button[type=submit]{
+ background:linear-gradient(135deg,#a56bff,#7135dc)!important;
+ color:white!important;border:1px solid rgba(220,198,255,.28)!important;
+ box-shadow:0 7px 22px rgba(119,61,225,.28),inset 0 1px 0 rgba(255,255,255,.22)!important
+}
+.page:not(#home) button.secondary,.page:not(#home) .btn-secondary,
+.page:not(#home) .tab,.page:not(#home) .chip{
+ background:linear-gradient(145deg,#282541,#1b1b30)!important;
+ border:1px solid rgba(180,151,255,.15)!important;color:#d9d0f7!important
+}
+.page:not(#home) .tab.active,.page:not(#home) .chip.active,
+.page:not(#home) .selected,.page:not(#home) [aria-selected=true]{
+ background:linear-gradient(135deg,rgba(153,91,255,.35),rgba(92,53,160,.28))!important;
+ border-color:rgba(185,146,255,.48)!important;color:#fff!important;
+ box-shadow:0 0 18px rgba(132,75,231,.16)
+}
+.page:not(#home) input,.page:not(#home) textarea,.page:not(#home) select{
+ background:#141526!important;color:#f6f2ff!important;
+ border:1px solid rgba(178,150,255,.22)!important;border-radius:14px!important
+}
+.page:not(#home) input:focus,.page:not(#home) textarea:focus,.page:not(#home) select:focus{
+ outline:none!important;border-color:#a477ff!important;box-shadow:0 0 0 3px rgba(145,91,245,.16)!important
+}
+.page:not(#home) .progress,.page:not(#home) .progress-track,
+.page:not(#home) [class*=progress]{
+ border-radius:999px
+}
+.page:not(#home) .progress-bar,.page:not(#home) .progress-fill,
+.page:not(#home) [class*=progress] [class*=fill]{
+ background:linear-gradient(90deg,#7135dc,#b18aff)!important
+}
+.page:not(#home) .muted,.page:not(#home) .subtitle,.page:not(#home) .description,
+.page:not(#home) small{color:var(--edu-muted)}
+/* Distinct screens keep their own identity while sharing the same premium shell. */
+#profile .card,#profile .panel,#profile .stat-card{background:linear-gradient(145deg,#24203d,#171827)!important}
+#languageCourses .card,#languageDetail .card,#languageLesson .card,
+#languageCourses .course-card,#languageDetail .lesson-card{
+ background:linear-gradient(125deg,rgba(42,34,72,.97),rgba(20,22,40,.98))!important
+}
+#battleList .card,#battleSetup .card,#battleGame .card,#friends .card{
+ background:linear-gradient(145deg,#24203e,#171827)!important
+}
+#ai .card,#aiChat .card,#aiVoiceScreen .card{
+ background:radial-gradient(ellipse at 85% 5%,rgba(126,73,222,.2),transparent 42%),linear-gradient(145deg,#24203e,#151727)!important
+}
+#store .card,#premium .card{
+ background:radial-gradient(ellipse at 90% 0%,rgba(150,90,255,.18),transparent 45%),linear-gradient(145deg,#28203f,#171827)!important
+}
+.page:not(#home) .icon-box,.page:not(#home) .feature-icon{
+ background:linear-gradient(145deg,rgba(153,95,255,.25),rgba(78,48,137,.2));
+ border:1px solid rgba(188,151,255,.22);border-radius:16px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.1)
+}
+.page:not(#home) .divider,.page:not(#home) hr{border-color:rgba(181,153,255,.13)}
+@media(max-width:600px){
+ .page:not(#home) .card,.page:not(#home) .panel,.page:not(#home) .section-card{border-radius:19px!important}
+ .page:not(#home) h1,.page:not(#home) .page-title{font-size:clamp(23px,6vw,30px)}
+}
+</style>
+
 </head>
 <body>
 <div class="app">
