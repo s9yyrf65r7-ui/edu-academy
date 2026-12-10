@@ -1277,6 +1277,12 @@ header{display:none!important}
 }
 </style>
 
+<style id="edu-bottom-nav-svg-icons-2026">
+.edu-bottom-nav .navinner button .edu-nav-icon{display:grid!important;place-items:center!important}
+.edu-bottom-nav .navinner button .edu-nav-icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.edu-bottom-nav .navinner button.edu-nav-center .edu-nav-icon svg{width:29px;height:29px;stroke:white;stroke-width:1.8}
+.edu-bottom-nav .navinner button.edu-nav-center .edu-nav-icon{width:58px!important;height:58px!important}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1586,11 +1592,11 @@ header{display:none!important}
 </div>
 
 <nav class="nav edu-bottom-nav" aria-label="Основная навигация"><div class="navinner">
-<button class="active" data-page="home" onclick="showPage('home')"><b class="edu-nav-icon">⌂</b><span>Главная</span></button>
-<button data-page="profile" onclick="showPage('profile')"><b class="edu-nav-icon">●</b><span>Профиль</span></button>
-<button class="edu-nav-center" data-page="ai" onclick="showPage('ai')" aria-label="Открыть ИИ-репетитора"><b class="edu-nav-icon">♩</b><span>EDU AI</span></button>
-<button data-page="friends" onclick="openFriends()"><b class="edu-nav-icon">♟</b><span>Друзья</span></button>
-<button data-page="store" onclick="openEduStore()"><b class="edu-nav-icon">♙</b><span>Магазин</span></button>
+<button class="active" data-page="home" onclick="showPage('home')"><b class="edu-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></b><span>Главная</span></button>
+<button data-page="profile" onclick="showPage('profile')"><b class="edu-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></b><span>Профиль</span></button>
+<button class="edu-nav-center" data-page="ai" onclick="showPage('ai')" aria-label="Открыть ИИ-репетитора"><b class="edu-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3m-4 0h8"/></svg></b><span>EDU AI</span></button>
+<button data-page="friends" onclick="openFriends()"><b class="edu-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8m7 4h2a4 4 0 0 1 4 4v2m-5-10a4 4 0 1 0 0-8"/></svg></b><span>Друзья</span></button>
+<button data-page="store" onclick="openEduStore()"><b class="edu-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></b><span>Магазин</span></button>
 </div></nav>
 
 <script>
