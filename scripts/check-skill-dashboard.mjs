@@ -68,12 +68,14 @@ assert.match(root.innerHTML,/data-skill-practice/,
 const html = fs.readFileSync('index.html','utf8');
 const profileStart = html.indexOf('<section id="profile"');
 const skillShortcut = html.indexOf('<strong>Мои навыки</strong>',profileStart);
-const premiumShortcut = html.indexOf('<strong>EDU Premium</strong>',profileStart);
-assert.ok(premiumShortcut >= 0 && skillShortcut > premiumShortcut,
-  'Profile skill shortcut must be below the Premium tariff entry');
+const profilePremiumShortcut = html.indexOf('ea-plans-cta',profileStart);
+assert.ok(skillShortcut > profileStart && (profilePremiumShortcut < 0 || skillShortcut < profilePremiumShortcut),
+  'Profile skill shortcut must remain in profile; Premium tariff entry belongs on home');
 const homeStart = html.indexOf('<section id="home"');
 const homeEnd = html.indexOf('<section id="learn"', homeStart);
 const home = html.slice(homeStart, homeEnd);
+assert.match(home,/class="ea-plans-cta"[^>]*onclick="showPage\('premium'\)"/,
+  'Premium tariff entry must be available from home');
 const progressStart = html.indexOf('<section id="progress"');
 const progressEnd = html.indexOf('<section id="profile"', progressStart);
 const progressPage = html.slice(progressStart, progressEnd);
