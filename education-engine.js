@@ -3953,9 +3953,10 @@ EDU.getCurriculum = getCurriculum;
     );
   }
 
-  function createQuest(template, period) {
+  function createQuest(template, period, bonus = false) {
     return {
       ...template,
+      bonus,
       progress: 0,
       claimed: false,
       completed: false,
@@ -3979,7 +3980,12 @@ EDU.getCurriculum = getCurriculum;
       }
       if (selected.map(item => item.id).sort().join('|') !== previousIds) break;
     }
-    return selected.map(template => createQuest(template, date));
+    const bonusPool = DAILY_TEMPLATES.filter(template => !selected.includes(template));
+    const bonus = bonusPool[Math.floor(Math.random() * bonusPool.length)];
+    return [
+      ...selected.map(template => createQuest(template, date)),
+      ...(bonus ? [createQuest(bonus, date, true)] : [])
+    ];
   }
 
   function selectWeekly(week) {
@@ -4175,6 +4181,7 @@ EDU.getCurriculum = getCurriculum;
         <article class="edu-quest">
           <div class="edu-quest-top">
             <div>
+              ${quest.bonus ? '<span class="edu-quest-bonus">Дополнительное</span>' : ''}
               <h3>${escapeHTML(quest.title)}</h3>
               <p>${escapeHTML(quest.description)}</p>
             </div>
