@@ -866,7 +866,8 @@ input:focus,textarea:focus,select:focus{border-color:#83b9c3!important;box-shado
 @keyframes eduPageIn{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 
 /* Home dashboard */
-#home{display:flex;flex-direction:column;gap:17px}
+#home.page{display:none}
+#home.page.active{display:flex;flex-direction:column;gap:17px}
 .home-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:2px 0 0}
 .home-intro h1{margin:9px 0 8px;font-size:clamp(27px,6.7vw,35px)}
 .home-intro h1 span{color:#9dbbd1}
