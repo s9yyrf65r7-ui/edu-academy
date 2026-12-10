@@ -43,6 +43,7 @@ for (const id of dailyIds) {
 }
 assert.ok(engine.includes("['lessons', 'xp', 'highAccuracyLessons']"), 'Daily set must contain one lesson, XP, and accuracy goal');
 assert.ok(engine.includes('const bonusPool = DAILY_TEMPLATES.filter'), 'Daily set must include an optional bonus challenge');
+assert.ok(engine.includes('const fullSetIds = [...selected, ...(bonus ? [bonus] : [])]'), 'No-repeat comparison must include the bonus challenge');
 assert.ok(engine.includes('bonus: true') || engine.includes('createQuest(bonus, date, true)'), 'Bonus challenge must be marked optional');
 console.log('Quest rewards OK: server-verified claims, server-synced progress, and XP credited to the spendable wallet.');
 
