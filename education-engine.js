@@ -3969,6 +3969,7 @@ EDU.getCurriculum = getCurriculum;
       .map(item => String(item?.id || '')).sort().join('|');
     const categories = ['lessons', 'xp', 'highAccuracyLessons'];
     let selected = [];
+    let bonus = null;
     for (let attempt = 0; attempt < 16; attempt++) {
       selected = categories.map(metric => {
         const pool = DAILY_TEMPLATES.filter(item => item.metric === metric);
@@ -3978,10 +3979,12 @@ EDU.getCurriculum = getCurriculum;
         const j = Math.floor(Math.random() * (i + 1));
         [selected[i], selected[j]] = [selected[j], selected[i]];
       }
-      if (selected.map(item => item.id).sort().join('|') !== previousIds) break;
+      const bonusPool = DAILY_TEMPLATES.filter(template => !selected.includes(template));
+      bonus = bonusPool[Math.floor(Math.random() * bonusPool.length)] || null;
+      const fullSetIds = [...selected, ...(bonus ? [bonus] : [])]
+        .map(item => item.id).sort().join('|');
+      if (fullSetIds !== previousIds) break;
     }
-    const bonusPool = DAILY_TEMPLATES.filter(template => !selected.includes(template));
-    const bonus = bonusPool[Math.floor(Math.random() * bonusPool.length)];
     return [
       ...selected.map(template => createQuest(template, date)),
       ...(bonus ? [createQuest(bonus, date, true)] : [])
