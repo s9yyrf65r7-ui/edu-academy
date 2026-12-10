@@ -1744,7 +1744,6 @@ body{background:radial-gradient(ellipse at 75% -8%,rgba(104,62,178,.2),transpare
  <div class="ea-shortcuts">
   <button onclick="showPage('languages')"><span class="ea-shortcut-art"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bk" x2="1" y2="1"><stop stop-color="#f0e7ff"/><stop offset=".5" stop-color="#a77aff"/><stop offset="1" stop-color="#5520b8"/></linearGradient></defs><path d="M7 16Q21 9 31 17Q43 9 57 16V50Q43 42 32 51Q20 42 7 50Z" fill="#45208e"/><path d="M10 15Q22 9 31 17V46Q20 39 10 44Z" fill="url(#bk)" stroke="#eee3ff"/><path d="M54 15Q42 9 33 17V46Q44 39 54 44Z" fill="#e1d5ff" stroke="#fff"/><path d="M14 22q8-3 13 0m-13 7q8-3 13 0m-13 7q8-3 13 0m11-14q8-3 13 0m-13 7q8-3 13 0m-13 7q8-3 13 0" fill="none" stroke="#9272d5" stroke-width="1.7"/></svg></span><small>Мои<br>курсы</small></button>
   <button onclick="showPage('learn')"><span class="ea-shortcut-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 9 51 51M51 9 13 51" stroke="#70401f" stroke-width="9" stroke-linecap="round"/><path d="M10 7 55 53l-5 5L5 12Zm44 0L9 53l5 5 45-46Z" fill="#dbe5f8" stroke="#fff" stroke-width="1.4"/><path d="m8 43 12 12m-7-17 12 12m19-7 12 12m-7-17 12 12" stroke="#e9b568" stroke-width="3.5" stroke-linecap="round"/></svg></span><small>Битвы<br>с друзьями</small></button>
-  <button onclick="showPage('ai')"><span class="ea-shortcut-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6v8" stroke="#d7c6ff" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="5" r="3" fill="#eee2ff"/><rect x="10" y="15" width="44" height="38" rx="13" fill="#7540dc" stroke="#d4c3ff" stroke-width="2"/><rect x="15" y="21" width="34" height="24" rx="8" fill="#111a37" stroke="#9070e7"/><ellipse cx="25" cy="32" rx="4" ry="4.5" fill="#43d8ff"/><ellipse cx="39" cy="32" rx="4" ry="4.5" fill="#43d8ff"/><path d="M25 40q7 5 14 0" stroke="#7eeaff" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M7 27q-4 5 0 12m50-12q4 5 0 12" stroke="#b69aff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M18 54h28l5 6H13Z" fill="#b28aff"/></svg></span><small>ИИ-<br>репетитор</small></button>
   <button onclick="showPage('profile')"><span class="ea-shortcut-art"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="tr" x2="1" y2="1"><stop stop-color="#fff0b0"/><stop offset=".5" stop-color="#f4b83e"/><stop offset="1" stop-color="#a75b12"/></linearGradient></defs><path d="M20 10h24v14q0 15-12 18-12-3-12-18Z" fill="url(#tr)" stroke="#ffe6a0" stroke-width="1.5"/><path d="M20 17H9v7q0 12 15 12m20-19h11v7q0 12-15 12" fill="none" stroke="#e9aa36" stroke-width="5"/><path d="M29 42h6v9h-6zM21 52h22v6H21z" fill="url(#tr)"/><path d="m32 17 2 5 5 .4-4 3.2 1.2 5-4.2-2.8-4.2 2.8 1.2-5-4-3.2 5-.4Z" fill="#fff1ba"/></svg></span><small>Достижения</small></button>
   <button onclick="showPage('store')"><span class="ea-shortcut-art"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#d9b8ff"/><stop offset=".5" stop-color="#a04dff"/><stop offset="1" stop-color="#5520b8"/></linearGradient></defs><path d="M19 24v-7q0-12 13-12t13 12v7" fill="none" stroke="#b77aff" stroke-width="5"/><path d="M13 21h38l4 35H9Z" fill="url(#bg)" stroke="#e2c9ff" stroke-width="1.6"/><path d="M18 25h28l3 25H15Z" fill="#d2a7ff" opacity=".35"/><path d="M19 22v-5q0-12 13-12t13 12v5" fill="none" stroke="#f0ddff" stroke-width="2.4"/></svg></span><small>Магазин</small></button>
  </div>
@@ -1848,7 +1847,7 @@ body{background:radial-gradient(ellipse at 75% -8%,rgba(104,62,178,.2),transpare
   <div class="profile-name-wrap"><strong id="profileName">Ученик EDU</strong><span class="muted profile-public-id" id="profilePublicId">ID · назначается…</span><span class="muted" id="profileRole" hidden></span><button class="secondary" id="claimCreatorButton" type="button" onclick="claimEduCreator()" hidden>Подтвердить аккаунт создателя</button><span class="muted" id="level">Уровень 1</span><span class="edu-equipped-title" id="profileEquippedTitle" hidden></span><span class="muted" id="profileEquippedExtras" hidden></span></div>
   <button class="text-button" type="button" onclick="document.getElementById('profileEdit').hidden=!document.getElementById('profileEdit').hidden">Изменить</button>
 </div>
-<div class="profile-avatar-tools"><input id="eduAvatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="uploadEduAvatar(this.files && this.files[0])"><button class="secondary" type="button" onclick="document.getElementById('eduAvatarFile').click()">Загрузить свой аватар</button><button class="ghost" id="eduAvatarRemove" type="button" onclick="removeEduAvatar()" hidden>Убрать фото</button></div><div class="muted">JPG, PNG или WebP · фото автоматически уменьшится до 512 px</div><div class="profile-edit" id="profileEdit" hidden><label class="muted" for="studentName">Твой ник в EDU</label><input id="studentName" maxlength="24" placeholder="Например, Alex"><p class="muted">Этот ник увидят другие ученики. Имя из Telegram не используется.</p><button class="secondary" style="margin-top:8px" onclick="saveProfile()">Сохранить</button><p class="muted" id="profileNameSaveStatus" role="status"></p></div>
+<div class="profile-avatar-tools"><span class="muted">Аватар и оформление профиля можно выбрать в EDU Store.</span><button class="secondary" type="button" onclick="showPage('store')">Открыть коллекцию</button></div><div class="profile-edit" id="profileEdit" hidden><label class="muted" for="studentName">Твой ник в EDU</label><input id="studentName" maxlength="24" placeholder="Например, Alex"><p class="muted">Этот ник увидят другие ученики. Имя из Telegram не используется.</p><button class="secondary" style="margin-top:8px" onclick="saveProfile()">Сохранить</button><p class="muted" id="profileNameSaveStatus" role="status"></p></div>
 <div class="card" id="eduProfileSkillsEntry" style="margin:14px 0"><div class="cardrow"><div><strong>Мои навыки</strong><p class="muted" style="margin:4px 0 0">Грамматика, словарный запас, аудирование и другие навыки</p></div><button class="secondary" type="button" onclick="openSkills()">Посмотреть →</button></div></div>
 
 <details class="edu-settings-fold">
@@ -6290,6 +6289,58 @@ input:focus,textarea:focus,select:focus{outline:none!important;border-color:#a88
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 </style>
 
+<style id="edu-home-shortcuts-and-spacing-v3">
+/* Home shortcuts: compact icon tiles, no duplicate AI entry. */
+.ea-shortcuts{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:12px!important;margin:4px 0 10px!important;align-items:stretch!important;
+}
+.ea-shortcuts>button{
+ min-width:0!important;min-height:88px!important;height:auto!important;
+ padding:11px 6px!important;gap:8px!important;border-radius:17px!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ background:linear-gradient(145deg,#28213f,#1c1831)!important;
+ border:1px solid #51436f!important;box-shadow:inset 0 1px #ffffff12,0 6px 14px #07051044!important;
+}
+.ea-shortcuts>button .ea-shortcut-art{
+ display:grid!important;place-items:center!important;width:38px!important;height:38px!important;
+ flex:0 0 38px!important;border-radius:11px!important;
+ background:linear-gradient(145deg,#3b3059,#29213f)!important;
+ border:1px solid #655486!important;box-shadow:inset 0 1px #ffffff18!important;
+}
+.ea-shortcuts>button .ea-shortcut-art svg{width:25px!important;height:25px!important;filter:none!important}
+.ea-shortcuts>button small{font-size:10px!important;line-height:1.2!important;text-align:center!important;min-height:24px!important}
+.ea-ai-card{margin-top:8px!important}
+.ea-section-title{margin:8px 2px 7px!important;padding:0 1px 2px!important}
+.ea-course-card{margin:0 0 12px!important}
+.ea-daily-card{margin:0 0 10px!important}
+.ea-leaderboard-link{margin:0 0 10px!important}
+.profile-avatar-tools{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px!important;margin:12px 0 5px!important;padding:13px!important;border:1px solid #40365e!important;border-radius:15px!important;background:#1b1730!important}
+.profile-avatar-tools .muted{flex:1 1 150px!important;font-size:12px!important;line-height:1.5!important}
+.profile-avatar-tools button{flex:0 0 auto!important}
+.page.active:not(#home):not(#ai){
+ gap:12px!important;
+}
+.page.active:not(#home):not(#ai)>h1{margin:0 2px 4px!important}
+.page.active:not(#home):not(#ai)>.eyebrow{margin:0 2px 1px!important}
+.page.active:not(#home):not(#ai)>p{margin:0 2px 5px!important}
+.page.active:not(#home):not(#ai)>.card,
+.page.active:not(#home):not(#ai)>details,
+.page.active:not(#home):not(#ai)>.notice,
+.page.active:not(#home):not(#ai)>.premium-hero,
+.page.active:not(#home):not(#ai)>.battle-hero,
+.page.active:not(#home):not(#ai)>.battle-actions-card{margin-top:5px!important;margin-bottom:7px!important}
+.page.active:not(#home):not(#ai) .cardrow{gap:14px!important;align-items:center!important}
+.page.active:not(#home):not(#ai) .cardrow>div{min-width:0!important}
+.page.active:not(#home):not(#ai) .cardrow p{margin-top:6px!important}
+@media(max-width:390px){
+ .ea-shortcuts{gap:8px!important}
+ .ea-shortcuts>button{min-height:82px!important;padding:9px 4px!important}
+ .ea-shortcuts>button .ea-shortcut-art{width:35px!important;height:35px!important;flex-basis:35px!important}
+ .ea-shortcuts>button .ea-shortcut-art svg{width:23px!important;height:23px!important}
+ .ea-shortcuts>button small{font-size:9px!important}
+}
+</style>
 </body>
 </html>
 
