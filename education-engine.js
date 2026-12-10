@@ -3863,7 +3863,9 @@ EDU.getCurriculum = getCurriculum;
     { id: 'daily_xp_30', title: 'Разогрев', description: 'Получи 30 XP за уроки', metric: 'xp', target: 30, reward: 15 },
     { id: 'daily_xp', title: 'Набери обороты', description: 'Получи 50 XP за уроки', metric: 'xp', target: 50, reward: 25 },
     { id: 'daily_xp_80', title: 'Большой рывок', description: 'Получи 80 XP за уроки', metric: 'xp', target: 80, reward: 35 },
-    { id: 'daily_xp_100', title: 'Сотня опыта', description: 'Получи 100 XP за уроки', metric: 'xp', target: 100, reward: 45 }
+    { id: 'daily_xp_100', title: 'Сотня опыта', description: 'Получи 100 XP за уроки', metric: 'xp', target: 100, reward: 45 },
+    { id: 'daily_perfect_1', title: 'Точность прежде всего', description: 'Заверши 1 урок с результатом не ниже 90%', metric: 'highAccuracyLessons', target: 1, reward: 20 },
+    { id: 'daily_perfect_2', title: 'Безупречная практика', description: 'Заверши 2 урока с результатом не ниже 90%', metric: 'highAccuracyLessons', target: 2, reward: 35 }
   ];
 
   const WEEKLY_TEMPLATES = [
@@ -3964,14 +3966,17 @@ EDU.getCurriculum = getCurriculum;
   function selectDaily(date, previousQuests = []) {
     const previousIds = (Array.isArray(previousQuests) ? previousQuests : [])
       .map(item => String(item?.id || '')).sort().join('|');
+    const categories = ['lessons', 'xp', 'highAccuracyLessons'];
     let selected = [];
-    for (let attempt = 0; attempt < 12; attempt++) {
-      const shuffled = [...DAILY_TEMPLATES];
-      for (let i = shuffled.length - 1; i > 0; i--) {
+    for (let attempt = 0; attempt < 16; attempt++) {
+      selected = categories.map(metric => {
+        const pool = DAILY_TEMPLATES.filter(item => item.metric === metric);
+        return pool[Math.floor(Math.random() * pool.length)];
+      });
+      for (let i = selected.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        [selected[i], selected[j]] = [selected[j], selected[i]];
       }
-      selected = shuffled.slice(0, 3);
       if (selected.map(item => item.id).sort().join('|') !== previousIds) break;
     }
     return selected.map(template => createQuest(template, date));
