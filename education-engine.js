@@ -4828,13 +4828,31 @@ EDU.getCurriculum = getCurriculum;
     if (stageIndex < 0) return;
 
     // Each stage has a distinct pedagogical focus; practice/challenge revisit due mistakes.
+    const reviewQueue = stage.stageId === 'learn' ? [] : EDU.lessonEngine.getReviewQueue(30);
     const adaptive = selectStageExercises(
       sample.exercises,
       stage.stageId,
-      stage.stageId === 'learn' ? [] : EDU.lessonEngine.getReviewQueue(30),
+      reviewQueue,
       5,
       stage.unitIndex
     );
+    // Keep the proven selector as a defensive fallback for unusually small/legacy pools.
+    if (adaptive.exercises.length < 5) {
+      const fallbackAdaptive = EDU.lessonEngine.selectAdaptiveExercises(
+        sample.exercises,
+        stage.stageId,
+        reviewQueue,
+        5
+      );
+      const selectedIds = new Set(adaptive.exercises.map(item => String(item.id || item.prompt || '')));
+      fallbackAdaptive.exercises.forEach(item => {
+        const key = String(item.id || item.prompt || '');
+        if (adaptive.exercises.length < 5 && !selectedIds.has(key)) {
+          adaptive.exercises.push(item);
+          selectedIds.add(key);
+        }
+      });
+    }
     const exercises = adaptive.exercises;
     const lesson = {
       ...sample,
