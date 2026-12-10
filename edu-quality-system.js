@@ -536,7 +536,13 @@
     };
   }
 
+  function setContext(level) {
+    activeLevel = normalizeLevel(level);
+    return activeLevel;
+  }
+
   EDU.quality = {
+    setContext,
     report,
     startKnowledgeCheck,
     startTargetedPractice,

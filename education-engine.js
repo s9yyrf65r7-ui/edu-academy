@@ -1876,6 +1876,13 @@ EDU.getCurriculum = getCurriculum;
     .edu-exercise-purpose p { margin:4px 0 0; color:#aebbd2; font-size:10px; line-height:1.45; }
     @media (max-width:380px) { .edu-lesson-structure-steps { grid-template-columns:minmax(0,1fr); } .edu-lesson-structure-review { grid-column:auto; } }
 
+    .edu-stage-purpose {
+      margin: 7px 0 14px;
+      color: var(--text-secondary, #b8b1ce);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
     .edu-lesson-card {
       background: var(--card-bg, #19232d);
       border-radius: 18px;
@@ -4728,6 +4735,63 @@ EDU.getCurriculum = getCurriculum;
     return entries.filter(entry => entry.match.test(source));
   }
 
+  // Select exercises by the learning purpose of each stage instead of rotating
+  // through the same mixed pool. Due mistakes remain a priority in practice/challenge.
+  function selectStageExercises(source, stageId, reviewItems, limit = 5, unitIndex = 0) {
+    const items = (Array.isArray(source) ? source : []).filter(Boolean);
+    const typeOf = item => String(item.type || '').toLowerCase();
+    const skillOf = item => String(item.skill || '').toLowerCase();
+    const idOf = item => String(item.id || item.prompt || '');
+    const isChallenge = item => {
+      const type = typeOf(item), skill = skillOf(item);
+      return ['listening','speaking','reading','writing','comprehension'].includes(type)
+        || ['listening','speaking','reading','writing'].includes(skill);
+    };
+    const isVocabulary = item => ['vocabulary','matching'].includes(typeOf(item))
+      || skillOf(item) === 'vocabulary';
+    const isGuided = item => ['translate','word_order','fill'].includes(typeOf(item))
+      || ['grammar','language-use','writing'].includes(skillOf(item));
+    const isFoundation = item => isVocabulary(item)
+      || ['choice','fill'].includes(typeOf(item))
+      || skillOf(item) === 'grammar';
+    const rotate = list => {
+      if (list.length < 2) return list.slice();
+      const offset = (Math.max(0, Number(unitIndex) || 0) * 2) % list.length;
+      return list.slice(offset).concat(list.slice(0, offset));
+    };
+    const priority = stageId === 'learn'
+      ? [items.filter(item => isVocabulary(item)), items.filter(item => isFoundation(item) && !isChallenge(item)), items.filter(item => isGuided(item) && !isChallenge(item)), items.filter(item => isChallenge(item))]
+      : stageId === 'practice'
+        ? [items.filter(item => isGuided(item) && !isChallenge(item)), items.filter(item => isFoundation(item) && !isVocabulary(item) && !isChallenge(item)), items.filter(item => isVocabulary(item)), items.filter(item => isChallenge(item))]
+        : [items.filter(item => isChallenge(item)), items.filter(item => isGuided(item) && !isChallenge(item)), items.filter(item => isFoundation(item)), items.filter(item => isVocabulary(item))];
+    const byId = new Map(items.map(item => [idOf(item), item]));
+    const due = stageId === 'learn' ? [] : (Array.isArray(reviewItems) ? reviewItems : [])
+      .filter(item => item && byId.has(String(item.id || '')))
+      .sort((a,b) => (Number(b.mistakes) || 0) - (Number(a.mistakes) || 0)
+        || (Number(a.due) || 0) - (Number(b.due) || 0));
+    const selected = [];
+    const seen = new Set();
+    due.slice(0, Math.min(2, limit)).forEach(item => {
+      const exercise = byId.get(String(item.id || ''));
+      if (!exercise) return;
+      const key = idOf(exercise);
+      if (!seen.has(key)) { selected.push(exercise); seen.add(key); }
+    });
+    priority.forEach(group => {
+      rotate(group).forEach(exercise => {
+        const key = idOf(exercise);
+        if (selected.length < limit && !seen.has(key)) {
+          selected.push(exercise);
+          seen.add(key);
+        }
+      });
+    });
+    return {
+      exercises: selected.slice(0, limit),
+      reviewCount: selected.filter(item => due.some(entry => String(entry.id || '') === idOf(item))).length
+    };
+  }
+
   function openEngineStage(stage) {
     if (!stage || stage.level == null) return;
     const courseKey = String(stage.level).toUpperCase();
@@ -4735,6 +4799,7 @@ EDU.getCurriculum = getCurriculum;
     const language = composite ? composite[1].toLowerCase() : 'en';
     const courseLevel = composite ? (composite[2].startsWith('HSK') ? 'HSK ' + composite[2].slice(3) : composite[2]) : courseKey;
     const serverAuthoritative = true;
+    EDU.quality?.setContext?.(language.toUpperCase() + '_' + courseLevel.replace(/\s+/g, ''));
     if (!EDU.authoredCurriculum?.hasCourse?.(language, courseLevel)) {
       const root = document.getElementById('eduEngineCourseMap');
       if (root) {
@@ -4762,13 +4827,32 @@ EDU.getCurriculum = getCurriculum;
     const stageIndex = stages.indexOf(stage.stageId);
     if (stageIndex < 0) return;
 
-    // Practice and challenge adapt to mistakes already due for review.
-    const adaptive = EDU.lessonEngine.selectAdaptiveExercises(
+    // Each stage has a distinct pedagogical focus; practice/challenge revisit due mistakes.
+    const reviewQueue = stage.stageId === 'learn' ? [] : EDU.lessonEngine.getReviewQueue(30);
+    const adaptive = selectStageExercises(
       sample.exercises,
       stage.stageId,
-      stage.stageId === 'learn' ? [] : EDU.lessonEngine.getReviewQueue(30),
-      5
+      reviewQueue,
+      5,
+      stage.unitIndex
     );
+    // Keep the proven selector as a defensive fallback for unusually small/legacy pools.
+    if (adaptive.exercises.length < 5) {
+      const fallbackAdaptive = EDU.lessonEngine.selectAdaptiveExercises(
+        sample.exercises,
+        stage.stageId,
+        reviewQueue,
+        5
+      );
+      const selectedIds = new Set(adaptive.exercises.map(item => String(item.id || item.prompt || '')));
+      fallbackAdaptive.exercises.forEach(item => {
+        const key = String(item.id || item.prompt || '');
+        if (adaptive.exercises.length < 5 && !selectedIds.has(key)) {
+          adaptive.exercises.push(item);
+          selectedIds.add(key);
+        }
+      });
+    }
     const exercises = adaptive.exercises;
     const lesson = {
       ...sample,
@@ -4782,7 +4866,7 @@ EDU.getCurriculum = getCurriculum;
     const container = document.getElementById('languageLessonContent');
     if (!page || !container) return;
     const escapeLessonText = value => String(value || '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
-    const vocabularyHTML = Array.isArray(sample.vocab)
+    const vocabularyHTML = stage.stageId === 'learn' && Array.isArray(sample.vocab)
       ? '<h3>Новые слова</h3><ul>' + sample.vocab.map(item => '<li>' + escapeLessonText(item) + '</li>').join('') + '</ul>'
       : '';
     const guide = sample.lessonGuide;
@@ -4801,7 +4885,9 @@ EDU.getCurriculum = getCurriculum;
         glossaryEntries.map(entry => '<div class="edu-grammar-note"><strong>' + escapeLessonText(entry.title) + '</strong><p>' + escapeLessonText(entry.body) + '</p><p class="edu-grammar-example"><b>Пример:</b> ' + escapeLessonText(entry.example) + '</p></div>').join('') +
         '</div></details>'
       : '';
-    const dialogueHTML = sample.dialogue ? '<details class="card lesson-body edu-lesson-fold"><summary>💬 Живой диалог</summary><div class="edu-lesson-fold-content"><p style="white-space:pre-line">' + escapeLessonText(sample.dialogue) + '</p></div></details>' : '';
+    const dialogueHTML = sample.dialogue && stage.stageId !== 'practice'
+      ? '<details class="card lesson-body edu-lesson-fold"><summary>💬 Живой диалог</summary><div class="edu-lesson-fold-content"><p style="white-space:pre-line">' + escapeLessonText(sample.dialogue) + '</p></div></details>'
+      : '';
     const readingHTML = sample.reading && stage.stageId === 'challenge'
       ? '<section class="edu-reading-task"><h3>📖 Чтение с проверкой понимания</h3><p class="edu-reading-passage">' + escapeLessonText(sample.reading) + '</p><p><b>Задание:</b> перескажи прочитанное на изучаемом языке в 1–3 предложениях. Назови минимум два факта из текста и не копируй его целиком.</p><textarea data-reading-response placeholder="Напиши краткий пересказ своими словами…"></textarea><div class="edu-reading-tools"><button type="button" class="edu-reading-review" data-reading-review>Проверить понимание с ИИ</button></div><div data-reading-feedback aria-live="polite"></div></section>'
       : '';
@@ -4815,7 +4901,7 @@ EDU.getCurriculum = getCurriculum;
         (Array.isArray(structure.successCriteria) ? '<div class="edu-lesson-success"><b>К концу урока ты сможешь</b><ul>' + structure.successCriteria.map(item=>'<li>' + escapeLessonText(item) + '</li>').join('') + '</ul></div>' : '') +
         '</div></section>'
       : '';
-    const writingTask = sample.writingTask;
+    const writingTask = stage.stageId === 'challenge' ? sample.writingTask : null;
     const writingKey = 'edu_writing_drafts_v1';
     let savedWritingDraft = '';
     try {
@@ -4826,10 +4912,16 @@ EDU.getCurriculum = getCurriculum;
       ? '<section class="edu-writing-task"><h3>✍️ Письменная практика</h3><p>' + escapeLessonText(writingTask.instruction) + '</p><p><b>Фокус:</b> ' + escapeLessonText(writingTask.focus) + '</p><p>Ориентир: ' + writingTask.targetWords + ' слов. Сначала напиши самостоятельно, затем получи разбор.</p><textarea data-writing-draft placeholder="Начни писать здесь…">' + escapeLessonText(savedWritingDraft) + '</textarea><div class="edu-writing-tools"><span data-writing-count>0 слов</span><button type="button" class="edu-writing-save" data-writing-save>Сохранить черновик</button><button type="button" class="edu-writing-review" data-writing-review>Проверить с ИИ</button></div><ul class="edu-writing-checklist">' + writingTask.checklist.map(item=>'<li>' + escapeLessonText(item) + '</li>').join('') + '</ul><details class="edu-writing-example"><summary>Посмотреть пример текста</summary><p>' + escapeLessonText(writingTask.modelAnswer) + '</p></details><div data-writing-feedback aria-live="polite"></div><p data-writing-status aria-live="polite"></p></section>'
       : '';
     const languageNames = {en:'АНГЛИЙСКИЙ',de:'НЕМЕЦКИЙ',es:'ИСПАНСКИЙ',fr:'ФРАНЦУЗСКИЙ',zh:'КИТАЙСКИЙ'};
+    const stageDescriptions = {
+      learn: 'Сначала разберись в новой теме: слова, правило и примеры.',
+      practice: 'Теперь примени правило в упражнениях. EDU добавит задания по темам, где раньше были ошибки.',
+      challenge: 'Проверь, можешь ли ты использовать язык самостоятельно: понимание, речь и письмо.'
+    };
     container.innerHTML =
       '<button class="back" type="button" data-engine-back>← К учебному маршруту</button>' +
       '<div class="eyebrow">' + languageNames[language] + ' · ' + escapeLessonText(courseLevel) + ' · ТЕМА ' + (stage.unitIndex + 1) + '</div>' +
       '<h1>' + escapeLessonText(lesson.title) + '</h1>' +
+      '<p class="edu-stage-purpose">' + escapeLessonText(stageDescriptions[stage.stageId] || '') + '</p>' +
       structureHTML +
       (lessonGuideHTML || '<details class="card lesson-body edu-lesson-fold"><summary>📘 Объяснение темы</summary><div class="edu-lesson-fold-content"><p>' + escapeLessonText(sample.theory) + '</p></div></details>') + glossaryHTML + (vocabularyHTML ? '<details class="card lesson-body edu-lesson-fold"><summary>🗂 Новые слова</summary><div class="edu-lesson-fold-content">' + vocabularyHTML + '</div></details>' : '') + dialogueHTML + readingHTML + writingHTML +
       (adaptive.reviewCount ? '<div class="notice edu-adaptive-note">Персональная практика: сначала повторим ' + adaptive.reviewCount + ' заданий, в которых раньше были ошибки.</div>' : '') +
