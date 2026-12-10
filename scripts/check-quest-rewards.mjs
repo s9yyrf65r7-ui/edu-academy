@@ -33,9 +33,15 @@ assert.ok(!engine.includes("id: 'daily_words'") && !engine.includes("id: 'daily_
 assert.ok(engine.includes('supportedDaily') && engine.includes('supportedWeekly'), 'Old unsupported local quest states must be reset');
 const dailyCatalog = engine.slice(engine.indexOf('const DAILY_TEMPLATES ='), engine.indexOf('const WEEKLY_TEMPLATES'));
 const dailyIds = [...dailyCatalog.matchAll(/id: '([^']+)'/g)].map(match => match[1]);
-assert.equal(dailyIds.length, 8, 'Daily quest pool must contain eight varied templates');
+assert.equal(dailyIds.length, 10, 'Daily quest pool must contain ten templates');
+assert.ok(dailyCatalog.includes("metric: 'highAccuracyLessons'"), 'Daily quests must include server-verifiable high-accuracy lesson goals');
 const expandedRewards = fs.readFileSync('supabase/migrations/20261208100000_expand_daily_quest_reward_catalog_v1.sql', 'utf8');
-for (const id of dailyIds) assert.ok(expandedRewards.includes("when '" + id + "'"), 'Server must verify and reward daily quest ' + id);
+const accuracyRewards = fs.readFileSync('supabase/migrations/20261210224847_daily_quest_accuracy_challenges.sql', 'utf8');
+for (const id of dailyIds) {
+  const rewardExists = expandedRewards.includes("when '" + id + "'") || accuracyRewards.includes("when '" + id + "'");
+  assert.ok(rewardExists, 'Server must verify and reward daily quest ' + id);
+}
+assert.ok(engine.includes("['lessons', 'xp', 'highAccuracyLessons']"), 'Daily set must contain one lesson, XP, and accuracy goal');
 console.log('Quest rewards OK: server-verified claims, server-synced progress, and XP credited to the spendable wallet.');
 
 assert.ok(sync.includes('body.action === "quest_state"'), 'Learning sync must expose authenticated quest-state hydration');
