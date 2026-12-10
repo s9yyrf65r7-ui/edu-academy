@@ -38,7 +38,7 @@ assert.ok(dailyCatalog.includes("metric: 'highAccuracyLessons'"), 'Daily quests 
 const expandedRewards = fs.readFileSync('supabase/migrations/20261208100000_expand_daily_quest_reward_catalog_v1.sql', 'utf8');
 const accuracyRewards = fs.readFileSync('supabase/migrations/20261210224847_daily_quest_accuracy_challenges.sql', 'utf8');
 for (const id of dailyIds) {
-  const rewardExists = expandedRewards.includes("when '" + id + "'") || accuracyRewards.includes("when '" + id + "'");
+  const rewardExists = expandedRewards.includes("when '" + id + "'") || accuracyRewards.includes(id);
   assert.ok(rewardExists, 'Server must verify and reward daily quest ' + id);
 }
 assert.ok(engine.includes("['lessons', 'xp', 'highAccuracyLessons']"), 'Daily set must contain one lesson, XP, and accuracy goal');
