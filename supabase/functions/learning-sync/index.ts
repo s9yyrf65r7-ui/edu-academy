@@ -110,7 +110,7 @@ function selectStageExercises(source, stageId, limit = 5, unitIndex = 0) {
   const isFoundation = item => isVocabulary(item)
     || ["choice","fill"].includes(typeOf(item))
     || skillOf(item) === "grammar";
-  const rotate = (list: any[]) => {
+  const rotate = list => {
     if (list.length < 2) return list.slice();
     const offset = (Math.max(0, Number(unitIndex) || 0) * 2) % list.length;
     return list.slice(offset).concat(list.slice(0, offset));
