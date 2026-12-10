@@ -6589,3 +6589,57 @@ input:focus,textarea:focus,select:focus{outline:none!important;border-color:#a88
  #continueCard .home-course-slide{min-height:286px}
 }
 </style>
+
+
+<style id="edu-unified-3d-icons-2026">
+/* Unified dimensional icon treatment; visual only, no interaction or layout changes. */
+:where(.app,.page,.edu-bottom-nav) svg{
+  overflow:visible!important;
+  filter:drop-shadow(0 2px 1px rgba(0,0,0,.42))
+         drop-shadow(0 5px 5px rgba(0,0,0,.28))
+         drop-shadow(0 0 5px rgba(160,112,255,.10));
+}
+:where(.app,.page,.edu-bottom-nav) svg path,
+:where(.app,.page,.edu-bottom-nav) svg circle,
+:where(.app,.page,.edu-bottom-nav) svg rect,
+:where(.app,.page,.edu-bottom-nav) svg polygon{
+  paint-order:stroke fill;
+}
+.ea-shortcuts button .ea-shortcut-art svg,
+.ea-brand-icon svg{
+  filter:drop-shadow(0 2px 0 rgba(255,255,255,.12))
+         drop-shadow(0 5px 3px rgba(0,0,0,.38))
+         drop-shadow(0 8px 7px rgba(0,0,0,.24))!important;
+  transform:translateY(-1px);
+}
+.ea-big-emoji,.ea-daily-icon,.ea-course-language>span,
+.ea-streak-card .ea-big-emoji,.ea-level-card .ea-big-emoji{
+  display:inline-block;
+  transform:translateY(-2px);
+  filter:drop-shadow(0 2px 0 rgba(255,255,255,.14))
+         drop-shadow(0 5px 3px rgba(0,0,0,.42))
+         drop-shadow(0 8px 6px rgba(0,0,0,.25))!important;
+  -webkit-text-stroke:.25px rgba(255,255,255,.12);
+}
+.ea-shortcuts button .ea-shortcut-art{
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.18))!important;
+}
+.edu-bottom-nav .navinner button .edu-nav-icon svg{
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.18))
+         drop-shadow(0 3px 2px rgba(0,0,0,.45))!important;
+}
+.edu-bottom-nav .navinner button.edu-nav-center .edu-nav-icon{
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.24),
+             inset 0 -4px 7px rgba(35,12,76,.38),
+             0 5px 0 rgba(62,30,117,.75),
+             0 9px 16px rgba(0,0,0,.38),
+             0 0 22px rgba(154,103,255,.35)!important;
+}
+:where(.app,.page) button:has(svg) svg,
+:where(.app,.page) [role="img"] svg{
+  transform:translateY(-1px);
+}
+@media(prefers-reduced-motion:reduce){
+  :where(.app,.page,.edu-bottom-nav) svg{transition:none!important}
+}
+</style>
