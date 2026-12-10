@@ -1723,6 +1723,12 @@ body{background:radial-gradient(ellipse at 75% -8%,rgba(104,62,178,.2),transpare
 .ea-plans-cta strong{font-size:10px;white-space:nowrap;color:#d9c4ff}
 @media(max-width:390px){.ea-plans-cta{padding:11px 12px;gap:9px}.ea-plans-cta strong{font-size:9px}.ea-plans-cta b{font-size:12px}}
 </style>
+
+<style id="edu-home-interface-language">
+.edu-home-interface-language{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid #51436f;border-radius:14px;background:linear-gradient(145deg,#28213f,#1c1831);box-shadow:inset 0 1px #ffffff10}
+.edu-home-interface-language label{font-size:12px;font-weight:700;color:#e8e1ff}
+.edu-home-interface-language select{width:auto;min-width:112px;max-width:145px;padding:9px 28px 9px 10px;border:1px solid #66578f;border-radius:10px;background:#211b39;color:#f4f0ff;font-size:12px;font-weight:650}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1735,6 +1741,13 @@ body{background:radial-gradient(ellipse at 75% -8%,rgba(104,62,178,.2),transpare
  <div class="ea-topbar">
   <div class="ea-brand"><div class="ea-brand-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M5 24 32 10l27 14-27 14Z" fill="#9b5bff" stroke="#d9c2ff" stroke-width="1.5"/><path d="M16 31v13q16 13 32 0V31L32 40Z" fill="#7136d2"/><path d="M56 26v15" stroke="#e7caff" stroke-width="2.5"/><circle cx="56" cy="44" r="3" fill="#e7caff"/></svg></div><div><strong>EDU Academy</strong><small>Learn. Speak. Win.</small></div></div>
   <div class="ea-top-actions"><div class="ea-xp-pill">⭐ <b><span id="xp">0</span></b></div><button class="ea-profile-btn" onclick="showPage('profile')" aria-label="Профиль">●</button></div>
+ </div>
+ <div class="edu-home-interface-language">
+  <label for="eduHomeLanguage">Язык приложения</label>
+  <select id="eduHomeLanguage" aria-label="Язык приложения" onchange="setEduInterfaceLanguage(this.value)">
+   <option value="ru">Русский</option>
+   <option value="en">English</option>
+  </select>
  </div>
  <div class="ea-main-stats">
   <div class="ea-streak-card"><div class="ea-big-emoji">🔥</div><div><strong><span id="streak">0</span></strong><small>дней подряд</small></div><span class="ea-chevron">›</span></div>
@@ -1868,16 +1881,8 @@ body{background:radial-gradient(ellipse at 75% -8%,rgba(104,62,178,.2),transpare
 <div class="card" id="eduProfileSkillsEntry" style="margin:14px 0"><div class="cardrow"><div><strong>Мои навыки</strong><p class="muted" style="margin:4px 0 0">Грамматика, словарный запас, аудирование и другие навыки</p></div><button class="secondary" type="button" onclick="openSkills()">Посмотреть →</button></div></div>
 
 <details class="edu-settings-fold">
- <summary><span>Настройки приложения</span><small>Язык интерфейса и напоминания</small></summary>
+ <summary><span>Настройки приложения</span><small>Напоминания</small></summary>
  <div class="edu-settings-content">
-  <div class="card" id="eduInterfaceLanguageCard" style="margin:10px 0 0;padding:14px">
-   <div class="cardrow"><div><strong>Язык интерфейса</strong><p class="muted" style="margin:4px 0 0">Язык меню, кнопок и настроек приложения</p></div></div>
-   <select id="eduInterfaceLanguage" aria-label="Язык интерфейса" onchange="setEduInterfaceLanguage(this.value)" style="width:100%;margin-top:11px;padding:12px;border-radius:11px">
-    <option value="ru">Русский</option>
-    <option value="en">English</option>
-   </select>
-   <p class="muted" id="eduInterfaceLanguageStatus" role="status" style="margin:8px 0 0">Изменения применяются сразу и сохраняются автоматически.</p>
-  </div>
   <div class="card" id="eduReminderCard" style="margin:10px 0 0">
  <div class="cardrow"><div><strong>Напоминания об уроках</strong><p class="muted" style="margin:4px 0 0">Одно сообщение в Telegram в день, если сегодня ещё не было занятия</p></div></div>
  <div style="display:flex;gap:9px;align-items:center;margin-top:12px">
@@ -2194,8 +2199,6 @@ function setEduInterfaceLanguage(language){
  eduInterfaceLanguage=language;
  localStorage.setItem('edu_interface_language',language);
  document.documentElement.lang=language;
- const selector=document.getElementById('eduInterfaceLanguage');
- if(selector)selector.value=language;
  const homeSelector=document.getElementById('eduHomeLanguage');
  if(homeSelector)homeSelector.value=language;
  eduTranslateRoot(document);
@@ -2228,7 +2231,6 @@ const eduI18nObserver=new MutationObserver(records=>records.forEach(record=>{
  });
 }));
 document.addEventListener('DOMContentLoaded',()=>{
- const selector=document.getElementById('eduInterfaceLanguage');if(selector)selector.value=eduInterfaceLanguage;
  const homeSelector=document.getElementById('eduHomeLanguage');if(homeSelector)homeSelector.value=eduInterfaceLanguage;
  document.documentElement.lang=eduInterfaceLanguage;
  eduTranslateRoot(document);
