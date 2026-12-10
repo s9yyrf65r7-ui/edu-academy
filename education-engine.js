@@ -4737,11 +4737,10 @@ EDU.getCurriculum = getCurriculum;
 
   // Select exercises by the learning purpose of each stage instead of rotating
   // through the same mixed pool. Due mistakes remain a priority in practice/challenge.
-  function selectStageExercises(source, stageId, reviewItems, limit = 5, unitIndex = 0) {
+  function selectStageExercises(source, stageId, limit = 5, unitIndex = 0) {
     const items = (Array.isArray(source) ? source : []).filter(Boolean);
     const typeOf = item => String(item.type || '').toLowerCase();
     const skillOf = item => String(item.skill || '').toLowerCase();
-    const idOf = item => String(item.id || item.prompt || '');
     const isChallenge = item => {
       const type = typeOf(item), skill = skillOf(item);
       return ['listening','speaking','reading','writing','comprehension'].includes(type)
@@ -4763,33 +4762,21 @@ EDU.getCurriculum = getCurriculum;
       ? [items.filter(item => isVocabulary(item)), items.filter(item => isFoundation(item) && !isChallenge(item)), items.filter(item => isGuided(item) && !isChallenge(item)), items.filter(item => isChallenge(item))]
       : stageId === 'practice'
         ? [items.filter(item => isGuided(item) && !isChallenge(item)), items.filter(item => isFoundation(item) && !isVocabulary(item) && !isChallenge(item)), items.filter(item => isVocabulary(item)), items.filter(item => isChallenge(item))]
-        : [items.filter(item => isChallenge(item)), items.filter(item => isGuided(item) && !isChallenge(item)), items.filter(item => isFoundation(item)), items.filter(item => isVocabulary(item))];
-    const byId = new Map(items.map(item => [idOf(item), item]));
-    const due = stageId === 'learn' ? [] : (Array.isArray(reviewItems) ? reviewItems : [])
-      .filter(item => item && byId.has(String(item.id || '')))
-      .sort((a,b) => (Number(b.mistakes) || 0) - (Number(a.mistakes) || 0)
-        || (Number(a.due) || 0) - (Number(b.due) || 0));
+        : stageId === 'challenge'
+          ? [items.filter(item => isChallenge(item)), items.filter(item => isGuided(item) && !isChallenge(item)), items.filter(item => isFoundation(item)), items.filter(item => isVocabulary(item))]
+          : [];
     const selected = [];
     const seen = new Set();
-    due.slice(0, Math.min(2, limit)).forEach(item => {
-      const exercise = byId.get(String(item.id || ''));
-      if (!exercise) return;
-      const key = idOf(exercise);
-      if (!seen.has(key)) { selected.push(exercise); seen.add(key); }
-    });
     priority.forEach(group => {
       rotate(group).forEach(exercise => {
-        const key = idOf(exercise);
+        const key = String(exercise.id || exercise.prompt || '');
         if (selected.length < limit && !seen.has(key)) {
           selected.push(exercise);
           seen.add(key);
         }
       });
     });
-    return {
-      exercises: selected.slice(0, limit),
-      reviewCount: selected.filter(item => due.some(entry => String(entry.id || '') === idOf(item))).length
-    };
+    return selected.slice(0, limit);
   }
 
   function openEngineStage(stage) {
@@ -4828,31 +4815,10 @@ EDU.getCurriculum = getCurriculum;
     if (stageIndex < 0) return;
 
     // Each stage has a distinct pedagogical focus; practice/challenge revisit due mistakes.
-    const reviewQueue = stage.stageId === 'learn' ? [] : EDU.lessonEngine.getReviewQueue(30);
-    const adaptive = selectStageExercises(
-      sample.exercises,
-      stage.stageId,
-      reviewQueue,
-      5,
-      stage.unitIndex
-    );
-    // Keep the proven selector as a defensive fallback for unusually small/legacy pools.
-    if (adaptive.exercises.length < 5) {
-      const fallbackAdaptive = EDU.lessonEngine.selectAdaptiveExercises(
-        sample.exercises,
-        stage.stageId,
-        reviewQueue,
-        5
-      );
-      const selectedIds = new Set(adaptive.exercises.map(item => String(item.id || item.prompt || '')));
-      fallbackAdaptive.exercises.forEach(item => {
-        const key = String(item.id || item.prompt || '');
-        if (adaptive.exercises.length < 5 && !selectedIds.has(key)) {
-          adaptive.exercises.push(item);
-          selectedIds.add(key);
-        }
-      });
-    }
+    const adaptive = {
+      exercises: selectStageExercises(sample.exercises, stage.stageId, 5, stage.unitIndex),
+      reviewCount: 0
+    };
     const exercises = adaptive.exercises;
     const lesson = {
       ...sample,
@@ -4914,7 +4880,7 @@ EDU.getCurriculum = getCurriculum;
     const languageNames = {en:'АНГЛИЙСКИЙ',de:'НЕМЕЦКИЙ',es:'ИСПАНСКИЙ',fr:'ФРАНЦУЗСКИЙ',zh:'КИТАЙСКИЙ'};
     const stageDescriptions = {
       learn: 'Сначала разберись в новой теме: слова, правило и примеры.',
-      practice: 'Теперь примени правило в упражнениях. EDU добавит задания по темам, где раньше были ошибки.',
+      practice: 'Теперь примени правило в упражнениях: от коротких ответов перейди к самостоятельным фразам.',
       challenge: 'Проверь, можешь ли ты использовать язык самостоятельно: понимание, речь и письмо.'
     };
     container.innerHTML =
