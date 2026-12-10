@@ -1283,6 +1283,206 @@ header{display:none!important}
 .edu-bottom-nav .navinner button.edu-nav-center .edu-nav-icon svg{width:29px;height:29px;stroke:white;stroke-width:1.8}
 .edu-bottom-nav .navinner button.edu-nav-center .edu-nav-icon{width:58px!important;height:58px!important}
 </style>
+
+<style id="edu-final-consistency-and-ai-chat-2026">
+/* Final consistency pass: visual-only rules shared by every non-home screen. */
+:root{
+ --edu-bg:#0d0e19;--edu-card:#191a2b;--edu-card-hi:#22223a;
+ --edu-purple:#9257f6;--edu-purple-hi:#b991ff;--edu-border:rgba(184,151,255,.19);
+ --edu-copy:#f7f4ff;--edu-secondary:#b8b2d1;
+}
+html,body{background:var(--edu-bg)!important;color:var(--edu-copy)!important}
+body{background:radial-gradient(ellipse at 75% -8%,rgba(104,62,178,.2),transparent 38%),var(--edu-bg)!important}
+#learn,#battleGame,#languages,#languageDetail,#placement,#languageLevel,#languageLesson,
+#review,#progress,#profile,#store,#friends,#premium,#ai,#eduAdminPanel{
+ color:var(--edu-copy)!important
+}
+#learn h1,#battleGame h1,#languages h1,#languageDetail h1,#placement h1,
+#languageLevel h1,#languageLesson h1,#review h1,#progress h1,#profile h1,
+#store h1,#friends h1,#premium h1,#ai h1{
+ color:#fbf9ff!important;letter-spacing:-.7px;line-height:1.16
+}
+#learn h2,#battleGame h2,#languages h2,#languageDetail h2,#placement h2,
+#languageLevel h2,#languageLesson h2,#review h2,#progress h2,#profile h2,
+#store h2,#friends h2,#premium h2,#ai h2{color:#f5f1ff!important;letter-spacing:-.35px}
+#learn p,#battleGame p,#languages p,#languageDetail p,#placement p,
+#languageLevel p,#languageLesson p,#review p,#progress p,#profile p,
+#store p,#friends p,#premium p,#ai p{line-height:1.55}
+#learn .card,#learn .tile,#learn .lesson-item,#learn .language-card,
+#battleGame .card,#battleGame .tile,#battleGame .battle-rules,
+#languages .card,#languages .tile,#languages .language-card,
+#languageDetail .card,#languageDetail .tile,#languageDetail .lesson-item,
+#placement .card,#placement .test-question,#languageLevel .card,
+#languageLevel .level-card,#languageLesson .card,#languageLesson .lesson-item,
+#review .card,#review .word-card,#progress .card,#progress .stat-card,
+#profile .card,#profile .profile-identity,#profile .profile-premium,
+#profile .profile-edit,#profile .edu-settings-fold,
+#store .card,#store .store-wallet,#store .store-rank,#store .store-exchange-card,
+#friends .card,#friends .friend-card,#friends .friend-section-title,
+#premium .card,#premium .premium-card,#premium .premium-benefit{
+ background:linear-gradient(145deg,rgba(37,33,62,.97),rgba(21,22,39,.99))!important;
+ border:1px solid var(--edu-border)!important;border-radius:20px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 9px 24px rgba(0,0,0,.19)!important
+}
+#learn .muted,#battleGame .muted,#languages .muted,#languageDetail .muted,
+#placement .muted,#languageLevel .muted,#languageLesson .muted,#review .muted,
+#progress .muted,#profile .muted,#store .muted,#friends .muted,#premium .muted,
+#ai .muted,#learn small,#battleGame small,#languages small,#languageDetail small,
+#placement small,#languageLevel small,#languageLesson small,#review small,
+#progress small,#profile small,#store small,#friends small,#premium small{
+ color:var(--edu-secondary)
+}
+#learn input,#learn textarea,#learn select,#battleGame input,#battleGame textarea,
+#battleGame select,#languages input,#languages select,#languageDetail input,
+#languageDetail select,#placement input,#placement select,#languageLevel input,
+#languageLevel select,#languageLesson input,#languageLesson textarea,
+#languageLesson select,#review input,#review textarea,#profile input,#profile select,
+#store input,#store select,#friends input,#friends select,#premium input,#premium select{
+ background:#141526!important;color:#f7f3ff!important;
+ border:1px solid rgba(183,151,255,.23)!important;border-radius:13px!important
+}
+#learn input:focus,#learn textarea:focus,#learn select:focus,
+#languageLesson input:focus,#languageLesson textarea:focus,#review input:focus,
+#review textarea:focus,#profile input:focus,#store input:focus{
+ border-color:#a77aff!important;box-shadow:0 0 0 3px rgba(150,91,245,.15)!important;outline:none!important
+}
+#learn .primary,#learn button.primary,#battleGame .primary,#battleGame button.primary,
+#languageLesson .primary,#languageLesson button.primary,#review .primary,
+#review button.primary,#profile .primary,#store .primary,#premium .primary{
+ background:linear-gradient(135deg,#a66cff,#7137df)!important;color:#fff!important;
+ border:1px solid rgba(224,205,255,.26)!important;
+ box-shadow:0 7px 20px rgba(115,58,218,.23),inset 0 1px 0 rgba(255,255,255,.17)!important
+}
+#learn .back,#battleGame .back,#languages .back,#languageDetail .back,
+#placement .back,#languageLevel .back,#languageLesson .back,#review .back,
+#progress .back,#profile .back,#store .back,#friends .back,#premium .back{
+ background:linear-gradient(145deg,#282541,#1b1b30)!important;
+ border:1px solid var(--edu-border)!important;color:#ded5f7!important;border-radius:13px!important
+}
+#learn .progress,#battleGame .progress,#languageDetail .progress,
+#languageLesson .progress,#progress .progress{background:#29263e!important}
+#learn .progress i,#battleGame .progress i,#languageDetail .progress i,
+#languageLesson .progress i,#progress .progress i{
+ background:linear-gradient(90deg,#7135dc,#bd9aff)!important
+}
+/* EDU AI: the conversation is the main workspace, not a small panel. */
+#ai{padding:0 0 calc(92px + env(safe-area-inset-bottom))!important;margin:0 auto!important;max-width:900px!important}
+#ai .ai-shell{
+ width:100%!important;max-width:900px!important;
+ height:calc(100dvh - 116px)!important;min-height:0!important;
+ margin:0 auto!important;padding:0!important;gap:0!important;
+ display:flex!important;flex-direction:column!important;overflow:hidden!important;
+ border:1px solid rgba(184,151,255,.19)!important;border-radius:22px!important;
+ background:linear-gradient(180deg,rgba(27,25,48,.98),rgba(15,16,30,.99))!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.22)!important
+}
+#ai>.back{display:none!important}
+#ai .ai-topbar{
+ flex:0 0 auto!important;min-height:58px!important;padding:9px 12px!important;
+ background:rgba(19,18,35,.96)!important;border:0!important;
+ border-bottom:1px solid rgba(184,151,255,.16)!important
+}
+#ai .ai-topbrand .ai-orb{
+ background:linear-gradient(145deg,#c7b1ff,#7540db)!important;color:#fff!important;
+ box-shadow:0 0 18px rgba(146,87,246,.3)!important
+}
+#ai .ai-topbrand strong{color:#faf7ff!important}
+#ai .ai-topbrand span{color:#aaa2c7!important}
+#ai .ai-context{gap:6px!important}
+#ai .ai-language-picker,#ai .ai-level-picker{color:#b8b2d1!important}
+#ai .ai-language-picker select,#ai .ai-level-picker select{
+ background:#211d39!important;border:1px solid rgba(184,151,255,.24)!important;
+ color:#f4efff!important;border-radius:11px!important
+}
+#ai .ai-welcome,#ai .ai-welcome-clean{
+ flex:0 0 auto!important;padding:12px 12px 8px!important;text-align:center!important
+}
+#ai .ai-welcome-clean h1{font-size:clamp(22px,5vw,28px)!important;margin:0 0 4px!important}
+#ai .ai-welcome-clean p{font-size:13px!important;margin:0 auto!important}
+#ai .ai-chat{
+ flex:1 1 0!important;min-height:0!important;max-height:none!important;
+ width:100%!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+ padding:16px clamp(12px,4vw,30px) 20px!important;gap:14px!important;
+ border:0!important;border-top:1px solid rgba(184,151,255,.1)!important;
+ border-radius:0!important;
+ background:radial-gradient(ellipse at 50% 0%,rgba(110,69,183,.11),transparent 55%),rgba(14,15,29,.4)!important;
+ scroll-behavior:smooth!important
+}
+#ai .ai-msg{
+ max-width:min(90%,690px)!important;padding:13px 16px!important;
+ border-radius:18px!important;font-size:16px!important;line-height:1.65!important;
+ overflow-wrap:anywhere!important
+}
+#ai .ai-msg.assistant{
+ align-self:flex-start!important;max-width:min(94%,730px)!important;
+ padding:13px 16px!important;background:linear-gradient(145deg,#24213b,#1b1a2e)!important;
+ border:1px solid rgba(184,151,255,.16)!important;
+ border-bottom-left-radius:5px!important;color:#f0ecfb!important
+}
+#ai .ai-msg.user{
+ align-self:flex-end!important;background:linear-gradient(145deg,#6337b4,#422879)!important;
+ border:1px solid rgba(194,161,255,.35)!important;
+ border-bottom-right-radius:5px!important;color:#fff!important
+}
+#ai .ai-msg-meta{font-size:11px!important;color:#c5a8ff!important;margin-bottom:5px!important}
+#ai .ai-typing{font-size:14px!important;color:#c4b8df!important}
+#ai .ai-prompts{
+ flex:0 0 auto!important;padding:9px 11px 8px!important;gap:7px!important;
+ background:rgba(17,17,32,.94)!important;border-top:1px solid rgba(184,151,255,.1)!important
+}
+#ai .ai-prompt{
+ min-height:36px!important;padding:8px 12px!important;border-radius:99px!important;
+ background:linear-gradient(145deg,#292342,#1c1a30)!important;
+ border:1px solid rgba(184,151,255,.2)!important;color:#e5dcfa!important;font-size:12px!important
+}
+#ai .ai-compose-wrap{
+ position:relative!important;bottom:auto!important;flex:0 0 auto!important;
+ padding:8px 10px calc(7px + env(safe-area-inset-bottom))!important;
+ background:linear-gradient(180deg,#151426,#11111f)!important;
+ border-top:1px solid rgba(184,151,255,.16)!important
+}
+#ai .ai-voice-status{font-size:11px!important;color:#aaa2c7!important;min-height:0!important;margin:0 5px 5px!important}
+#ai .ai-compose{
+ padding:7px!important;gap:8px!important;border-radius:22px!important;
+ background:#211e36!important;border:1px solid rgba(184,151,255,.25)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.04)!important
+}
+#ai .ai-compose textarea{
+ min-height:48px!important;max-height:150px!important;padding:12px 10px!important;
+ font-size:16px!important;line-height:1.45!important;color:#faf7ff!important
+}
+#ai .ai-compose textarea::placeholder{color:#9389ad!important}
+#ai .ai-send,#ai .ai-mic{width:46px!important;height:46px!important;min-width:46px!important;flex:0 0 46px!important}
+#ai .ai-send{background:linear-gradient(145deg,#b38aff,#793ee1)!important;color:#fff!important}
+#ai .ai-mic{background:linear-gradient(145deg,#3b315d,#29213f)!important;color:#eee7ff!important}
+#ai .ai-compose-bottom{padding:6px 7px 0!important;color:#9189a8!important}
+#ai .ai-voice-toggle{color:#bcb3d3!important}
+#ai:has(#aiChat .ai-msg.user) .ai-welcome{display:none!important}
+#ai:has(#aiChat .ai-msg.user) .ai-prompts{display:none!important}
+@media(min-width:700px){
+ #ai .ai-shell{height:calc(100dvh - 112px)!important;min-height:560px!important}
+ #ai .ai-chat{padding-left:clamp(35px,8vw,100px)!important;padding-right:clamp(35px,8vw,100px)!important}
+ #ai .ai-compose-wrap{padding-left:clamp(18px,5vw,55px)!important;padding-right:clamp(18px,5vw,55px)!important}
+}
+@media(max-width:430px){
+ #ai .ai-shell{height:calc(100dvh - 108px)!important;border-radius:18px!important}
+ #ai .ai-topbar{padding:8px 8px!important;gap:5px!important}
+ #ai .ai-topbrand{gap:7px!important}
+ #ai .ai-topbrand .ai-orb{width:32px!important;height:32px!important}
+ #ai .ai-topbrand strong{font-size:12px!important}
+ #ai .ai-topbrand span{font-size:9px!important}
+ #ai .ai-context{gap:4px!important}
+ #ai .ai-language-picker,#ai .ai-level-picker{font-size:8px!important}
+ #ai .ai-language-picker select,#ai .ai-level-picker select{max-width:91px!important;padding:6px 15px 6px 6px!important;font-size:9px!important}
+ #ai .ai-chat{padding:12px 9px 16px!important}
+ #ai .ai-msg{font-size:15px!important;padding:12px 13px!important}
+ #ai .ai-prompts{padding:7px 8px!important}
+ #ai .ai-prompt{font-size:11px!important;min-height:34px!important}
+ #ai .ai-compose-wrap{padding-left:7px!important;padding-right:7px!important}
+}
+@media(prefers-reduced-motion:reduce){#ai .ai-chat{scroll-behavior:auto!important}}
+</style>
+
 </head>
 <body>
 <div class="app">
