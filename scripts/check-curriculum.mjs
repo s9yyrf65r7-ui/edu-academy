@@ -112,10 +112,30 @@ for (const [language, level] of courses) {
 
 const engineSource = fs.readFileSync('education-engine.js', 'utf8');
 const syncSource = fs.readFileSync('supabase/functions/learning-sync/index.ts', 'utf8');
-assert.match(engineSource, /selectAdaptiveExercises\(\s*sample\.exercises/, 'Practice stages must select exercises through the adaptive selector');
-assert.match(engineSource, /getReviewQueue\(30\)/, 'Practice and challenge must use due review items');
-assert.match(engineSource, /const exercises = adaptive\.exercises/, 'Adaptive selection must feed the lesson session');
+assert.match(engineSource, /selectStageExercises\(sample\.exercises, stage\.stageId, 5, stage\.unitIndex\)/, 'Client stages must use deterministic stage-specific exercise selection');
+assert.match(engineSource, /const exercises = adaptive\.exercises/, 'Stage-specific selection must feed the lesson session');
 assert.match(syncSource, /Math\.min\(5, Math\.max\(1, unit\.exercises\.length\)\)/, 'Server must validate the same five-exercise stage set');
+assert.match(syncSource, /selectStageExercises\(unit\.exercises, stageId, exerciseCount, unitIndex\)/, 'Server must use the same stage-specific selection as the client');
+const clientSelectorStart = engineSource.indexOf('  function selectStageExercises(');
+const clientSelectorEnd = engineSource.indexOf('\n  function openEngineStage(stage)', clientSelectorStart);
+const serverSelectorStart = syncSource.indexOf('function selectStageExercises(');
+const serverSelectorEnd = syncSource.indexOf('\nfunction getStageExercises(', serverSelectorStart);
+assert.ok(clientSelectorStart >= 0 && clientSelectorEnd > clientSelectorStart, 'Client stage selector missing');
+assert.ok(serverSelectorStart >= 0 && serverSelectorEnd > serverSelectorStart, 'Server stage selector missing');
+const clientSelector = vm.runInNewContext('(' + engineSource.slice(clientSelectorStart, clientSelectorEnd).trim() + ')');
+const serverSelector = vm.runInNewContext('(' + syncSource.slice(serverSelectorStart, serverSelectorEnd).trim() + ')');
+for (const [language, levels] of Object.entries(catalog)) {
+  for (const [level, units] of Object.entries(levels || {})) {
+    if (!Array.isArray(units)) continue;
+    units.forEach((unit, unitIndex) => {
+      for (const stageId of ['learn','practice','challenge']) {
+        const clientSet = clientSelector(unit.exercises, stageId, 5, unitIndex).map(item => item.id);
+        const serverSet = serverSelector(unit.exercises, stageId, Math.min(5, Math.max(1, unit.exercises.length)), unitIndex).map(item => item.id);
+        assert.equal(JSON.stringify(clientSet), JSON.stringify(serverSet), language + ' ' + level + ' unit ' + (unitIndex + 1) + ' ' + stageId + ': client/server exercise order mismatch');
+      }
+    });
+  }
+}
 assert.match(engineSource, /unitIndex < 3 \|\| previousCompleted/, 'First three units must be unlocked in the course map');
 assert.match(engineSource, /unitIndex < 3 \|\| \(previousCompleted && previousStageCompleted\)/, 'All stages in the first three units must be navigable');
 assert.match(syncSource, /unitIndex >= 3 && \(!premiumExpiry/, 'Premium gate must start after the first three free units');
