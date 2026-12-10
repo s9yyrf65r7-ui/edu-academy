@@ -1608,8 +1608,6 @@ body{background:radial-gradient(ellipse at 75% -8%,rgba(104,62,178,.2),transpare
   <button class="text-button" type="button" onclick="document.getElementById('profileEdit').hidden=!document.getElementById('profileEdit').hidden">Изменить</button>
 </div>
 <div class="profile-avatar-tools"><input id="eduAvatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="uploadEduAvatar(this.files && this.files[0])"><button class="secondary" type="button" onclick="document.getElementById('eduAvatarFile').click()">Загрузить свой аватар</button><button class="ghost" id="eduAvatarRemove" type="button" onclick="removeEduAvatar()" hidden>Убрать фото</button></div><div class="muted">JPG, PNG или WebP · фото автоматически уменьшится до 512 px</div><div class="profile-edit" id="profileEdit" hidden><label class="muted" for="studentName">Твой ник в EDU</label><input id="studentName" maxlength="24" placeholder="Например, Alex"><p class="muted">Этот ник увидят другие ученики. Имя из Telegram не используется.</p><button class="secondary" style="margin-top:8px" onclick="saveProfile()">Сохранить</button><p class="muted" id="profileNameSaveStatus" role="status"></p></div>
-<div class="card store-profile-entry" style="margin:14px 0"><div class="cardrow"><div><strong>EDU Store</strong><p class="muted" style="margin:4px 0 0">Трать XP на рамки, титулы и эффекты</p></div><button class="secondary" onclick="openEduStore()">Открыть →</button></div></div>
-<div class="card" style="margin:15px 0"><div class="cardrow"><div><strong>Друзья</strong><p class="muted" style="margin:4px 0 0">Находи учеников EDU и учись вместе</p></div><button class="secondary" onclick="openFriends()">Открыть →</button></div></div>
 <div class="card" id="eduProfileSkillsEntry" style="margin:14px 0"><div class="cardrow"><div><strong>Мои навыки</strong><p class="muted" style="margin:4px 0 0">Грамматика, словарный запас, аудирование и другие навыки</p></div><button class="secondary" type="button" onclick="openSkills()">Посмотреть →</button></div></div>
 
 <details class="edu-settings-fold">
@@ -1684,7 +1682,7 @@ body{background:radial-gradient(ellipse at 75% -8%,rgba(104,62,178,.2),transpare
 </section>
 
 <section id="store" class="page">
-<button class="back" onclick="showPage('profile')">← Профиль</button>
+<button class="back" onclick="showPage('home')">← Главная</button>
 <div class="eyebrow">EDU ACADEMY · REWARDS</div>
 <h1>EDU Store</h1>
 <p>Трать заработанные XP на предметы для профиля и батлов. Всё купленное останется в твоей коллекции.</p>
@@ -1723,7 +1721,7 @@ body{background:radial-gradient(ellipse at 75% -8%,rgba(104,62,178,.2),transpare
 </section>
 
 <section id="friends" class="page">
-<button class="back" onclick="showPage('profile')">← Профиль</button>
+<button class="back" onclick="showPage('home')">← Главная</button>
 <div class="eyebrow">EDU ACADEMY · COMMUNITY</div><h1>Друзья</h1>
 <p>Находи учеников EDU Academy, отправляй заявки и собирай свой круг для совместного обучения.</p>
 <div class="card">
@@ -2025,8 +2023,6 @@ function showPage(page){
  document.getElementById(page)?.classList.add('active');
  let navPage=page;
  if(['languages','languageDetail','languageLevel','placement','languageLesson'].includes(page))navPage='home';
- if(page==='friends')navPage='profile';
- if(page==='store')navPage='profile';
  if(page==='battleGame')navPage='learn';
  if(page==='progress')navPage='profile';
  document.querySelectorAll('.nav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.page===navPage));
