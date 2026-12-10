@@ -4799,7 +4799,7 @@ EDU.getCurriculum = getCurriculum;
     const language = composite ? composite[1].toLowerCase() : 'en';
     const courseLevel = composite ? (composite[2].startsWith('HSK') ? 'HSK ' + composite[2].slice(3) : composite[2]) : courseKey;
     const serverAuthoritative = true;
-    EDU.quality?.setContext?.(language.toUpperCase() + '_' + courseLevel.replace(/\\s+/g, ''));
+    EDU.quality?.setContext?.(language.toUpperCase() + '_' + courseLevel.replace(/\s+/g, ''));
     if (!EDU.authoredCurriculum?.hasCourse?.(language, courseLevel)) {
       const root = document.getElementById('eduEngineCourseMap');
       if (root) {
