@@ -829,6 +829,175 @@ header{margin-bottom:13px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
+
+<style id="edu-full-redesign-2026">
+/* Full interface redesign: graphite, steel blue and restrained teal. */
+:root{--bg:#0b1119;--panel:#151f2b;--panel2:#1d2b3a;--line:#2c3d50;--muted:#a8b6c7;--text:#f2f6fa;--accent:#8ca8c6;--cyan:#78c6c2;--good:#7bc9a6;--bad:#df8793;--gold:#e6c27b;--edu-shadow:0 14px 34px rgba(0,0,0,.25)}
+html{background:#0b1119}
+body{background:radial-gradient(ellipse at 85% -12%,rgba(83,119,157,.19),transparent 38%),radial-gradient(ellipse at -15% 50%,rgba(62,120,125,.09),transparent 34%),#0b1119!important;color:var(--text)!important}
+.app{max-width:760px;padding:17px 17px calc(110px + env(safe-area-inset-bottom))}
+header{margin-bottom:24px}
+.brand{font-size:20px;letter-spacing:.15px}
+.brandmark{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#607f9e,#344b65)!important;border:1px solid #9db5ce66!important;box-shadow:inset 0 2px 3px #ffffff38,0 8px 18px #030811!important}
+.brand span{color:#a9c2d9!important}
+.avatar{width:43px;height:43px;border-radius:14px;background:linear-gradient(145deg,#293b50,#172434)!important;border:1px solid #52677e!important}
+h1{font-size:clamp(29px,7vw,37px);line-height:1.08;letter-spacing:-1.1px;font-weight:780}
+h2{font-size:21px;letter-spacing:-.4px;font-weight:740}
+h3{font-size:18px}
+p{color:#b4c1d0;line-height:1.65}
+.eyebrow{font-size:10px;letter-spacing:1.45px;font-weight:800;color:#8fb1c9!important}
+.page>.back{color:#a9c5dc;font-weight:650;margin-bottom:20px}
+.card,.stat,.tile,.lesson-item,.exam-btn,.language-card,.test-question,.word-card{background:linear-gradient(145deg,#1d2b3a,#141f2b)!important;border:1px solid #35485d!important;border-radius:18px!important;box-shadow:inset 0 1px #ffffff12,var(--edu-shadow)!important}
+.primary,.friends-search button,.ai-send,.edu-primary-button,.edu-review-reveal,.edu-vocab-add{background:linear-gradient(180deg,#9bb4ce,#6e8eaf)!important;color:#101b27!important;border:1px solid #c0d2e3!important;border-radius:13px!important;box-shadow:inset 0 1px #ffffff77,0 4px 0 #435d78,0 9px 18px #03081188!important;font-weight:800}
+.secondary,.ghost,.edu-stage-button,.edu-answer-button,.edu-listen-options button,.edu-review-ratings button,.edu-hint-button{background:linear-gradient(180deg,#2c4055,#1e2d3e)!important;color:#eaf1f7!important;border:1px solid #526a83!important;border-radius:12px!important;box-shadow:inset 0 1px #ffffff1c,0 3px 0 #101b28!important}
+.primary:active,.secondary:active,.ghost:active{transform:translateY(2px);box-shadow:inset 0 1px #ffffff30,0 1px 0 #101b28!important}
+.tag{background:#2b3b4e!important;color:#d9e5ef!important;border:1px solid #52667b!important;border-radius:7px}
+.progress{background:#2a3a4c!important;border-radius:99px;height:8px;overflow:hidden}
+.progress i{background:linear-gradient(90deg,#78c6c2,#91aeca)!important;border-radius:99px}
+input,textarea,select{background:#121d29!important;border:1px solid #3b5066!important;color:#f2f6fa!important;border-radius:11px}
+input:focus,textarea:focus,select:focus{border-color:#83b9c3!important;box-shadow:0 0 0 3px #78c6c21f!important;outline:none}
+.nav{background:rgba(10,16,24,.96)!important;border-top:1px solid #2b3b4d!important;box-shadow:0 -10px 28px #030811aa!important;backdrop-filter:blur(20px)}
+.navinner{max-width:760px;padding:9px 8px calc(8px + env(safe-area-inset-bottom))}
+.nav button{color:#8292a5!important;font-size:10px!important;font-weight:650;gap:4px}
+.nav button b{font-size:21px!important}
+.nav button.active{color:#b8d2e4!important}
+.nav button.active b{color:#78c6c2;text-shadow:0 0 14px #78c6c255}
+.page.active{animation:eduPageIn .22s ease-out}
+@keyframes eduPageIn{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* Home dashboard */
+#home{display:flex;flex-direction:column;gap:17px}
+.home-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:2px 0 0}
+.home-intro h1{margin:9px 0 8px;font-size:clamp(27px,6.7vw,35px)}
+.home-intro h1 span{color:#9dbbd1}
+.home-intro p{font-size:13px;margin:0;max-width:290px}
+.home-language-select{display:grid;gap:5px;flex:0 0 112px;font-size:9px;color:#93a5b8}
+.home-language-select select{width:100%;padding:8px 6px;font-size:11px!important;border-radius:9px}
+.home-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.home-stat-card{position:relative;min-width:0;min-height:119px;padding:12px 11px;border:1px solid #354a60;border-radius:16px;background:linear-gradient(145deg,#24364a,#172433);box-shadow:inset 0 1px #ffffff17,0 9px 19px #03081166;overflow:hidden}
+.home-stat-card:after{content:"";position:absolute;right:-27px;top:-35px;width:86px;height:86px;border-radius:50%;background:radial-gradient(circle,#ffffff18,transparent 70%)}
+.home-stat-icon{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#3a536d;color:#b9d1e4;font-size:15px;margin-bottom:8px}
+.home-stat-label{display:block;color:#9eafc1;font-size:10px;font-weight:650}
+.home-stat-card>strong{display:block;margin-top:3px;font-size:22px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-stat-card>strong small{font-size:10px;color:#a8b9c9;margin-left:4px}
+.home-stat-foot{display:block;margin-top:6px;color:#8294a8;font-size:9px;line-height:1.3}
+.home-stat-streak .home-stat-icon{color:#f0c77e;background:#544832}
+.home-stat-xp .home-stat-icon{color:#83d6ca;background:#254b4c}
+.home-stat-level .home-stat-icon{color:#b7c8df}
+.home-hero{min-height:232px!important;padding:24px 20px!important;border-radius:23px!important;background:linear-gradient(115deg,#1d3044 0%,#263c52 60%,#263c4a 100%)!important;border:1px solid #506b83!important;box-shadow:inset 0 1px #ffffff20,0 16px 30px #03081199!important;overflow:hidden}
+.home-hero .hero-copy{width:68%;max-width:410px;z-index:2}
+.home-hero h2{font-size:clamp(23px,5.7vw,30px);line-height:1.1;letter-spacing:-.8px;margin:12px 0 9px;color:#f4f7fb}
+.home-hero p{font-size:12px;line-height:1.55;color:#c1ceda;max-width:270px;margin:0 0 16px}
+.home-hero .primary{font-size:13px;padding:11px 14px}
+.home-hero-art{position:absolute;right:0;top:0;width:42%;height:100%;pointer-events:none}
+.home-orbit{position:absolute;left:2%;top:30%;width:210px;height:70px;border:1px solid #a9c7d833;border-radius:50%;transform:rotate(-28deg)}
+.home-orbit-b{transform:rotate(38deg);border-color:#78c6c233;width:180px;left:9%;top:36%}
+.home-orb{position:absolute;right:13%;top:22%;width:94px;height:94px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 25%,#e0f0ef 0,#87bdbb 17%,#467f8a 48%,#263e59 78%);border:1px solid #c5e1df88;box-shadow:inset -10px -12px 20px #142b43aa,inset 7px 7px 14px #ffffff66,0 17px 24px #07111f99;color:#e9ffff;font-weight:850;font-size:19px;letter-spacing:2px}
+.home-book{position:absolute;width:90px;height:60px;border-radius:8px 8px 12px 8px;transform:rotate(-20deg) skewY(5deg);box-shadow:inset 0 2px #ffffff66,0 12px 17px #07111f99}
+.home-book-back{right:5%;bottom:18%;background:linear-gradient(145deg,#9bb1c4,#526d8a);transform:rotate(17deg) skewY(-7deg)}
+.home-book-front{right:29%;bottom:13%;background:linear-gradient(145deg,#d2b982,#987c4c);transform:rotate(-13deg) skewY(7deg);width:80px;height:55px}
+.home-spark{position:absolute;color:#f0d18e;font-size:23px;right:12%;top:13%}.home-spark-b{right:75%;top:25%;color:#8ed6d0}
+.home-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:3px 0 -7px}
+.home-section-heading h2{margin:5px 0 0;font-size:20px}
+.home-text-link{border:0;background:none;color:#a9c7dc;font-size:12px;font-weight:700;padding:8px 0}
+.home-course-card{min-height:112px;padding:17px;border:1px solid #40556c;border-radius:17px;background:linear-gradient(145deg,#202f40,#162332);box-shadow:inset 0 1px #ffffff18,0 10px 22px #03081177}
+.home-course-card .cardrow{align-items:center}
+.home-course-card .cardrow strong{font-size:16px}
+.home-course-card p{font-size:12px;margin:8px 0 12px}
+.home-course-card button{min-height:39px}
+.home-activity-card{margin:0!important;padding:16px 17px!important;border-radius:18px!important;background:linear-gradient(145deg,#1c2d3d,#152331)!important;border:1px solid #3b5268!important;box-shadow:inset 0 1px #ffffff15,0 10px 24px #03081166!important}
+.home-activity-head{display:flex;align-items:center;justify-content:space-between}
+.home-activity-head strong{display:block;font-size:17px;margin-top:4px}
+.home-flame{font-size:23px;color:#e6c27b}
+.home-streak-line{margin:8px 0 10px!important;gap:7px!important}
+.home-streak-line strong{font-size:32px!important;color:#e6c27b!important}
+.home-streak-line span{font-size:12px;color:#aebdcb}
+.home-calendar{gap:5px;margin:8px 0 7px}
+.home-calendar-day{height:19px;border-radius:5px;background:#2c3d50!important}
+.home-calendar-day.active{background:linear-gradient(145deg,#78c6c2,#4a9396)!important;box-shadow:0 2px 8px #46a8a855!important}
+.home-activity-note{font-size:11px!important;color:#91a4b7!important;margin:6px 0 0!important}
+.home-tools-heading{margin-top:0}
+.home-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.home-feature-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:145px;padding:15px;text-align:left;border:1px solid #3a4e63;border-radius:17px;background:linear-gradient(145deg,#203247,#152231);box-shadow:inset 0 1px #ffffff15,0 9px 19px #03081166;overflow:hidden}
+.home-feature-card:after{content:"";position:absolute;width:100px;height:100px;right:-40px;top:-38px;border-radius:50%;background:radial-gradient(circle,#ffffff16,transparent 70%)}
+.home-feature-icon{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:linear-gradient(145deg,#49627c,#293e55);border:1px solid #6c849b;color:#e4f0f7;font-size:21px;box-shadow:inset 0 2px 3px #ffffff30,0 4px 0 #101b28;margin-bottom:13px}
+.home-feature-title{font-size:14px;font-weight:800;color:#eef4f8}
+.home-feature-desc{font-size:10px;line-height:1.45;color:#9eafc0;margin-top:5px;max-width:95%}
+.home-feature-arrow{position:absolute;right:13px;bottom:13px;color:#9fc4d3;font-size:17px}
+.home-feature-ai{background:linear-gradient(145deg,#263d50,#172b3b);border-color:#4a697e}
+.home-feature-ai .home-feature-icon{background:linear-gradient(145deg,#4c777e,#294d5a);color:#a8eee1;border-color:#70a9a5}
+.home-feature-battle .home-feature-icon{color:#e8c98c}
+.home-feature-store .home-feature-icon{color:#edce8d}
+
+/* Course, battle, profile and AI screens share the same visual language */
+#languages>.eyebrow,#learn>.eyebrow,#profile>.eyebrow{margin-top:4px}
+#languages h1,#learn h1,#profile h1,#premium h1,#store h1,#friends h1{margin:9px 0 10px}
+.language-card{padding:15px!important;border-radius:17px!important}
+.language-flag{border-radius:13px!important}
+.language-card-meta small{color:#9fb0c1}
+.level-card{background:linear-gradient(145deg,#203248,#152333)!important;border:1px solid #3a526a!important;border-radius:16px!important;box-shadow:inset 0 1px #ffffff16,0 8px 18px #03081166!important}
+.level-card.selected{border-color:#8eafc9!important;background:linear-gradient(145deg,#314a62,#20364a)!important;box-shadow:0 0 0 2px #8eafc933,0 9px 18px #03081166!important}
+.lesson-item{padding:14px!important}
+.lesson-num{background:linear-gradient(145deg,#3b5871,#253b50)!important}
+.quiz-option,.test-option{background:linear-gradient(145deg,#203044,#162332)!important;border-color:#3e536a!important;border-radius:13px!important}
+.quiz-option.selected,.test-option.selected{background:#2c435a!important;border-color:#9bbbd4!important}
+.battle-hero{background:linear-gradient(145deg,#26394e,#172637)!important;border-color:#4a6279!important}
+.battle-emblem{background:linear-gradient(145deg,#536c86,#2b4259)!important;border:1px solid #8199ae!important;border-radius:17px!important;box-shadow:inset 0 2px #ffffff44,0 6px 0 #142233!important}
+.battle-actions-card{border-color:#3e5368!important}
+.profile-premium{border-color:#33485c!important}
+.profile-identity{border-color:#33485c!important}
+.profile-initial{background:linear-gradient(145deg,#8ba8c4,#435d79)!important}
+.edu-profile-section{border-color:#33485c!important}
+.edu-profile-section summary{padding:17px 2px!important}
+.edu-profile-content{padding-bottom:14px}
+.edu-achievement-card{border-radius:15px!important;background:linear-gradient(145deg,#202f40,#152332)!important}
+.edu-achievement-card.unlocked{border-color:#78c6a5!important}
+#ai .ai-shell{border:1px solid #34495e!important;border-radius:21px!important;background:linear-gradient(180deg,#152333,#101a26)!important;box-shadow:var(--edu-shadow)!important;overflow:hidden}
+#ai .ai-topbar{background:#172637!important;border-color:#ffffff12!important;padding:13px!important}
+#ai .ai-orb{background:linear-gradient(145deg,#a4d8d1,#4e8790)!important;color:#12242c!important;box-shadow:inset 0 2px 4px #ffffff99,0 7px 14px #03081188!important}
+#ai .ai-welcome-clean{padding:26px 15px 15px!important}
+#ai .ai-welcome-clean h1{font-size:26px!important;color:#f2f6fa!important}
+#ai .ai-welcome-clean p{font-size:13px!important;color:#aab9c9!important}
+#ai .ai-msg.user{background:linear-gradient(145deg,#344a60,#26384b)!important;border-color:#536d85!important}
+#ai .ai-msg.assistant{background:#1b2a39!important;border:1px solid #2d4053;border-radius:15px;padding:12px}
+#ai .ai-prompt{background:#203246!important;border-color:#40586e!important;color:#dce7ef!important}
+#ai .ai-compose{background:#172637!important;border-color:#40566c!important}
+#ai .ai-send{background:linear-gradient(145deg,#9bbbd2,#668aa9)!important}
+#ai .ai-mic{background:linear-gradient(145deg,#3e6870,#244650)!important}
+#ai .ai-voice-screen{background:radial-gradient(ellipse at 50% 42%,#29485a 0%,#142536 48%,#080f18 100%)!important}
+#ai .ai-voice-screen-center .ai-live-orb{background:radial-gradient(circle at 33% 25%,#e1f4ee 0,#8fd3c7 18%,#4c8f99 48%,#243e59 80%)!important;box-shadow:inset -12px -15px 25px #0a1a2c99,inset 7px 7px 16px #ffffff77,0 20px 55px #030811aa!important}
+#ai .ai-voice-stop{background:linear-gradient(145deg,#607d99,#3e5a75)!important;border-color:#9bb6cb88!important}
+#premium .premium-hero{background:linear-gradient(145deg,#25394d,#172635)!important}
+#premium .premium-price{color:#c1d6e8!important}
+#store .store-wallet{background:linear-gradient(145deg,#263e51,#172a3a)!important;border:1px solid #506d82!important;border-radius:18px!important;box-shadow:var(--edu-shadow)!important}
+#store .store-exchange-card{border-radius:17px!important}
+#friends .friends-search{border-radius:14px!important}
+@media(max-width:420px){
+ .app{padding-left:13px;padding-right:13px}
+ .home-intro{align-items:flex-start}
+ .home-intro h1{font-size:27px}
+ .home-language-select{flex-basis:104px}
+ .home-stat-card{padding:10px 9px;min-height:112px}
+ .home-stat-card>strong{font-size:19px}
+ .home-stat-foot{font-size:8px}
+ .home-hero{min-height:228px!important;padding:20px 15px!important}
+ .home-hero .hero-copy{width:72%}
+ .home-hero h2{font-size:24px}
+ .home-hero-art{right:-13px;width:45%;opacity:.94}
+ .home-orbit{width:170px}
+ .home-orb{width:77px;height:77px;font-size:16px;right:11%}
+ .home-book{width:72px;height:49px}
+ .home-book-front{width:67px;height:45px}
+ .home-feature-card{min-height:143px;padding:13px}
+}
+@media(max-width:360px){
+ .home-intro h1{font-size:24px}
+ .home-language-select{flex-basis:98px}
+ .home-stat-card>strong{font-size:17px}
+ .home-feature-title{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.page.active{animation:none}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -838,14 +1007,53 @@ header{margin-bottom:13px}
 </header>
 
 <section id="home" class="page active">
+  <div class="home-intro">
+    <div>
+      <div class="eyebrow">ТВОЁ ПРОСТРАНСТВО ДЛЯ РОСТА</div>
+      <h1>Учись. Практикуйся.<br><span>Говори свободно.</span></h1>
+      <p>Каждый день — ещё один шаг к уверенному языку.</p>
+    </div>
+    <label class="home-language-select" for="eduHomeLanguage"><span>Язык интерфейса</span><select id="eduHomeLanguage" aria-label="App language" onchange="setEduInterfaceLanguage(this.value)"><option value="ru">🇷🇺 Русский</option><option value="en">🇬🇧 English</option></select></label>
+  </div>
 
-<div class="card home-language-setting-card"><div class="edu-language-setting"><div><strong>Язык интерфейса</strong><small>Русский или English</small></div><select id="eduHomeLanguage" aria-label="App language" onchange="setEduInterfaceLanguage(this.value)"><option value="ru">🇷🇺 Русский</option><option value="en">🇬🇧 English</option></select></div></div>
-<div class="hero edu-hero"><div class="hero-copy"><div class="eyebrow">EDU ACADEMY · LANGUAGE LEARNING</div><h1>Открой мир<br>новых языков.</h1><p>Учись в своём ритме. Практикуйся каждый день. Замечай, как растёт твой уровень.</p><button class="primary" onclick="showPage('languages')">Начать обучение <span aria-hidden="true">↗</span></button></div><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 300 260" role="img"><defs><linearGradient id="orbA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#83e4dc"/><stop offset="1" stop-color="#318fbd"/></linearGradient><linearGradient id="bookA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a88cff"/><stop offset="1" stop-color="#6653c9"/></linearGradient><linearGradient id="bookB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd58c"/><stop offset="1" stop-color="#e88a62"/></linearGradient><filter id="softShadow" x="-40%" y="-40%" width="180%" height="190%"><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dy="9"/><feComponentTransfer><feFuncA type="linear" slope=".28"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><ellipse cx="153" cy="225" rx="104" ry="15" fill="#09152c" opacity=".28"/><circle cx="191" cy="83" r="55" fill="url(#orbA)" filter="url(#softShadow)"/><path d="M166 78c10-15 25-15 36 0M166 94c10 15 25 15 36 0" fill="none" stroke="#e9fffb" stroke-width="5" stroke-linecap="round"/><path d="M188 29c-14 16-21 34-21 54s7 38 21 54M194 29c14 16 21 34 21 54s-7 38-21 54" fill="none" stroke="#e9fffb" stroke-width="3" opacity=".7"/><path d="M133 149l76-20 38 24-76 22z" fill="#3c3a86"/><path d="M133 149v19l38 23v-16z" fill="#564bb0"/><path d="M171 175l76-22v20l-76 24z" fill="#302b75"/><path d="M89 125l76-23 42 25-77 25z" fill="url(#bookA)" filter="url(#softShadow)"/><path d="M130 152l77-25v22l-77 27z" fill="#4d3eaa"/><path d="M89 125v22l41 29v-24z" fill="#6654cf"/><path d="M130 152l77-25" stroke="#d7ccff" stroke-width="2" opacity=".8"/><path d="M67 165l60-18 37 22-60 19z" fill="url(#bookB)" filter="url(#softShadow)"/><path d="M104 188l60-19v19l-60 20z" fill="#c96e50"/><path d="M67 165v19l37 24v-20z" fill="#e99a6e"/><path d="M80 169l25-8 20 12-25 8z" fill="#fff1d7" opacity=".95"/><path d="M229 37l7-14 7 14 14 7-14 7-7 14-7-14-14-7z" fill="#ffd58c"/><circle cx="66" cy="78" r="8" fill="#ffd58c"/><circle cx="245" cy="178" r="6" fill="#8fe6d9"/><path d="M42 111c12-12 24-12 36 0" stroke="#9d91ff" stroke-width="5" stroke-linecap="round" fill="none"/></svg><div class="hero-orbit hero-orbit-one"></div><div class="hero-orbit hero-orbit-two"></div></div></div>
-<div class="card home-activity-card"><div class="cardrow"><strong>Твоя серия</strong><span class="home-flame">🔥</span></div><div class="home-streak-line"><strong><span id="streak">0</span></strong><span>дней подряд</span></div><div class="home-calendar" id="homeActivityCalendar" aria-label="Календарь активности за текущий месяц"></div><p class="home-activity-note" id="homeActivityNote">Каждый урок приближает тебя к цели.</p></div>
+  <div class="home-stats">
+    <div class="home-stat-card home-stat-streak"><span class="home-stat-icon">✦</span><span class="home-stat-label">Серия</span><strong><span id="streak">0</span><small>дней</small></strong><span class="home-stat-foot">Не прерывай ритм</span></div>
+    <div class="home-stat-card home-stat-xp"><span class="home-stat-icon">↗</span><span class="home-stat-label">Опыт</span><strong><span id="xp">0</span><small>XP</small></strong><span class="home-stat-foot">За уроки и практику</span></div>
+    <div class="home-stat-card home-stat-level"><span class="home-stat-icon">◆</span><span class="home-stat-label">Твой уровень</span><strong id="homeLevel">Уровень 1</strong><span class="home-stat-foot">Растёшь с каждым уроком</span></div>
+  </div>
 
-<h2>Продолжить обучение</h2><div class="card" id="continueCard"><p>Выбери язык и начни свой первый урок.</p><button class="secondary" onclick="showPage('languages')">Мои языки →</button></div>
-<div class="home-language-link"><div><strong>Изучай новый язык</strong><small>5 языков · уровни A1–C2 и HSK</small></div><button class="secondary" onclick="showPage('languages')">Все курсы →</button></div>
+  <div class="hero edu-hero home-hero">
+    <div class="hero-copy">
+      <div class="eyebrow">EDU ACADEMY · LEARNING PATH</div>
+      <h2>Твой следующий<br>уровень начинается здесь.</h2>
+      <p>Персональная программа, понятные объяснения и практика с ИИ-репетитором.</p>
+      <button class="primary" onclick="showPage('languages')">Открыть обучение <span aria-hidden="true">↗</span></button>
+    </div>
+    <div class="home-hero-art" aria-hidden="true">
+      <div class="home-orbit home-orbit-a"></div><div class="home-orbit home-orbit-b"></div>
+      <div class="home-orb"><span>EDU</span></div>
+      <div class="home-book home-book-back"></div><div class="home-book home-book-front"></div>
+      <span class="home-spark home-spark-a">✦</span><span class="home-spark home-spark-b">·</span>
+    </div>
+  </div>
 
+  <div class="home-section-heading"><div><div class="eyebrow">ТВОЙ МАРШРУТ</div><h2>Продолжить обучение</h2></div><button class="home-text-link" onclick="showPage('languages')">Все языки <span>→</span></button></div>
+  <div class="home-course-card" id="continueCard"><p>Выбери язык и начни свой первый урок.</p><button class="secondary" onclick="showPage('languages')">Мои языки →</button></div>
+
+  <div class="home-activity-card">
+    <div class="home-activity-head"><div><div class="eyebrow">ТВОЯ ПРИВЫЧКА</div><strong>Активность</strong></div><span class="home-flame">✦</span></div>
+    <div class="home-streak-line"><strong><span id="homeStreakDisplay">0</span></strong><span>дней подряд</span></div>
+    <div class="home-calendar" id="homeActivityCalendar" aria-label="Календарь активности за текущий месяц"></div>
+    <p class="home-activity-note" id="homeActivityNote">Каждый урок приближает тебя к цели.</p>
+  </div>
+
+  <div class="home-section-heading home-tools-heading"><div><div class="eyebrow">БОЛЬШЕ ВОЗМОЖНОСТЕЙ</div><h2>Твоя учебная студия</h2></div></div>
+  <div class="home-feature-grid">
+    <button class="home-feature-card home-feature-ai" onclick="showPage('ai')"><span class="home-feature-icon">✧</span><span class="home-feature-title">EDU AI</span><span class="home-feature-desc">Живое общение и помощь с темами</span><span class="home-feature-arrow">↗</span></button>
+    <button class="home-feature-card home-feature-battle" onclick="showPage('learn')"><span class="home-feature-icon">⚔</span><span class="home-feature-title">Батлы с друзьями</span><span class="home-feature-desc">Проверь знания в честном поединке</span><span class="home-feature-arrow">↗</span></button>
+    <button class="home-feature-card home-feature-skills" onclick="openSkills()"><span class="home-feature-icon">◈</span><span class="home-feature-title">Мои навыки</span><span class="home-feature-desc">Следи за развитием каждого навыка</span><span class="home-feature-arrow">↗</span></button>
+    <button class="home-feature-card home-feature-store" onclick="showPage('store')"><span class="home-feature-icon">◇</span><span class="home-feature-title">EDU Store</span><span class="home-feature-desc">Открывай награды за заработанный XP</span><span class="home-feature-arrow">↗</span></button>
+  </div>
 </section>
 
 <section id="learn" class="page">
@@ -1429,7 +1637,7 @@ function renderStats(){
  ['streak','profileStreak'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=streak;});
  ['xp','profileXP'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=xp;});
  ['done','profileDone'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=totalDone;});
- const level=document.getElementById('level');const calculatedLevel=window.EDU?.gamification?.calculateLevel?.(Number(xp)||0)?.level;if(level)level.textContent='Уровень '+(calculatedLevel||Math.floor((Number(xp)||0)/100)+1);
+ const level=document.getElementById('level');const calculatedLevel=window.EDU?.gamification?.calculateLevel?.(Number(xp)||0)?.level;const levelText='Уровень '+(calculatedLevel||Math.floor((Number(xp)||0)/100)+1);if(level)level.textContent=levelText;const homeLevel=document.getElementById('homeLevel');if(homeLevel)homeLevel.textContent=levelText;const homeStreak=document.getElementById('homeStreakDisplay');if(homeStreak)homeStreak.textContent=streak;
  const percent=progress.total?Math.min(100,Math.round(totalDone/progress.total*100)):0;
  const label=document.getElementById('progressLabel'),bar=document.getElementById('progressBar'),sub=document.getElementById('progressSub');
  if(label)label.textContent=percent+'%';if(bar)bar.style.width=percent+'%';
