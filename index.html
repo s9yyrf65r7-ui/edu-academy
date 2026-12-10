@@ -1514,6 +1514,116 @@ body{background:radial-gradient(ellipse at 75% -8%,rgba(104,62,178,.2),transpare
 #ai .ai-topbar:before{display:none!important;content:none!important}
 #learn>.eyebrow:after,#battleGame>.eyebrow:after,#placement>.eyebrow:after,#review>.eyebrow:after,#progress:before{display:none!important;content:none!important}
 </style>
+<style id="edu-spacing-rhythm-all-sections-2026">
+/* Consistent vertical rhythm: separate page sections and prevent cards from visually merging. */
+.page.active:not(#home):not(#ai){
+ display:flex!important;
+ flex-direction:column!important;
+ gap:15px!important;
+}
+.page.active:not(#home):not(#ai)>*{min-width:0}
+.page.active:not(#home):not(#ai)>h1,
+.page.active:not(#home):not(#ai)>h2,
+.page.active:not(#home):not(#ai)>p,
+.page.active:not(#home):not(#ai)>.eyebrow,
+.page.active:not(#home):not(#ai)>button.back{margin:0!important}
+.page.active:not(#home):not(#ai)>.card,
+.page.active:not(#home):not(#ai)>.notice,
+.page.active:not(#home):not(#ai)>.premium-hero,
+.page.active:not(#home):not(#ai)>.battle-hero,
+.page.active:not(#home):not(#ai)>.battle-actions-card{margin:0!important}
+.page.active:not(#home):not(#ai)>h1{margin-top:-5px!important;margin-bottom:-5px!important}
+.page.active:not(#home):not(#ai)>p{line-height:1.55!important;margin-top:-3px!important;margin-bottom:2px!important;color:#b9b4d2!important}
+.page.active:not(#home):not(#ai)>.back{align-self:flex-start!important;margin-bottom:1px!important;padding:4px 0 7px!important}
+.page.active:not(#home):not(#ai)>.eyebrow{margin-bottom:-9px!important;letter-spacing:1.15px!important}
+
+/* Profile: distinct, padded groups instead of one continuous column of text. */
+#profile.page.active{gap:13px!important}
+#profile .profile-premium{
+ margin:0!important;padding:15px 16px!important;min-height:76px!important;
+ border:1px solid rgba(173,151,226,.24)!important;border-radius:19px!important;
+ background:linear-gradient(145deg,#24213d,#1a1b30 72%,#171827)!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.07),0 8px 20px rgba(0,0,0,.2)!important
+}
+#profile .profile-identity{
+ margin:0!important;padding:15px!important;min-height:82px!important;gap:12px!important;
+ border:1px solid rgba(173,151,226,.2)!important;border-radius:19px!important;
+ background:linear-gradient(145deg,#202036,#191a2d)!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.06)!important
+}
+#profile .profile-name-wrap{gap:5px!important}
+#profile .profile-name-wrap strong{font-size:17px!important}
+#profile .profile-avatar-tools{margin:0!important;gap:9px!important}
+#profile .profile-avatar-tools button{min-height:40px!important;border-radius:12px!important}
+#profile>.muted{margin:-7px 3px 0!important;font-size:11px!important;line-height:1.45!important;color:#aaa5c5!important}
+#profile .profile-edit{
+ margin:0!important;padding:15px!important;border:1px solid rgba(173,151,226,.2)!important;
+ border-radius:17px!important;background:#191a2d!important
+}
+#profile #eduProfileSkillsEntry{
+ margin:0!important;padding:16px!important;border-radius:19px!important;
+ border:1px solid rgba(173,151,226,.22)!important;
+ background:linear-gradient(145deg,#22203a,#191a2d)!important
+}
+#profile .edu-settings-fold{
+ margin:0!important;padding:0 15px!important;border:1px solid rgba(173,151,226,.2)!important;
+ border-radius:18px!important;background:linear-gradient(145deg,#202036,#191a2d)!important;
+ overflow:hidden
+}
+#profile .edu-settings-fold>summary{padding:16px 0!important;min-height:58px!important}
+#profile .edu-settings-content{padding:0 0 14px!important}
+#profile #eduReminderCard{margin:0!important;padding:14px!important;border-radius:14px!important}
+#profile .edu-admin-panel{margin:0!important;padding:16px!important;border-radius:19px!important}
+#profile .edu-profile-summary{padding:16px 2px!important}
+#profile .edu-profile-section{padding:0 2px!important}
+#profile .edu-profile-section summary{padding:17px 2px!important}
+#profile .edu-profile-content{padding:0 2px 14px!important}
+#profile .edu-profile-item{padding:14px 0!important}
+#profile .edu-achievements-grid{gap:11px!important;margin:13px 0 5px!important}
+#profile .edu-achievement-card{padding:14px!important;border-radius:16px!important}
+
+/* Friends: give every group its own card boundary and breathing room. */
+#friends.page.active{gap:13px!important}
+#friends>.card{margin:0!important;padding:16px!important;border-radius:19px!important}
+#friends .friend-section-title{margin:5px 2px -5px!important;min-height:24px!important}
+#friends .friend-row{padding:14px 2px!important;gap:12px!important}
+#friends .friend-empty{padding:16px 2px!important}
+#friends .friends-search{margin:13px 0!important;gap:9px!important}
+
+/* Store and Premium: cards should read as separate product modules. */
+#store.page.active,#premium.page.active{gap:15px!important}
+#store .store-wallet,#store .store-exchange-card{margin:0!important;padding:18px!important;border-radius:20px!important}
+#store .store-rank{margin:0!important;padding:14px 16px!important}
+#store .store-filters{margin:0!important;padding:2px 0 5px!important}
+#store .store-grid{gap:12px!important}
+#store .store-item{padding:14px!important;border-radius:18px!important}
+#store .store-section-title{margin:5px 2px -4px!important}
+#store>#storeInventory{margin:0!important;padding:16px!important;border-radius:18px!important}
+#premium>.card,#premium>.notice{margin:0!important;padding:17px!important;border-radius:19px!important}
+#premium .premium-benefit{line-height:1.6!important}
+#premium .premium-buy{min-height:48px!important;border-radius:14px!important}
+#premium #subscriptionManagement{margin-top:0!important}
+
+/* Learning and practice pages: maintain separation between exercises and explanations. */
+#learn>.card,#learn>.battle-rules{margin:0!important}
+#learn>.card{padding:17px!important;border-radius:19px!important}
+#learn .battle-rule{padding:13px 0!important}
+#languages #languageCourses{display:grid!important;gap:11px!important}
+#languages .language-card{margin:0!important;padding:16px!important;border-radius:18px!important}
+#languageDetailContent,#languageLevelContent,#languageLessonContent,#placementQuestions,#eduReviewTabContent,#eduSkillDashboard{min-width:0}
+#review>.card,#progress>.card{margin:0!important;padding:16px!important;border-radius:18px!important}
+#placement .test-question{margin:0 0 12px!important}
+#placement #placementFinish{margin-top:0!important;min-height:50px!important}
+#battleGameContent>.card{margin:0 0 13px!important}
+@media(max-width:390px){
+ .page.active:not(#home):not(#ai){gap:13px!important}
+ #profile .profile-identity{padding:13px!important}
+ #profile .profile-initial{width:45px!important;height:45px!important;flex-basis:45px!important}
+ #profile .profile-name-wrap strong{font-size:15px!important}
+ #friends>.card,#store .store-wallet,#store .store-exchange-card,#premium>.card,#premium>.notice{padding:14px!important}
+ #store .store-grid{gap:9px!important}
+}
+</style>
 </head>
 <body>
 <div class="app">
