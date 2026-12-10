@@ -2375,37 +2375,50 @@ function renderStats(){
  refreshAchievements();
 }
 
+function homeCourseSlideChanged(track){
+ const wrap=track?.closest('.home-course-slider-wrap');if(!wrap)return;
+ const slides=[...track.children],index=Math.max(0,Math.min(slides.length-1,Math.round(track.scrollLeft/(track.clientWidth||1))));
+ wrap.querySelectorAll('.home-course-dot').forEach((dot,i)=>dot.classList.toggle('active',i===index));
+ const counter=wrap.querySelector('.home-course-counter');if(counter)counter.textContent=(index+1)+' / '+slides.length;
+}
+function homeCourseSlideTo(track,index){
+ if(!track)return;
+ const slide=track.children[index];if(slide)track.scrollTo({left:slide.offsetLeft-track.offsetLeft,behavior:'smooth'});
+}
 function updateContinueCard(){
  const card=document.getElementById('continueCard');if(!card)return;
  const photos={
   en:'https://cdn.pixabay.com/photo/2016/12/23/17/48/big-ben-1927684_1280.jpg',
-  de:'https://images.unsplash.com/photo-1560969184-10fe8719e047?w=1000',
-  es:'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=1000',
-  fr:'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=1000',
-  zh:'https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=1000'
+  de:'https://images.unsplash.com/photo-1560969184-10fe8719e047?w=1400',
+  es:'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=1400',
+  fr:'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=1400',
+  zh:'https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=1400'
  };
  const chosen=languagePrograms.filter(lang=>selectedLevels&&selectedLevels[lang.id]);
- if(!chosen.length){
-  card.innerHTML=`<div class="home-course-picker">
-   <div class="home-course-picker-hero"><div class="home-course-globe"><span>🌍</span><i>🇬🇧</i><b>🇩🇪</b><em>🇫🇷</em><small>🇨🇳</small></div><div><span class="home-course-kicker">ТВОЁ ПУТЕШЕСТВИЕ НАЧИНАЕТСЯ ЗДЕСЬ</span><strong>Выбери свой первый курс</strong><p>Листай языки, выбирай направление и начинай учиться в своём темпе.</p></div></div>
-   <div class="home-course-carousel-label"><b>Доступные языки</b><small>Листай в сторону →</small></div>
-   <div class="home-course-carousel home-course-choices">${languagePrograms.map(lang=>`<button class="home-course-choice" onclick="openLanguage('${lang.id}')"><span class="home-course-choice-flag">${lang.flag}</span><strong>${lang.name}</strong><small>${lang.system==='HSK'?'HSK 1–6':'A1–C2'}</small><i>Выбрать курс →</i></button>`).join('')}</div>
-  </div>`;
-  return;
- }
- const cards=chosen.map(lang=>{
-  const level=selectedLevels[lang.id]||lang.levels[0];
+ const slides=chosen.length?chosen:languagePrograms;
+ const slideMarkup=slides.map((lang,index)=>{
+  const level=selectedLevels?.[lang.id]||lang.levels[0];
   const key=lang.id==='en'&&level==='A1'?'A1':lang.id.toUpperCase()+'_'+String(level).replace(/\\s+/g,'').toUpperCase();
-  const overview=window.EDU?.learningProgress?.getFullCourseOverview?.(key);
+  const overview=chosen.length?window.EDU?.learningProgress?.getFullCourseOverview?.(key):null;
   const total=overview?.units?.length||0,completed=overview?.units?.filter(unit=>unit.completed).length||0;
   const percent=total?Math.round(completed/total*100):0;
-  return `<article class="home-course-selected" style="--home-course-image:url('${photos[lang.id]}')">
-   <div class="home-course-selected-photo"></div><div class="home-course-selected-content"><div class="home-course-selected-title"><span>${lang.flag}</span><div><strong>${lang.name}</strong><small>${escapeHTML(level)} · ${percent}% пройдено</small></div></div>
-   <div class="ea-course-progress"><i style="width:${percent}%"></i></div><button onclick="openLanguageLevel('${lang.id}','${level}')">Продолжить обучение →</button><button class="home-course-change" onclick="openLanguage('${lang.id}')">Изменить уровень</button></div>
+  return `<article class="home-course-slide" style="--home-course-image:url('${photos[lang.id]}')">
+   <div class="home-course-slide-photo"></div>
+   <div class="home-course-slide-content">
+    <div class="home-course-slide-top"><span class="home-course-slide-flag">${lang.flag}</span><span class="home-course-slide-index">${chosen.length?'МОИ КУРСЫ':'ВЫБЕРИ НАПРАВЛЕНИЕ'}</span></div>
+    <div class="home-course-slide-info"><strong>${lang.name}</strong><small>${chosen.length?escapeHTML(level)+' · '+percent+'% пройдено':(lang.system==='HSK'?'HSK 1–6':'A1–C2')}</small></div>
+    ${chosen.length?`<div class="home-course-slide-progress"><i style="width:${percent}%"></i></div><button class="home-course-slide-primary" onclick="openLanguageLevel('${lang.id}','${level}')">Продолжить обучение <span>→</span></button><button class="home-course-slide-secondary" onclick="openLanguage('${lang.id}')">Изменить уровень</button>`:`<p class="home-course-slide-description">${lang.description}</p><button class="home-course-slide-primary" onclick="openLanguage('${lang.id}')">Выбрать курс <span>→</span></button>`}
+   </div>
   </article>`;
  }).join('');
- const available=languagePrograms.filter(lang=>!selectedLevels[lang.id]);
- card.innerHTML=`<div class="home-course-carousel-wrap"><div class="home-course-carousel-label"><b>Твои языки</b><small>Листай карточки →</small></div><div class="home-course-carousel">${cards}${available.length?`<button class="home-course-add" onclick="showPage('languages')"><span>＋</span><strong>Добавить курс</strong><small>Выбери ещё один язык</small></button>`:''}</div></div>`;
+ const addSlide=chosen.length&&chosen.length<languagePrograms.length?`<article class="home-course-slide home-course-add-slide"><div class="home-course-add-globe">＋</div><div class="home-course-slide-info"><strong>Добавить ещё один курс</strong><small>Выбери следующий язык для изучения</small></div><button class="home-course-slide-primary" onclick="showPage('languages')">Все языки <span>→</span></button></article>`:'';
+ const allSlides=slideMarkup+addSlide;
+ const count=slides.length+(addSlide?1:0);
+ card.innerHTML=`<div class="home-course-slider-wrap">
+  <div class="home-course-slider-heading"><strong>${chosen.length?'Твои курсы':'Выбери свой первый курс'}</strong><span class="home-course-counter">1 / ${count}</span></div>
+  <div class="home-course-slider" onscroll="homeCourseSlideChanged(this)">${allSlides}</div>
+  <div class="home-course-slider-footer"><div class="home-course-dots">${Array.from({length:count},(_,i)=>`<button class="home-course-dot ${i===0?'active':''}" aria-label="Слайд ${i+1}" onclick="homeCourseSlideTo(this.closest('.home-course-slider-wrap').querySelector('.home-course-slider'),${i})"></button>`).join('')}</div><span>Свайпни, чтобы листать <span aria-hidden="true">← →</span></span></div>
+ </div>`;
 }
 /* LANGUAGE CATALOG */
 function renderLanguageCourses(){
@@ -6414,6 +6427,41 @@ input:focus,textarea:focus,select:focus{outline:none!important;border-color:#a88
 .home-course-add span{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#3a3263;color:#d5caff;font-size:27px}
 .home-course-add strong{font-size:14px}.home-course-add small{font-size:10px;color:#aaa4c9}
 @media(min-width:600px){.home-course-choice,.home-course-selected,.home-course-add{flex-basis:48%}}
+</style>
+<style id="home-course-carousel-single-banner">
+.home-course-slider-wrap{width:100%;min-width:0}
+.home-course-slider-heading{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px;color:#f1edff}
+.home-course-slider-heading strong{font-size:14px;font-weight:850}
+.home-course-counter{font-size:10px;color:#b9b1d5;font-variant-numeric:tabular-nums}
+.home-course-slider{display:flex;width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:18px}
+.home-course-slider::-webkit-scrollbar{display:none}
+.home-course-slide{position:relative;flex:0 0 100%;width:100%;min-width:100%;min-height:224px;box-sizing:border-box;overflow:hidden;border:1px solid #554b82;border-radius:18px;background:#1a1834;scroll-snap-align:start;isolation:isolate}
+.home-course-slide-photo{position:absolute;inset:0;z-index:-1;background-image:linear-gradient(90deg,rgba(17,15,37,.96) 0%,rgba(22,18,44,.78) 46%,rgba(20,17,40,.12) 100%),linear-gradient(0deg,rgba(17,15,37,.72),transparent 65%),var(--home-course-image);background-size:cover;background-position:center}
+.home-course-slide-content{display:flex;flex-direction:column;align-items:flex-start;min-height:224px;box-sizing:border-box;padding:16px;max-width:78%}
+.home-course-slide-top{display:flex;align-items:center;gap:9px;margin-bottom:auto}
+.home-course-slide-flag{font-size:27px;filter:drop-shadow(0 3px 4px #0009)}
+.home-course-slide-index{font-size:9px;font-weight:900;letter-spacing:1px;color:#d0c4ff}
+.home-course-slide-info{margin-top:20px}
+.home-course-slide-info strong{display:block;color:#fff;font-size:21px;line-height:1.15;font-weight:900}
+.home-course-slide-info small{display:block;margin-top:5px;color:#e0d9f4;font-size:11px}
+.home-course-slide-description{margin:8px 0 0;color:#e0d9f4;font-size:11px;line-height:1.4}
+.home-course-slide-progress{width:100%;height:5px;margin:12px 0 10px;border-radius:10px;background:#ffffff35;overflow:hidden}
+.home-course-slide-progress i{display:block;height:100%;border-radius:10px;background:#c4b5ff}
+.home-course-slide-primary{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:39px;margin-top:12px;padding:0 13px;border:0;border-radius:11px;background:#c2b2ff;color:#1b1637;font-size:11px;font-weight:900}
+.home-course-slide-primary span{font-size:17px}
+.home-course-slide-secondary{margin-top:7px;padding:5px 0;border:0;background:transparent;color:#e5ddff;font-size:10px;font-weight:700}
+.home-course-add-slide{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:20px;background:radial-gradient(circle at 82% 18%,#65569a 0,transparent 36%),linear-gradient(145deg,#292349,#17172f)}
+.home-course-add-slide .home-course-slide-info{margin:18px 0 0}
+.home-course-add-slide .home-course-slide-info strong{font-size:18px}
+.home-course-add-slide .home-course-slide-info small{max-width:230px;line-height:1.4}
+.home-course-add-globe{width:54px;height:54px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 30% 25%,#d9d0ff,#8071c5 45%,#3b326b 100%);box-shadow:inset -8px -8px 14px #17142e88,0 8px 18px #09091c88;color:#fff;font-size:32px}
+.home-course-add-slide .home-course-slide-primary{max-width:210px}
+.home-course-slider-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 3px 0}
+.home-course-slider-footer>span{font-size:10px;color:#a9a2c6}
+.home-course-dots{display:flex;align-items:center;gap:5px}
+.home-course-dot{width:6px;height:6px;padding:0;border:0;border-radius:8px;background:#625b7e;transition:width .2s,background .2s}
+.home-course-dot.active{width:18px;background:#c2b2ff}
+@media(min-width:600px){.home-course-slide{min-height:260px}.home-course-slide-content{min-height:260px;padding:20px;max-width:65%}}
 </style></body>
 </html>
 
