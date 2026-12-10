@@ -984,6 +984,11 @@ header{margin-bottom:13px}
   <div id="eduAdminDailyRows" style="margin-top:12px"><div class="notice">Загрузка статистики…</div></div>
   <p class="muted" style="font-size:10px;margin:10px 0 0">Посещения — запуски сессий; уникальные — отдельные пользователи в конкретный день. Тестовые тарифы не учитываются в оплатах.</p>
  </div>
+ <div class="card" id="eduCampaignCard" style="margin:16px 0;padding:16px">
+  <div class="cardrow"><div><div class="eyebrow">CAMPAIGN ANALYTICS</div><strong>Результаты рекламы</strong><p class="muted" style="font-size:11px;margin:4px 0 0">Первые запуски, повторные открытия и ученики по рекламным ссылкам</p></div><button class="secondary" type="button" onclick="loadEduCampaignStats()">Обновить</button></div>
+  <div id="eduCampaignRows" style="margin-top:12px"><div class="notice">Загрузка рекламной статистики…</div></div>
+  <p class="muted" style="font-size:10px;margin:10px 0 0">Учитываются только пользователи, открывшие Mini App по специальной ссылке. Первый источник сохраняется за пользователем.</p>
+ </div>
  <div class="card" id="eduBroadcastCard" style="margin:16px 0;padding:16px">
   <div class="eyebrow">ADMIN TOOLS</div>
   <strong>Рассылка всем пользователям</strong>
@@ -4615,7 +4620,7 @@ async function initApp(){
  try{if(window.eduStateReady)await window.eduStateReady;}catch(_){}
  // Re-evaluate milestones only after account state has been restored.
  if(typeof refreshAchievements==='function')refreshAchievements();
- updateProfile();startEduPresenceTracking();
+ updateProfile();startEduPresenceTracking();trackEduCampaignAttribution();
  await Promise.all([loadEduReminderSettings(),loadEduStreakFreezeState()]);
  startBattleInviteWatcher();
 }
@@ -4764,6 +4769,38 @@ async function loadEduAdminDailyStats(){
   target.innerHTML=rows.length?'<div style="display:grid;gap:7px">'+rows.map(day=>'<div style="display:grid;grid-template-columns:74px repeat(3,minmax(0,1fr));gap:5px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:#17242e"><strong style="font-size:12px">'+escapeHTML(formatEduAdminDate(day.date))+'</strong><span style="font-size:11px;text-align:center"><b>'+Number(day.visits||0)+'</b><small class="muted" style="display:block">визиты</small></span><span style="font-size:11px;text-align:center"><b>'+Number(day.visitors||0)+'</b><small class="muted" style="display:block">люди</small></span><span style="font-size:11px;text-align:center"><b>'+Number(day.payments||0)+'</b><small class="muted" style="display:block">оплат · '+Number(day.stars||0)+' ★</small></span></div>').join('')+'</div>':'<div class="notice">Пока нет данных за этот период.</div>';
  }catch(error){target.innerHTML='<div class="notice">'+escapeHTML(error.message||'Ошибка загрузки статистики.')+'</div>';}
 }
+async function loadEduCampaignStats(){
+ if(!['owner','admin'].includes(publicStudentRole))return;
+ const target=document.getElementById('eduCampaignRows');if(!target)return;
+ target.innerHTML='<div class="notice">Загружаем рекламную статистику…</div>';
+ try{
+  const {data,error}=await supabaseClient.functions.invoke('learning-sync',{body:{
+   action:'admin_campaign_stats',initData:tg?.initData,
+   timezone:Intl.DateTimeFormat().resolvedOptions().timeZone
+  }});
+  if(error||!data?.success)throw new Error(data?.error||'Не удалось загрузить рекламную статистику.');
+  const rows=Array.isArray(data.campaigns)?data.campaigns:[];
+  target.innerHTML=rows.length?'<div style="display:grid;gap:8px">'+rows.map(row=>{
+   const code=escapeHTML(String(row.campaign_code||''));
+   return '<div style="padding:12px;border:1px solid var(--line);border-radius:11px;background:#17242e"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong>'+code+'</strong><span class="muted" style="font-size:10px">первый источник</span></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px"><span style="font-size:11px;text-align:center"><b>'+Number(row.visitors||0).toLocaleString('ru-RU')+'</b><small class="muted" style="display:block">пользователи</small></span><span style="font-size:11px;text-align:center"><b>'+Number(row.launches||0).toLocaleString('ru-RU')+'</b><small class="muted" style="display:block">запуски</small></span><span style="font-size:11px;text-align:center"><b>'+Number(row.learners||0).toLocaleString('ru-RU')+'</b><small class="muted" style="display:block">начали уроки</small></span></div></div>';
+  }).join('')+'</div>':'<div class="notice">Пока нет переходов по рекламным ссылкам. Данные появятся после первого запуска приложения по ссылке с меткой.</div>';
+ }catch(error){target.innerHTML='<div class="notice">'+escapeHTML(error.message||'Ошибка загрузки рекламной статистики.')+'</div>';}
+}
+async function trackEduCampaignAttribution(){
+ if(!tg?.initData||!supabaseClient)return;
+ let campaignCode=String(tg?.initDataUnsafe?.start_param||'').trim().toLowerCase();
+ if(!campaignCode){
+  try{campaignCode=String(new URLSearchParams(location.search).get('tgWebAppStartParam')||'').trim().toLowerCase();}catch(_){}
+ }
+ if(!/^[a-z0-9_-]{1,48}$/.test(campaignCode))return;
+ try{
+  const {data,error}=await supabaseClient.functions.invoke('learning-sync',{body:{
+   action:'track_campaign',campaignCode,initData:tg.initData,
+   timezone:Intl.DateTimeFormat().resolvedOptions().timeZone
+  }});
+  if(error||!data?.success)console.warn('EDU campaign attribution:',error||data?.error);
+ }catch(error){console.warn('EDU campaign attribution unavailable:',error?.message||error);}
+}
 async function loadEduAdminUsers(){
  if(!['owner','admin'].includes(publicStudentRole))return;
  if(!eduAdminRefreshTimer)eduAdminRefreshTimer=setInterval(()=>{if(document.getElementById('profile')?.classList.contains('active')&&['owner','admin'].includes(publicStudentRole))loadEduAdminUsers();},60000);
@@ -4784,6 +4821,7 @@ async function loadEduAdminUsers(){
   set('eduAdminTime',formatEduDuration(eduAdminTotals.total_seconds));
   renderEduAdminUsers();
   loadEduAdminDailyStats();
+  loadEduCampaignStats();
  }catch(error){list.innerHTML='<div class="notice">'+escapeHTML(error.message||'Ошибка загрузки панели.')+'</div>';}
 }
 function renderEduAdminUsers(){
