@@ -1853,7 +1853,14 @@ body{background:radial-gradient(ellipse at 75% -8%,rgba(104,62,178,.2),transpare
 <details class="edu-settings-fold">
  <summary><span>Настройки приложения</span><small>Язык интерфейса и напоминания</small></summary>
  <div class="edu-settings-content">
-  
+  <div class="card" id="eduInterfaceLanguageCard" style="margin:10px 0 0;padding:14px">
+   <div class="cardrow"><div><strong>Язык интерфейса</strong><p class="muted" style="margin:4px 0 0">Язык меню, кнопок и настроек приложения</p></div></div>
+   <select id="eduInterfaceLanguage" aria-label="Язык интерфейса" onchange="setEduInterfaceLanguage(this.value)" style="width:100%;margin-top:11px;padding:12px;border-radius:11px">
+    <option value="ru">Русский</option>
+    <option value="en">English</option>
+   </select>
+   <p class="muted" id="eduInterfaceLanguageStatus" role="status" style="margin:8px 0 0">Изменения применяются сразу и сохраняются автоматически.</p>
+  </div>
   <div class="card" id="eduReminderCard" style="margin:10px 0 0">
  <div class="cardrow"><div><strong>Напоминания об уроках</strong><p class="muted" style="margin:4px 0 0">Одно сообщение в Telegram в день, если сегодня ещё не было занятия</p></div></div>
  <div style="display:flex;gap:9px;align-items:center;margin-top:12px">
