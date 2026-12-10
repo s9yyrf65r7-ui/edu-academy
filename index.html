@@ -1762,7 +1762,7 @@ body{background:radial-gradient(ellipse at 75% -8%,rgba(104,62,178,.2),transpare
  <h1>Ежедневные задания</h1>
  <p>Каждый день — новый набор целей. Выполняй реальные учебные действия и забирай XP.</p>
  <div class="card daily-quest-overview">
-  <div class="daily-quest-overview-top"><div><strong>Твой прогресс сегодня</strong><small id="dailyQuestDate">Обновление в 00:00 по Москве</small></div><strong id="dailyQuestCount">0 / 3</strong></div>
+  <div class="daily-quest-overview-top"><div><strong>Твой прогресс сегодня</strong><small id="dailyQuestDate">Обновление в 00:00 по Москве</small></div><strong id="dailyQuestCount">0 / 3</strong><small>выполнено</small></div>
   <div class="daily-quest-progress"><i id="dailyQuestProgressBar"></i></div>
   <small>Задания сохраняются в течение дня и не меняются при перезапуске приложения.</small>
  </div>
@@ -4570,7 +4570,7 @@ async function loadEduDailyTasks(){
  const count=document.getElementById('dailyQuestCount');
  const bar=document.getElementById('dailyQuestProgressBar');
  const date=document.getElementById('dailyQuestDate');
- if(count)count.textContent=completed+' / '+dailyItems.length+' выполнено';
+ if(count)count.textContent=completed+' / '+dailyItems.length;
  if(bar)bar.style.width=(dailyItems.length?Math.round(completed/dailyItems.length*100):0)+'%';
  if(date)date.textContent=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'long'}).format(new Date())+' · обновление в 00:00 МСК';
 }
@@ -5988,7 +5988,7 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
 .daily-quest-overview-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .daily-quest-overview-top strong{display:block;font-size:15px}
 .daily-quest-overview-top small{display:block;color:#aaa5c8;font-size:11px;margin-top:4px}
-#dailyQuestCount{color:#c6a9ff!important;white-space:nowrap}
+#dailyQuestCount{color:#c6a9ff!important;white-space:nowrap}.daily-quest-overview-top>small{color:#aaa5c8}
 .daily-quest-progress{height:9px;border-radius:20px;background:#302a46;overflow:hidden;margin:14px 0 9px}
 .daily-quest-progress i{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7542d8,#b18cff);transition:width .25s ease}
 .daily-quest-overview>small{color:#aaa5c8;line-height:1.5}
