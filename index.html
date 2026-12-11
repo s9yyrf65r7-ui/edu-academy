@@ -2122,7 +2122,8 @@ const EDU_I18N={
  "Бесплатный урок на сегодня завершён":"Today's free lesson is complete",
  "Ты уже прошёл бесплатный урок сегодня. Следующий бесплатный урок будет доступен завтра.":"You've completed your free lesson for today. Your next free lesson will be available tomorrow.",
  "С Premium можно заниматься без дневного ограничения.":"With Premium, you can study without a daily limit.",
- "Пробный Premium завершился. Ты можешь продолжать обучение — один полноценный урок в день бесплатно. Эта функция доступна с Premium.":"Your Premium trial has ended. You can still study one full lesson per day for free. This feature requires Premium."
+ "Пробный Premium завершился. Ты можешь продолжать обучение — один полноценный урок в день бесплатно. Эта функция доступна с Premium.":"Your Premium trial has ended. You can still study one full lesson per day for free. This feature requires Premium.",
+ "Доступно 1 полноценный урок в день. Premium снимает ограничение.":"One full lesson per day is available. Premium removes the limit."
  "Выбери подходящий период доступа к расширенным возможностям EDU Academy.":"Choose a plan to access all EDU Academy features.",
  "Попробуйте EDU Academy бесплатно":"Try EDU Academy for free","Попробовать бесплатно →":"Try for free →",
  "ПРОФИЛЬ":"PROFILE","ЯЗЫКОВАЯ ЛАБОРАТОРИЯ":"LANGUAGE LAB","ВХОДНОЙ ТЕСТ":"PLACEMENT TEST",
@@ -5155,7 +5156,7 @@ async function checkPremiumStatus(){
    eduPremiumAccessActive=false;eduTrialExpired=data.trial_expired===true;
    if(cancelCard)cancelCard.style.display='none';
    if(status)status.textContent=eduTrialExpired?'Статус: бесплатный период закончился':'Статус: бесплатный аккаунт';
-   if(message)message.textContent='Активной подписки нет.';
+   if(message)message.textContent=eduTrialExpired?'Доступно 1 полноценный урок в день. Premium снимает ограничение.':'Активной подписки нет.';
    if(data.trial_used){if(trialMessage)trialMessage.textContent=eduTrialExpired?'Три дня Premium завершились. Бесплатно доступен один полноценный урок в день.':'Ты уже использовал бесплатный период.';if(button){button.disabled=true;button.textContent='Пробный период использован';}}
    else if(button){button.disabled=false;button.textContent='Активировать бесплатно →';}
    hidePremiumExpiredModal();
