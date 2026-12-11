@@ -1314,9 +1314,11 @@ EDU.getCurriculum = getCurriculum;
       );
     const dailyStatus = EDU.freeDailyLessonStatus;
     const levelMatch = String(level).toUpperCase().match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK[1-6])$/);
-    const courseKey = levelMatch
-      ? levelMatch[1].toLowerCase() + ':' + (levelMatch[2].startsWith('HSK') ? 'HSK ' + levelMatch[2].slice(3) : levelMatch[2])
-      : null;
+    const courseKey = String(level).toUpperCase() === 'A1'
+      ? 'en:A1'
+      : levelMatch
+        ? levelMatch[1].toLowerCase() + ':' + (levelMatch[2].startsWith('HSK') ? 'HSK ' + levelMatch[2].slice(3) : levelMatch[2])
+        : null;
     const dailyAllowed = !dailyStatus || dailyStatus.premium_active || !dailyStatus.used ||
       (dailyStatus.course_key === courseKey && Number(dailyStatus.unit_index) === unitIndex);
 
