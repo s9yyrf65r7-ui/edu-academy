@@ -2119,6 +2119,10 @@ const EDU_I18N={
  "Напоминания об уроках":"Lesson reminders","Одно сообщение в Telegram в день, если сегодня ещё не было занятия":"One Telegram message a day if you haven't studied yet.",
  "Включить":"Enable","Выключить":"Disable","Изменить":"Edit","Сохранить":"Save","Загрузить свой аватар":"Upload your avatar","Убрать фото":"Remove photo",
  "Статус: бесплатный аккаунт":"Status: free account","Учись без ограничений":"Learn without limits",
+ "Бесплатный урок на сегодня завершён":"Today's free lesson is complete",
+ "Ты уже прошёл бесплатный урок сегодня. Следующий бесплатный урок будет доступен завтра.":"You've completed your free lesson for today. Your next free lesson will be available tomorrow.",
+ "С Premium можно заниматься без дневного ограничения.":"With Premium, you can study without a daily limit.",
+ "Пробный Premium завершился. Ты можешь продолжать обучение — один полноценный урок в день бесплатно. Эта функция доступна с Premium.":"Your Premium trial has ended. You can still study one full lesson per day for free. This feature requires Premium."
  "Выбери подходящий период доступа к расширенным возможностям EDU Academy.":"Choose a plan to access all EDU Academy features.",
  "Попробуйте EDU Academy бесплатно":"Try EDU Academy for free","Попробовать бесплатно →":"Try for free →",
  "ПРОФИЛЬ":"PROFILE","ЯЗЫКОВАЯ ЛАБОРАТОРИЯ":"LANGUAGE LAB","ВХОДНОЙ ТЕСТ":"PLACEMENT TEST",
@@ -4373,8 +4377,8 @@ function finishPlacement(){
 }
 
 /* LANGUAGE LEVEL AND WORKING STARTER LESSON */
-function openLanguageLevel(id,level){
- if(!requireEduPremiumForLearning())return;
+async function openLanguageLevel(id,level){
+ if(!(await requireEduLearningAccess(id+':'+level)))return;
  currentLanguage=id;currentLanguageLevel=level;
  selectedLevels[id]=level;localStorage.setItem('edu_language_levels',JSON.stringify(selectedLevels));
  const lang=getLanguage(id),done=languageLessonDone(id,level);
@@ -5101,17 +5105,34 @@ function showPremiumExpiredModal(){
  if(document.getElementById('eduPremiumExpiredOverlay'))return;
  const overlay=document.createElement('div');overlay.id='eduPremiumExpiredOverlay';overlay.className='edu-premium-expired-overlay';
  const title=eduTrialExpired?'Бесплатная подписка закончилась':'Нужна активная подписка';
- const description=eduTrialExpired?'Твои 3 бесплатных дня Premium завершились. Чтобы продолжить обучение, выбери тариф.':'Активируй 3 дня Premium бесплатно или выбери тариф, чтобы открыть курсы, батлы и AI-репетитора.';
+ const description=eduTrialExpired?'Пробный Premium завершился. Ты можешь продолжать обучение — один полноценный урок в день бесплатно. Эта функция доступна с Premium.':'Активируй 3 дня Premium бесплатно или выбери тариф, чтобы открыть эту функцию, AI-репетитора и батлы.';
  overlay.innerHTML='<div class="edu-premium-expired-card" role="dialog" aria-modal="true" aria-labelledby="eduPremiumExpiredTitle"><div class="eyebrow">EDU PREMIUM</div><h2 id="eduPremiumExpiredTitle">'+title+'</h2><p>'+description+'</p><button class="primary" type="button" id="eduPremiumExpiredPlans">Перейти к тарифам →</button></div>';
  document.body.appendChild(overlay);
  document.getElementById('eduPremiumExpiredPlans')?.addEventListener('click',()=>{overlay.remove();showPage('premium');});
 }
 function hidePremiumExpiredModal(){document.getElementById('eduPremiumExpiredOverlay')?.remove();}
-function requireEduPremiumForLearning(){
- if(eduPremiumAccessActive)return true;
- showPremiumExpiredModal();return false;
+function showFreeDailyLessonLimitModal(){
+ if(document.getElementById('eduFreeLessonLimitOverlay'))return;
+ const overlay=document.createElement('div');overlay.id='eduFreeLessonLimitOverlay';overlay.className='edu-premium-expired-overlay';
+ overlay.innerHTML='<div class="edu-premium-expired-card" role="dialog" aria-modal="true" aria-labelledby="eduFreeLessonLimitTitle"><div class="eyebrow">EDU FREE</div><h2 id="eduFreeLessonLimitTitle">Бесплатный урок на сегодня завершён</h2><p>Ты уже прошёл бесплатный урок сегодня. Следующий бесплатный урок будет доступен завтра. С Premium можно заниматься без дневного ограничения.</p><button class="primary" type="button" id="eduFreeLessonLimitPlans">Перейти к тарифам →</button><button class="secondary" type="button" id="eduFreeLessonLimitClose" style="width:100%;margin-top:9px">Понятно</button></div>';
+ document.body.appendChild(overlay);
+ document.getElementById('eduFreeLessonLimitPlans')?.addEventListener('click',()=>{overlay.remove();showPage('premium');});
+ document.getElementById('eduFreeLessonLimitClose')?.addEventListener('click',()=>overlay.remove());
 }
-const eduPremiumRestrictedPages=new Set(['learn','battleGame','review','ai','speaking','languages','languageDetail','languageLevel','placement','languageLesson']);
+async function requireEduLearningAccess(courseKey){
+ try{
+  const status=await eduLearningSync('free_lesson_status');
+  if(status.premium_active){eduPremiumAccessActive=true;return true;}
+  eduPremiumAccessActive=false;
+  if(!status.used||status.course_key===courseKey)return true;
+  showFreeDailyLessonLimitModal();return false;
+ }catch(error){
+  console.warn('Free lesson access check failed:',error);
+  alert('Не удалось проверить доступ к бесплатному уроку. Проверь соединение и попробуй ещё раз.');
+  return false;
+ }
+}
+const eduPremiumRestrictedPages=new Set(['battleGame','review','ai','speaking']);
 
 async function checkPremiumStatus(){
  const status=document.getElementById('premiumStatus'),message=document.getElementById('premiumMessage'),trialMessage=document.getElementById('trialMessage'),button=document.getElementById('trialButton'),cancelCard=document.getElementById('subscriptionManagement');
@@ -5135,9 +5156,9 @@ async function checkPremiumStatus(){
    if(cancelCard)cancelCard.style.display='none';
    if(status)status.textContent=eduTrialExpired?'Статус: бесплатный период закончился':'Статус: бесплатный аккаунт';
    if(message)message.textContent='Активной подписки нет.';
-   if(data.trial_used){if(trialMessage)trialMessage.textContent=eduTrialExpired?'Бесплатная подписка закончилась. Выбери Premium, чтобы продолжить обучение.':'Ты уже использовал бесплатный период.';if(button){button.disabled=true;button.textContent='Пробный период использован';}}
+   if(data.trial_used){if(trialMessage)trialMessage.textContent=eduTrialExpired?'Три дня Premium завершились. Бесплатно доступен один полноценный урок в день.':'Ты уже использовал бесплатный период.';if(button){button.disabled=true;button.textContent='Пробный период использован';}}
    else if(button){button.disabled=false;button.textContent='Активировать бесплатно →';}
-   if(eduTrialExpired&&!document.getElementById('premium')?.classList.contains('active'))showPremiumExpiredModal();else hidePremiumExpiredModal();
+   hidePremiumExpiredModal();
    return false;
   }
  }catch(error){console.error('Premium status error:',error);if(cancelCard)cancelCard.style.display='none';if(message)message.textContent='Не удалось проверить статус Premium.';return false;}
