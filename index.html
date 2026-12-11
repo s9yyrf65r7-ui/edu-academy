@@ -5123,6 +5123,8 @@ function showFreeDailyLessonLimitModal(){
 async function requireEduLearningAccess(courseKey){
  try{
   const status=await eduLearningSync('free_lesson_status');
+  window.EDU=window.EDU||{};
+  window.EDU.freeDailyLessonStatus=status;
   if(status.premium_active){eduPremiumAccessActive=true;return true;}
   eduPremiumAccessActive=false;
   if(!status.used||status.course_key===courseKey)return true;
