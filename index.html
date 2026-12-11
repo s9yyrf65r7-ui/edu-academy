@@ -2298,7 +2298,7 @@ function closeSkills(){
 
 function showPage(page){
  if(eduPremiumRestrictedPages.has(page)&&!eduPremiumAccessActive){
-  checkPremiumStatus().then(active=>{if(active){showPage(page);}else{showPremiumExpiredModal();}});
+  checkPremiumStatus().then(active=>{if(active){showPage(page);}else{requireEduPremiumForLearning();}});
   return;
  }
  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
@@ -5119,6 +5119,10 @@ function showFreeDailyLessonLimitModal(){
  document.body.appendChild(overlay);
  document.getElementById('eduFreeLessonLimitPlans')?.addEventListener('click',()=>{overlay.remove();showPage('premium');});
  document.getElementById('eduFreeLessonLimitClose')?.addEventListener('click',()=>overlay.remove());
+}
+function requireEduPremiumForLearning(){
+ if(eduPremiumAccessActive)return true;
+ showPremiumExpiredModal();return false;
 }
 async function requireEduLearningAccess(courseKey){
  try{
