@@ -1340,7 +1340,7 @@ EDU.getCurriculum = getCurriculum;
 
         return {
           ...stage,
-          unlocked: dailyAllowed && (unitIndex < 3 || previousCompleted) && previousStageCompleted,
+          unlocked: dailyAllowed && (unitIndex < 3 || (previousCompleted && previousStageCompleted)) && previousStageCompleted,
           completed: Boolean(saved?.completed),
           bestScore: saved?.bestScore || 0
         };
