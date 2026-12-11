@@ -1312,6 +1312,13 @@ EDU.getCurriculum = getCurriculum;
       Boolean(
         levelData.units[String(unitIndex - 1)]?.completed
       );
+    const dailyStatus = EDU.freeDailyLessonStatus;
+    const levelMatch = String(level).toUpperCase().match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK[1-6])$/);
+    const courseKey = levelMatch
+      ? levelMatch[1].toLowerCase() + ':' + (levelMatch[2].startsWith('HSK') ? 'HSK ' + levelMatch[2].slice(3) : levelMatch[2])
+      : null;
+    const dailyAllowed = !dailyStatus || dailyStatus.premium_active || !dailyStatus.used ||
+      (dailyStatus.course_key === courseKey && Number(dailyStatus.unit_index) === unitIndex);
 
     return {
       level: String(level).toUpperCase(),
@@ -1319,7 +1326,7 @@ EDU.getCurriculum = getCurriculum;
       title: unit.title,
       englishTitle: unit.englishTitle,
       grammar: unit.grammar,
-      unlocked: unitIndex < 3 || previousCompleted,
+      unlocked: dailyAllowed && (unitIndex < 3 || previousCompleted),
       completed: unitData.completed,
       bestScore: unitData.bestScore,
       stages: LESSON_STAGES.map((stage, index) => {
@@ -1331,7 +1338,7 @@ EDU.getCurriculum = getCurriculum;
 
         return {
           ...stage,
-          unlocked: unitIndex < 3 || (previousCompleted && previousStageCompleted),
+          unlocked: dailyAllowed && (unitIndex < 3 || (previousCompleted && previousStageCompleted)),
           completed: Boolean(saved?.completed),
           bestScore: saved?.bestScore || 0
         };
@@ -4708,6 +4715,20 @@ EDU.getCurriculum = getCurriculum;
     });
     if (error) return { success: false, error: error.message || 'Не удалось сохранить результат на сервере.' };
     if (!data?.success) return { success: false, error: data?.error || 'Сервер не подтвердил результат.' };
+    if (stage.stageId === 'challenge') {
+      try {
+        const { data: dailyStatus, error: dailyError } = await supabaseClient.functions.invoke('learning-sync', {
+          body: {
+            action: 'free_lesson_status',
+            initData: app.initData,
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+          }
+        });
+        if (!dailyError && dailyStatus?.success) EDU.freeDailyLessonStatus = dailyStatus;
+      } catch (dailyStatusError) {
+        console.warn('Could not refresh free daily lesson status:', dailyStatusError);
+      }
+    }
     return data;
   }
 
