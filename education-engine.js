@@ -1340,7 +1340,7 @@ EDU.getCurriculum = getCurriculum;
 
         return {
           ...stage,
-          unlocked: dailyAllowed && (unitIndex < 3 || (previousCompleted && previousStageCompleted)),
+          unlocked: dailyAllowed && (unitIndex < 3 || previousCompleted) && previousStageCompleted,
           completed: Boolean(saved?.completed),
           bestScore: saved?.bestScore || 0
         };
@@ -1390,7 +1390,7 @@ EDU.getCurriculum = getCurriculum;
       };
     }
 
-    if (unitIndex >= 3 && stageIndex > 0) {
+    if (stageIndex > 0) {
       const previousStage =
         LESSON_STAGES[stageIndex - 1].id;
 
