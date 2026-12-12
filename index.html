@@ -2473,17 +2473,12 @@ function getLanguage(id){return languagePrograms.find(l=>l.id===id)||languagePro
 function languageLessonDone(id,level){return localStorage.getItem('edu_lang_done_'+id+'_'+level)==='1';}
 
 function openLanguage(id){
- currentLanguage=id;localStorage.setItem('edu_last_language',id);
- const lang=getLanguage(id),saved=selectedLevels[id],levels=lang.levels;
- document.getElementById('languageDetailContent').innerHTML=`
- <div class="eyebrow">${lang.flag} ${lang.symbol} · ЯЗЫКОВОЙ КУРС</div><h1>${lang.name}</h1><p>${lang.description}</p>
- <div class="card"><div class="cardrow"><strong>Твой текущий уровень</strong><span class="tag">${saved?escapeHTML(saved):'Пока не выбран'}</span></div><p class="muted">${saved?'Ты можешь продолжить обучение или изменить уровень.':'Пройди тест или выбери стартовый уровень самостоятельно.'}</p><button id="startPlacementButton" class="primary" style="width:100%" type="button" data-action="start-placement">Определить уровень тестом →</button></div>
- <h2>Путь обучения</h2><p>${lang.system==='HSK'?'Курс китайского языка охватывает уровни HSK 1–6.':'Программа построена по международной системе CEFR.'}</p>
- <div class="level-grid">${levels.map(level=>`<button class="level-card ${saved===level?'selected':''}" onclick="openLanguageLevel('${id}','${level}')"><strong>${level}</strong><small>${escapeHTML(levelDescriptions[level])}</small><span class="level-status">${saved===level?'ТВОЙ УРОВЕНЬ':'Открыть уровень →'}</span></button>`).join('')}</div>
- <div class="notice">Выбери любой уровень, чтобы посмотреть программу и начать доступный урок.</div>`;
- renderLanguageCourses();showPage('languageDetail');
- const placementButton=document.getElementById('startPlacementButton');
- if(placementButton)placementButton.onclick=()=>startPlacement();
+ currentLanguage=id;
+ localStorage.setItem('edu_last_language',id);
+ const lang=getLanguage(id);
+ const defaultLevel=lang.system==='HSK'?'HSK 1':'A1';
+ const level=selectedLevels[id]||defaultLevel;
+ openLanguageLevel(id,level);
 }
 
 /* PLACEMENT TEST — objective, progressive assessment */
