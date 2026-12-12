@@ -2490,9 +2490,15 @@ function openLanguage(id){
  currentLanguage=id;
  localStorage.setItem('edu_last_language',id);
  const lang=getLanguage(id);
- const defaultLevel=lang.system==='HSK'?'HSK 1':'A1';
- const level=selectedLevels[id]||defaultLevel;
- openLanguageLevel(id,level);
+ const savedLevel=selectedLevels[id]||(lang.system==='HSK'?'HSK 1':'A1');
+ currentLanguageLevel=savedLevel;
+ document.getElementById('languageLevelContent').innerHTML=`
+  <div class="eyebrow">${lang.flag} ${lang.name.toUpperCase()} · ВЫБОР УРОВНЯ</div>
+  <h1>Выбери свой уровень</h1>
+  <p>Сначала выбери уровень владения языком. После выбора откроется соответствующая программа обучения.</p>
+  ${renderLanguageLevelPicker(id,savedLevel)}
+  <button class="secondary" style="width:100%;margin-top:14px" onclick="showPage('languages')">Все языки</button>`;
+ showPage('languageLevel');
 }
 
 /* PLACEMENT TEST — objective, progressive assessment */
@@ -4407,8 +4413,6 @@ async function openLanguageLevel(id,level){
  if(EDU.authoredCurriculum?.hasCourse?.(id,level)){
   document.getElementById('languageLevelContent').innerHTML=`
   <div class="eyebrow">${lang.flag} ${lang.name.toUpperCase()} · ${level}</div>
- ${renderLanguageLevelPicker(id,level)}
-  ${renderLanguageLevelPicker(id,level)}
   <h1>${lang.name} ${level}</h1>
   <p>${escapeHTML(levelDescriptions[level]||'Последовательный маршрут с практикой и закреплением материала.')} Программа включает лексику, грамматику, чтение, аудирование и применение языка.</p>
   <div class="card language-course-summary">
@@ -4420,18 +4424,15 @@ async function openLanguageLevel(id,level){
   <button class="secondary" style="width:100%;margin-top:14px" onclick="openLanguage('${id}')">Все языки</button>`;
   renderLanguageCourses();renderStats();showPage('languageLevel');return;
  }
- const fallbackLevel=id==='zh'?'HSK 1':'A1';
- const fallbackReady=EDU.authoredCurriculum?.hasCourse?.(id,fallbackLevel);
  document.getElementById('languageLevelContent').innerHTML=`
  <div class="eyebrow">${lang.flag} ${lang.name.toUpperCase()} · ${level}</div>
- <h1>${escapeHTML(level)}</h1>
+ <h1>${escapeHTML(level)} скоро появится</h1>
  <div class="card language-course-summary">
-  <div class="cardrow"><strong>Этот уровень готовится</strong><span class="tag">СКОРО</span></div>
-  <p>Сейчас можно пройти базовую авторскую программу ${escapeHTML(lang.name)} ${escapeHTML(fallbackLevel)}. Следующие уровни добавим после проверки учебных материалов.</p>
-  <button class="secondary" style="width:100%" onclick="${fallbackReady?`openLanguageLevel('${id}','${fallbackLevel}')`:`openLanguage('en')`}">${fallbackReady?`Начать ${lang.name} ${fallbackLevel} →`:'Перейти к английскому A1 →'}</button>
- </div>
- <button class="secondary" style="width:100%;margin-top:12px" onclick="openLanguage('${id}')">Все языки</button>`;
- renderLanguageCourses();showPage('languageLevel');return;
+  <div class="cardrow"><strong>Программа готовится</strong><span class="tag">СКОРО</span></div>
+  <p>Для этого уровня пока нет полной авторской программы. Вернись к выбору уровня и выбери доступный курс.</p>
+  <button class="secondary" style="width:100%" onclick="openLanguage('${id}')">Выбрать другой уровень</button>
+ </div>`;
+ showPage('languageLevel');return;
 }
 
 function openStarterLanguageLesson(){
