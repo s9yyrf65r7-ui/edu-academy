@@ -1235,6 +1235,20 @@ header{display:none!important}
 </style>
 
 
+<style id="edu-level-picker-styles">
+.edu-level-picker{margin:0 0 17px;padding:14px;border:1px solid rgba(184,151,255,.2);border-radius:17px;background:linear-gradient(145deg,rgba(45,34,72,.72),rgba(25,26,43,.92))}
+.edu-level-picker-heading{display:flex;flex-direction:column;gap:4px;margin-bottom:11px}
+.edu-level-picker-heading strong{font-size:11px;letter-spacing:1.1px;color:#cbb3ff}
+.edu-level-picker-heading span{font-size:12px;color:#aaa4c2}
+.edu-level-picker-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.edu-level-choice{min-height:57px;padding:9px 5px;border:1px solid rgba(184,151,255,.2);border-radius:12px;background:#202037;color:#f7f4ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.edu-level-choice strong{font-size:16px}
+.edu-level-choice small{font-size:10px;color:#aaa4c2}
+.edu-level-choice.is-active{border-color:#a77aff;background:linear-gradient(145deg,#7041bd,#43266f);box-shadow:0 0 0 1px rgba(183,145,255,.18)}
+.edu-level-choice.is-active small{color:#f0e5ff}
+.edu-level-choice.is-soon{opacity:.72}
+</style>
+
 <style id="edu-inner-page-artwork-2026">
 /* Full-width photographic headers: one visual treatment, distinct subject per destination. */
 .page:not(#home)>.eyebrow:after{
@@ -4372,6 +4386,18 @@ function finishPlacement(){
  document.getElementById('placementFinish').style.display='none';
 }
 
+/* LEVEL PICKER — CEFR / HSK levels are selectable from the course screen */
+function renderLanguageLevelPicker(id,activeLevel){
+ const lang=getLanguage(id),levels=lang.levels||[];
+ const ready=level=>!!EDU.authoredCurriculum?.hasCourse?.(id,level);
+ return '<section class="edu-level-picker" aria-label="Выбор уровня">'+
+  '<div class="edu-level-picker-heading"><strong>ТВОЙ УРОВЕНЬ</strong><span>Можно изменить в любой момент</span></div>'+
+  '<div class="edu-level-picker-options">'+levels.map(level=>{
+   const isReady=ready(level),isActive=level===activeLevel;
+   return '<button type="button" class="edu-level-choice '+(isActive?'is-active ':'')+(isReady?'is-ready':'is-soon')+'" onclick="openLanguageLevel(\''+id+'\',\''+level+'\')">'+
+    '<strong>'+escapeHTML(level)+'</strong><small>'+(isActive?'Выбран':isReady?'Курс доступен':'Скоро')+'</small></button>';
+  }).join('')+'</div></section>';
+}
 /* LANGUAGE LEVEL AND WORKING STARTER LESSON */
 async function openLanguageLevel(id,level){
  if(!(await requireEduLearningAccess(id+':'+level)))return;
@@ -4381,6 +4407,8 @@ async function openLanguageLevel(id,level){
  if(EDU.authoredCurriculum?.hasCourse?.(id,level)){
   document.getElementById('languageLevelContent').innerHTML=`
   <div class="eyebrow">${lang.flag} ${lang.name.toUpperCase()} · ${level}</div>
+ ${renderLanguageLevelPicker(id,level)}
+  ${renderLanguageLevelPicker(id,level)}
   <h1>${lang.name} ${level}</h1>
   <p>${escapeHTML(levelDescriptions[level]||'Последовательный маршрут с практикой и закреплением материала.')} Программа включает лексику, грамматику, чтение, аудирование и применение языка.</p>
   <div class="card language-course-summary">
