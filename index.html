@@ -1847,9 +1847,9 @@ body{background:radial-gradient(ellipse at 75% -8%,rgba(104,62,178,.2),transpare
 
 <section id="languageDetail" class="page"><button class="back" onclick="showPage('languages')">← Все языки</button><div id="languageDetailContent"></div></section>
 
-<section id="placement" class="page"><button class="back" onclick="openLanguage(currentLanguage)">← К курсу</button><div class="eyebrow">ВХОДНОЙ ТЕСТ</div><h1 id="placementTitle">Определение уровня</h1><p>10 заданий: 5 вопросов с самостоятельным ответом и 5 с вариантами. Сложность постепенно растёт; результат поможет подобрать стартовый уровень.</p><div id="placementQuestions"></div><button class="primary" id="placementFinish" style="width:100%;margin-top:12px" onclick="finishPlacement()">Определить мой уровень →</button><div id="placementResult"></div></section>
+<section id="placement" class="page"><button class="back" onclick="showPage(&#39;languages&#39;)">← К курсу</button><div class="eyebrow">ВХОДНОЙ ТЕСТ</div><h1 id="placementTitle">Определение уровня</h1><p>10 заданий: 5 вопросов с самостоятельным ответом и 5 с вариантами. Сложность постепенно растёт; результат поможет подобрать стартовый уровень.</p><div id="placementQuestions"></div><button class="primary" id="placementFinish" style="width:100%;margin-top:12px" onclick="finishPlacement()">Определить мой уровень →</button><div id="placementResult"></div></section>
 
-<section id="languageLevel" class="page"><button class="back" onclick="openLanguage(currentLanguage)">← К уровням языка</button><div id="languageLevelContent"></div></section>
+<section id="languageLevel" class="page"><button class="back" onclick="showPage(&#39;languages&#39;)">← К уровням языка</button><div id="languageLevelContent"></div></section>
 
 <section id="languageLesson" class="page"><button class="back" onclick="openLanguageLevel(currentLanguage,currentLanguageLevel)">← К программе уровня</button><div id="languageLessonContent"></div></section>
 
@@ -4389,7 +4389,7 @@ async function openLanguageLevel(id,level){
    <div class="language-course-facts"><span>${EDU.authoredCurriculum.getCourse(id,level).length} тем</span><span>3 этапа на тему</span><span>${escapeHTML(level)}</span></div>
   </div>
       <h2>Твой учебный маршрут</h2><div id="eduEngineCourseMap"></div>
-  <button class="secondary" style="width:100%;margin-top:14px" onclick="openLanguage('${id}')">К уровням языка</button>`;
+  <button class="secondary" style="width:100%;margin-top:14px" onclick="openLanguage('${id}')">Все языки</button>`;
   renderLanguageCourses();renderStats();showPage('languageLevel');return;
  }
  const fallbackLevel=id==='zh'?'HSK 1':'A1';
@@ -4402,7 +4402,7 @@ async function openLanguageLevel(id,level){
   <p>Сейчас можно пройти базовую авторскую программу ${escapeHTML(lang.name)} ${escapeHTML(fallbackLevel)}. Следующие уровни добавим после проверки учебных материалов.</p>
   <button class="secondary" style="width:100%" onclick="${fallbackReady?`openLanguageLevel('${id}','${fallbackLevel}')`:`openLanguage('en')`}">${fallbackReady?`Начать ${lang.name} ${fallbackLevel} →`:'Перейти к английскому A1 →'}</button>
  </div>
- <button class="secondary" style="width:100%;margin-top:12px" onclick="openLanguage('${id}')">Вернуться к уровням</button>`;
+ <button class="secondary" style="width:100%;margin-top:12px" onclick="openLanguage('${id}')">Все языки</button>`;
  renderLanguageCourses();showPage('languageLevel');return;
 }
 
