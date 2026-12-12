@@ -5092,10 +5092,13 @@ EDU.getCurriculum = getCurriculum;
     window.__eduLegacyBridgeInstalled = true;
     if (typeof window.openLanguageLevel === 'function' && !window.__eduLanguageLevelWrapped) {
       const originalOpenLanguageLevel = window.openLanguageLevel;
-      window.openLanguageLevel = function () {
-        const result = originalOpenLanguageLevel.apply(this, arguments);
-        renderEngineCourseMap();
-        return result;
+      window.openLanguageLevel = async function () {
+        await originalOpenLanguageLevel.apply(this, arguments);
+        // The legacy screen is rendered asynchronously (access check + DOM update).
+        // Render the course map only after its target node exists.
+        if (document.getElementById('eduEngineCourseMap')) {
+          renderEngineCourseMap();
+        }
       };
       window.__eduLanguageLevelWrapped = true;
     }
