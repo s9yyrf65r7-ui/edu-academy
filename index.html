@@ -4421,7 +4421,7 @@ async function openLanguageLevel(id,level){
    <div class="language-course-facts"><span>${EDU.authoredCurriculum.getCourse(id,level).length} тем</span><span>3 этапа на тему</span><span>${escapeHTML(level)}</span></div>
   </div>
       <h2>Твой учебный маршрут</h2><div id="eduEngineCourseMap"></div>
-  <button class="secondary" style="width:100%;margin-top:14px" onclick="openLanguage('${id}')">Все языки</button>`;
+  <button class="secondary" style="width:100%;margin-top:14px" onclick="openLanguage('${id}')">Изменить уровень</button>`;
   renderLanguageCourses();renderStats();showPage('languageLevel');return;
  }
  document.getElementById('languageLevelContent').innerHTML=`
