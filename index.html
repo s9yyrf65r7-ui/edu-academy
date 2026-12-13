@@ -1743,6 +1743,14 @@ body{background:radial-gradient(ellipse at 75% -8%,rgba(104,62,178,.2),transpare
 .edu-home-interface-language label{font-size:12px;font-weight:700;color:#e8e1ff}
 .edu-home-interface-language select{width:auto;min-width:112px;max-width:145px;padding:9px 28px 9px 10px;border:1px solid #66578f;border-radius:10px;background:#211b39;color:#f4f0ff;font-size:12px;font-weight:650}
 </style>
+<style id="edu-cinema-v1">
+.ea-cinema-home-card{width:100%;display:flex;align-items:center;gap:12px;margin:10px 0;padding:14px;text-align:left;border:1px solid #554078;border-radius:17px;background:linear-gradient(110deg,#30234c,#1c2035);color:#f5f0ff;box-shadow:inset 0 1px #ffffff18,0 9px 20px #03081166}
+.ea-cinema-home-icon{width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:13px;background:#60409a;font-size:23px}
+.ea-cinema-home-card span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:4px}.ea-cinema-home-card b{font-size:14px}.ea-cinema-home-card small{font-size:11px;color:#b9aecf}.ea-cinema-home-card strong{font-size:11px;color:#d4b8ff;white-space:nowrap}
+.cinema-intro{color:#b9c3d0;font-size:13px;line-height:1.55;margin:8px 0 18px}.cinema-language-list,.cinema-level-list{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.cinema-chip{flex:none;border:1px solid #435069;background:#1a2535;color:#c5cfdd;border-radius:999px;padding:9px 12px;font-size:12px;font-weight:700}.cinema-chip.active{background:#49336f;border-color:#a17ad5;color:#fff}
+.cinema-level-heading,.cinema-results-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:13px 0 7px}.cinema-level-heading h2,.cinema-results-heading h2{font-size:17px;margin:0}.cinema-level-heading span,.cinema-results-heading small{font-size:10px;color:#9eacc0}
+.cinema-results{display:grid;grid-template-columns:1fr;gap:11px}.cinema-film{display:flex;gap:12px;padding:13px;border:1px solid #3c4960;border-radius:16px;background:linear-gradient(145deg,#202b40,#171f30)}.cinema-film-poster{width:62px;min-width:62px;min-height:92px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,#4c3b70,#252d48);font-size:25px}.cinema-film-body{min-width:0;flex:1}.cinema-film-top{display:flex;align-items:center;gap:7px;margin-bottom:5px}.cinema-film-level{font-size:10px;font-weight:800;color:#e0c8ff;background:#49366c;border-radius:20px;padding:4px 7px}.cinema-film-year{font-size:10px;color:#8f9db0}.cinema-film h3{font-size:15px;line-height:1.25;margin:3px 0 2px;color:#f3f5fa}.cinema-film-original{font-size:10px;color:#aab7c8;margin-bottom:6px}.cinema-film-body p{font-size:11px;line-height:1.45;color:#bdc7d4;margin:0 0 9px}.cinema-film-link{display:inline-flex;padding:8px 11px;border-radius:9px;background:#5a3d88;color:#fff;text-decoration:none;font-size:11px;font-weight:750}.cinema-disclaimer{margin:15px 0 26px;padding:12px;border:1px solid #3b465b;border-radius:12px;background:#192335;color:#9eacbd;font-size:10px;line-height:1.5}@media(min-width:600px){.cinema-results{grid-template-columns:1fr 1fr}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1777,10 +1785,23 @@ body{background:radial-gradient(ellipse at 75% -8%,rgba(104,62,178,.2),transpare
  <div class="ea-section-title"><h2>Мои курсы</h2><button onclick="showPage('languages')">Все курсы →</button></div>
  <div id="continueCard" class="ea-course-card"><p>Загружаем твой курс…</p></div>
  <button class="ea-daily-card" onclick="showPage('dailyTasks')"><span class="ea-daily-icon">🗓️</span><span><b>Ежедневные задания</b><small>Новый набор каждый день · получай XP</small></span><em>Открыть ›</em></button>
+ <button class="ea-cinema-home-card" onclick="showPage('cinema')"><span class="ea-cinema-home-icon">🎬</span><span><b>Фильмы для изучения</b><small>Подборки по языкам и уровням A1–C2</small></span><strong>Открыть →</strong></button>
  <button class="ea-ai-card" onclick="showPage('ai')"><img src="https://cdnai.iconscout.com/ai-image/free/thumb/free-ai-cute-ai-robot-wearing-headphones-3d-illustration-png-download-jpg-13403208.png" alt="3D робот EDU AI"><span><b>ИИ-репетитор</b><small>Задай любой вопрос<br>и получи ответ</small></span><i>▶</i></button>
  <div class="ea-section-title ea-leader-title"><h2>Топ недели</h2><button onclick="showPage('friends')">Смотреть всех →</button></div>
  <div class="ea-leaderboard-link" onclick="showPage('friends')"><span>🏅</span><div><b>Рейтинг учеников EDU</b><small>Соревнуйся с друзьями и поднимайся выше</small></div><strong>→</strong></div>
  <div class="ea-hidden-activity" aria-hidden="true"><span id="homeStreakDisplay">0</span><div id="homeActivityCalendar"></div><p id="homeActivityNote"></p></div>
+</section>
+
+<section id="cinema" class="page">
+ <button class="back" onclick="showPage('home')">← Главная</button>
+ <div class="eyebrow">EDU ACADEMY · LEARN THROUGH MOVIES</div><h1>Фильмы для изучения</h1>
+ <p class="cinema-intro">Выбери язык и свой уровень — мы подберём фильмы для тренировки аудирования, словарного запаса и понимания живой речи.</p>
+ <div class="cinema-language-list" id="eduCinemaLanguages"></div>
+ <div class="cinema-level-heading"><h2>Твой уровень</h2><span id="eduCinemaLevelHint">Все уровни</span></div>
+ <div class="cinema-level-list" id="eduCinemaLevels"></div>
+ <div class="cinema-results-heading"><h2>Рекомендуем посмотреть</h2><small id="eduCinemaCount"></small></div>
+ <div id="eduCinemaResults" class="cinema-results"></div>
+ <div class="cinema-disclaimer">Уровень ориентировочный: сложность зависит от скорости речи и субтитров. Для начала включай субтитры на изучаемом языке. Ссылка ведёт на JustWatch, где можно проверить легальные площадки в своей стране.</div>
 </section>
 
 <section id="dailyTasks" class="page">
@@ -2310,6 +2331,58 @@ function closeSkills(){
  showPage(eduSkillsReturnPage==='progress'?'home':eduSkillsReturnPage);
 }
 
+
+const eduCinemaCatalog={
+ en:{label:'Английский 🇬🇧',films:[
+ ['A1','Paddington','Паддингтон',2014,'Понятные бытовые ситуации и наглядный контекст.'],
+ ['A2','Finding Nemo','В поисках Немо',2003,'Повседневные фразы, эмоции и понятные ситуации.'],
+ ['B1','The Intern','Стажёр',2015,'Разговорная речь, работа и бытовая лексика.'],
+ ['B2','The Social Network','Социальная сеть',2010,'Быстрые диалоги и деловая лексика.'],
+ ['C1','The King’s Speech','Король говорит!',2010,'Формальная речь, произношение и британская лексика.'],
+ ['C2','The Imitation Game','Игра в имитацию',2014,'Сложные формулировки и насыщенные диалоги.']]},
+ de:{label:'Немецкий 🇩🇪',films:[
+ ['A1','Heidi','Хайди',2015,'Наглядный сюжет и простые бытовые ситуации.'],
+ ['A2','Bibi & Tina','Биби и Тина',2014,'Дружеское общение и повседневная лексика.'],
+ ['B1','Türkisch für Anfänger','Турецкий для начинающих',2012,'Современный разговорный немецкий.'],
+ ['B2','Good Bye, Lenin!','Гуд бай, Ленин!',2003,'Естественные диалоги и культурные реалии.'],
+ ['C1','Das Leben der Anderen','Жизнь других',2006,'Сложная лексика и официальная речь.'],
+ ['C2','Der Untergang','Бункер',2004,'Быстрая эмоциональная речь и сложные конструкции.']]},
+ fr:{label:'Французский 🇫🇷',films:[
+ ['A1','Ernest et Célestine','Эрнест и Селестина',2012,'Анимация, визуальный контекст и короткие реплики.'],
+ ['A2','Le Petit Nicolas','Маленький Николя',2009,'Школьная и семейная лексика.'],
+ ['B1','Intouchables','1+1',2011,'Современный разговорный французский.'],
+ ['B2','Amélie','Амели',2001,'Образная речь и французские выражения.'],
+ ['C1','La Haine','Ненависть',1995,'Разговорные регистры и сленг.'],
+ ['C2','Un prophète','Пророк',2009,'Жаргон, быстрая речь и насыщенный контекст.']]},
+ es:{label:'Испанский 🇪🇸',films:[
+ ['A1','Ferdinand','Фердинанд',2017,'Яркий визуальный сюжет и короткие реплики в испанской аудиодорожке.'],
+ ['A2','Coco','Тайна Коко',2017,'Семейная лексика и повседневные выражения.'],
+ ['B1','Ocho apellidos vascos','Восемь баскских фамилий',2014,'Живые бытовые диалоги.'],
+ ['B2','El laberinto del fauno','Лабиринт Фавна',2006,'Сложные описания и эмоциональные диалоги.'],
+ ['C1','La sociedad de la nieve','Общество снега',2023,'Длинные диалоги и разные варианты произношения.'],
+ ['C2','Todo sobre mi madre','Всё о моей матери',1999,'Идиомы и сложные эмоциональные диалоги.']]},
+ zh:{label:'Китайский 🇨🇳',films:[
+ ['A1','喜羊羊与灰太狼','Приятный козлик и серый волк',2009,'Повторяющиеся фразы и визуальный контекст.'],
+ ['A2','西游记之大圣归来','Король обезьян: возвращение героя',2015,'Понятный сюжет и короткие реплики.'],
+ ['B1','你好，李焕英','Здравствуй, Ли Хуаньин',2021,'Разговорный китайский и семейная лексика.'],
+ ['B2','流浪地球','Блуждающая Земля',2019,'Насыщенная лексика и диалоги на разные темы.'],
+ ['C1','霸王别姬','Прощай, моя наложница',1993,'Образная речь и культурные отсылки.'],
+ ['C2','一一','Один и два',2000,'Подтекст, идиомы и сложные жизненные темы.']]}
+};
+let eduCinemaLanguage='en',eduCinemaLevel='all';
+function eduCinemaEscape(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function setEduCinemaLanguage(code){eduCinemaLanguage=code;eduCinemaLevel='all';renderEduCinema();}
+function setEduCinemaLevel(level){eduCinemaLevel=level;renderEduCinema();}
+function renderEduCinema(){
+ const langs=document.getElementById('eduCinemaLanguages'),levels=document.getElementById('eduCinemaLevels'),results=document.getElementById('eduCinemaResults');if(!langs||!levels||!results)return;
+ const codes=Object.keys(eduCinemaCatalog),names=['A1','A2','B1','B2','C1','C2'];
+ langs.innerHTML=codes.map(c=>'<button class="cinema-chip'+(c===eduCinemaLanguage?' active':'')+'" onclick="setEduCinemaLanguage(\''+c+'\')">'+eduCinemaCatalog[c].label+'</button>').join('');
+ levels.innerHTML='<button class="cinema-chip'+(eduCinemaLevel==='all'?' active':'')+'" onclick="setEduCinemaLevel(\'all\')">Все</button>'+names.map(l=>'<button class="cinema-chip'+(l===eduCinemaLevel?' active':'')+'" onclick="setEduCinemaLevel(\''+l+'\')">'+l+'</button>').join('');
+ const hints={all:'Все уровни',A1:'Начальный',A2:'Элементарный',B1:'Средний',B2:'Выше среднего',C1:'Продвинутый',C2:'Свободное владение'};document.getElementById('eduCinemaLevelHint').textContent=hints[eduCinemaLevel];
+ const films=eduCinemaCatalog[eduCinemaLanguage].films.filter(f=>eduCinemaLevel==='all'||f[0]===eduCinemaLevel);document.getElementById('eduCinemaCount').textContent=films.length+' фильмов';
+ results.innerHTML=films.map(f=>'<article class="cinema-film"><div class="cinema-film-poster" aria-hidden="true">🎞️</div><div class="cinema-film-body"><div class="cinema-film-top"><span class="cinema-film-level">'+f[0]+'</span><span class="cinema-film-year">'+f[3]+'</span></div><h3>'+eduCinemaEscape(f[1])+'</h3><div class="cinema-film-original">'+eduCinemaEscape(f[2])+'</div><p>'+eduCinemaEscape(f[4])+'</p><a class="cinema-film-link" href="https://www.justwatch.com/search?q='+encodeURIComponent(f[1])+'" target="_blank" rel="noopener noreferrer">Где смотреть →</a></div></article>').join('');
+}
+
 function showPage(page){
  if(eduPremiumRestrictedPages.has(page)&&!eduPremiumAccessActive){
   checkPremiumStatus().then(active=>{if(active){showPage(page);}else{requireEduPremiumForLearning();}});
@@ -2322,6 +2395,7 @@ function showPage(page){
  if(['progress','premium','eduAdminPanel'].includes(page))navPage='profile';
  document.querySelectorAll('.nav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.page===navPage));
  window.scrollTo({top:0,behavior:'smooth'});renderStats();
+ if(page==='cinema')renderEduCinema();
  if(page==='premium')checkPremiumStatus();
  if(page==='dailyTasks')loadEduDailyTasks();
  if(page==='learn'){loadBattles();if(!eduStoreState)loadEduStore();}
