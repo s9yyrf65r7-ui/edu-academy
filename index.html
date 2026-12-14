@@ -1751,6 +1751,23 @@ body{background:radial-gradient(ellipse at 75% -8%,rgba(104,62,178,.2),transpare
 .cinema-level-heading,.cinema-results-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:13px 0 7px}.cinema-level-heading h2,.cinema-results-heading h2{font-size:17px;margin:0}.cinema-level-heading span,.cinema-results-heading small{font-size:10px;color:#9eacc0}
 .cinema-results{display:grid;grid-template-columns:1fr;gap:11px}.cinema-film{display:flex;gap:12px;padding:13px;border:1px solid #3c4960;border-radius:16px;background:linear-gradient(145deg,#202b40,#171f30)}.cinema-film-poster{width:62px;min-width:62px;min-height:92px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,#4c3b70,#252d48);font-size:25px}.cinema-film-body{min-width:0;flex:1}.cinema-film-top{display:flex;align-items:center;gap:7px;margin-bottom:5px}.cinema-film-level{font-size:10px;font-weight:800;color:#e0c8ff;background:#49366c;border-radius:20px;padding:4px 7px}.cinema-film-year{font-size:10px;color:#8f9db0}.cinema-film h3{font-size:15px;line-height:1.25;margin:3px 0 2px;color:#f3f5fa}.cinema-film-original{font-size:10px;color:#aab7c8;margin-bottom:6px}.cinema-film-body p{font-size:11px;line-height:1.45;color:#bdc7d4;margin:0 0 9px}.cinema-film-link{display:inline-flex;padding:8px 11px;border-radius:9px;background:#5a3d88;color:#fff;text-decoration:none;font-size:11px;font-weight:750}.cinema-disclaimer{margin:15px 0 26px;padding:12px;border:1px solid #3b465b;border-radius:12px;background:#192335;color:#9eacbd;font-size:10px;line-height:1.5}@media(min-width:600px){.cinema-results{grid-template-columns:1fr 1fr}}
 </style>
+
+<style id="edu-cinema-v2">
+.cinema-film{align-items:flex-start;gap:13px;padding:12px;border-color:#51436f;background:linear-gradient(145deg,#28213f,#1c1b31)}
+.cinema-film-poster{width:96px;min-width:96px;height:142px;min-height:142px;overflow:hidden;border-radius:10px;background:linear-gradient(145deg,#60458d,#25233c);display:grid;place-items:center;color:#e9ddff;font-size:28px;box-shadow:0 5px 16px #08061166}
+.cinema-film-poster img{width:100%;height:100%;object-fit:cover;display:block}
+.cinema-film-body{min-width:0}.cinema-film h3{font-size:16px;line-height:1.3}
+.cinema-film-original{font-size:11px;margin-bottom:8px}
+.cinema-film-body p{font-size:12px;line-height:1.5}
+.cinema-film-plot{color:#e4def1!important;margin-bottom:9px!important}
+.cinema-film-learning{padding:9px 10px;margin:0 0 10px;border:1px solid #51436f;border-radius:10px;background:#17172a}
+.cinema-film-learning b{display:block;font-size:11px;color:#d9c4ff;margin-bottom:4px}
+.cinema-film-learning p{margin:0 0 5px!important;color:#c9c4d6;font-size:11px!important;line-height:1.45}
+.cinema-film-learning small{display:block;color:#a99bc4;font-size:10px;line-height:1.4}
+.cinema-film-link{background:linear-gradient(100deg,#7449b3,#56368d);font-size:12px;padding:9px 12px}
+@media(min-width:600px){.cinema-film{padding:14px}.cinema-film-poster{width:105px;min-width:105px;height:155px;min-height:155px}}
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -2369,10 +2386,77 @@ const eduCinemaCatalog={
  ['C1','霸王别姬','Прощай, моя наложница',1993,'Образная речь и культурные отсылки.'],
  ['C2','一一','Один и два',2000,'Подтекст, идиомы и сложные жизненные темы.']]}
 };
+
+const eduCinemaLearningGuide={
+ 'Paddington':['Медвежонок Паддингтон приезжает в Лондон и учится жить в новой семье и большом городе.','Научишься понимать приветствия, просьбы, благодарность и простые бытовые диалоги.','Знакомство · вежливые фразы · дом · город'],
+ 'Finding Nemo':['Рыба-клоун Марлин отправляется через океан искать сына Немо и встречает множество морских обитателей.','Потренируешь понимание простых вопросов, эмоций, описаний и разговоров о семье и повседневных ситуациях.','Семья · эмоции · направления · вопросы'],
+ 'The Intern':['Пожилой вдовец становится стажёром в молодой интернет-компании и выстраивает отношения с коллегами.','Разберёшь современную разговорную речь, лексику офиса, small talk и вежливые рабочие формулировки.','Работа · общение · small talk · деловая лексика'],
+ 'The Social Network':['История создания Facebook и конфликтов, которые возникли вокруг стремительно растущей компании.','Прокачаешь восприятие быстрой речи, аргументацию, обсуждение бизнеса и технологий.','Технологии · бизнес · споры · аргументация'],
+ 'The King’s Speech':['Король Георг VI преодолевает заикание, готовясь выступить перед страной.','Услышишь британское произношение, формальные обращения и работу над артикуляцией.','Произношение · публичная речь · формальный стиль'],
+ 'The Imitation Game':['Математик Алан Тьюринг и его команда пытаются расшифровать немецкий код во время Второй мировой войны.','Потренируешь сложные объяснения, гипотезы, научную лексику и понимание речи в напряжённых диалогах.','Наука · логика · гипотезы · сложные конструкции'],
+ 'Heidi':['Девочка Хайди переезжает к дедушке в Альпы, а затем оказывается вдали от гор и друзей.','Освоишь базовые фразы о семье, природе, чувствах и ежедневных делах; визуальный сюжет помогает понимать смысл.','Семья · природа · чувства · повседневность'],
+ 'Bibi & Tina':['Две подруги проводят время на конной ферме, попадают в приключения и решают небольшие проблемы.','Потренируешь дружеские диалоги, простые просьбы, планы и лексику о свободном времени.','Дружба · хобби · планы · просьбы'],
+ 'Türkisch für Anfänger':['Подростки из разных семей оказываются вместе на острове, где им приходится договариваться и помогать друг другу.','Услышишь живой разговорный немецкий, молодёжные выражения и повседневные споры.','Разговорная речь · семья · сленг'],
+ 'Good Bye, Lenin!':['После падения Берлинской стены сын пытается скрыть перемены от матери, которая долго была в коме.','Поймёшь бытовые диалоги, иронию и лексику о жизни, покупках и общественных переменах.','Быт · покупки · история · ирония'],
+ 'Das Leben der Anderen':['Сотрудник спецслужбы наблюдает за жизнью писателя и постепенно начинает сомневаться в своей работе.','Разберёшь длинные диалоги, официальную лексику, косвенные смыслы и сложные формулировки.','Официальная речь · наблюдение · подтекст'],
+ 'Der Untergang':['Фильм показывает последние дни нацистского руководства в Берлине в 1945 году.','Тренируешь понимание эмоциональной быстрой речи, приказов и сложных исторических формулировок.','История · приказы · эмоциональная речь'],
+ 'Ernest et Célestine':['Медведь Эрнест и мышка Селестина становятся друзьями, несмотря на предубеждения окружающих.','Поймёшь короткие фразы, простые описания, эмоции и повседневное общение на французском.','Дружба · эмоции · простые диалоги'],
+ 'Le Petit Nicolas':['Николя рассказывает о школе, семье и приключениях с друзьями.','Закрепишь школьную и семейную лексику, вопросы, просьбы и разговорные обороты.','Школа · семья · друзья · повседневность'],
+ 'Intouchables':['После несчастного случая богатый аристократ нанимает помощника из совершенно другой среды, и между ними возникает дружба.','Потренируешь естественный темп речи, юмор, разговорные выражения и общение в разных социальных ситуациях.','Юмор · дружба · разговорные выражения'],
+ 'Amélie':['Амели замечает маленькие детали чужой жизни и решает незаметно помогать людям вокруг себя.','Расширишь словарь описаний, чувств и образных выражений; обрати внимание на рассказчика и игру слов.','Описания · чувства · идиомы'],
+ 'La Haine':['Трое друзей проводят день после беспорядков и сталкиваются с напряжением в пригороде Парижа.','Услышишь неформальную речь, сленг, сокращения и различия между разговорными регистрами.','Сленг · регистры речи · аргументация'],
+ 'Un prophète':['Молодой заключённый постепенно учится ориентироваться в криминальной иерархии тюрьмы.','Продвинутый тренажёр быстрой речи, жаргона, подтекста и сложных диалогов.','Жаргон · подтекст · быстрая речь'],
+ 'Ferdinand':['Добродушный бык Фердинанд не хочет участвовать в корриде и мечтает вернуться домой.','Поймёшь базовые описания, эмоции, просьбы и повседневные фразы; смотри с испанской аудиодорожкой.','Эмоции · описания · базовые глаголы'],
+ 'Coco':['Мальчик Мигель попадает в мир предков и пытается понять историю своей семьи.','Выучишь лексику о семье, музыке, традициях и чувствах; повторяющиеся фразы удобны для запоминания.','Семья · традиции · музыка · эмоции'],
+ 'Ocho apellidos vascos':['Андалусец отправляется в Страну Басков и пытается разобраться в местных привычках и отношениях.','Услышишь бытовые диалоги, юмор и различия региональных выражений Испании.','Быт · юмор · региональные особенности'],
+ 'El laberinto del fauno':['Девочка Офелия оказывается в мрачном мире фантазии на фоне послевоенной Испании.','Потренируешь описательную лексику, сложные времена и эмоциональные диалоги.','Описания · прошедшее время · эмоции'],
+ 'La sociedad de la nieve':['Выжившие после авиакатастрофы в Андах пытаются продержаться и найти путь домой.','Поймёшь длинные разговоры, разные акценты и лексику о решениях, страхе и взаимопомощи.','Акценты · аргументация · сложные диалоги'],
+ 'Todo sobre mi madre':['После трагедии женщина отправляется в Барселону, чтобы разобраться с прошлым и близкими.','Работа с идиомами, эмоциональными оттенками, быстрыми репликами и культурными отсылками.','Идиомы · подтекст · эмоциональные оттенки'],
+ '喜羊羊与灰太狼':['Анимационная история о приключениях умных козлят и волка, который постоянно пытается их поймать.','Повторяющиеся реплики и понятные действия помогают привыкнуть к базовым фразам и интонациям китайского.','Приветствия · действия · повторяющиеся фразы'],
+ '西游记之大圣归来':['История о Царе обезьян, который возвращает силы и защищает ребёнка во время путешествия.','Потренируешь короткие диалоги, обращения, глаголы движения и понимание речи по контексту.','Действия · обращения · короткие реплики'],
+ '你好，李焕英':['Девушка неожиданно переносится в прошлое и встречает свою молодую мать.','Освоишь семейную и бытовую лексику, разговорные конструкции и естественные интонации.','Семья · повседневность · разговорные конструкции'],
+ '流浪地球':['Люди пытаются спасти Землю, перемещая её через космос, и решают сложные технические задачи.','Расширишь словарь науки и технологий, научишься понимать объяснения и обсуждение планов.','Наука · технологии · планы'],
+ '霸王别姬':['История двух артистов пекинской оперы, чьи судьбы меняются вместе с историей Китая.','Продвинутый материал для работы с культурными реалиями, образной речью и историческими контекстами.','Культура · история · образная речь'],
+ '一一':['Фильм показывает жизнь семьи в Тайбэе через повседневные события и отношения нескольких поколений.','Потренируешь понимание подтекста, естественных пауз, идиом и сложных разговоров о жизни.','Подтекст · идиомы · естественная речь']
+};
+
 let eduCinemaLanguage='en',eduCinemaLevel='all';
 function eduCinemaEscape(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function setEduCinemaLanguage(code){eduCinemaLanguage=code;eduCinemaLevel='all';renderEduCinema();}
 function setEduCinemaLevel(level){eduCinemaLevel=level;renderEduCinema();}
+
+const eduCinemaPosterCache=window.eduCinemaPosterCache||(window.eduCinemaPosterCache={});
+function eduCinemaRegion(){
+ const locale=(navigator.language||'en-US').split('-');
+ const region=(locale[1]||'US').toLowerCase();
+ const supported=['nl','de','fr','es','gb','us','ca','au','in','br','it','pl','tr','jp','kr','mx','se','no','dk','fi','be','ch','at','pt','cz','hu','ro','gr','ie','nz','za','ar','cl','co','id','th','sg','my','ph'];
+ return supported.includes(region)?region:null;
+}
+async function loadEduCinemaPoster(title,ruTitle){
+ if(eduCinemaPosterCache[title])return eduCinemaPosterCache[title];
+ const queries=[title,ruTitle].filter(Boolean);
+ for(const q of queries){
+  try{
+   const url='https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q+' film')+'&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=360&format=json&origin=*';
+   const response=await fetch(url);
+   if(!response.ok)continue;
+   const data=await response.json();
+   const page=Object.values(data.query?.pages||{})[0];
+   const image=page?.thumbnail?.source;
+   if(image){eduCinemaPosterCache[title]=image;return image;}
+  }catch(e){}
+ }
+ eduCinemaPosterCache[title]='';
+ return '';
+}
+async function loadEduCinemaPosters(films){
+ films.forEach(async f=>{
+  const image=await loadEduCinemaPoster(f[1],f[2]);
+  if(!image)return;
+  const el=document.querySelector('[data-cinema-poster="'+CSS.escape(f[1])+'"]');
+  if(el){el.innerHTML='<img src="'+eduCinemaEscape(image)+'" alt="Постер фильма '+eduCinemaEscape(f[1])+'" loading="lazy">';}
+ });
+}
 function renderEduCinema(){
  const langs=document.getElementById('eduCinemaLanguages'),levels=document.getElementById('eduCinemaLevels'),results=document.getElementById('eduCinemaResults');if(!langs||!levels||!results)return;
  const codes=Object.keys(eduCinemaCatalog),names=['A1','A2','B1','B2','C1','C2'];
@@ -2380,7 +2464,13 @@ function renderEduCinema(){
  levels.innerHTML='<button class="cinema-chip'+(eduCinemaLevel==='all'?' active':'')+'" onclick="setEduCinemaLevel(\'all\')">Все</button>'+names.map(l=>'<button class="cinema-chip'+(l===eduCinemaLevel?' active':'')+'" onclick="setEduCinemaLevel(\''+l+'\')">'+l+'</button>').join('');
  const hints={all:'Все уровни',A1:'Начальный',A2:'Элементарный',B1:'Средний',B2:'Выше среднего',C1:'Продвинутый',C2:'Свободное владение'};document.getElementById('eduCinemaLevelHint').textContent=hints[eduCinemaLevel];
  const films=eduCinemaCatalog[eduCinemaLanguage].films.filter(f=>eduCinemaLevel==='all'||f[0]===eduCinemaLevel);document.getElementById('eduCinemaCount').textContent=films.length+' фильмов';
- results.innerHTML=films.map(f=>'<article class="cinema-film"><div class="cinema-film-poster" aria-hidden="true">🎞️</div><div class="cinema-film-body"><div class="cinema-film-top"><span class="cinema-film-level">'+f[0]+'</span><span class="cinema-film-year">'+f[3]+'</span></div><h3>'+eduCinemaEscape(f[1])+'</h3><div class="cinema-film-original">'+eduCinemaEscape(f[2])+'</div><p>'+eduCinemaEscape(f[4])+'</p><a class="cinema-film-link" href="https://www.justwatch.com/search?q='+encodeURIComponent(f[1])+'" target="_blank" rel="noopener noreferrer">Где смотреть →</a></div></article>').join('');
+ const region=eduCinemaRegion();
+ results.innerHTML=films.map(f=>{
+  const guide=eduCinemaLearningGuide[f[1]]||['История помогает услышать живую речь в контексте.','Смотри с субтитрами на изучаемом языке и выписывай полезные выражения.','Аудирование · словарь · произношение'];
+  const search=region?'https://www.justwatch.com/'+region+'/search?q='+encodeURIComponent(f[1]):'https://www.google.com/search?q='+encodeURIComponent(f[1]+' film watch legally streaming');
+  return '<article class="cinema-film"><div class="cinema-film-poster" data-cinema-poster="'+eduCinemaEscape(f[1])+'"><span>🎬</span></div><div class="cinema-film-body"><div class="cinema-film-top"><span class="cinema-film-level">'+f[0]+'</span><span class="cinema-film-year">'+f[3]+'</span></div><h3>'+eduCinemaEscape(f[1])+'</h3><div class="cinema-film-original">'+eduCinemaEscape(f[2])+'</div><p class="cinema-film-plot">'+eduCinemaEscape(guide[0])+'</p><div class="cinema-film-learning"><b>Что даст просмотр</b><p>'+eduCinemaEscape(guide[1])+'</p><small>'+eduCinemaEscape(guide[2])+'</small></div><a class="cinema-film-link" href="'+search+'" target="_blank" rel="noopener noreferrer">Найти, где посмотреть →</a></div></article>';
+ }).join('');
+ loadEduCinemaPosters(films);
 }
 
 function showPage(page){
