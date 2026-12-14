@@ -2643,6 +2643,64 @@ async function loadEduCinemaPosters(films){
  }
 }
 
+async function openEduCinemaPlayer(title,button){
+ const original=button?.textContent||'Смотреть';
+ if(button){button.disabled=true;button.textContent='Проверяем источник…';}
+ const modalId='eduCinemaPlayerModal';
+ let modal=document.getElementById(modalId);
+ if(!modal){
+  modal=document.createElement('div');modal.id=modalId;
+  modal.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(5,7,14,.96);display:none;align-items:center;justify-content:center;padding:16px;overflow:auto';
+  modal.innerHTML='<div style="width:min(960px,100%);background:#171426;border:1px solid #554477;border-radius:16px;padding:12px;color:#fff"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px"><strong id="eduCinemaPlayerTitle" style="font-size:16px"></strong><button type="button" onclick="closeEduCinemaPlayer()" style="border:0;border-radius:9px;padding:8px 12px;background:#40345d;color:#fff">Закрыть</button></div><div id="eduCinemaPlayerStatus" style="font-size:13px;color:#c5bfd5;padding:18px 4px">Проверяем бесплатный источник…</div><div id="eduCinemaPlayerFrame" style="aspect-ratio:16/9;background:#08080d;border-radius:10px;overflow:hidden"></div><p style="font-size:11px;color:#9992aa;margin:10px 2px 2px">Видео воспроизводится с Internet Archive. Доступность и правовой статус могут различаться по странам.</p></div>';
+  document.body.appendChild(modal);
+ }
+ modal.style.display='flex';
+ document.getElementById('eduCinemaPlayerTitle').textContent=title;
+ document.getElementById('eduCinemaPlayerStatus').textContent='Ищем бесплатную версию с открытой лицензией…';
+ document.getElementById('eduCinemaPlayerFrame').innerHTML='';
+ try{
+  const query='title:('+JSON.stringify(title)+') AND mediatype:movies';
+  const searchUrl='https://archive.org/advancedsearch.php?q='+encodeURIComponent(query)+'&fl[]=identifier&fl[]=title&rows=8&page=1&output=json';
+  const searchResponse=await fetch(searchUrl,{headers:{Accept:'application/json'}});
+  if(!searchResponse.ok)throw new Error('archive search unavailable');
+  const searchData=await searchResponse.json();
+  const docs=searchData.response?.docs||[];
+  let playable=null;
+  for(const doc of docs){
+   if(!doc.identifier)continue;
+   const metaResponse=await fetch('https://archive.org/metadata/'+encodeURIComponent(doc.identifier),{headers:{Accept:'application/json'}});
+   if(!metaResponse.ok)continue;
+   const meta=await metaResponse.json(),m=meta.metadata||{};
+   const license=String(m.licenseurl||m.license||'').toLowerCase();
+   const rights=String(m.rights||'').toLowerCase();
+   const approved=license.includes('publicdomain/mark')||license.includes('publicdomain/zero')||license.includes('/licenses/by/4.0')||license.includes('/licenses/by/3.0')||license.includes('/licenses/by-sa/4.0')||license.includes('/licenses/by-sa/3.0')||rights.includes('public domain')||rights.includes('creative commons attribution');
+   const files=Array.isArray(meta.files)?meta.files:[];
+   const video=files.some(file=>/\.mp4$/i.test(file.name||'')&&Number(file.size||0)>0);
+   if(approved&&video){playable={id:doc.identifier,title:m.title||doc.title||title};break;}
+  }
+  if(!playable){
+   document.getElementById('eduCinemaPlayerStatus').textContent='Бесплатная версия с подтверждённой открытой лицензией пока не найдена. Мы не будем показывать пиратскую или платную копию.';
+   if(button){button.disabled=false;button.textContent='Нет бесплатной версии';}
+   return;
+  }
+  document.getElementById('eduCinemaPlayerStatus').textContent='Источник найден. Нажми Play в плеере.';
+  const frame=document.createElement('iframe');
+  frame.src='https://archive.org/embed/'+encodeURIComponent(playable.id);
+  frame.title='Бесплатный фильм '+title;
+  frame.allow='autoplay; fullscreen; picture-in-picture';
+  frame.allowFullscreen=true;
+  frame.style.cssText='width:100%;height:100%;border:0';
+  document.getElementById('eduCinemaPlayerFrame').appendChild(frame);
+  if(button){button.disabled=false;button.textContent=original;}
+ }catch(error){
+  document.getElementById('eduCinemaPlayerStatus').textContent='Не удалось проверить источник. Попробуй позже.';
+  if(button){button.disabled=false;button.textContent=original;}
+ }
+}
+function closeEduCinemaPlayer(){
+ const modal=document.getElementById('eduCinemaPlayerModal');
+ if(modal){modal.style.display='none';const frame=document.getElementById('eduCinemaPlayerFrame');if(frame)frame.innerHTML='';}
+}
 function renderEduCinema(){
  const langs=document.getElementById('eduCinemaLanguages'),levels=document.getElementById('eduCinemaLevels'),results=document.getElementById('eduCinemaResults');if(!langs||!levels||!results)return;
  const codes=Object.keys(eduCinemaCatalog),names=['A1','A2','B1','B2','C1','C2'];
@@ -2654,9 +2712,7 @@ function renderEduCinema(){
  const browserLocale=(navigator.language||'').toLowerCase();
  results.innerHTML=films.map(f=>{
   const guide=eduCinemaLearningGuide[f[1]]||['История помогает услышать живую речь в контексте.','Смотри с субтитрами на изучаемом языке и выписывай полезные выражения.','Аудирование · словарь · произношение'];
-  const directWatch=eduCinemaFreeWatch[f[1]];
-  const watchBlock=directWatch?'<a class="cinema-film-link" href="'+eduCinemaEscape(directWatch.url)+'" target="_blank" rel="noopener noreferrer">'+eduCinemaEscape(directWatch.label||'Смотреть бесплатно')+' →</a>':'';
-  return '<article class="cinema-film"><div class="cinema-film-poster" data-cinema-poster="'+eduCinemaEscape(f[1])+'"><span>🎬</span></div><div class="cinema-film-body"><div class="cinema-film-top"><span class="cinema-film-level">'+f[0]+'</span><span class="cinema-film-year">'+f[3]+'</span></div><h3>'+eduCinemaEscape(f[1])+'</h3><div class="cinema-film-original">'+eduCinemaEscape(f[2])+'</div><p class="cinema-film-plot">'+eduCinemaEscape(guide[0])+'</p><div class="cinema-film-learning"><b>Что даст просмотр</b><p>'+eduCinemaEscape(guide[1])+'</p><small>'+eduCinemaEscape(guide[2])+'</small></div>'+watchBlock+'</div></article>';
+  return '<article class="cinema-film"><div class="cinema-film-poster" data-cinema-poster="'+eduCinemaEscape(f[1])+'"><span>🎬</span></div><div class="cinema-film-body"><div class="cinema-film-top"><span class="cinema-film-level">'+f[0]+'</span><span class="cinema-film-year">'+f[3]+'</span></div><h3>'+eduCinemaEscape(f[1])+'</h3><div class="cinema-film-original">'+eduCinemaEscape(f[2])+'</div><p class="cinema-film-plot">'+eduCinemaEscape(guide[0])+'</p><div class="cinema-film-learning"><b>Что даст просмотр</b><p>'+eduCinemaEscape(guide[1])+'</p><small>'+eduCinemaEscape(guide[2])+'</small></div><button type="button" class="cinema-film-link" onclick="openEduCinemaPlayer(\''+eduCinemaEscape(f[1]).replace(/\\'/g,'&#39;')+'\',this)">Смотреть</button></div></article>';
  }).join('');
  loadEduCinemaPosters(films);
 }
