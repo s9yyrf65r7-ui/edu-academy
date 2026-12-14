@@ -2645,26 +2645,38 @@ async function loadEduCinemaPosters(films){
 
 async function openEduCinemaPlayer(title,button){
  const original=button?.textContent||'Смотреть';
- if(button){button.disabled=true;button.textContent='Проверяем фильм…';}
+ if(button){button.disabled=true;button.textContent='Проверяем источник…';}
  let modal=document.getElementById('eduCinemaPlayerModal');
  if(!modal){
   modal=document.createElement('div');modal.id='eduCinemaPlayerModal';
   modal.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(5,7,14,.97);display:none;align-items:center;justify-content:center;padding:12px;overflow:auto';
-  modal.innerHTML='<div style="width:min(960px,100%);background:#171426;border:1px solid #554477;border-radius:16px;padding:12px;color:#fff"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px"><strong id="eduCinemaPlayerTitle" style="font-size:16px"></strong><button type="button" onclick="closeEduCinemaPlayer()" style="border:0;border-radius:9px;padding:8px 12px;background:#40345d;color:#fff">Закрыть</button></div><div id="eduCinemaPlayerStatus" style="font-size:13px;color:#c5bfd5;padding:16px 4px">Проверяем язык, субтитры и длительность…</div><div id="eduCinemaPlayerFrame" style="aspect-ratio:16/9;background:#08080d;border-radius:10px;overflow:hidden"></div><p style="font-size:11px;color:#9992aa;margin:10px 2px 2px">Показываем только найденные версии с английским звуком, русскими субтитрами и полной продолжительностью. Доступность зависит от источника и региона.</p></div>';
+  modal.innerHTML='<div style="width:min(960px,100%);background:#171426;border:1px solid #554477;border-radius:16px;padding:12px;color:#fff"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px"><strong id="eduCinemaPlayerTitle" style="font-size:16px"></strong><button type="button" onclick="closeEduCinemaPlayer()" style="border:0;border-radius:9px;padding:8px 12px;background:#40345d;color:#fff">Закрыть</button></div><div id="eduCinemaPlayerStatus" style="font-size:13px;color:#c5bfd5;padding:16px 4px">Проверяем точное название, длительность и субтитры…</div><div id="eduCinemaPlayerFrame" style="aspect-ratio:16/9;background:#08080d;border-radius:10px;overflow:hidden"></div><p style="font-size:11px;color:#9992aa;margin:10px 2px 2px">Показываем только найденные версии с подтверждённым файлом видео и русской дорожкой субтитров. Доступность может зависеть от региона и самого архива.</p></div>';
   document.body.appendChild(modal);
  }
  modal.style.display='flex';
  document.getElementById('eduCinemaPlayerTitle').textContent=title;
- document.getElementById('eduCinemaPlayerStatus').textContent='Ищем точное совпадение и проверяем дорожки…';
+ document.getElementById('eduCinemaPlayerStatus').textContent='Ищем точное совпадение; проверяем длительность и содержимое субтитров…';
  document.getElementById('eduCinemaPlayerFrame').innerHTML='';
+ const setStatus=message=>{const el=document.getElementById('eduCinemaPlayerStatus');if(el)el.textContent=message;};
  try{
   const query='title:('+JSON.stringify(title)+') AND mediatype:movies';
-  const searchUrl='https://archive.org/advancedsearch.php?q='+encodeURIComponent(query)+'&fl[]=identifier&fl[]=title&rows=12&page=1&output=json';
+  const searchUrl='https://archive.org/advancedsearch.php?q='+encodeURIComponent(query)+'&fl[]=identifier&fl[]=title&rows=20&page=1&output=json';
   const response=await fetch(searchUrl,{headers:{Accept:'application/json'}});
-  if(!response.ok)throw new Error('search unavailable');
+  if(!response.ok)throw new Error('archive search unavailable');
   const docs=(await response.json()).response?.docs||[];
-  const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const norm=value=>String(value||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   const wanted=norm(title);
+  const parseRuntime=value=>{
+   if(value===null||value===undefined||value==='')return NaN;
+   if(typeof value==='number')return value>1000?value/60:value;
+   const raw=String(value).trim();
+   if(/^\d+(\.\d+)?$/.test(raw)){const n=Number(raw);return n>1000?n/60:n;}
+   const parts=raw.split(':').map(Number);
+   if(parts.some(n=>!Number.isFinite(n)))return NaN;
+   if(parts.length===3)return parts[0]*60+parts[1]+parts[2]/60;
+   if(parts.length===2)return parts[0]+parts[1]/60;
+   return NaN;
+  };
   let playable=null;
   for(const doc of docs){
    if(!doc.identifier||norm(doc.title)!==wanted)continue;
@@ -2672,20 +2684,33 @@ async function openEduCinemaPlayer(title,button){
    if(!mr.ok)continue;
    const meta=await mr.json(),m=meta.metadata||{},files=Array.isArray(meta.files)?meta.files:[];
    const language=Array.isArray(m.language)?m.language.join(' '):String(m.language||'');
-   if(!/english|eng\b/i.test(language))continue;
-   const runtimeText=String(m.runtime||m.length||'').trim();
-   const runtimeParts=runtimeText.split(':').map(Number);
-   const runtimeMinutes=runtimeParts.length===3&&runtimeParts.every(Number.isFinite)?runtimeParts[0]*60+runtimeParts[1]+runtimeParts[2]/60:runtimeParts.length===2&&runtimeParts.every(Number.isFinite)?runtimeParts[0]+runtimeParts[1]/60:Number(runtimeText);
-   if(!Number.isFinite(runtimeMinutes)||runtimeMinutes<45)continue;
-   const video=files.find(f=>/\.mp4$/i.test(f.name||'')&&Number(f.size||0)>10000000);
-   const subtitle=files.find(f=>/\.vtt$/i.test(f.name||'')&&/(^|[._-])(ru|rus|russian)([._-]|$)/i.test(f.name||'')&&Number(f.size||0)>100);
-   if(!video||!subtitle)continue;
-   playable={id:doc.identifier,video:video.name,subtitle:subtitle.name};
+   if(!/\benglish\b|\beng\b/i.test(language))continue;
+   const runtime=parseRuntime(m.runtime??m.length);
+   if(!Number.isFinite(runtime)||runtime<45||runtime>240)continue;
+   const video=files.find(f=>{
+    const name=String(f.name||'');
+    const format=String(f.format||'');
+    return /\.mp4$/i.test(name)&&/mpeg-?4|mp4/i.test(format)&&Number(f.size||0)>=20000000;
+   });
+   const subtitles=files.filter(f=>/\.vtt$/i.test(String(f.name||''))&&/(^|[._-])(ru|rus|russian)([._-]|$)/i.test(String(f.name||''))&&Number(f.size||0)>100);
+   if(!video||!subtitles.length)continue;
+   let verifiedSubtitle=null;
+   for(const candidate of subtitles){
+    try{
+     const subUrl='https://archive.org/download/'+encodeURIComponent(doc.identifier)+'/'+candidate.name.split('/').map(encodeURIComponent).join('/');
+     const sr=await fetch(subUrl,{headers:{Range:'bytes=0-65535'}});
+     if(!sr.ok)continue;
+     const subText=await sr.text();
+     if(/WEBVTT/i.test(subText)&&/[А-Яа-яЁё]/.test(subText)){verifiedSubtitle=candidate;break;}
+    }catch(e){}
+   }
+   if(!verifiedSubtitle)continue;
+   playable={id:doc.identifier,video:video.name,subtitle:verifiedSubtitle.name};
    break;
   }
   if(!playable){
-   document.getElementById('eduCinemaPlayerStatus').textContent='Пока не найдено подтверждённое совпадение. Не будем выдавать трейлер, другой фильм или версию без русских субтитров за полноценный просмотр.';
-   if(button){button.disabled=false;button.textContent='Пока недоступно';}
+   setStatus('Не нашли подходящую версию. Фильм не запускаем: нужны точное название, английский язык в описании архива, полнометражный файл и VTT-субтитры с русским текстом. Попробуй позже или выбери другой фильм.');
+   if(button){button.disabled=false;button.textContent='Источник не найден';}
    return;
   }
   const base='https://archive.org/download/'+encodeURIComponent(playable.id)+'/';
@@ -2699,11 +2724,12 @@ async function openEduCinemaPlayer(title,button){
   track.kind='subtitles';track.label='Русские';track.srclang='ru';track.default=true;
   track.src=base+playable.subtitle.split('/').map(encodeURIComponent).join('/');
   video.appendChild(track);
-  document.getElementById('eduCinemaPlayerStatus').textContent='Фильм найден. Русские субтитры включены — при необходимости выбери их в настройках плеера.';
+  video.addEventListener('error',()=>setStatus('Архив подтвердил файлы, но браузер не смог воспроизвести видео. Это ограничение источника или региона; попробуй другой фильм.'),{once:true});
+  setStatus('Файлы найдены. Плеер загружается; русские субтитры включены.');
   document.getElementById('eduCinemaPlayerFrame').appendChild(video);
   if(button){button.disabled=false;button.textContent=original;}
  }catch(error){
-  document.getElementById('eduCinemaPlayerStatus').textContent='Не удалось проверить источник. Попробуй позже.';
+  setStatus('Не удалось проверить источник. Архив временно недоступен или Telegram WebView не получил ответ. Попробуй позже.');
   if(button){button.disabled=false;button.textContent=original;}
  }
 }
