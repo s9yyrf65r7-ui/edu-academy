@@ -2645,52 +2645,60 @@ async function loadEduCinemaPosters(films){
 
 async function openEduCinemaPlayer(title,button){
  const original=button?.textContent||'Смотреть';
- if(button){button.disabled=true;button.textContent='Проверяем источник…';}
- const modalId='eduCinemaPlayerModal';
- let modal=document.getElementById(modalId);
+ if(button){button.disabled=true;button.textContent='Проверяем фильм…';}
+ let modal=document.getElementById('eduCinemaPlayerModal');
  if(!modal){
-  modal=document.createElement('div');modal.id=modalId;
-  modal.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(5,7,14,.96);display:none;align-items:center;justify-content:center;padding:16px;overflow:auto';
-  modal.innerHTML='<div style="width:min(960px,100%);background:#171426;border:1px solid #554477;border-radius:16px;padding:12px;color:#fff"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px"><strong id="eduCinemaPlayerTitle" style="font-size:16px"></strong><button type="button" onclick="closeEduCinemaPlayer()" style="border:0;border-radius:9px;padding:8px 12px;background:#40345d;color:#fff">Закрыть</button></div><div id="eduCinemaPlayerStatus" style="font-size:13px;color:#c5bfd5;padding:18px 4px">Проверяем бесплатный источник…</div><div id="eduCinemaPlayerFrame" style="aspect-ratio:16/9;background:#08080d;border-radius:10px;overflow:hidden"></div><p style="font-size:11px;color:#9992aa;margin:10px 2px 2px">Видео воспроизводится с Internet Archive. Доступность и правовой статус могут различаться по странам.</p></div>';
+  modal=document.createElement('div');modal.id='eduCinemaPlayerModal';
+  modal.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(5,7,14,.97);display:none;align-items:center;justify-content:center;padding:12px;overflow:auto';
+  modal.innerHTML='<div style="width:min(960px,100%);background:#171426;border:1px solid #554477;border-radius:16px;padding:12px;color:#fff"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px"><strong id="eduCinemaPlayerTitle" style="font-size:16px"></strong><button type="button" onclick="closeEduCinemaPlayer()" style="border:0;border-radius:9px;padding:8px 12px;background:#40345d;color:#fff">Закрыть</button></div><div id="eduCinemaPlayerStatus" style="font-size:13px;color:#c5bfd5;padding:16px 4px">Проверяем язык, субтитры и длительность…</div><div id="eduCinemaPlayerFrame" style="aspect-ratio:16/9;background:#08080d;border-radius:10px;overflow:hidden"></div><p style="font-size:11px;color:#9992aa;margin:10px 2px 2px">Показываем только найденные версии с английским звуком, русскими субтитрами и полной продолжительностью. Доступность зависит от источника и региона.</p></div>';
   document.body.appendChild(modal);
  }
  modal.style.display='flex';
  document.getElementById('eduCinemaPlayerTitle').textContent=title;
- document.getElementById('eduCinemaPlayerStatus').textContent='Ищем бесплатную версию с открытой лицензией…';
+ document.getElementById('eduCinemaPlayerStatus').textContent='Ищем точное совпадение и проверяем дорожки…';
  document.getElementById('eduCinemaPlayerFrame').innerHTML='';
  try{
   const query='title:('+JSON.stringify(title)+') AND mediatype:movies';
-  const searchUrl='https://archive.org/advancedsearch.php?q='+encodeURIComponent(query)+'&fl[]=identifier&fl[]=title&rows=8&page=1&output=json';
-  const searchResponse=await fetch(searchUrl,{headers:{Accept:'application/json'}});
-  if(!searchResponse.ok)throw new Error('archive search unavailable');
-  const searchData=await searchResponse.json();
-  const docs=searchData.response?.docs||[];
+  const searchUrl='https://archive.org/advancedsearch.php?q='+encodeURIComponent(query)+'&fl[]=identifier&fl[]=title&rows=12&page=1&output=json';
+  const response=await fetch(searchUrl,{headers:{Accept:'application/json'}});
+  if(!response.ok)throw new Error('search unavailable');
+  const docs=(await response.json()).response?.docs||[];
+  const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const wanted=norm(title);
   let playable=null;
   for(const doc of docs){
-   if(!doc.identifier)continue;
-   const metaResponse=await fetch('https://archive.org/metadata/'+encodeURIComponent(doc.identifier),{headers:{Accept:'application/json'}});
-   if(!metaResponse.ok)continue;
-   const meta=await metaResponse.json(),m=meta.metadata||{};
-   const license=String(m.licenseurl||m.license||'').toLowerCase();
-   const rights=String(m.rights||'').toLowerCase();
-   const approved=license.includes('publicdomain/mark')||license.includes('publicdomain/zero')||license.includes('/licenses/by/4.0')||license.includes('/licenses/by/3.0')||license.includes('/licenses/by-sa/4.0')||license.includes('/licenses/by-sa/3.0')||rights.includes('public domain')||rights.includes('creative commons attribution');
-   const files=Array.isArray(meta.files)?meta.files:[];
-   const video=files.some(file=>/\.mp4$/i.test(file.name||'')&&Number(file.size||0)>0);
-   if(approved&&video){playable={id:doc.identifier,title:m.title||doc.title||title};break;}
+   if(!doc.identifier||norm(doc.title)!==wanted)continue;
+   const mr=await fetch('https://archive.org/metadata/'+encodeURIComponent(doc.identifier),{headers:{Accept:'application/json'}});
+   if(!mr.ok)continue;
+   const meta=await mr.json(),m=meta.metadata||{},files=Array.isArray(meta.files)?meta.files:[];
+   const language=Array.isArray(m.language)?m.language.join(' '):String(m.language||'');
+   if(!/english|eng\b/i.test(language))continue;
+   const runtime=Number(String(m.runtime||m.length||'').match(/[0-9]+(?:\.[0-9]+)?/)?.[0]||0);
+   if(runtime&&runtime<45)continue;
+   const video=files.find(f=>/\.mp4$/i.test(f.name||'')&&Number(f.size||0)>10000000);
+   const subtitle=files.find(f=>/\.vtt$/i.test(f.name||'')&&/(^|[._-])(ru|rus|russian)([._-]|$)/i.test(f.name||'')&&Number(f.size||0)>100);
+   if(!video||!subtitle)continue;
+   playable={id:doc.identifier,video:video.name,subtitle:subtitle.name};
+   break;
   }
   if(!playable){
-   document.getElementById('eduCinemaPlayerStatus').textContent='Бесплатная версия с подтверждённой открытой лицензией пока не найдена. Мы не будем показывать пиратскую или платную копию.';
-   if(button){button.disabled=false;button.textContent='Нет бесплатной версии';}
+   document.getElementById('eduCinemaPlayerStatus').textContent='Пока не найдено подтверждённое совпадение. Не будем выдавать трейлер, другой фильм или версию без русских субтитров за полноценный просмотр.';
+   if(button){button.disabled=false;button.textContent='Пока недоступно';}
    return;
   }
-  document.getElementById('eduCinemaPlayerStatus').textContent='Источник найден. Нажми Play в плеере.';
-  const frame=document.createElement('iframe');
-  frame.src='https://archive.org/embed/'+encodeURIComponent(playable.id);
-  frame.title='Бесплатный фильм '+title;
-  frame.allow='autoplay; fullscreen; picture-in-picture';
-  frame.allowFullscreen=true;
-  frame.style.cssText='width:100%;height:100%;border:0';
-  document.getElementById('eduCinemaPlayerFrame').appendChild(frame);
+  const base='https://archive.org/download/'+encodeURIComponent(playable.id)+'/';
+  const video=document.createElement('video');
+  video.controls=true;video.playsInline=true;video.preload='metadata';
+  video.style.cssText='width:100%;height:100%;background:#000;object-fit:contain';
+  const source=document.createElement('source');
+  source.src=base+playable.video.split('/').map(encodeURIComponent).join('/');
+  source.type='video/mp4';video.appendChild(source);
+  const track=document.createElement('track');
+  track.kind='subtitles';track.label='Русские';track.srclang='ru';track.default=true;
+  track.src=base+playable.subtitle.split('/').map(encodeURIComponent).join('/');
+  video.appendChild(track);
+  document.getElementById('eduCinemaPlayerStatus').textContent='Фильм найден. Русские субтитры включены — при необходимости выбери их в настройках плеера.';
+  document.getElementById('eduCinemaPlayerFrame').appendChild(video);
   if(button){button.disabled=false;button.textContent=original;}
  }catch(error){
   document.getElementById('eduCinemaPlayerStatus').textContent='Не удалось проверить источник. Попробуй позже.';
