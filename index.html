@@ -2465,9 +2465,10 @@ function renderEduCinema(){
  const hints={all:'Все уровни',A1:'Начальный',A2:'Элементарный',B1:'Средний',B2:'Выше среднего',C1:'Продвинутый',C2:'Свободное владение'};document.getElementById('eduCinemaLevelHint').textContent=hints[eduCinemaLevel];
  const films=eduCinemaCatalog[eduCinemaLanguage].films.filter(f=>eduCinemaLevel==='all'||f[0]===eduCinemaLevel);document.getElementById('eduCinemaCount').textContent=films.length+' фильмов';
  const region=eduCinemaRegion();
+ const browserLocale=(navigator.language||'').toLowerCase();
  results.innerHTML=films.map(f=>{
   const guide=eduCinemaLearningGuide[f[1]]||['История помогает услышать живую речь в контексте.','Смотри с субтитрами на изучаемом языке и выписывай полезные выражения.','Аудирование · словарь · произношение'];
-  const search=region?'https://www.justwatch.com/'+region+'/search?q='+encodeURIComponent(f[1]):'https://www.google.com/search?q='+encodeURIComponent(f[1]+' film watch legally streaming');
+  const search=region?'https://www.justwatch.com/'+region+'/search?q='+encodeURIComponent(f[1]):(browserLocale.startsWith('ru')?'https://yandex.ru/search/?text='+encodeURIComponent(f[1]+' где посмотреть легально онлайн'):'https://www.google.com/search?q='+encodeURIComponent(f[1]+' film watch legally streaming'));
   return '<article class="cinema-film"><div class="cinema-film-poster" data-cinema-poster="'+eduCinemaEscape(f[1])+'"><span>🎬</span></div><div class="cinema-film-body"><div class="cinema-film-top"><span class="cinema-film-level">'+f[0]+'</span><span class="cinema-film-year">'+f[3]+'</span></div><h3>'+eduCinemaEscape(f[1])+'</h3><div class="cinema-film-original">'+eduCinemaEscape(f[2])+'</div><p class="cinema-film-plot">'+eduCinemaEscape(guide[0])+'</p><div class="cinema-film-learning"><b>Что даст просмотр</b><p>'+eduCinemaEscape(guide[1])+'</p><small>'+eduCinemaEscape(guide[2])+'</small></div><a class="cinema-film-link" href="'+search+'" target="_blank" rel="noopener noreferrer">Найти, где посмотреть →</a></div></article>';
  }).join('');
  loadEduCinemaPosters(films);
