@@ -2553,41 +2553,53 @@ function eduCinemaRegion(){
  const supported=['nl','de','fr','es','gb','us','ca','au','in','br','it','pl','tr','jp','kr','mx','se','no','dk','fi','be','ch','at','pt','cz','hu','ro','gr','ie','nz','za','ar','cl','co','id','th','sg','my','ph'];
  return supported.includes(region)?region:null;
 }
-async function loadEduCinemaPoster(title,ruTitle){
+function eduCinemaPosterSlug(title){
+ return String(title||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+}
+function probeEduCinemaImage(url){
+ return new Promise(resolve=>{
+  const image=new Image();
+  image.onload=()=>resolve(url);
+  image.onerror=()=>resolve('');
+  image.referrerPolicy='no-referrer';
+  image.src=url;
+ });
+}
+async function loadEduCinemaPoster(title,ruTitle,year){
  if(Object.prototype.hasOwnProperty.call(eduCinemaPosterCache,title))return eduCinemaPosterCache[title];
+ // IMP Awards stores actual theatrical poster artwork in its /posters/ directory.
+ // Probe numbered poster variants only; never use cast/crew article thumbnails.
+ const slug=eduCinemaPosterSlug(title);
+ if(slug&&year){
+  for(let version=1;version<=5;version++){
+   const url='https://www.impawards.com/'+year+'/posters/'+slug+'_ver'+version+'_xxlg.jpg';
+   const found=await probeEduCinemaImage(url);
+   if(found){eduCinemaPosterCache[title]=found;return found;}
+  }
+ }
+ // Wikimedia Commons fallback: accept only files explicitly identified as posters/covers.
  const clean=value=>String(value||'').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,' ').trim();
  const wanted=clean(title);
  const requests=[
-  {url:'https://en.wikipedia.org/w/api.php?action=query&titles='+encodeURIComponent(title)+'&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&format=json&origin=*',kind:'article'},
-  {url:'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent('"'+title+'" film poster')+'&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&origin=*',kind:'commons'},
-  {url:'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent('"'+ruTitle+'" постер')+'&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&origin=*',kind:'commons'}
+  'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent('"'+title+'" film poster')+'&gsrnamespace=6&gsrlimit=15&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&origin=*',
+  'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent('"'+ruTitle+'" постер')+'&gsrnamespace=6&gsrlimit=15&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&origin=*'
  ];
- for(const request of requests){
+ for(const url of requests){
   try{
-   const response=await fetch(request.url,{headers:{Accept:'application/json'}});
+   const response=await fetch(url,{headers:{Accept:'application/json'}});
    if(!response.ok)continue;
    const data=await response.json();
    const pages=Object.values(data.query?.pages||{});
-   let page=null;
-   if(request.kind==='article'){
-    page=pages.find(item=>{
-     const returned=clean(item.title);
-     return item.thumbnail?.source&&(returned===wanted||returned.startsWith(wanted+' '));
-    });
-    const image=page?.thumbnail?.source;
-    if(image&&image.startsWith('https://')){eduCinemaPosterCache[title]=image;return image;}
-   }else{
-    page=pages.find(item=>{
-     const file=clean(item.title);
-     const hasPosterWord=file.includes('poster')||file.includes('theatrical')||file.includes('cover');
-     const tokens=wanted.split(' ').filter(token=>token.length>2&&!['the','and','film','movie'].includes(token));
-     const titleMatch=tokens.length===0||tokens.some(token=>file.includes(token));
-     const image=item.imageinfo?.[0]?.thumburl||item.imageinfo?.[0]?.url;
-     return hasPosterWord&&titleMatch&&image&&image.startsWith('https://');
-    });
-    const image=page?.imageinfo?.[0]?.thumburl||page?.imageinfo?.[0]?.url;
-    if(image&&image.startsWith('https://')){eduCinemaPosterCache[title]=image;return image;}
-   }
+   const page=pages.find(item=>{
+    const file=clean(item.title);
+    const posterWord=file.includes('poster')||file.includes('theatrical')||file.includes('cover');
+    const tokens=wanted.split(' ').filter(token=>token.length>2&&!['the','and','film','movie'].includes(token));
+    const titleMatch=tokens.length>0&&tokens.every(token=>file.includes(token));
+    const image=item.imageinfo?.[0]?.thumburl||item.imageinfo?.[0]?.url;
+    return posterWord&&titleMatch&&image&&image.startsWith('https://');
+   });
+   const image=page?.imageinfo?.[0]?.thumburl||page?.imageinfo?.[0]?.url;
+   if(image){eduCinemaPosterCache[title]=image;return image;}
   }catch(e){}
  }
  eduCinemaPosterCache[title]='';
@@ -2598,7 +2610,7 @@ async function loadEduCinemaPosters(films){
  for(let i=0;i<films.length;i+=3){
   const batch=films.slice(i,i+3);
   await Promise.all(batch.map(async f=>{
-   const image=await loadEduCinemaPoster(f[1],f[2]);
+   const image=await loadEduCinemaPoster(f[1],f[2],f[3]);
    const selector='[data-cinema-poster="'+(window.CSS?.escape?CSS.escape(f[1]):f[1].replace(/["\\]/g,'\\$&'))+'"]';
    const el=document.querySelector(selector);
    if(!el)return;
