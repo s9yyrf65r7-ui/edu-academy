@@ -1742,7 +1742,7 @@ body{background:radial-gradient(ellipse at 75% -8%,rgba(104,62,178,.2),transpare
 .edu-home-interface-language{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid #51436f;border-radius:14px;background:linear-gradient(145deg,#28213f,#1c1831);box-shadow:inset 0 1px #ffffff10}
 .edu-home-interface-language label{font-size:12px;font-weight:700;color:#e8e1ff}
 .edu-home-interface-language select{width:auto;min-width:112px;max-width:145px;padding:9px 28px 9px 10px;border:1px solid #66578f;border-radius:10px;background:#211b39;color:#f4f0ff;font-size:12px;font-weight:650}
-.cinema-film-free-label{margin-top:12px;font-size:12px;font-weight:700;color:var(--text-secondary,#aab2c0)}.cinema-film-free-links{display:flex;flex-direction:column;gap:7px}.cinema-film-free-links .cinema-film-link{display:block;width:100%;text-align:center}</style>
+</style>
 <style id="edu-cinema-v1">
 .ea-cinema-home-card{width:100%;display:flex;align-items:center;gap:12px;margin:10px 0;padding:14px;text-align:left;border:1px solid #554078;border-radius:17px;background:linear-gradient(110deg,#30234c,#1c2035);color:#f5f0ff;box-shadow:inset 0 1px #ffffff18,0 9px 20px #03081166}
 .ea-cinema-home-icon{width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:13px;background:#60409a;font-size:23px}
@@ -2541,6 +2541,8 @@ const eduCinemaLearningGuide={
 '花样年华':['Двое соседей сближаются, пытаясь понять тайну своих супругов.','Тренируешь понимание сдержанной речи, пауз, подтекста и невысказанных смыслов.','Подтекст · интонация · нюансы']
 };
 
+// Only add a title here after verifying a direct, legal, free full-film stream.
+const eduCinemaFreeWatch=window.eduCinemaFreeWatch||{};
 let eduCinemaLanguage='en',eduCinemaLevel='all';
 function eduCinemaEscape(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function setEduCinemaLanguage(code){eduCinemaLanguage=code;eduCinemaLevel='all';renderEduCinema();}
@@ -2652,10 +2654,9 @@ function renderEduCinema(){
  const browserLocale=(navigator.language||'').toLowerCase();
  results.innerHTML=films.map(f=>{
   const guide=eduCinemaLearningGuide[f[1]]||['История помогает услышать живую речь в контексте.','Смотри с субтитрами на изучаемом языке и выписывай полезные выражения.','Аудирование · словарь · произношение'];
-  const plex='https://watch.plex.tv/search?q='+encodeURIComponent(f[1]);
-  const youtube='https://www.youtube.com/results?search_query='+encodeURIComponent(f[1]+' full movie official free');
-  const freeSearch='https://www.google.com/search?q='+encodeURIComponent('"'+f[1]+'" free legal streaming watch online');
-  return '<article class="cinema-film"><div class="cinema-film-poster" data-cinema-poster="'+eduCinemaEscape(f[1])+'"><span>🎬</span></div><div class="cinema-film-body"><div class="cinema-film-top"><span class="cinema-film-level">'+f[0]+'</span><span class="cinema-film-year">'+f[3]+'</span></div><h3>'+eduCinemaEscape(f[1])+'</h3><div class="cinema-film-original">'+eduCinemaEscape(f[2])+'</div><p class="cinema-film-plot">'+eduCinemaEscape(guide[0])+'</p><div class="cinema-film-learning"><b>Что даст просмотр</b><p>'+eduCinemaEscape(guide[1])+'</p><small>'+eduCinemaEscape(guide[2])+'</small></div><div class="cinema-film-free-label">Бесплатный просмотр — ищи варианты без оплаты</div><div class="cinema-film-free-links"><a class="cinema-film-link" href="'+plex+'" target="_blank" rel="noopener noreferrer">Бесплатно на Plex →</a><a class="cinema-film-link" href="'+youtube+'" target="_blank" rel="noopener noreferrer">YouTube: официальные версии →</a><a class="cinema-film-link" href="'+freeSearch+'" target="_blank" rel="noopener noreferrer">Другие легальные бесплатные варианты →</a></div></div></article>';
+  const directWatch=eduCinemaFreeWatch[f[1]];
+  const watchBlock=directWatch?'<a class="cinema-film-link" href="'+eduCinemaEscape(directWatch.url)+'" target="_blank" rel="noopener noreferrer">'+eduCinemaEscape(directWatch.label||'Смотреть бесплатно')+' →</a>':'';
+  return '<article class="cinema-film"><div class="cinema-film-poster" data-cinema-poster="'+eduCinemaEscape(f[1])+'"><span>🎬</span></div><div class="cinema-film-body"><div class="cinema-film-top"><span class="cinema-film-level">'+f[0]+'</span><span class="cinema-film-year">'+f[3]+'</span></div><h3>'+eduCinemaEscape(f[1])+'</h3><div class="cinema-film-original">'+eduCinemaEscape(f[2])+'</div><p class="cinema-film-plot">'+eduCinemaEscape(guide[0])+'</p><div class="cinema-film-learning"><b>Что даст просмотр</b><p>'+eduCinemaEscape(guide[1])+'</p><small>'+eduCinemaEscape(guide[2])+'</small></div>'+watchBlock+'</div></article>';
  }).join('');
  loadEduCinemaPosters(films);
 }
