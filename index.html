@@ -2673,8 +2673,10 @@ async function openEduCinemaPlayer(title,button){
    const meta=await mr.json(),m=meta.metadata||{},files=Array.isArray(meta.files)?meta.files:[];
    const language=Array.isArray(m.language)?m.language.join(' '):String(m.language||'');
    if(!/english|eng\b/i.test(language))continue;
-   const runtime=Number(String(m.runtime||m.length||'').match(/[0-9]+(?:\.[0-9]+)?/)?.[0]||0);
-   if(runtime&&runtime<45)continue;
+   const runtimeText=String(m.runtime||m.length||'').trim();
+   const runtimeParts=runtimeText.split(':').map(Number);
+   const runtimeMinutes=runtimeParts.length===3&&runtimeParts.every(Number.isFinite)?runtimeParts[0]*60+runtimeParts[1]+runtimeParts[2]/60:runtimeParts.length===2&&runtimeParts.every(Number.isFinite)?runtimeParts[0]+runtimeParts[1]/60:Number(runtimeText);
+   if(!Number.isFinite(runtimeMinutes)||runtimeMinutes<45)continue;
    const video=files.find(f=>/\.mp4$/i.test(f.name||'')&&Number(f.size||0)>10000000);
    const subtitle=files.find(f=>/\.vtt$/i.test(f.name||'')&&/(^|[._-])(ru|rus|russian)([._-]|$)/i.test(f.name||'')&&Number(f.size||0)>100);
    if(!video||!subtitle)continue;
