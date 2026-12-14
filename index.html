@@ -2579,59 +2579,62 @@ function probeEduCinemaImage(url){
 }
 async function loadEduCinemaPoster(title,ruTitle,year){
  if(Object.prototype.hasOwnProperty.call(eduCinemaPosterCache,title))return eduCinemaPosterCache[title];
- // IMP Awards stores actual theatrical poster artwork in its /posters/ directory.
- // Probe numbered poster variants only; never use cast/crew article thumbnails.
+ const clean=value=>String(value||'').normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ const tokens=clean(title).split(' ').filter(token=>token.length>2&&!['the','and','film','movie'].includes(token));
  const slug=eduCinemaPosterSlug(title);
+ // First try the known theatrical-poster archive, using its common poster filename variants.
  if(slug&&year){
-  for(let version=1;version<=5;version++){
-   const url='https://www.impawards.com/'+year+'/posters/'+slug+'_ver'+version+'_xxlg.jpg';
-   const found=await probeEduCinemaImage(url);
+  for(const suffix of ['_ver1_xxlg.jpg','_ver2_xxlg.jpg','_ver3_xxlg.jpg','_xxlg.jpg','_ver1.jpg','_ver2.jpg']){
+   const imageUrl='https://www.impawards.com/'+year+'/posters/'+slug+suffix;
+   const found=await probeEduCinemaImage(imageUrl);
    if(found){eduCinemaPosterCache[title]=found;return found;}
   }
  }
- // Wikipedia film articles commonly use the official theatrical poster as the page image.
- // Resolve the exact film title first; this avoids accidentally showing cast or crew portraits.
- const clean=value=>String(value||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
- const wikiTitles=[title,ruTitle].filter(Boolean);
- for(const wikiTitle of wikiTitles){
-  try{
-   const api='https://en.wikipedia.org/w/api.php?action=query&titles='+encodeURIComponent(wikiTitle)+'&prop=pageimages&format=json&pithumbsize=600&origin=*';
-   const response=await fetch(api,{headers:{Accept:'application/json'}});
-   if(response.ok){
-    const data=await response.json();
-    const page=Object.values(data.query?.pages||{})[0];
-    const image=page?.thumbnail?.source;
-    if(image&&image.startsWith('https://')){
-     const found=await probeEduCinemaImage(image);
-     if(found){eduCinemaPosterCache[title]=found;return found;}
-    }
-   }
-  }catch(e){}
- }
- // Wikimedia Commons fallback: accept only files explicitly identified as posters/covers.
- const wanted=clean(title);
- const requests=[
-  'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent('"'+title+'" film poster')+'&gsrnamespace=6&gsrlimit=15&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&origin=*',
-  'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent('"'+ruTitle+'" постер')+'&gsrnamespace=6&gsrlimit=15&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&origin=*'
+ // Search Wikimedia Commons specifically for poster files, not general film pages or people.
+ const searches=[
+  title+' '+year+' film theatrical poster',
+  title+' movie poster',
+  ruTitle+' '+year+' кинопостер'
  ];
- for(const url of requests){
+ for(const term of searches){
   try{
-   const response=await fetch(url,{headers:{Accept:'application/json'}});
+   const api='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(term+' filetype:bitmap')+'&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url&iiurlwidth=600&format=json&origin=*';
+   const response=await fetch(api,{headers:{Accept:'application/json'}});
    if(!response.ok)continue;
    const data=await response.json();
    const pages=Object.values(data.query?.pages||{});
-   const page=pages.find(item=>{
-    const file=clean(item.title);
-    const posterWord=file.includes('poster')||file.includes('theatrical')||file.includes('cover');
-    const tokens=wanted.split(' ').filter(token=>token.length>2&&!['the','and','film','movie'].includes(token));
-    const titleMatch=tokens.length>0&&tokens.every(token=>file.includes(token));
-    const image=item.imageinfo?.[0]?.thumburl||item.imageinfo?.[0]?.url;
-    return posterWord&&titleMatch&&image&&image.startsWith('https://');
-   });
-   const image=page?.imageinfo?.[0]?.thumburl||page?.imageinfo?.[0]?.url;
-   if(image){eduCinemaPosterCache[title]=image;return image;}
+   const candidates=pages.map(page=>{
+    const file=clean(page.title);
+    const poster=/(poster|theatrical|film cover|movie cover|cinema poster)/.test(file);
+    const titleMatch=tokens.length>0&&tokens.filter(token=>file.includes(token)).length>=Math.min(2,tokens.length);
+    const info=page.imageinfo?.[0];
+    const url=info?.thumburl||info?.url;
+    return {poster,titleMatch,url,width:info?.width||0};
+   }).filter(item=>item.poster&&item.titleMatch&&item.url&&item.url.startsWith('https://')).sort((x,y)=>y.width-x.width);
+   for(const candidate of candidates.slice(0,5)){
+    const found=await probeEduCinemaImage(candidate.url);
+    if(found){eduCinemaPosterCache[title]=found;return found;}
+   }
   }catch(e){}
  }
+ // Last resort: exact English Wikipedia page thumbnail only when its page title matches the film title.
+ try{
+  const api='https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent('"'+title+'" '+year+' film')+'&gsrnamespace=0&gsrlimit=8&prop=pageimages&piprop=thumbnail&pithumbsize=600&format=json&origin=*';
+  const response=await fetch(api,{headers:{Accept:'application/json'}});
+  if(response.ok){
+   const data=await response.json();
+   const pages=Object.values(data.query?.pages||{});
+   const page=pages.find(item=>{
+    const pageTitle=clean(item.title);
+    return tokens.length>0&&tokens.filter(token=>pageTitle.includes(token)).length>=Math.min(2,tokens.length);
+   });
+   const image=page?.thumbnail?.source;
+   if(image&&image.startsWith('https://')){
+    const found=await probeEduCinemaImage(image);
+    if(found){eduCinemaPosterCache[title]=found;return found;}
+   }
+  }
+ }catch(e){}
  eduCinemaPosterCache[title]='';
  return '';
 }
