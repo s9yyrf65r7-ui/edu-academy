@@ -2555,20 +2555,39 @@ function eduCinemaRegion(){
 }
 async function loadEduCinemaPoster(title,ruTitle){
  if(Object.prototype.hasOwnProperty.call(eduCinemaPosterCache,title))return eduCinemaPosterCache[title];
+ const clean=value=>String(value||'').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,' ').trim();
+ const wanted=clean(title);
  const requests=[
-  'https://en.wikipedia.org/w/api.php?action=query&titles='+encodeURIComponent(title)+'&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&format=json&origin=*',
-  'https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent('"'+title+'" film poster')+'&gsrnamespace=0&gsrlimit=5&prop=pageimages&piprop=thumbnail&pithumbsize=500&format=json&origin=*',
-  'https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(ruTitle+' фильм постер')+'&gsrnamespace=0&gsrlimit=5&prop=pageimages&piprop=thumbnail&pithumbsize=500&format=json&origin=*'
+  {url:'https://en.wikipedia.org/w/api.php?action=query&titles='+encodeURIComponent(title)+'&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&format=json&origin=*',kind:'article'},
+  {url:'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent('"'+title+'" film poster')+'&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&origin=*',kind:'commons'},
+  {url:'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent('"'+ruTitle+'" постер')+'&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&origin=*',kind:'commons'}
  ];
- for(const url of requests){
+ for(const request of requests){
   try{
-   const response=await fetch(url,{headers:{Accept:'application/json'}});
+   const response=await fetch(request.url,{headers:{Accept:'application/json'}});
    if(!response.ok)continue;
    const data=await response.json();
    const pages=Object.values(data.query?.pages||{});
-   const page=pages.find(item=>item.thumbnail?.source);
-   const image=page?.thumbnail?.source;
-   if(image&&/^https:\/\//i.test(image)){eduCinemaPosterCache[title]=image;return image;}
+   let page=null;
+   if(request.kind==='article'){
+    page=pages.find(item=>{
+     const returned=clean(item.title);
+     return item.thumbnail?.source&&(returned===wanted||returned.startsWith(wanted+' '));
+    });
+    const image=page?.thumbnail?.source;
+    if(image&&image.startsWith('https://')){eduCinemaPosterCache[title]=image;return image;}
+   }else{
+    page=pages.find(item=>{
+     const file=clean(item.title);
+     const hasPosterWord=file.includes('poster')||file.includes('theatrical')||file.includes('cover');
+     const tokens=wanted.split(' ').filter(token=>token.length>2&&!['the','and','film','movie'].includes(token));
+     const titleMatch=tokens.length===0||tokens.some(token=>file.includes(token));
+     const image=item.imageinfo?.[0]?.thumburl||item.imageinfo?.[0]?.url;
+     return hasPosterWord&&titleMatch&&image&&image.startsWith('https://');
+    });
+    const image=page?.imageinfo?.[0]?.thumburl||page?.imageinfo?.[0]?.url;
+    if(image&&image.startsWith('https://')){eduCinemaPosterCache[title]=image;return image;}
+   }
   }catch(e){}
  }
  eduCinemaPosterCache[title]='';
