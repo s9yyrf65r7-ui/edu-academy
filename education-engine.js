@@ -5086,10 +5086,8 @@ EDU.getCurriculum = getCurriculum;
   }
 
   function install() {
-    // Register the lesson launcher independently from optional gamification setup.
+    // The course map must render independently from optional gamification.
     EDU.onOpenStage = openEngineStage;
-    if (!EDU.gamification || window.__eduLegacyBridgeInstalled) return;
-    window.__eduLegacyBridgeInstalled = true;
     if (typeof window.openLanguageLevel === 'function' && !window.__eduLanguageLevelWrapped) {
       const originalOpenLanguageLevel = window.openLanguageLevel;
       window.openLanguageLevel = async function () {
@@ -5102,6 +5100,9 @@ EDU.getCurriculum = getCurriculum;
       };
       window.__eduLanguageLevelWrapped = true;
     }
+    // Only the legacy progress bridge depends on gamification.
+    if (!EDU.gamification || window.__eduLegacyBridgeInstalled) return;
+    window.__eduLegacyBridgeInstalled = true;
 
     const legacyCompleted = readLegacyCompleted();
     EDU.gamification.importLegacyState(readLegacyXP(), legacyCompleted.length, legacyCompleted);
