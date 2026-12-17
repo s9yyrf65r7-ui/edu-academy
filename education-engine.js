@@ -2187,69 +2187,122 @@ EDU.getCurriculum = getCurriculum;
     const course = EDU.courseCatalog.getCourse(level);
     const progress = overview.progress;
     let nextStageFound = false;
-
     const practiceUnlocked = !!(overview.units[0]?.stages?.some(stage => stage.id === 'learn' && stage.completed)
       || (String(level).toUpperCase() === 'A1' && localStorage.getItem('edu_lang_done_en_A1') === '1'));
-    const unitsHTML = overview.units.map(unit => {
+
+    const unitsHTML = overview.units.map((unit, index) => {
       const completedStages = unit.stages.filter(stage => stage.completed).length;
       const isComplete = unit.completed;
       const isCurrent = !isComplete && unit.unlocked && !nextStageFound;
       if (isCurrent) nextStageFound = true;
-
-      const stateLabel = isComplete ? 'ГОТОВО' : isCurrent ? 'ТВОЙ ШАГ' : unit.unlocked ? 'ОТКРЫТО' : 'ЗАКРЫТО';
-      const mascot = isComplete ? '★' : isCurrent ? '🚀' : unit.unlocked ? '✦' : '🔒';
+      const stateLabel = isComplete ? 'Завершено' : isCurrent ? 'Продолжить' : unit.unlocked ? 'Доступно' : 'Закрыто';
+      const stageLabels = ['Изучение', 'Практика', 'Закрепление'];
+      const stageIcons = ['▤', '⌁', '✦'];
 
       return `
-        <details class="edu-unit-card edu-unit-accordion ${isComplete ? 'is-complete' : ''} ${isCurrent ? 'is-current' : ''} ${unit.unlocked ? '' : 'is-locked'}" ${isCurrent ? 'open' : ''}>
-          <summary class="edu-unit-summary">
-            <span class="edu-unit-mascot" aria-hidden="true">${mascot}</span>
-            <span class="edu-unit-main">
-              <span class="edu-unit-topline"><h3>${escapeHTML(unit.title)}</h3><span class="edu-unit-state">${stateLabel}</span></span>
-              <span class="edu-unit-subline">${escapeHTML(unit.englishTitle)} · ${completedStages}/3 этапа</span>
-            </span>
-            <span class="edu-unit-chevron" aria-hidden="true">⌄</span>
-          </summary>
-          <div class="edu-stage-list">
-            ${unit.stages.map((stage, index) => {
-              const stageIcon = stage.completed ? '✓' : index === 0 ? '📘' : index === 1 ? '🧩' : '🏆';
-              const next = !stage.completed && stage.unlocked && isCurrent && !unit.stages.slice(0,index).some(item => !item.completed);
+        <article class="edu-galaxy-unit ${isComplete ? 'is-complete' : ''} ${isCurrent ? 'is-current' : ''} ${unit.unlocked ? '' : 'is-locked'}">
+          <div class="edu-galaxy-unit-heading">
+            <span class="edu-galaxy-unit-number">${isComplete ? '✓' : String(index + 1).padStart(2, '0')}</span>
+            <div class="edu-galaxy-unit-title">
+              <span class="edu-galaxy-unit-state">${stateLabel}</span>
+              <h3>${escapeHTML(unit.title)}</h3>
+              <p>${escapeHTML(unit.englishTitle || '')}</p>
+            </div>
+            <span class="edu-galaxy-unit-count">${completedStages}/3</span>
+          </div>
+          <div class="edu-galaxy-stage-track" aria-label="Прогресс темы">
+            ${unit.stages.map(stage => `<i class="${stage.completed ? 'is-done' : ''}"></i>`).join('')}
+          </div>
+          <div class="edu-galaxy-stages">
+            ${unit.stages.map((stage, stageIndex) => {
+              const next = !stage.completed && stage.unlocked && isCurrent && !unit.stages.slice(0,stageIndex).some(item => !item.completed);
               return `
-                <button type="button" class="edu-stage-button ${stage.completed ? 'is-done' : ''} ${next ? 'is-next' : ''}"
+                <button type="button" class="edu-galaxy-stage ${stage.completed ? 'is-done' : ''} ${next ? 'is-next' : ''}"
                   data-unit="${unit.unitIndex}" data-stage="${escapeHTML(stage.id)}"
                   ${stage.unlocked ? '' : 'disabled'}>
-                  <span class="edu-stage-icon">${stageIcon}</span><span>${escapeHTML(stage.title)}</span>
+                  <span class="edu-galaxy-stage-icon">${stage.completed ? '✓' : stageIcons[stageIndex] || '•'}</span>
+                  <span><b>${stageLabels[stageIndex] || escapeHTML(stage.title)}</b><small>${stageIndex === 0 ? 'Правило и новые слова' : stageIndex === 1 ? 'Упражнения и проверка' : 'Самостоятельное применение'}</small></span>
+                  <span class="edu-galaxy-stage-arrow">${stage.completed ? '✓' : stage.unlocked ? '›' : '🔒'}</span>
                 </button>
               `;
             }).join('')}
           </div>
-        </details>
+        </article>
       `;
     }).join('');
 
+    if (!document.getElementById('edu-galaxy-course-styles')) {
+      const style = document.createElement('style');
+      style.id = 'edu-galaxy-course-styles';
+      style.textContent = `
+        .edu-galaxy-learning{display:grid;gap:15px;margin-top:8px}
+        .edu-galaxy-hero{position:relative;overflow:hidden;padding:20px;border:1px solid rgba(157,145,255,.22);border-radius:22px;background:linear-gradient(145deg,#202447,#171d35 62%,#182b3d);box-shadow:0 12px 30px rgba(0,0,0,.18)}
+        .edu-galaxy-kicker{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#b9b1ff;text-transform:uppercase}
+        .edu-galaxy-hero h2{margin:8px 0 5px;font-size:25px;line-height:1.15;color:#f5f4ff}
+        .edu-galaxy-hero p{margin:0;color:#b7bfd8;font-size:13px;line-height:1.5}
+        .edu-galaxy-progress-line{height:8px;margin:17px 0 9px;border-radius:20px;background:#303858;overflow:hidden}
+        .edu-galaxy-progress-line i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#8c83e9,#72c7c1);transition:width .25s ease}
+        .edu-galaxy-progress-meta{display:flex;justify-content:space-between;gap:8px;color:#aeb8d4;font-size:12px}
+        .edu-galaxy-progress-meta b{color:#f4f2ff;font-variant-numeric:tabular-nums}
+        .edu-galaxy-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+        .edu-galaxy-tool{display:flex;min-width:0;min-height:84px;flex-direction:column;justify-content:space-between;gap:8px;padding:12px 10px;border:1px solid #30395e;border-radius:16px;background:#1a2340;color:#ececff;text-align:left}
+        .edu-galaxy-tool:disabled{opacity:.42}
+        .edu-galaxy-tool-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#34365f;color:#c9c1ff;font-size:18px;font-weight:800}
+        .edu-galaxy-tool b{font-size:11px;line-height:1.2}
+        .edu-galaxy-tool small{font-size:10px;color:#9da9cc}
+        .edu-galaxy-section-title{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:4px 1px 0}
+        .edu-galaxy-section-title h3{margin:0;color:#f1f0ff;font-size:18px}
+        .edu-galaxy-section-title span{font-size:11px;color:#9ba7c7}
+        .edu-galaxy-unit{padding:14px;border:1px solid #30395a;border-radius:19px;background:linear-gradient(150deg,#1b2543,#171f38);box-shadow:0 7px 18px rgba(0,0,0,.12)}
+        .edu-galaxy-unit.is-current{border-color:#8278d0;box-shadow:0 0 0 1px rgba(130,120,208,.16),0 8px 22px rgba(0,0,0,.16)}
+        .edu-galaxy-unit.is-complete{border-color:rgba(104,190,164,.34)}
+        .edu-galaxy-unit.is-locked{opacity:.66}
+        .edu-galaxy-unit-heading{display:flex;align-items:center;gap:11px}
+        .edu-galaxy-unit-number{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:13px;background:#34365e;color:#d4ceff;font-size:13px;font-weight:850}
+        .is-complete .edu-galaxy-unit-number{background:#244a49;color:#9de2c6}
+        .is-current .edu-galaxy-unit-number{background:#514b87;color:#fff}
+        .edu-galaxy-unit-title{flex:1;min-width:0}
+        .edu-galaxy-unit-state{font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#a9a0ed}
+        .is-complete .edu-galaxy-unit-state{color:#8ed6b9}
+        .edu-galaxy-unit-title h3{margin:3px 0;font-size:15px;line-height:1.3;color:#f1f1ff}
+        .edu-galaxy-unit-title p{margin:0;color:#9da9c9;font-size:11px}
+        .edu-galaxy-unit-count{flex:0 0 auto;color:#c7c3ee;font-size:12px;font-weight:800}
+        .edu-galaxy-stage-track{display:flex;gap:5px;margin:13px 0 10px}
+        .edu-galaxy-stage-track i{height:4px;flex:1;border-radius:8px;background:#343c5d}
+        .edu-galaxy-stage-track i.is-done{background:#7fc7b3}
+        .edu-galaxy-stages{display:grid;gap:7px}
+        .edu-galaxy-stage{display:flex;align-items:center;gap:10px;width:100%;min-height:53px;padding:8px 10px;border:1px solid #303a5e;border-radius:13px;background:#202a49;color:#e8eaff;text-align:left}
+        .edu-galaxy-stage:disabled{opacity:.45}
+        .edu-galaxy-stage.is-next{border-color:#9187e3;background:#2c3159}
+        .edu-galaxy-stage.is-done{border-color:rgba(107,183,159,.28);background:#1d343c}
+        .edu-galaxy-stage-icon{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:10px;background:#363d68;color:#cfc9ff;font-size:16px;font-weight:800}
+        .edu-galaxy-stage.is-done .edu-galaxy-stage-icon{background:#28524a;color:#a0e3c5}
+        .edu-galaxy-stage>span:nth-child(2){display:grid;gap:3px;flex:1;min-width:0}
+        .edu-galaxy-stage b{font-size:12px}
+        .edu-galaxy-stage small{font-size:10px;color:#a8b2d0}
+        .edu-galaxy-stage-arrow{color:#aaa4e7;font-size:18px}
+        @media(max-width:360px){.edu-galaxy-hero{padding:16px}.edu-galaxy-tool{padding:10px 8px}.edu-galaxy-tool b{font-size:10px}}
+      `;
+      document.head.appendChild(style);
+    }
+
     container.innerHTML = `
-      <section class="edu-learning">
-        <header class="edu-course-header">
-          <h2>${escapeHTML(level)} — ${escapeHTML(course.title)}</h2>
+      <section class="edu-galaxy-learning">
+        <header class="edu-galaxy-hero">
+          <span class="edu-galaxy-kicker">ТВОЯ ПРОГРАММА · ${escapeHTML(level)}</span>
+          <h2>${escapeHTML(course.title)}</h2>
           <p>${escapeHTML(course.description)}</p>
-          <div class="edu-course-progress"><div style="width:${progress.percent}%"></div></div>
-          <div class="edu-route-summary">
-            <span>Твой прогресс</span>
-            <strong>${progress.completedUnits} из ${progress.totalUnits} тем · ${progress.percent}%</strong>
-          </div>
+          <div class="edu-galaxy-progress-line"><i style="width:${Math.max(0,Math.min(100,progress.percent))}%"></i></div>
+          <div class="edu-galaxy-progress-meta"><span>Пройдено тем: ${progress.completedUnits} из ${progress.totalUnits}</span><b>${progress.percent}%</b></div>
         </header>
-        <div class="edu-practice-shortcuts" aria-label="Дополнительная практика">
-          <button class="edu-review-entry" type="button" data-open-listening ${practiceUnlocked ? '' : 'disabled'}>
-            <span class="edu-review-entry-icon">♫</span><span><strong>Аудирование</strong><small>Слушай и выбирай</small></span><b>▶</b>
-          </button>
-          <button class="edu-review-entry" type="button" data-open-vocabulary ${practiceUnlocked ? '' : 'disabled'}>
-            <span class="edu-review-entry-icon">Aa</span><span><strong>Мой словарь</strong><small>Слова по темам</small></span><b>⌕</b>
-          </button>
-          <button class="edu-review-entry" type="button" data-open-review ${practiceUnlocked ? '' : 'disabled'}>
-            <span class="edu-review-entry-icon">↻</span><span><strong>Повторение</strong><small>Закрепляй лексику</small></span><b data-review-due>0</b>
-          </button>
+        <div class="edu-galaxy-tools" aria-label="Дополнительная практика">
+          <button class="edu-galaxy-tool" type="button" data-open-listening ${practiceUnlocked ? '' : 'disabled'}><span class="edu-galaxy-tool-icon">♫</span><b>Аудирование</b><small>Понимание на слух</small></button>
+          <button class="edu-galaxy-tool" type="button" data-open-vocabulary ${practiceUnlocked ? '' : 'disabled'}><span class="edu-galaxy-tool-icon">Aa</span><b>Словарь</b><small>Новые слова</small></button>
+          <button class="edu-galaxy-tool" type="button" data-open-review ${practiceUnlocked ? '' : 'disabled'}><span class="edu-galaxy-tool-icon">↻</span><b>Повторение</b><small><span data-review-due>0</span> к повтору</small></button>
         </div>
-        <div class="edu-unit-list">${unitsHTML}</div>
-        ${practiceUnlocked ? '' : '<p class="edu-practice-lock-note">Откроется после первого урока «Знакомство»</p>'}
+        <div class="edu-galaxy-section-title"><h3>Учебная программа</h3><span>${overview.units.length} тематических блоков</span></div>
+        <div class="edu-galaxy-units">${unitsHTML}</div>
+        ${practiceUnlocked ? '' : '<p class="edu-practice-lock-note">Дополнительная практика откроется после первого этапа обучения.</p>'}
       </section>
     `;
 
@@ -2266,7 +2319,6 @@ EDU.getCurriculum = getCurriculum;
     container.querySelector('[data-open-vocabulary]')?.addEventListener('click', () => {
       if (!container.querySelector('[data-open-vocabulary]')?.disabled) EDU.vocabularyLibrary?.open(container, level);
     });
-
     container.querySelectorAll('[data-stage]').forEach(button => {
       button.addEventListener('click', event => {
         event.preventDefault();
