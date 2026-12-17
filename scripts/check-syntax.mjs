@@ -136,8 +136,16 @@ for (const expected of expectedCourses) {
       if (normalizedPrompts.has(promptKey)) throw new Error(`${location}: duplicate exercise prompt in one unit`);
       normalizedPrompts.add(promptKey);
       exerciseTypes.add(exercise.type);
-      if (!['choice', 'fill', 'translate', 'word_order', 'speaking', 'listening'].includes(exercise.type)) {
+      if (!['choice', 'fill', 'translate', 'word_order', 'speaking', 'listening', 'matching'].includes(exercise.type)) {
         throw new Error(`${location}: unsupported exercise type ${exercise.type}`);
+      }
+      if (exercise.type === 'matching') {
+        if (!Array.isArray(exercise.pairs) || exercise.pairs.length < 3 || !exercise.answer || typeof exercise.answer !== 'object' || Array.isArray(exercise.answer)) {
+          throw new Error(`${location}: matching task needs at least three pairs and an answer map`);
+        }
+        if (Object.keys(exercise.answer).length !== exercise.pairs.length || exercise.pairs.some(pair => !pair.left || !pair.right || exercise.answer[pair.left] !== pair.right)) {
+          throw new Error(`${location}: matching task answer map does not match its pairs`);
+        }
       }
       if (exercise.type === 'choice' && (!Array.isArray(exercise.options) || exercise.options.length < 3)) {
         throw new Error(`${location}: multiple-choice task needs at least three answer options`);
@@ -175,7 +183,9 @@ for (const expected of expectedCourses) {
       if (exercise.options && new Set(exercise.options).size !== exercise.options.length) {
         throw new Error(`${expected.language} unit ${index + 1}, exercise ${exerciseIndex + 1}: duplicate answer options`);
       }
-      const normalizedAnswer = String(exercise.answer).toLocaleLowerCase().replace(/\s+/g, ' ').trim();
+      const normalizedAnswer = exercise.type === 'matching'
+        ? JSON.stringify(Object.entries(exercise.answer).sort(([a], [b]) => a.localeCompare(b)))
+        : String(exercise.answer).toLocaleLowerCase().replace(/\s+/g, ' ').trim();
       const authoredExerciseKey = [exercise.type, String(exercise.prompt).toLocaleLowerCase().replace(/\s+/g, ' ').trim(), exercise.type === 'listening' ? String(exercise.audioText).toLocaleLowerCase().replace(/\s+/g, ' ').trim() : '', normalizedAnswer].join('::');
       if (courseExerciseKeys.has(authoredExerciseKey)) {
         throw new Error(`${location}: exact duplicate exercise appears elsewhere in ${expected.level}`);
