@@ -2123,6 +2123,35 @@
         });
       });
     });
+
+  // Add a real vocabulary-matching task to every authored unit.
+  // The same exercise bank is used by the browser and the server validator.
+  Object.entries(catalog).forEach(([language, levels]) => {
+    Object.entries(levels || {}).forEach(([level, units]) => {
+      if (!Array.isArray(units)) return;
+      units.forEach((unit, unitIndex) => {
+        if (!Array.isArray(unit.exercises) || unit.exercises.some(item => item.type === 'matching')) return;
+        const pairs = (unit.vocab || []).map(parseVocab).filter(Boolean)
+          .filter(pair => pair.term && pair.translation)
+          .slice(0, 4);
+        if (pairs.length < 3) return;
+        const answer = Object.fromEntries(pairs.map(pair => [pair.term, pair.translation]));
+        unit.exercises.push({
+          type: 'matching',
+          id: String(unit.id || (language + '_' + level.replace(/\\s+/g, '') + '_unit_' + (unitIndex + 1))) + '_vocabulary_match',
+          prompt: 'Сопоставь слова с правильными переводами.',
+          pairs: pairs.map(pair => ({ left: pair.term, right: pair.translation })),
+          answer,
+          explanation: 'Повтори пары слов и переводы. Старайся вспоминать значение, а не угадывать по похожему написанию.',
+          hint: 'Начни с тех слов, значение которых уже хорошо помнишь.',
+          hint2: 'Смотри на часть речи и тему раздела: они помогут отличить похожие варианты.'
+        });
+        if (unit.learningStructure && unit.learningStructure.review) {
+          unit.learningStructure.review.itemCount = unit.exercises.length;
+        }
+      });
+    });
+  });
 })();
 
 export const authoredCurriculum = (globalThis as typeof globalThis & { EDU: any }).EDU.authoredCurriculum;
