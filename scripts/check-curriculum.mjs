@@ -94,6 +94,15 @@ for (const [language, level] of courses) {
         assert.ok(Array.isArray(exercise.words) && exercise.words.length >= 2, label + ': word bank missing');
         assert.equal(sortTokens(exercise.words.join(' '), language), sortTokens(exercise.answer, language), label + ': word bank does not contain exactly the answer tokens');
       }
+      if (exercise.type === 'matching') {
+        assert.ok(Array.isArray(exercise.pairs) && exercise.pairs.length >= 3, label + ': matching exercise needs at least three pairs');
+        assert.ok(exercise.answer && typeof exercise.answer === 'object' && !Array.isArray(exercise.answer), label + ': matching answer map is missing');
+        assert.equal(Object.keys(exercise.answer).length, exercise.pairs.length, label + ': matching answer map has an incorrect number of pairs');
+        exercise.pairs.forEach(pair => {
+          assert.ok(pair.left && pair.right, label + ': matching pair is incomplete');
+          assert.equal(normalize(exercise.answer[pair.left]), normalize(pair.right), label + ': matching answer map does not match the pair bank');
+        });
+      }
       if (exercise.type === 'listening') {
         listeningCount++;
         const key = normalize(exercise.audioText);
