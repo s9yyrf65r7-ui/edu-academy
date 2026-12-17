@@ -2143,7 +2143,7 @@
         unit.exercises.push({
           type: 'matching',
           id: String(unit.id || (language + '_' + level.replace(/\\s+/g, '') + '_unit_' + (unitIndex + 1))) + '_vocabulary_match',
-          prompt: 'Сопоставь слова с правильными переводами.',
+          prompt: 'Сопоставь слова с правильными переводами по теме «' + unit.title + '».',
           pairs: pairs.map(pair => ({ left: pair.term, right: pair.translation })),
           answer,
           explanation: 'Повтори пары слов и переводы. Старайся вспоминать значение, а не угадывать по похожему написанию.',
