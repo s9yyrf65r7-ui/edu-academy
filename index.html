@@ -2871,7 +2871,7 @@ function openLanguage(id){
   <h1>Выбери свой уровень</h1>
   <p>Сначала выбери уровень владения языком. После выбора откроется соответствующая программа обучения.</p>
   ${renderLanguageLevelPicker(id,savedLevel)}
-  <button class="secondary" id="startPlacementButton" style="width:100%;margin-top:10px" type="button">Определить уровень тестом →</button>
+  <button class="secondary" id="startPlacementButton" data-action="start-placement" style="width:100%;margin-top:10px" type="button">Определить уровень тестом →</button>
   <button class="secondary" style="width:100%;margin-top:14px" onclick="showPage('languages')">Все языки</button>`;
  const placementButton=document.getElementById('startPlacementButton');
  if(placementButton)placementButton.onclick=()=>startPlacement();
