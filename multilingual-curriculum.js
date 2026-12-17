@@ -2117,9 +2117,13 @@
       if (!Array.isArray(units)) return;
       units.forEach((unit, unitIndex) => {
         if (!Array.isArray(unit.exercises) || unit.exercises.some(item => item.type === 'matching')) return;
-        const pairs = (unit.vocab || []).map(parseVocab).filter(Boolean)
-          .filter(pair => pair.term && pair.translation)
-          .slice(0, 4);
+        const seenTerms = new Set(), seenTranslations = new Set();
+        const pairs = (unit.vocab || []).map(parseVocab).filter(Boolean).filter(pair => {
+          if (!pair.term || !pair.translation || seenTerms.has(pair.term) || seenTranslations.has(pair.translation)) return false;
+          seenTerms.add(pair.term);
+          seenTranslations.add(pair.translation);
+          return true;
+        }).slice(0, 4);
         if (pairs.length < 3) return;
         const answer = Object.fromEntries(pairs.map(pair => [pair.term, pair.translation]));
         unit.exercises.push({
