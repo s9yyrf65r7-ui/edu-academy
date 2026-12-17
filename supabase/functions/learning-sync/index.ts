@@ -434,7 +434,14 @@ Deno.serve(async (req) => {
       const response = body.answers[index];
       const accepted = Array.isArray(exercise.accept) && exercise.accept.length
         ? exercise.accept : [exercise.answer];
-      const correct = accepted.some((answer: string) => normalize(answer) === normalize(response));
+      const correct = exercise.type === "matching"
+        ? Array.isArray(exercise.pairs) && exercise.pairs.length > 0
+          && response !== null && typeof response === "object" && !Array.isArray(response)
+          && Object.keys(response).length === exercise.pairs.length
+          && exercise.pairs.every((pair: any) =>
+            Object.prototype.hasOwnProperty.call(response, String(pair.left))
+            && normalize(response[String(pair.left)]) === normalize(pair.right))
+        : accepted.some((answer: string) => normalize(answer) === normalize(response));
       return { index, response, correct };
     });
     const correctCount = results.filter((item: any) => item.correct).length;
