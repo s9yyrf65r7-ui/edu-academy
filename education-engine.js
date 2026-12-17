@@ -2325,7 +2325,11 @@ EDU.getCurriculum = getCurriculum;
           <button class="edu-stage-button" data-clear-words>Очистить</button>
         `;
       } else if (exercise.type === 'matching') {
-        const rightOptions = shuffle((exercise.pairs || []).map(pair => pair.right));
+        const rightOptions = (exercise.pairs || []).map(pair => pair.right);
+        for (let index = rightOptions.length - 1; index > 0; index--) {
+          const swapIndex = Math.floor(Math.random() * (index + 1));
+          [rightOptions[index], rightOptions[swapIndex]] = [rightOptions[swapIndex], rightOptions[index]];
+        }
         inputHTML = `
           <div class="edu-answer-list edu-matching-list">
             ${(exercise.pairs || []).map((pair, index) => `
