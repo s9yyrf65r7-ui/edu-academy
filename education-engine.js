@@ -2324,6 +2324,21 @@ EDU.getCurriculum = getCurriculum;
           <p class="edu-selected-words" aria-live="polite"></p>
           <button class="edu-stage-button" data-clear-words>Очистить</button>
         `;
+      } else if (exercise.type === 'matching') {
+        const rightOptions = shuffle((exercise.pairs || []).map(pair => pair.right));
+        inputHTML = `
+          <div class="edu-answer-list edu-matching-list">
+            ${(exercise.pairs || []).map((pair, index) => `
+              <label class="edu-matching-row">
+                <span>${escapeHTML(pair.left)}</span>
+                <select class="edu-answer-input" data-match-index="${index}">
+                  <option value="">Выбери перевод</option>
+                  ${rightOptions.map(option => `<option value="${escapeHTML(option)}">${escapeHTML(option)}</option>`).join('')}
+                </select>
+              </label>
+            `).join('')}
+          </div>
+        `;
       } else if (exercise.type === 'speaking') {
         inputHTML = `
           <button class="edu-answer-button" data-speak>
@@ -2345,7 +2360,7 @@ EDU.getCurriculum = getCurriculum;
         listening:'Аудирование', speaking:'Говорение', writing:'Письмо',
         'language-use':'Языковая практика'
       };
-      const skillKey = exercise.skill || (exercise.type === 'listening' ? 'listening' : exercise.type === 'speaking' ? 'speaking' : exercise.type === 'writing' ? 'writing' : 'language-use');
+      const skillKey = exercise.skill || (exercise.type === 'matching' ? 'vocabulary' : exercise.type === 'listening' ? 'listening' : exercise.type === 'speaking' ? 'speaking' : exercise.type === 'writing' ? 'writing' : 'language-use');
       const skillLabel = skillLabels[skillKey] || skillLabels['language-use'];
 
       container.innerHTML = `
@@ -2438,12 +2453,13 @@ EDU.getCurriculum = getCurriculum;
         hintLevel = Math.min(2, hintLevel + 1);
         const firstHint = exercise.hint || ({
           choice: 'Сравни варианты и найди тот, который грамматически подходит к словам в вопросе.',
+          matching: 'Сначала вспомни знакомые слова, затем подбери к каждому точное значение.',
           fill: 'Вспомни правило и проверь, какая форма слова подходит к подлежащему.',
           translate: 'Сначала составь короткую основу предложения, затем добавь остальные слова.',
           word_order: 'Начни с главного слова: обычно это подлежащее или вопросительное слово.',
           listening: 'Прослушай фразу ещё раз и обрати внимание на ключевое слово.'
         }[exercise.type] || 'Раздели задание на маленькие части и проверь каждую по очереди.');
-        const secondHint = exercise.hint2 || ({choice:'Сравни оставшиеся варианты с подлежащим и временем; правильная форма должна согласоваться с обоими.',fill:'Проверь окончание и грамматическую роль пропуска, не подставляя случайную форму.',translate:'Собери основу предложения и проверь порядок слов, артикли и предлоги.',word_order:'Сначала поставь подлежащее и спрягаемый глагол, затем собери остальные части.',listening:'Прослушай ещё раз и сравни звучание с ключевыми словами темы.',speaking:'Произнеси фразу короткими смысловыми группами и проверь порядок слов.'}[exercise.type] || 'Вернись к правилу темы и проверь грамматическую форму.');
+        const secondHint = exercise.hint2 || ({choice:'Сравни оставшиеся варианты с подлежащим и временем; правильная форма должна согласоваться с обоими.',matching:'Проверь каждую пару отдельно и не используй один перевод дважды.',fill:'Проверь окончание и грамматическую роль пропуска, не подставляя случайную форму.',translate:'Собери основу предложения и проверь порядок слов, артикли и предлоги.',word_order:'Сначала поставь подлежащее и спрягаемый глагол, затем собери остальные части.',listening:'Прослушай ещё раз и сравни звучание с ключевыми словами темы.',speaking:'Произнеси фразу короткими смысловыми группами и проверь порядок слов.'}[exercise.type] || 'Вернись к правилу темы и проверь грамматическую форму.');
         feedback.innerHTML = `
           <div class="edu-feedback edu-hint-feedback">
             <strong>${hintLevel === 1 ? 'Небольшая подсказка' : 'Подсказка посильнее'}</strong>
@@ -2488,6 +2504,12 @@ EDU.getCurriculum = getCurriculum;
           response = selected;
         } else if (exercise.type === 'word_order') {
           response = selectedWords.map(index => exercise.words[index]);
+        } else if (exercise.type === 'matching') {
+          response = {};
+          container.querySelectorAll('[data-match-index]').forEach(select => {
+            const pair = exercise.pairs[Number(select.dataset.matchIndex)];
+            if (pair) response[pair.left] = select.value;
+          });
         } else {
           response = container.querySelector('[data-answer]')?.value || '';
         }
@@ -2496,7 +2518,8 @@ EDU.getCurriculum = getCurriculum;
           response === null ||
           response === undefined ||
           response === '' ||
-          (Array.isArray(response) && !response.length)
+          (Array.isArray(response) && !response.length) ||
+          (exercise.type === 'matching' && Object.values(response).some(value => !value))
         ) {
           feedback.innerHTML = `
             <div class="edu-feedback incorrect">
@@ -2521,7 +2544,7 @@ EDU.getCurriculum = getCurriculum;
             ${result.correct ? '' : `
               <p>Правильный ответ: ${escapeHTML(
                 Array.isArray(result.expected)
-                  ? result.expected.join(', ')
+                  ? result.expected.map(item => item && typeof item === 'object' && 'left' in item ? item.left + ' — ' + item.right : item).join(', ')
                   : result.expected
               )}</p>
             `}
