@@ -4886,60 +4886,59 @@ EDU.getCurriculum = getCurriculum;
   // through the same mixed pool. Due mistakes remain a priority in practice/challenge.
   function selectStageExercises(source, stageId, limit = 5, unitIndex = 0) {
     const items = (Array.isArray(source) ? source : []).filter(Boolean);
-    if (!['learn','practice','challenge'].includes(stageId) || !items.length) return [];
     const typeOf = item => String(item.type || '').toLowerCase();
     const skillOf = item => String(item.skill || '').toLowerCase();
-    const isChallenge = item => ['listening','speaking','reading','writing','comprehension'].includes(typeOf(item))
-      || ['listening','speaking','reading','writing'].includes(skillOf(item));
-    const isVocabulary = item => ['vocabulary','matching'].includes(typeOf(item)) || skillOf(item) === 'vocabulary';
+    const isChallenge = item => {
+      const type = typeOf(item), skill = skillOf(item);
+      return ['listening','speaking','reading','writing','comprehension'].includes(type)
+        || ['listening','speaking','reading','writing'].includes(skill);
+    };
+    const isVocabulary = item => ['vocabulary','matching'].includes(typeOf(item))
+      || skillOf(item) === 'vocabulary';
     const isGuided = item => ['translate','word_order','fill'].includes(typeOf(item))
-      || ['grammar','language-use'].includes(skillOf(item));
-    const buckets = { learn: [], practice: [], challenge: [] };
-    const tieOrder = ['learn','practice','challenge'];
-    items.forEach((item, index) => {
-      let target;
-      if (isChallenge(item)) target = 'challenge';
-      else if (isVocabulary(item)) target = 'learn';
-      else if (isGuided(item)) target = 'practice';
-      else {
-        const shortest = Math.min(...tieOrder.map(key => buckets[key].length));
-        const tied = tieOrder.filter(key => buckets[key].length === shortest);
-        target = tied[(index + Math.max(0, Number(unitIndex) || 0)) % tied.length];
-      }
-      buckets[target].push(item);
-    });
-    const pool = buckets[stageId];
-    if (pool.length < limit) {
-      // Rebalance only unused questions into shorter stages; never duplicate an exercise across stages.
-      const allAssigned = new Set([...buckets.learn, ...buckets.practice, ...buckets.challenge]);
-      const unassigned = items.filter(item => !allAssigned.has(item));
-      unassigned.forEach(item => {
-        const shortest = Math.min(...tieOrder.map(key => buckets[key].length));
-        const target = tieOrder.find(key => buckets[key].length === shortest);
-        buckets[target].push(item);
-      });
-    }
-    const selectedPool = buckets[stageId];
-    const offset = selectedPool.length > 1 ? (Math.max(0, Number(unitIndex) || 0) * 2) % selectedPool.length : 0;
-    const rotated = selectedPool.slice(offset).concat(selectedPool.slice(0, offset));
+      || ['grammar','language-use','writing'].includes(skillOf(item));
+    const isFoundation = item => isVocabulary(item)
+      || ['choice','fill'].includes(typeOf(item))
+      || skillOf(item) === 'grammar';
+    const rotate = list => {
+      if (list.length < 2) return list.slice();
+      const offset = (Math.max(0, Number(unitIndex) || 0) * 2) % list.length;
+      return list.slice(offset).concat(list.slice(0, offset));
+    };
+    const priority = stageId === 'learn'
+      ? [items.filter(item => isVocabulary(item)), items.filter(item => isFoundation(item) && !isChallenge(item)), items.filter(item => isGuided(item) && !isChallenge(item)), items.filter(item => isChallenge(item))]
+      : stageId === 'practice'
+        ? [items.filter(item => isGuided(item) && !isChallenge(item)), items.filter(item => isFoundation(item) && !isVocabulary(item) && !isChallenge(item)), items.filter(item => isVocabulary(item)), items.filter(item => isChallenge(item))]
+        : stageId === 'challenge'
+          ? [items.filter(item => isChallenge(item)), items.filter(item => isGuided(item) && !isChallenge(item)), items.filter(item => isFoundation(item)), items.filter(item => isVocabulary(item))]
+          : [];
     const selected = [];
     const seen = new Set();
     const typeCounts = new Map();
-    rotated.forEach(exercise => {
-      const key = String(exercise.id || exercise.prompt || '');
-      const type = typeOf(exercise);
-      if (selected.length < limit && !seen.has(key) && (typeCounts.get(type) || 0) === 0) {
-        selected.push(exercise); seen.add(key); typeCounts.set(type, 1);
-      }
+    // Take one task per interaction type first, then fill remaining slots without duplicating tasks.
+    priority.forEach(group => {
+      rotate(group).forEach(exercise => {
+        const key = String(exercise.id || exercise.prompt || '');
+        const type = typeOf(exercise);
+        if (selected.length < limit && !seen.has(key) && (typeCounts.get(type) || 0) === 0) {
+          selected.push(exercise);
+          seen.add(key);
+          typeCounts.set(type, 1);
+        }
+      });
     });
-    rotated.forEach(exercise => {
-      const key = String(exercise.id || exercise.prompt || '');
-      const type = typeOf(exercise);
-      if (selected.length < limit && !seen.has(key)) {
-        selected.push(exercise); seen.add(key); typeCounts.set(type, (typeCounts.get(type) || 0) + 1);
-      }
+    priority.forEach(group => {
+      rotate(group).forEach(exercise => {
+        const key = String(exercise.id || exercise.prompt || '');
+        const type = typeOf(exercise);
+        if (selected.length < limit && !seen.has(key)) {
+          selected.push(exercise);
+          seen.add(key);
+          typeCounts.set(type, (typeCounts.get(type) || 0) + 1);
+        }
+      });
     });
-    return selected;
+    return selected.slice(0, limit);
   }
   function openEngineStage(stage) {
     if (!stage || stage.level == null) return;
