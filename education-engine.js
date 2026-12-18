@@ -508,6 +508,10 @@ EDU.getCurriculum = getCurriculum;
     const exercises = lesson.exercises.map((exercise, index) => ({
       ...exercise,
       ...(exercise.type === 'word_order' ? { words: shuffleWordBank(exercise.words) } : {}),
+      ...(Array.isArray(exercise.options) && ['choice','listening'].includes(exercise.type)
+        ? { options: shuffle(exercise.options) } : {}),
+      ...(exercise.type === 'matching' && Array.isArray(exercise.pairs)
+        ? { pairs: shuffle(exercise.pairs) } : {}),
       id: exercise.id || `${lesson.id || 'lesson'}_${index + 1}`
     }));
     const restoredAnswers = Array.isArray(lesson.resumeAnswers)
@@ -590,6 +594,10 @@ EDU.getCurriculum = getCurriculum;
       } else {
         mistakeCount++;
         addToReview(exercise, result.expected, result.explanation);
+        EDU.reviewPractice?.captureMistakes?.(exercise, response, {
+          courseKey: lesson.courseKey || 'en:A1',
+          unitIndex: lesson.unitIndex
+        });
       }
 
       return {
@@ -4878,46 +4886,61 @@ EDU.getCurriculum = getCurriculum;
   // through the same mixed pool. Due mistakes remain a priority in practice/challenge.
   function selectStageExercises(source, stageId, limit = 5, unitIndex = 0) {
     const items = (Array.isArray(source) ? source : []).filter(Boolean);
+    if (!['learn','practice','challenge'].includes(stageId) || !items.length) return [];
     const typeOf = item => String(item.type || '').toLowerCase();
     const skillOf = item => String(item.skill || '').toLowerCase();
-    const isChallenge = item => {
-      const type = typeOf(item), skill = skillOf(item);
-      return ['listening','speaking','reading','writing','comprehension'].includes(type)
-        || ['listening','speaking','reading','writing'].includes(skill);
-    };
-    const isVocabulary = item => ['vocabulary','matching'].includes(typeOf(item))
-      || skillOf(item) === 'vocabulary';
+    const isChallenge = item => ['listening','speaking','reading','writing','comprehension'].includes(typeOf(item))
+      || ['listening','speaking','reading','writing'].includes(skillOf(item));
+    const isVocabulary = item => ['vocabulary','matching'].includes(typeOf(item)) || skillOf(item) === 'vocabulary';
     const isGuided = item => ['translate','word_order','fill'].includes(typeOf(item))
-      || ['grammar','language-use','writing'].includes(skillOf(item));
-    const isFoundation = item => isVocabulary(item)
-      || ['choice','fill'].includes(typeOf(item))
-      || skillOf(item) === 'grammar';
-    const rotate = list => {
-      if (list.length < 2) return list.slice();
-      const offset = (Math.max(0, Number(unitIndex) || 0) * 2) % list.length;
-      return list.slice(offset).concat(list.slice(0, offset));
-    };
-    const priority = stageId === 'learn'
-      ? [items.filter(item => isVocabulary(item)), items.filter(item => isFoundation(item) && !isChallenge(item)), items.filter(item => isGuided(item) && !isChallenge(item)), items.filter(item => isChallenge(item))]
-      : stageId === 'practice'
-        ? [items.filter(item => isGuided(item) && !isChallenge(item)), items.filter(item => isFoundation(item) && !isVocabulary(item) && !isChallenge(item)), items.filter(item => isVocabulary(item)), items.filter(item => isChallenge(item))]
-        : stageId === 'challenge'
-          ? [items.filter(item => isChallenge(item)), items.filter(item => isGuided(item) && !isChallenge(item)), items.filter(item => isFoundation(item)), items.filter(item => isVocabulary(item))]
-          : [];
+      || ['grammar','language-use'].includes(skillOf(item));
+    const buckets = { learn: [], practice: [], challenge: [] };
+    const tieOrder = ['learn','practice','challenge'];
+    items.forEach((item, index) => {
+      let target;
+      if (isChallenge(item)) target = 'challenge';
+      else if (isVocabulary(item)) target = 'learn';
+      else if (isGuided(item)) target = 'practice';
+      else {
+        const shortest = Math.min(...tieOrder.map(key => buckets[key].length));
+        const tied = tieOrder.filter(key => buckets[key].length === shortest);
+        target = tied[(index + Math.max(0, Number(unitIndex) || 0)) % tied.length];
+      }
+      buckets[target].push(item);
+    });
+    const pool = buckets[stageId];
+    if (pool.length < limit) {
+      // Rebalance only unused questions into shorter stages; never duplicate an exercise across stages.
+      const allAssigned = new Set([...buckets.learn, ...buckets.practice, ...buckets.challenge]);
+      const unassigned = items.filter(item => !allAssigned.has(item));
+      unassigned.forEach(item => {
+        const shortest = Math.min(...tieOrder.map(key => buckets[key].length));
+        const target = tieOrder.find(key => buckets[key].length === shortest);
+        buckets[target].push(item);
+      });
+    }
+    const selectedPool = buckets[stageId];
+    const offset = selectedPool.length > 1 ? (Math.max(0, Number(unitIndex) || 0) * 2) % selectedPool.length : 0;
+    const rotated = selectedPool.slice(offset).concat(selectedPool.slice(0, offset));
     const selected = [];
     const seen = new Set();
-    priority.forEach(group => {
-      rotate(group).forEach(exercise => {
-        const key = String(exercise.id || exercise.prompt || '');
-        if (selected.length < limit && !seen.has(key)) {
-          selected.push(exercise);
-          seen.add(key);
-        }
-      });
+    const typeCounts = new Map();
+    rotated.forEach(exercise => {
+      const key = String(exercise.id || exercise.prompt || '');
+      const type = typeOf(exercise);
+      if (selected.length < limit && !seen.has(key) && (typeCounts.get(type) || 0) === 0) {
+        selected.push(exercise); seen.add(key); typeCounts.set(type, 1);
+      }
     });
-    return selected.slice(0, limit);
+    rotated.forEach(exercise => {
+      const key = String(exercise.id || exercise.prompt || '');
+      const type = typeOf(exercise);
+      if (selected.length < limit && !seen.has(key)) {
+        selected.push(exercise); seen.add(key); typeCounts.set(type, (typeCounts.get(type) || 0) + 1);
+      }
+    });
+    return selected;
   }
-
   function openEngineStage(stage) {
     if (!stage || stage.level == null) return;
     const courseKey = String(stage.level).toUpperCase();
@@ -4961,6 +4984,8 @@ EDU.getCurriculum = getCurriculum;
     const exercises = adaptive.exercises;
     const lesson = {
       ...sample,
+      courseKey: language + ':' + courseLevel,
+      unitIndex: stage.unitIndex,
       serverAuthoritative,
       deferXP: !serverAuthoritative,
       id: sample.id + '_unit' + stage.unitIndex + '_' + stage.stageId,
@@ -5184,9 +5209,6 @@ EDU.getCurriculum = getCurriculum;
         }
         localStorage.removeItem(checkpointKey);
         if (result.passed && serverResult.passed) {
-          if (stage.stageId === 'learn' && Array.isArray(sample.vocab)) {
-            EDU.reviewPractice?.seed(stage.unitIndex, sample.vocab, language + ':' + courseLevel);
-          }
           const saved = EDU.learningProgress.completeStage(stage.level, stage.unitIndex, stage.stageId, serverResult.score);
           if (saved.success) {
             if (serverAuthoritative) {
@@ -5373,7 +5395,7 @@ EDU.getCurriculum = getCurriculum;
       const card = queue[index];
       if (!card) {
         const remaining = read().filter(item => item.dueAt > Date.now()).length;
-        container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-review-back>← К маршруту</button><div class="edu-review-empty"><div class="edu-review-star">✦</div><h2>' + (queue.length ? 'Отличная работа!' : 'Пока нечего повторять') + '</h2><p>' + (queue.length ? 'Карточки на сегодня закончились. Следующий повтор появится по расписанию.' : 'Сначала пройди этап «Изучение» — новые слова появятся здесь.') + '</p><small>Карточек ожидают следующего повтора: ' + remaining + '</small></div></section>';
+        container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-review-back>← К маршруту</button><div class="edu-review-empty"><div class="edu-review-star">✦</div><h2>' + (queue.length ? 'Отличная работа!' : 'Пока нечего повторять') + '</h2><p>' + (queue.length ? 'Карточки на сегодня закончились. Следующий повтор появится по расписанию.' : 'Сюда попадают только слова, в которых ты ошибся при выполнении заданий. Продолжай практику — сложные слова появятся здесь.') + '</p><small>Карточек ожидают следующего повтора: ' + remaining + '</small></div></section>';
         container.querySelector('[data-review-back]')?.addEventListener('click', backToCaller);
         return;
       }
@@ -5442,7 +5464,43 @@ EDU.getCurriculum = getCurriculum;
     }
     draw();
   }
-  EDU.reviewPractice = { seed, dueCount, getStats, open };
+  function captureMistakes(exercise, response, context = {}) {
+    if (!exercise || exercise.type !== 'matching' || !Array.isArray(exercise.pairs)) return 0;
+    const submitted = response && typeof response === 'object' ? response : {};
+    const cards = read();
+    const now = Date.now();
+    let added = 0;
+    exercise.pairs.forEach(pair => {
+      const left = String(pair.left || '').trim();
+      const right = String(pair.right || '').trim();
+      if (!left || !right || normalizeAnswer(submitted[left]) === normalizeAnswer(right)) return;
+      const id = 'missed:' + String(exercise.id || 'matching') + ':' + normalizeAnswer(left).replace(/\\s+/g,'-');
+      const existing = cards.find(card => card.id === id);
+      if (existing) {
+        existing.dueAt = now;
+        existing.interval = 0;
+        existing.reps = 0;
+        existing.lapses = (existing.lapses || 0) + 1;
+      } else {
+        cards.push({
+          id,
+          courseKey: context.courseKey || 'en:A1',
+          unitIndex: Number(context.unitIndex) || 0,
+          prompt: right,
+          answer: left,
+          dueAt: now,
+          interval: 0,
+          ease: 2.5,
+          reps: 0,
+          lapses: 1
+        });
+        added++;
+      }
+    });
+    if (added || cards.some(card => String(card.id).startsWith('missed:' + String(exercise.id || 'matching') + ':'))) write(cards);
+    return added;
+  }
+  EDU.reviewPractice = { seed, captureMistakes, dueCount, getStats, open };
 })();
 
 
