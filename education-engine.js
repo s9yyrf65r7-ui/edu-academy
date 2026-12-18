@@ -510,16 +510,25 @@ EDU.getCurriculum = getCurriculum;
       ...(exercise.type === 'word_order' ? { words: shuffleWordBank(exercise.words) } : {}),
       id: exercise.id || `${lesson.id || 'lesson'}_${index + 1}`
     }));
+    const restoredAnswers = Array.isArray(lesson.resumeAnswers)
+      ? lesson.resumeAnswers.slice(0, exercises.length)
+      : [];
 
-    let currentIndex = 0;
+    let currentIndex = restoredAnswers.length;
     let correctCount = 0;
     let mistakeCount = 0;
-    let finished = false;
+    let finished = currentIndex >= exercises.length;
     let answered = false;
-    const answerLog = [];
+    const answerLog = restoredAnswers.slice();
+
+    restoredAnswers.forEach((response, index) => {
+      const result = checkExercise(exercises[index], response);
+      if (result.correct) correctCount++;
+      else mistakeCount++;
+    });
 
     function current() {
-      return exercises[currentIndex] || null;
+      return finished ? null : exercises[currentIndex] || null;
     }
 
     function progress() {
@@ -529,6 +538,30 @@ EDU.getCurriculum = getCurriculum;
         percent: exercises.length
           ? Math.round((currentIndex / exercises.length) * 100)
           : 100
+      };
+    }
+
+    function summary() {
+      const percent = exercises.length
+        ? Math.round((correctCount / exercises.length) * 100)
+        : 0;
+      return {
+        finished: true,
+        correctCount,
+        mistakeCount,
+        total: exercises.length,
+        percent,
+        passed: percent >= (lesson.passPercent || 70),
+        answers: answerLog.slice()
+      };
+    }
+
+    function snapshot() {
+      return {
+        answers: answerLog.slice(),
+        completed: answerLog.length,
+        total: exercises.length,
+        savedAt: Date.now()
       };
     }
 
@@ -549,7 +582,6 @@ EDU.getCurriculum = getCurriculum;
 
       if (result.correct) {
         correctCount++;
-        // A correctly recalled item leaves the due queue and gets a longer interval.
         updateReview(exercise.id, true);
 
         if (!lesson.serverAuthoritative && !lesson.deferXP && typeof EDU.addXP === 'function') {
@@ -557,12 +589,7 @@ EDU.getCurriculum = getCurriculum;
         }
       } else {
         mistakeCount++;
-
-        addToReview(
-          exercise,
-          result.expected,
-          result.explanation
-        );
+        addToReview(exercise, result.expected, result.explanation);
       }
 
       return {
@@ -583,20 +610,7 @@ EDU.getCurriculum = getCurriculum;
 
       if (currentIndex >= exercises.length) {
         finished = true;
-
-        const percent = exercises.length
-          ? Math.round((correctCount / exercises.length) * 100)
-          : 0;
-
-        return {
-          finished: true,
-          correctCount,
-          mistakeCount,
-          total: exercises.length,
-          percent,
-          passed: percent >= (lesson.passPercent || 70),
-          answers: answerLog.slice()
-        };
+        return summary();
       }
 
       return {
@@ -612,6 +626,8 @@ EDU.getCurriculum = getCurriculum;
       submit,
       next,
       progress,
+      snapshot,
+      summary,
       get finished() {
         return finished;
       }
@@ -2202,7 +2218,10 @@ EDU.getCurriculum = getCurriculum;
         .edu-course-flow .edu-flow-stage-head strong { display:block; font-size:13px; }
         .edu-course-flow .edu-flow-stage-head small { display:block; opacity:.62; margin-top:2px; font-size:11px; }
         .edu-course-flow .edu-flow-tasks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin:0 0 10px; }
-        .edu-course-flow .edu-flow-task { display:flex; align-items:center; gap:7px; min-height:37px; padding:7px 8px; border-radius:10px; background:rgba(255,255,255,.035); font-size:11px; line-height:1.25; }
+        .edu-course-flow .edu-flow-task { display:flex; align-items:flex-start; gap:7px; min-height:37px; padding:8px; border-radius:10px; background:rgba(255,255,255,.035); font-size:11px; line-height:1.25; }
+        .edu-course-flow .edu-flow-task b { display:block; font-size:11px; font-weight:650; }
+        .edu-course-flow .edu-flow-task small { display:block; margin-top:3px; opacity:.62; font-size:10px; line-height:1.3; }
+        .edu-course-flow .edu-unit-objective { margin:0; padding:0 14px 12px; font-size:12px; line-height:1.45; opacity:.75; }
         .edu-course-flow .edu-flow-task-icon { color:var(--accent,#9d8cff); font-size:13px; flex:0 0 auto; }
         .edu-course-flow .edu-flow-stage .edu-stage-button { width:100%; min-height:42px; justify-content:center; border-radius:11px; font-size:12px; }
         .edu-course-flow .edu-flow-stage.is-done { border-color:rgba(74,190,145,.35); }
@@ -2225,10 +2244,13 @@ EDU.getCurriculum = getCurriculum;
     const progress = overview.progress;
     let currentUnitFound = false;
     const stagePlan = [
-      { id:'learn', title:'Слова и знакомство с темой', subtitle:'Изучи лексику и пойми базовое правило', icon:'Aa', tasks:['Слова на английском','Перевод на русский','Сопоставление слов','Грамматическая теория'] },
-      { id:'practice', title:'Практика и грамматика', subtitle:'Собери фразы и отработай новые конструкции', icon:'▦', tasks:['Пазл: собери предложение','Выбор правильной формы','Заполнение пропусков','Перевод и порядок слов'] },
-      { id:'challenge', title:'Аудирование и итоговая проверка', subtitle:'Примени знания в реальных контекстах', icon:'♫', tasks:['Аудирование','Чтение с пониманием','Письменное задание','Итоговый тест'] }
+      { id:'learn', title:'Изучение новой темы', subtitle:'Лексика, произношение, значение и объяснение правила', icon:'Aa', tasks:['Новые слова','Перевод и значение','Сопоставление','Понятное объяснение'] },
+      { id:'practice', title:'Тренировка навыка', subtitle:'От контролируемой практики к самостоятельным фразам', icon:'▦', tasks:['Выбор формы','Заполнение пропусков','Сборка предложения','Перевод в контексте'] },
+      { id:'challenge', title:'Применение и проверка', subtitle:'Понимание речи, чтение и самостоятельное использование языка', icon:'♫', tasks:['Аудирование','Чтение','Говорение или письмо','Итоговая проверка'] }
     ];
+    const courseMatch = String(level).toUpperCase().match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK\s?\d+)$/);
+    const curriculumLanguage = courseMatch ? courseMatch[1].toLowerCase() : 'en';
+    const curriculumLevel = courseMatch ? courseMatch[2].replace(/^(HSK)\s?(\d+)$/, '$1 $2') : String(level);
 
     const unitsHTML = overview.units.map(unit => {
       const completedStages = unit.stages.filter(stage => stage.completed).length;
@@ -2237,21 +2259,37 @@ EDU.getCurriculum = getCurriculum;
       if (isCurrent) currentUnitFound = true;
       const stateLabel = isComplete ? 'ЗАВЕРШЁН' : isCurrent ? 'ТЕКУЩИЙ УРОК' : unit.unlocked ? 'ДОСТУПЕН' : 'ЗАКРЫТ';
       const mascot = isComplete ? '✓' : isCurrent ? '▶' : unit.unlocked ? '✦' : '🔒';
+      const authoredUnit = EDU.authoredCurriculum?.getLesson?.(curriculumLanguage, curriculumLevel, unit.unitIndex);
+      const objective = authoredUnit?.canDo || authoredUnit?.learningStructure?.objective || '';
       const stageCards = stagePlan.map((plan, index) => {
         const stage = unit.stages.find(item => item.id === plan.id);
         if (!stage) return '';
         const unlocked = !!stage.unlocked;
         const done = !!stage.completed;
         const next = unlocked && !done && !unit.stages.slice(0,index).some(item => !item.completed);
+        const actualExercises = authoredUnit?.exercises
+          ? selectStageExercises(authoredUnit.exercises, plan.id, 5, unit.unitIndex)
+          : [];
+        const typeLabels = {
+          choice:'Выбор ответа', fill:'Заполни пропуск', translate:'Перевод',
+          word_order:'Сборка предложения', matching:'Сопоставление слов',
+          listening:'Аудирование', speaking:'Говорение', writing:'Письмо',
+          reading:'Чтение', comprehension:'Понимание текста'
+        };
+        const taskRows = actualExercises.length
+          ? actualExercises.map((exercise, taskIndex) => {
+              const typeLabel = typeLabels[exercise.type] || 'Практическое задание';
+              const prompt = String(exercise.prompt || exercise.question || '').trim();
+              return `<div class="edu-flow-task"><span class="edu-flow-task-icon">${done ? '✓' : taskIndex + 1 + '.'}</span><span><b>${escapeHTML(typeLabel)}</b><small>${escapeHTML(prompt)}</small></span></div>`;
+            }).join('')
+          : plan.tasks.map((task, taskIndex) => `<div class="edu-flow-task"><span class="edu-flow-task-icon">${done ? '✓' : taskIndex + 1 + '.'}</span><span>${escapeHTML(task)}</span></div>`).join('');
         return `
           <section class="edu-flow-stage ${done ? 'is-done' : ''} ${unlocked ? '' : 'is-locked'}">
             <div class="edu-flow-stage-head">
               <span class="edu-flow-stage-icon">${done ? '✓' : plan.icon}</span>
-              <span><strong>${index + 1}. ${plan.title}</strong><small>${plan.subtitle}</small></span>
+              <span><strong>${index + 1}. ${plan.title}</strong><small>${plan.subtitle} · ${actualExercises.length || 5} заданий</small></span>
             </div>
-            <div class="edu-flow-tasks">
-              ${plan.tasks.map((task, taskIndex) => `<div class="edu-flow-task"><span class="edu-flow-task-icon">${done ? '✓' : taskIndex + 1 + '.'}</span><span>${escapeHTML(task)}</span></div>`).join('')}
-            </div>
+            <div class="edu-flow-tasks">${taskRows}</div>
             <button type="button" class="edu-stage-button ${done ? 'is-done' : ''} ${next ? 'is-next' : ''}"
               data-unit="${unit.unitIndex}" data-stage="${escapeHTML(plan.id)}" ${unlocked ? '' : 'disabled'}>
               ${done ? 'Повторить этап' : next ? 'Начать этап' : unlocked ? 'Открыть этап' : 'Сначала предыдущий этап'}
@@ -2270,6 +2308,7 @@ EDU.getCurriculum = getCurriculum;
             </span>
             <span class="edu-unit-chevron" aria-hidden="true">⌄</span>
           </summary>
+          ${objective ? '<p class="edu-unit-objective">' + escapeHTML(objective) + '</p>' : ''}
           <div class="edu-lesson-flow">${stageCards}</div>
         </details>
       `;
@@ -2588,6 +2627,9 @@ EDU.getCurriculum = getCurriculum;
         }
 
         answered = true;
+        if (typeof options.onProgress === 'function') {
+          options.onProgress(session.snapshot());
+        }
 
         feedback.innerHTML = `
           <div class="edu-feedback ${result.correct ? 'correct' : 'incorrect'}">
@@ -5121,42 +5163,64 @@ EDU.getCurriculum = getCurriculum;
     });
     const exerciseContainer = document.getElementById('eduEngineStageExercise');
     showPage('languageLesson');
+    const checkpointKey = 'edu_lesson_checkpoint_v1:' + [language, courseLevel, stage.unitIndex, stage.stageId].join(':');
+    let resumeAnswers = [];
+    try {
+      const checkpoint = JSON.parse(localStorage.getItem(checkpointKey) || 'null');
+      if (checkpoint && Array.isArray(checkpoint.answers) && checkpoint.total === exercises.length) {
+        resumeAnswers = checkpoint.answers.slice(0, exercises.length);
+      }
+    } catch (_) {}
+    lesson.resumeAnswers = resumeAnswers;
+
     const session = EDU.lessonEngine.createSession(lesson);
     const speechLocale = ({en:'en-US',de:'de-DE',es:'es-ES',fr:'fr-FR',zh:'zh-CN'})[language] || 'en-US';
-    EDU.courseUI.renderExercise(session.current(), session, exerciseContainer, {
-      language: speechLocale,
-      onFinish: async result => {
-        if (result) {
-          const serverResult = serverAuthoritative ? await syncLearningStage(stage, result) : {success:true,passed:result.passed,score:result.percent};
-          if (!serverResult.success) {
-            window.alert(serverResult.error || 'Не удалось сохранить результат.');
-            return;
+    const finishStage = async result => {
+      if (result) {
+        const serverResult = serverAuthoritative ? await syncLearningStage(stage, result) : {success:true,passed:result.passed,score:result.percent};
+        if (!serverResult.success) {
+          window.alert(serverResult.error || 'Не удалось сохранить результат.');
+          return;
+        }
+        localStorage.removeItem(checkpointKey);
+        if (result.passed && serverResult.passed) {
+          if (stage.stageId === 'learn' && Array.isArray(sample.vocab)) {
+            EDU.reviewPractice?.seed(stage.unitIndex, sample.vocab, language + ':' + courseLevel);
           }
-          if (result.passed && serverResult.passed) {
-            if (stage.stageId === 'learn' && Array.isArray(sample.vocab)) {
-              EDU.reviewPractice?.seed(stage.unitIndex, sample.vocab, language + ':' + courseLevel);
-            }
-            const saved = EDU.learningProgress.completeStage(stage.level, stage.unitIndex, stage.stageId, serverResult.score);
-            if (saved.success) {
-              if (serverAuthoritative) {
-                applyServerLearningStats({
-                  profile: { xp: serverResult.total_xp, current_streak: serverResult.current_streak },
-                  completed_stages: serverResult.completed_stages
-                });
-                trackLesson('engine_' + stage.level + '_unit' + stage.unitIndex + '_' + stage.stageId, serverResult.score, { gained: serverResult.xp_awarded });
-                await syncLearningState();
-              } else {
-                trackLesson('engine_' + stage.level + '_unit' + stage.unitIndex + '_' + stage.stageId, serverResult.score);
-              }
+          const saved = EDU.learningProgress.completeStage(stage.level, stage.unitIndex, stage.stageId, serverResult.score);
+          if (saved.success) {
+            if (serverAuthoritative) {
+              applyServerLearningStats({
+                profile: { xp: serverResult.total_xp, current_streak: serverResult.current_streak },
+                completed_stages: serverResult.completed_stages
+              });
+              trackLesson('engine_' + stage.level + '_unit' + stage.unitIndex + '_' + stage.stageId, serverResult.score, { gained: serverResult.xp_awarded });
+              await syncLearningState();
             } else {
-              window.alert(saved.error || 'Не удалось сохранить прогресс.');
+              trackLesson('engine_' + stage.level + '_unit' + stage.unitIndex + '_' + stage.stageId, serverResult.score);
             }
+          } else {
+            window.alert(saved.error || 'Не удалось сохранить прогресс.');
           }
         }
-        renderEngineCourseMap();
-        showPage('languageLevel');
       }
-    });
+      renderEngineCourseMap();
+      showPage('languageLevel');
+    };
+    const exerciseOptions = {
+      language: speechLocale,
+      onProgress: checkpoint => {
+        try {
+          localStorage.setItem(checkpointKey, JSON.stringify(checkpoint));
+        } catch (_) {}
+      },
+      onFinish: finishStage
+    };
+    if (session.finished) {
+      EDU.courseUI.renderResult(exerciseContainer, session.summary(), exerciseOptions);
+    } else {
+      EDU.courseUI.renderExercise(session.current(), session, exerciseContainer, exerciseOptions);
+    }
   }
 
   function install() {
