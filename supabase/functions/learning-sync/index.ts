@@ -124,18 +124,31 @@ function selectStageExercises(source, stageId, limit = 5, unitIndex = 0) {
         : [];
   const selected = [];
   const seen = new Set();
+  const typeCounts = new Map();
   priority.forEach(group => {
     rotate(group).forEach(exercise => {
       const key = String(exercise.id || exercise.prompt || "");
+      const type = typeOf(exercise);
+      if (selected.length < limit && !seen.has(key) && (typeCounts.get(type) || 0) === 0) {
+        selected.push(exercise);
+        seen.add(key);
+        typeCounts.set(type, 1);
+      }
+    });
+  });
+  priority.forEach(group => {
+    rotate(group).forEach(exercise => {
+      const key = String(exercise.id || exercise.prompt || "");
+      const type = typeOf(exercise);
       if (selected.length < limit && !seen.has(key)) {
         selected.push(exercise);
         seen.add(key);
+        typeCounts.set(type, (typeCounts.get(type) || 0) + 1);
       }
     });
   });
   return selected.slice(0, limit);
 }
-
 function getStageExercises(courseKey: string, unitIndex: number, stageId: string) {
   const match = String(courseKey || "").match(/^(en|de|es|fr|zh):(.+)$/);
   if (!match) return null;
