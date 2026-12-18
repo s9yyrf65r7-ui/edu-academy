@@ -5317,7 +5317,17 @@ EDU.getCurriculum = getCurriculum;
   const EDU = window.EDU = window.EDU || {};
   const KEY = 'edu_review_cards_v1';
   const DAY = 86400000;
-  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (_) { return []; } };
+  const read = () => {
+    try {
+      const cards = JSON.parse(localStorage.getItem(KEY) || '[]');
+      if (!Array.isArray(cards)) return [];
+      // Remove legacy cards that were bulk-seeded for every lesson word.
+      // The new queue contains only cards created from actual mistakes.
+      const filtered = cards.filter(card => !/^[a-z]{2}-[a-z0-9-]+-u\d+-\d+$/.test(String(card?.id || '')));
+      if (filtered.length !== cards.length) localStorage.setItem(KEY, JSON.stringify(filtered));
+      return filtered;
+    } catch (_) { return []; }
+  };
   const write = cards => localStorage.setItem(KEY, JSON.stringify(cards));
   const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   function parsePair(line) {
@@ -5327,19 +5337,7 @@ EDU.getCurriculum = getCurriculum;
     const russian = parts.join(' — ').trim();
     return english && russian ? { english, russian } : null;
   }
-  function seed(unitIndex, vocabulary, namespace='en:A1') {
-    const cards = read();
-    const known = new Set(cards.map(card => card.id));
-    const prefix = String(namespace).toLowerCase().replace(/[^a-z0-9]+/g,'-');
-    (vocabulary || []).forEach((line, index) => {
-      const pair = parsePair(line);
-      if (!pair) return;
-      const id = prefix + '-u' + unitIndex + '-' + index;
-      if (known.has(id)) return;
-      cards.push({ id, courseKey:namespace, unitIndex, prompt: pair.russian, answer: pair.english, dueAt: Date.now(), interval: 0, ease: 2.5, reps: 0, lapses: 0 });
-    });
-    write(cards);
-  }
+
   function dueCards() {
     const now = Date.now();
     return read().filter(card => Number(card.dueAt) <= now).sort((a,b) => a.dueAt - b.dueAt);
@@ -5499,7 +5497,7 @@ EDU.getCurriculum = getCurriculum;
     if (added || cards.some(card => String(card.id).startsWith('missed:' + String(exercise.id || 'matching') + ':'))) write(cards);
     return added;
   }
-  EDU.reviewPractice = { seed, captureMistakes, dueCount, getStats, open };
+  EDU.reviewPractice = { captureMistakes, dueCount, getStats, open };
 })();
 
 

@@ -8,6 +8,9 @@ const end = source.indexOf('/* EDU ACADEMY — browser-native listening practice
 assert.ok(start >= 0 && end > start, 'Spaced review module was not found');
 
 const storage = new Map();
+storage.set('edu_review_cards_v1', JSON.stringify([
+  {id:'de-a1-u0-0',courseKey:'de:A1',prompt:'старое слово',answer:'old word',dueAt:0,interval:0,reps:0}
+]));
 const localStorage = {
   getItem: key => storage.has(key) ? storage.get(key) : null,
   setItem: (key, value) => storage.set(key, String(value))
@@ -47,18 +50,33 @@ vm.runInNewContext(source.slice(start, end), context, { filename: 'education-eng
 
 const review = window.EDU.reviewPractice;
 assert.ok(review, 'Review API did not initialize');
-review.seed(0, ['hello — привет', 'good morning — доброе утро'], 'de:A1');
-review.seed(0, ['hello — привет', 'good morning — доброе утро'], 'de:A1');
-assert.equal(review.getStats().totalWords, 2, 'Seeding must not create duplicates');
+const firstMistake = review.captureMistakes(
+  {id:'de-a1-match-1',type:'matching',pairs:[{left:'Hallo',right:'привет'},{left:'Danke',right:'спасибо'}]},
+  {Hallo:'пока',Danke:'спасибо'},
+  {courseKey:'de:A1',unitIndex:0}
+);
+review.captureMistakes(
+  {id:'de-a1-match-1',type:'matching',pairs:[{left:'Hallo',right:'привет'},{left:'Danke',right:'спасибо'}]},
+  {Hallo:'пока',Danke:'спасибо'},
+  {courseKey:'de:A1',unitIndex:0}
+);
+review.captureMistakes(
+  {id:'de-a1-match-2',type:'matching',pairs:[{left:'Guten Morgen',right:'доброе утро'}]},
+  { 'Guten Morgen':'добрый вечер' },
+  {courseKey:'de:A1',unitIndex:0}
+);
+assert.equal(firstMistake, 1, 'Only the incorrectly matched pair must enter review');
+assert.equal(review.getStats().totalWords, 2, 'Repeated mistakes must not create duplicate review cards');
 assert.equal(review.dueCount('DE_A1'), 2, 'Review queue must be scoped to the selected language');
 assert.equal(review.dueCount('EN_A1'), 0, 'Cards from another language must not leak');
+assert.equal(storage.get('edu_review_cards_v1').includes('старое слово'), false, 'Legacy auto-seeded vocabulary must be removed');
 
 const DAY = 86400000;
 review.open(container, 'DE_A1');
 assert.match(container.innerHTML, /data-review-input/, 'Review must show an answer input');
 assert.match(container.innerHTML, /data-review-check/, 'Review must show a Check button');
 assert.doesNotMatch(container.innerHTML, /Показать ответ/, 'Review must not reveal the answer before checking');
-inputValue = 'HELLO';
+inputValue = 'HALLO';
 handlers.check();
 assert.match(container.innerHTML, /Верно!/, 'Correct typed translation must be accepted');
 assert.equal(typeof handlers.good, 'function', 'Correct answer must offer spaced-review ratings');
@@ -72,13 +90,13 @@ review.open(container, 'DE_A1');
 inputValue = 'completely wrong';
 handlers.check();
 assert.match(container.innerHTML, /Пока неверно/, 'Wrong typed translation must show failure feedback');
-assert.match(container.innerHTML, /good morning/, 'Wrong answer must reveal the correct translation');
+assert.match(container.innerHTML, /Guten Morgen/, 'Wrong answer must reveal the correct translation');
 assert.equal(typeof handlers.again, 'function', 'Wrong answer must offer retry');
 assert.doesNotMatch(container.innerHTML, /data-grade="good"/, 'Wrong answer must not be graded as known');
 handlers.again();
 cards = JSON.parse(localStorage.getItem('edu_review_cards_v1'));
 assert.equal(cards[1].reps, 0, 'Again must reset successful repetitions');
-assert.equal(cards[1].lapses, 1, 'Again must count a lapse');
+assert.equal(cards[1].lapses, 2, 'Repeated wrong matches and Again must both count lapses');
 assert.ok(cards[1].dueAt > Date.now() && cards[1].dueAt <= Date.now() + 11 * 60 * 1000);
 
-console.log('Spaced review OK: typed answer, check feedback, wrong-answer correction, retry schedule and language isolation.');
+console.log('Spaced review OK: only missed matching pairs are queued, old bulk-seeded words are removed, typed answers and retry schedule work, and language isolation is preserved.');
