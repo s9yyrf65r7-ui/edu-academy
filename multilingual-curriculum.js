@@ -2109,4 +2109,38 @@
         });
       });
     });
+
+  // Add a real vocabulary-matching task to every authored unit.
+  // The same exercise bank is used by the browser and the server validator.
+  Object.entries(catalog).forEach(([language, levels]) => {
+    Object.entries(levels || {}).forEach(([level, units]) => {
+      if (!Array.isArray(units)) return;
+      units.forEach((unit, unitIndex) => {
+        if (!Array.isArray(unit.exercises) || unit.exercises.some(item => item.type === 'matching')) return;
+        const seenTerms = new Set(), seenTranslations = new Set();
+        const pairs = (unit.vocab || []).map(parseVocab).filter(Boolean).filter(pair => {
+          if (!pair.term || !pair.translation || seenTerms.has(pair.term) || seenTranslations.has(pair.translation)) return false;
+          seenTerms.add(pair.term);
+          seenTranslations.add(pair.translation);
+          return true;
+        }).slice(0, 4);
+        if (pairs.length < 3) return;
+        const answer = Object.fromEntries(pairs.map(pair => [pair.term, pair.translation]));
+        unit.exercises.push({
+          type: 'matching',
+          id: String(unit.id || (language + '_' + level.replace(/\\s+/g, '') + '_unit_' + (unitIndex + 1))) + '_vocabulary_match',
+          prompt: 'Сопоставь слова с правильными переводами по теме «' + unit.title + '».',
+          pairs: pairs.map(pair => ({ left: pair.term, right: pair.translation })),
+          answer,
+          explanation: 'Повтори пары слов и переводы. Старайся вспоминать значение, а не угадывать по похожему написанию.',
+          learningPurpose: 'Это упражнение тренирует активное извлечение слов из памяти и помогает быстрее узнавать лексику без подсказки.',
+          hint: 'Начни с тех слов, значение которых уже хорошо помнишь.',
+          hint2: 'Смотри на часть речи и тему раздела: они помогут отличить похожие варианты.'
+        });
+        if (unit.learningStructure && unit.learningStructure.review) {
+          unit.learningStructure.review.itemCount = unit.exercises.length;
+        }
+      });
+    });
+  });
 })();

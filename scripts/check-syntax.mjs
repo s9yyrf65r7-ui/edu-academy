@@ -57,36 +57,36 @@ englishA1Audit.forEach((unit, unitIndex) => {
 });
 
 const expectedCourses = [
-  { language: 'en', level: 'A1', units: 13, exercises: 10, minWords: 10 },
-  { language: 'en', level: 'A2', units: 8, exercises: 9, minWords: 10 },
-  { language: 'en', level: 'B1', units: 6, exercises: 9, minWords: 10 },
-  { language: 'en', level: 'B2', units: 6, exercises: 9, minWords: 10 },
-  { language: 'en', level: 'C1', units: 6, exercises: 9, minWords: 10 },
-  { language: 'en', level: 'C2', units: 6, exercises: 9, minWords: 10 },
-  { language: 'de', level: 'A1', units: 8, exercises: 9, minWords: 10 },
-  { language: 'de', level: 'A2', units: 6, exercises: 9, minWords: 10 },
-  { language: 'de', level: 'B1', units: 5, exercises: 9, minWords: 10 },
-  { language: 'de', level: 'B2', units: 5, exercises: 9, minWords: 10 },
-  { language: 'de', level: 'C1', units: 5, exercises: 9, minWords: 10 },
-  { language: 'de', level: 'C2', units: 5, exercises: 9, minWords: 10 },
-  { language: 'es', level: 'A1', units: 8, exercises: 9, minWords: 10 },
-  { language: 'es', level: 'A2', units: 6, exercises: 9, minWords: 10 },
-  { language: 'es', level: 'B1', units: 5, exercises: 9, minWords: 10 },
-  { language: 'es', level: 'B2', units: 5, exercises: 9, minWords: 10 },
-  { language: 'es', level: 'C1', units: 5, exercises: 9, minWords: 10 },
-  { language: 'es', level: 'C2', units: 5, exercises: 9, minWords: 10 },
-  { language: 'fr', level: 'A1', units: 8, exercises: 9, minWords: 10 },
-  { language: 'fr', level: 'A2', units: 6, exercises: 9, minWords: 10 },
-  { language: 'fr', level: 'B1', units: 5, exercises: 9, minWords: 10 },
-  { language: 'fr', level: 'B2', units: 5, exercises: 9, minWords: 10 },
-  { language: 'fr', level: 'C1', units: 5, exercises: 9, minWords: 10 },
-  { language: 'fr', level: 'C2', units: 5, exercises: 9, minWords: 10 },
-  { language: 'zh', level: 'HSK 1', units: 8, exercises: 9, minWords: 10 },
-  { language: 'zh', level: 'HSK 2', units: 6, exercises: 9, minWords: 10 },
-  { language: 'zh', level: 'HSK 3', units: 5, exercises: 9, minWords: 10 },
-  { language: 'zh', level: 'HSK 4', units: 5, exercises: 9, minWords: 10 },
-  { language: 'zh', level: 'HSK 5', units: 5, exercises: 9, minWords: 10 },
-  { language: 'zh', level: 'HSK 6', units: 5, exercises: 9, minWords: 10 }
+  { language: 'en', level: 'A1', units: 13, exercises: 11, minWords: 10 },
+  { language: 'en', level: 'A2', units: 8, exercises: 10, minWords: 10 },
+  { language: 'en', level: 'B1', units: 6, exercises: 10, minWords: 10 },
+  { language: 'en', level: 'B2', units: 6, exercises: 10, minWords: 10 },
+  { language: 'en', level: 'C1', units: 6, exercises: 10, minWords: 10 },
+  { language: 'en', level: 'C2', units: 6, exercises: 10, minWords: 10 },
+  { language: 'de', level: 'A1', units: 8, exercises: 10, minWords: 10 },
+  { language: 'de', level: 'A2', units: 6, exercises: 10, minWords: 10 },
+  { language: 'de', level: 'B1', units: 5, exercises: 10, minWords: 10 },
+  { language: 'de', level: 'B2', units: 5, exercises: 10, minWords: 10 },
+  { language: 'de', level: 'C1', units: 5, exercises: 10, minWords: 10 },
+  { language: 'de', level: 'C2', units: 5, exercises: 10, minWords: 10 },
+  { language: 'es', level: 'A1', units: 8, exercises: 10, minWords: 10 },
+  { language: 'es', level: 'A2', units: 6, exercises: 10, minWords: 10 },
+  { language: 'es', level: 'B1', units: 5, exercises: 10, minWords: 10 },
+  { language: 'es', level: 'B2', units: 5, exercises: 10, minWords: 10 },
+  { language: 'es', level: 'C1', units: 5, exercises: 10, minWords: 10 },
+  { language: 'es', level: 'C2', units: 5, exercises: 10, minWords: 10 },
+  { language: 'fr', level: 'A1', units: 8, exercises: 10, minWords: 10 },
+  { language: 'fr', level: 'A2', units: 6, exercises: 10, minWords: 10 },
+  { language: 'fr', level: 'B1', units: 5, exercises: 10, minWords: 10 },
+  { language: 'fr', level: 'B2', units: 5, exercises: 10, minWords: 10 },
+  { language: 'fr', level: 'C1', units: 5, exercises: 10, minWords: 10 },
+  { language: 'fr', level: 'C2', units: 5, exercises: 10, minWords: 10 },
+  { language: 'zh', level: 'HSK 1', units: 8, exercises: 10, minWords: 10 },
+  { language: 'zh', level: 'HSK 2', units: 6, exercises: 10, minWords: 10 },
+  { language: 'zh', level: 'HSK 3', units: 5, exercises: 10, minWords: 10 },
+  { language: 'zh', level: 'HSK 4', units: 5, exercises: 10, minWords: 10 },
+  { language: 'zh', level: 'HSK 5', units: 5, exercises: 10, minWords: 10 },
+  { language: 'zh', level: 'HSK 6', units: 5, exercises: 10, minWords: 10 }
 ];
 
 for (const expected of expectedCourses) {
@@ -136,8 +136,16 @@ for (const expected of expectedCourses) {
       if (normalizedPrompts.has(promptKey)) throw new Error(`${location}: duplicate exercise prompt in one unit`);
       normalizedPrompts.add(promptKey);
       exerciseTypes.add(exercise.type);
-      if (!['choice', 'fill', 'translate', 'word_order', 'speaking', 'listening'].includes(exercise.type)) {
+      if (!['choice', 'fill', 'translate', 'word_order', 'speaking', 'listening', 'matching'].includes(exercise.type)) {
         throw new Error(`${location}: unsupported exercise type ${exercise.type}`);
+      }
+      if (exercise.type === 'matching') {
+        if (!Array.isArray(exercise.pairs) || exercise.pairs.length < 3 || !exercise.answer || typeof exercise.answer !== 'object' || Array.isArray(exercise.answer)) {
+          throw new Error(`${location}: matching task needs at least three pairs and an answer map`);
+        }
+        if (Object.keys(exercise.answer).length !== exercise.pairs.length || exercise.pairs.some(pair => !pair.left || !pair.right || exercise.answer[pair.left] !== pair.right)) {
+          throw new Error(`${location}: matching task answer map does not match its pairs`);
+        }
       }
       if (exercise.type === 'choice' && (!Array.isArray(exercise.options) || exercise.options.length < 3)) {
         throw new Error(`${location}: multiple-choice task needs at least three answer options`);
@@ -175,7 +183,9 @@ for (const expected of expectedCourses) {
       if (exercise.options && new Set(exercise.options).size !== exercise.options.length) {
         throw new Error(`${expected.language} unit ${index + 1}, exercise ${exerciseIndex + 1}: duplicate answer options`);
       }
-      const normalizedAnswer = String(exercise.answer).toLocaleLowerCase().replace(/\s+/g, ' ').trim();
+      const normalizedAnswer = exercise.type === 'matching'
+        ? JSON.stringify(Object.entries(exercise.answer).sort(([a], [b]) => a.localeCompare(b)))
+        : String(exercise.answer).toLocaleLowerCase().replace(/\s+/g, ' ').trim();
       const authoredExerciseKey = [exercise.type, String(exercise.prompt).toLocaleLowerCase().replace(/\s+/g, ' ').trim(), exercise.type === 'listening' ? String(exercise.audioText).toLocaleLowerCase().replace(/\s+/g, ' ').trim() : '', normalizedAnswer].join('::');
       if (courseExerciseKeys.has(authoredExerciseKey)) {
         throw new Error(`${location}: exact duplicate exercise appears elsewhere in ${expected.level}`);
