@@ -543,6 +543,47 @@ if (!reviewSource.includes('learnedWords: cards.filter(card => Number(card.reps)
   || !reviewSource.includes('getStats, open')) {
   throw new Error('Vocabulary achievements must count successfully reviewed unique cards');
 }
+
+if (educationSource.includes("EDU.reviewPractice?.seed(stage.unitIndex") || !educationSource.includes("captureMistakes?.(exercise, response")) {
+  throw new Error('Spaced vocabulary review must capture only missed matching pairs, not preload every lesson word');
+}
+const stageSelectorSource = educationSource.match(/function selectStageExercises\\(source, stageId, limit = 5, unitIndex = 0\\) \\{[\\s\\S]*?\\n  \\}/)?.[0];
+if (!stageSelectorSource) throw new Error('Distinct learning/practice/challenge exercise selector is missing');
+const selectStageExercises = vm.runInNewContext('(()=>{' + stageSelectorSource + ';return selectStageExercises;})()');
+const stageTestBank = [
+  ...Array.from({length:6},(_,i)=>({id:'v'+i,type:'matching',skill:'vocabulary'})),
+  ...Array.from({length:6},(_,i)=>({id:'p'+i,type:['translate','fill','word_order'][i%3]})),
+  ...Array.from({length:6},(_,i)=>({id:'c'+i,type:['listening','speaking','reading'][i%3]}))
+];
+const stageSelections = ['learn','practice','challenge'].map(stage=>selectStageExercises(stageTestBank,stage,5,0));
+const stageIds = stageSelections.map(items=>items.map(item=>item.id));
+if (stageIds.some(items=>items.length!==5)
+  || new Set(stageIds.flat()).size!==15
+  || stageIds[0].some(id=>stageIds[1].includes(id)||stageIds[2].includes(id))
+  || stageIds[1].some(id=>stageIds[2].includes(id))) {
+  throw new Error('Learning, practice and challenge must use distinct exercises without repeating the same tasks');
+}
+const reviewStorage = new Map();
+const reviewSandbox = {
+  window: { EDU: {} },
+  localStorage: {
+    getItem: key => reviewStorage.has(key) ? reviewStorage.get(key) : null,
+    setItem: (key,value) => reviewStorage.set(key,String(value))
+  },
+  document: { getElementById: () => null, createElement: () => ({}), head: { appendChild() {} } },
+  Date, JSON, Number, String, Math
+};
+vm.runInNewContext(reviewSource, reviewSandbox, { filename: 'education-engine.js:review-regression' });
+const missedCount = reviewSandbox.window.EDU.reviewPractice.captureMistakes(
+  {id:'matching-regression',type:'matching',pairs:[{left:'apple',right:'яблоко'},{left:'book',right:'книга'}]},
+  {apple:'груша',book:'книга'},
+  {courseKey:'en:A1',unitIndex:2}
+);
+const missedCards = JSON.parse(reviewStorage.get('edu_review_cards_v1') || '[]');
+if (missedCount!==1 || missedCards.length!==1 || missedCards[0].prompt!=='яблоко'
+  || missedCards[0].answer!=='apple' || missedCards[0].courseKey!=='en:A1') {
+  throw new Error('Review queue must contain only the incorrectly matched vocabulary pair');
+}
 const serverCourseMetricsSource = educationSource.slice(
   educationSource.indexOf('function applyServerLearningStats'),
   educationSource.indexOf('async function syncLearningState')
