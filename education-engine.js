@@ -5323,7 +5323,7 @@ EDU.getCurriculum = getCurriculum;
       if (!Array.isArray(cards)) return [];
       // Remove legacy cards that were bulk-seeded for every lesson word.
       // The new queue contains only cards created from actual mistakes.
-      const filtered = cards.filter(card => !/^[a-z]{2}-[a-z0-9-]+-u\\d+-\\d+$/.test(String(card?.id || '')));
+      const filtered = cards.filter(card => !/^[a-z]{2}-[a-z0-9-]+-u\d+-\d+$/.test(String(card?.id || '')));
       if (filtered.length !== cards.length) localStorage.setItem(KEY, JSON.stringify(filtered));
       return filtered;
     } catch (_) { return []; }
