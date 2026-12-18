@@ -547,7 +547,7 @@ if (!reviewSource.includes('learnedWords: cards.filter(card => Number(card.reps)
 if (educationSource.includes("EDU.reviewPractice?.seed(stage.unitIndex") || !educationSource.includes("captureMistakes?.(exercise, response")) {
   throw new Error('Spaced vocabulary review must capture only missed matching pairs, not preload every lesson word');
 }
-const stageSelectorSource = educationSource.match(/function selectStageExercises\\(source, stageId, limit = 5, unitIndex = 0\\) \\{[\\s\\S]*?\\n  \\}/)?.[0];
+const stageSelectorSource = educationSource.match(/function selectStageExercises\(source, stageId, limit = 5, unitIndex = 0\) \{[\s\S]*?\n  \}/)?.[0];
 if (!stageSelectorSource) throw new Error('Distinct learning/practice/challenge exercise selector is missing');
 const selectStageExercises = vm.runInNewContext('(()=>{' + stageSelectorSource + ';return selectStageExercises;})()');
 const stageTestBank = [
