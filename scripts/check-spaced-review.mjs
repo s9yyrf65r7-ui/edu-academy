@@ -96,7 +96,7 @@ assert.doesNotMatch(container.innerHTML, /data-grade="good"/, 'Wrong answer must
 handlers.again();
 cards = JSON.parse(localStorage.getItem('edu_review_cards_v1'));
 assert.equal(cards[1].reps, 0, 'Again must reset successful repetitions');
-assert.equal(cards[1].lapses, 1, 'Again must count a lapse');
+assert.equal(cards[1].lapses, 2, 'Repeated wrong matches and Again must both count lapses');
 assert.ok(cards[1].dueAt > Date.now() && cards[1].dueAt <= Date.now() + 11 * 60 * 1000);
 
 console.log('Spaced review OK: only missed matching pairs are queued, old bulk-seeded words are removed, typed answers and retry schedule work, and language isolation is preserved.');
