@@ -5474,7 +5474,7 @@ EDU.getCurriculum = getCurriculum;
       const left = String(pair.left || '').trim();
       const right = String(pair.right || '').trim();
       if (!left || !right || normalizeAnswer(submitted[left]) === normalizeAnswer(right)) return;
-      const id = 'missed:' + String(exercise.id || 'matching') + ':' + normalizeAnswer(left).replace(/\\s+/g,'-');
+      const id = 'missed:' + String(exercise.id || 'matching') + ':' + normalizeAnswer(left).replace(/\s+/g,'-');
       const existing = cards.find(card => card.id === id);
       if (existing) {
         existing.dueAt = now;
