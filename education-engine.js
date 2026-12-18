@@ -5317,7 +5317,17 @@ EDU.getCurriculum = getCurriculum;
   const EDU = window.EDU = window.EDU || {};
   const KEY = 'edu_review_cards_v1';
   const DAY = 86400000;
-  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (_) { return []; } };
+  const read = () => {
+    try {
+      const cards = JSON.parse(localStorage.getItem(KEY) || '[]');
+      if (!Array.isArray(cards)) return [];
+      // Remove legacy cards that were bulk-seeded for every lesson word.
+      // The new queue contains only cards created from actual mistakes.
+      const filtered = cards.filter(card => !/^[a-z]{2}-[a-z0-9-]+-u\\d+-\\d+$/.test(String(card?.id || '')));
+      if (filtered.length !== cards.length) localStorage.setItem(KEY, JSON.stringify(filtered));
+      return filtered;
+    } catch (_) { return []; }
+  };
   const write = cards => localStorage.setItem(KEY, JSON.stringify(cards));
   const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   function parsePair(line) {
