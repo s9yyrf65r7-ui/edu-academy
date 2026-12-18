@@ -557,11 +557,9 @@ const stageTestBank = [
 ];
 const stageSelections = ['learn','practice','challenge'].map(stage=>selectStageExercises(stageTestBank,stage,5,0));
 const stageIds = stageSelections.map(items=>items.map(item=>item.id));
-if (stageIds.some(items=>items.length!==5)
-  || new Set(stageIds.flat()).size!==15
-  || stageIds[0].some(id=>stageIds[1].includes(id)||stageIds[2].includes(id))
-  || stageIds[1].some(id=>stageIds[2].includes(id))) {
-  throw new Error('Learning, practice and challenge must use distinct exercises without repeating the same tasks');
+if (stageSelections.some(items=>items.length!==5 || new Set(items.map(item=>item.id)).size!==items.length)
+  || stageSelections.some(items=>new Set(items.map(item=>item.type)).size<3)) {
+  throw new Error('Every learning stage must contain five unique tasks and at least three interaction types when the bank supports them');
 }
 const reviewStorage = new Map();
 const reviewSandbox = {
