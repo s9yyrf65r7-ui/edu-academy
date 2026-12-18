@@ -4669,10 +4669,13 @@ EDU.getCurriculum = getCurriculum;
     }
   };
 
-  function renderEngineCourseMap() {
-    if (typeof currentLanguage === 'undefined' || !currentLanguage) return;
-    if (typeof currentLanguageLevel === 'undefined' || !EDU.courseUI || !EDU.courseCatalog) return;
-    if (!EDU.authoredCurriculum?.hasCourse?.(currentLanguage, currentLanguageLevel)) return;
+  function renderEngineCourseMap(language, level) {
+    // These values are declared in index.html's script scope and are not
+    // visible as globals from this IIFE. Always receive them explicitly.
+    const courseLanguage = String(language || '');
+    const courseLevel = String(level || '');
+    if (!courseLanguage || !courseLevel || !EDU.courseUI || !EDU.courseCatalog) return;
+    if (!EDU.authoredCurriculum?.hasCourse?.(courseLanguage, courseLevel)) return;
     const container = document.getElementById('languageLevelContent');
     if (!container) return;
     let root = document.getElementById('eduEngineCourseMap');
@@ -4684,7 +4687,7 @@ EDU.getCurriculum = getCurriculum;
       container.appendChild(heading);
       container.appendChild(root);
     }
-    const courseKey = currentLanguage === 'en' && currentLanguageLevel === 'A1' ? 'A1' : currentLanguage + '_' + (String(currentLanguageLevel).startsWith('HSK ') ? 'HSK' + String(currentLanguageLevel).slice(4) : currentLanguageLevel);
+    const courseKey = courseLanguage === 'en' && courseLevel === 'A1' ? 'A1' : courseLanguage + '_' + (courseLevel.startsWith('HSK ') ? 'HSK' + courseLevel.slice(4) : courseLevel);
     EDU.courseUI.renderOverview(root, courseKey);
   }
 
@@ -5254,7 +5257,7 @@ EDU.getCurriculum = getCurriculum;
         // The legacy screen is rendered asynchronously (access check + DOM update).
         // Render the course map only after its target node exists.
         if (document.getElementById('eduEngineCourseMap')) {
-          renderEngineCourseMap();
+          renderEngineCourseMap(arguments[0], arguments[1]);
         }
       };
       window.__eduLanguageLevelWrapped = true;
