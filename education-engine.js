@@ -2184,20 +2184,81 @@ EDU.getCurriculum = getCurriculum;
     }
 
     installStyles();
+    if (!document.getElementById('edu-course-flow-styles')) {
+      const courseStyle = document.createElement('style');
+      courseStyle.id = 'edu-course-flow-styles';
+      courseStyle.textContent = `
+        .edu-course-flow { display:grid; gap:12px; }
+        .edu-course-flow .edu-course-header { padding:16px; border-radius:18px; }
+        .edu-course-flow .edu-route-summary { margin-top:9px; }
+        .edu-course-flow .edu-unit-card { display:block; padding:0; overflow:hidden; }
+        .edu-course-flow .edu-unit-summary { grid-template-columns:42px minmax(0,1fr) 18px; padding:14px; }
+        .edu-course-flow .edu-unit-mascot { width:42px; height:42px; display:grid; place-items:center; border-radius:13px; font-size:18px; }
+        .edu-course-flow .edu-unit-subline { font-size:12px; }
+        .edu-course-flow .edu-lesson-flow { display:grid; gap:9px; padding:0 13px 14px; }
+        .edu-course-flow .edu-flow-stage { border:1px solid var(--border-color,rgba(255,255,255,.1)); border-radius:14px; padding:11px; background:var(--card-bg,rgba(255,255,255,.025)); }
+        .edu-course-flow .edu-flow-stage-head { display:flex; align-items:center; gap:9px; margin-bottom:8px; }
+        .edu-course-flow .edu-flow-stage-icon { width:30px; height:30px; flex:0 0 30px; display:grid; place-items:center; border-radius:10px; background:rgba(143,125,255,.14); font-size:15px; }
+        .edu-course-flow .edu-flow-stage-head strong { display:block; font-size:13px; }
+        .edu-course-flow .edu-flow-stage-head small { display:block; opacity:.62; margin-top:2px; font-size:11px; }
+        .edu-course-flow .edu-flow-tasks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin:0 0 10px; }
+        .edu-course-flow .edu-flow-task { display:flex; align-items:center; gap:7px; min-height:37px; padding:7px 8px; border-radius:10px; background:rgba(255,255,255,.035); font-size:11px; line-height:1.25; }
+        .edu-course-flow .edu-flow-task-icon { color:var(--accent,#9d8cff); font-size:13px; flex:0 0 auto; }
+        .edu-course-flow .edu-flow-stage .edu-stage-button { width:100%; min-height:42px; justify-content:center; border-radius:11px; font-size:12px; }
+        .edu-course-flow .edu-flow-stage.is-done { border-color:rgba(74,190,145,.35); }
+        .edu-course-flow .edu-flow-stage.is-locked { opacity:.58; }
+        .edu-course-flow .edu-practice-shortcuts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+        .edu-course-flow .edu-review-entry { min-width:0; padding:10px 8px; display:flex; flex-direction:column; align-items:flex-start; gap:4px; border-radius:13px; }
+        .edu-course-flow .edu-review-entry-icon { font-size:17px; }
+        .edu-course-flow .edu-review-entry strong { font-size:11px; }
+        .edu-course-flow .edu-review-entry small { font-size:9px; line-height:1.25; }
+        @media(max-width:360px) {
+          .edu-course-flow .edu-flow-tasks { grid-template-columns:1fr; }
+          .edu-course-flow .edu-practice-shortcuts { grid-template-columns:1fr; }
+          .edu-course-flow .edu-review-entry { flex-direction:row; align-items:center; }
+        }
+      `;
+      document.head.appendChild(courseStyle);
+    }
+
     const course = EDU.courseCatalog.getCourse(level);
     const progress = overview.progress;
-    let nextStageFound = false;
+    let currentUnitFound = false;
+    const stagePlan = [
+      { id:'learn', title:'Слова и знакомство с темой', subtitle:'Изучи лексику и пойми базовое правило', icon:'Aa', tasks:['Слова на английском','Перевод на русский','Сопоставление слов','Грамматическая теория'] },
+      { id:'practice', title:'Практика и грамматика', subtitle:'Собери фразы и отработай новые конструкции', icon:'▦', tasks:['Пазл: собери предложение','Выбор правильной формы','Заполнение пропусков','Перевод и порядок слов'] },
+      { id:'challenge', title:'Аудирование и итоговая проверка', subtitle:'Примени знания в реальных контекстах', icon:'♫', tasks:['Аудирование','Чтение с пониманием','Письменное задание','Итоговый тест'] }
+    ];
 
-    const practiceUnlocked = !!(overview.units[0]?.stages?.some(stage => stage.id === 'learn' && stage.completed)
-      || (String(level).toUpperCase() === 'A1' && localStorage.getItem('edu_lang_done_en_A1') === '1'));
     const unitsHTML = overview.units.map(unit => {
       const completedStages = unit.stages.filter(stage => stage.completed).length;
       const isComplete = unit.completed;
-      const isCurrent = !isComplete && unit.unlocked && !nextStageFound;
-      if (isCurrent) nextStageFound = true;
-
-      const stateLabel = isComplete ? 'ГОТОВО' : isCurrent ? 'ТВОЙ ШАГ' : unit.unlocked ? 'ОТКРЫТО' : 'ЗАКРЫТО';
-      const mascot = isComplete ? '★' : isCurrent ? '🚀' : unit.unlocked ? '✦' : '🔒';
+      const isCurrent = !isComplete && unit.unlocked && !currentUnitFound;
+      if (isCurrent) currentUnitFound = true;
+      const stateLabel = isComplete ? 'ЗАВЕРШЁН' : isCurrent ? 'ТЕКУЩИЙ УРОК' : unit.unlocked ? 'ДОСТУПЕН' : 'ЗАКРЫТ';
+      const mascot = isComplete ? '✓' : isCurrent ? '▶' : unit.unlocked ? '✦' : '🔒';
+      const stageCards = stagePlan.map((plan, index) => {
+        const stage = unit.stages.find(item => item.id === plan.id);
+        if (!stage) return '';
+        const unlocked = !!stage.unlocked;
+        const done = !!stage.completed;
+        const next = unlocked && !done && !unit.stages.slice(0,index).some(item => !item.completed);
+        return `
+          <section class="edu-flow-stage ${done ? 'is-done' : ''} ${unlocked ? '' : 'is-locked'}">
+            <div class="edu-flow-stage-head">
+              <span class="edu-flow-stage-icon">${done ? '✓' : plan.icon}</span>
+              <span><strong>${index + 1}. ${plan.title}</strong><small>${plan.subtitle}</small></span>
+            </div>
+            <div class="edu-flow-tasks">
+              ${plan.tasks.map((task, taskIndex) => `<div class="edu-flow-task"><span class="edu-flow-task-icon">${done ? '✓' : taskIndex + 1 + '.'}</span><span>${escapeHTML(task)}</span></div>`).join('')}
+            </div>
+            <button type="button" class="edu-stage-button ${done ? 'is-done' : ''} ${next ? 'is-next' : ''}"
+              data-unit="${unit.unitIndex}" data-stage="${escapeHTML(plan.id)}" ${unlocked ? '' : 'disabled'}>
+              ${done ? 'Повторить этап' : next ? 'Начать этап' : unlocked ? 'Открыть этап' : 'Сначала предыдущий этап'}
+            </button>
+          </section>
+        `;
+      }).join('');
 
       return `
         <details class="edu-unit-card edu-unit-accordion ${isComplete ? 'is-complete' : ''} ${isCurrent ? 'is-current' : ''} ${unit.unlocked ? '' : 'is-locked'}" ${isCurrent ? 'open' : ''}>
@@ -2205,51 +2266,38 @@ EDU.getCurriculum = getCurriculum;
             <span class="edu-unit-mascot" aria-hidden="true">${mascot}</span>
             <span class="edu-unit-main">
               <span class="edu-unit-topline"><h3>${escapeHTML(unit.title)}</h3><span class="edu-unit-state">${stateLabel}</span></span>
-              <span class="edu-unit-subline">${escapeHTML(unit.englishTitle)} · ${completedStages}/3 этапа</span>
+              <span class="edu-unit-subline">Урок ${unit.unitIndex + 1} · ${escapeHTML(unit.englishTitle)} · ${completedStages}/3 этапа</span>
             </span>
             <span class="edu-unit-chevron" aria-hidden="true">⌄</span>
           </summary>
-          <div class="edu-stage-list">
-            ${unit.stages.map((stage, index) => {
-              const stageIcon = stage.completed ? '✓' : index === 0 ? '📘' : index === 1 ? '🧩' : '🏆';
-              const next = !stage.completed && stage.unlocked && isCurrent && !unit.stages.slice(0,index).some(item => !item.completed);
-              return `
-                <button type="button" class="edu-stage-button ${stage.completed ? 'is-done' : ''} ${next ? 'is-next' : ''}"
-                  data-unit="${unit.unitIndex}" data-stage="${escapeHTML(stage.id)}"
-                  ${stage.unlocked ? '' : 'disabled'}>
-                  <span class="edu-stage-icon">${stageIcon}</span><span>${escapeHTML(stage.title)}</span>
-                </button>
-              `;
-            }).join('')}
-          </div>
+          <div class="edu-lesson-flow">${stageCards}</div>
         </details>
       `;
     }).join('');
 
+    const practiceUnlocked = !!(overview.units.some(unit => unit.stages.some(stage => stage.id === 'learn' && stage.completed))
+      || (String(level).toUpperCase() === 'A1' && localStorage.getItem('edu_lang_done_en_A1') === '1'));
+
     container.innerHTML = `
-      <section class="edu-learning">
+      <section class="edu-learning edu-course-flow">
         <header class="edu-course-header">
           <h2>${escapeHTML(level)} — ${escapeHTML(course.title)}</h2>
           <p>${escapeHTML(course.description)}</p>
           <div class="edu-course-progress"><div style="width:${progress.percent}%"></div></div>
-          <div class="edu-route-summary">
-            <span>Твой прогресс</span>
-            <strong>${progress.completedUnits} из ${progress.totalUnits} тем · ${progress.percent}%</strong>
-          </div>
+          <div class="edu-route-summary"><span>Прогресс курса</span><strong>${progress.completedUnits} из ${progress.totalUnits} уроков · ${progress.percent}%</strong></div>
         </header>
         <div class="edu-practice-shortcuts" aria-label="Дополнительная практика">
           <button class="edu-review-entry" type="button" data-open-listening ${practiceUnlocked ? '' : 'disabled'}>
-            <span class="edu-review-entry-icon">♫</span><span><strong>Аудирование</strong><small>Слушай и выбирай</small></span><b>▶</b>
+            <span class="edu-review-entry-icon">♫</span><span><strong>Аудирование</strong><small>Слушай и понимай</small></span>
           </button>
           <button class="edu-review-entry" type="button" data-open-vocabulary ${practiceUnlocked ? '' : 'disabled'}>
-            <span class="edu-review-entry-icon">Aa</span><span><strong>Мой словарь</strong><small>Слова по темам</small></span><b>⌕</b>
+            <span class="edu-review-entry-icon">Aa</span><span><strong>Словарь</strong><small>Учи слова по темам</small></span>
           </button>
           <button class="edu-review-entry" type="button" data-open-review ${practiceUnlocked ? '' : 'disabled'}>
-            <span class="edu-review-entry-icon">↻</span><span><strong>Повторение</strong><small>Закрепляй лексику</small></span><b data-review-due>0</b>
+            <span class="edu-review-entry-icon">↻</span><span><strong>Повторение</strong><small><span data-review-due>0</span> слов к повтору</small></span>
           </button>
         </div>
         <div class="edu-unit-list">${unitsHTML}</div>
-        ${practiceUnlocked ? '' : '<p class="edu-practice-lock-note">Откроется после первого урока «Знакомство»</p>'}
       </section>
     `;
 
@@ -2266,7 +2314,6 @@ EDU.getCurriculum = getCurriculum;
     container.querySelector('[data-open-vocabulary]')?.addEventListener('click', () => {
       if (!container.querySelector('[data-open-vocabulary]')?.disabled) EDU.vocabularyLibrary?.open(container, level);
     });
-
     container.querySelectorAll('[data-stage]').forEach(button => {
       button.addEventListener('click', event => {
         event.preventDefault();
