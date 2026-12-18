@@ -562,6 +562,9 @@ if (stageSelections.some(items=>items.length!==5 || new Set(items.map(item=>item
   throw new Error('Every learning stage must contain five unique tasks and at least three interaction types when the bank supports them');
 }
 const reviewStorage = new Map();
+reviewStorage.set('edu_review_cards_v1', JSON.stringify([
+  {id:'en-a1-u2-0',courseKey:'en:A1',prompt:'старое слово',answer:'old word',dueAt:0}
+]));
 const reviewSandbox = {
   window: { EDU: {} },
   localStorage: {
@@ -579,8 +582,9 @@ const missedCount = reviewSandbox.window.EDU.reviewPractice.captureMistakes(
 );
 const missedCards = JSON.parse(reviewStorage.get('edu_review_cards_v1') || '[]');
 if (missedCount!==1 || missedCards.length!==1 || missedCards[0].prompt!=='яблоко'
-  || missedCards[0].answer!=='apple' || missedCards[0].courseKey!=='en:A1') {
-  throw new Error('Review queue must contain only the incorrectly matched vocabulary pair');
+  || missedCards[0].answer!=='apple' || missedCards[0].courseKey!=='en:A1'
+  || reviewStorage.get('edu_review_cards_v1').includes('старое слово')) {
+  throw new Error('Review queue must contain only the incorrectly matched vocabulary pair and clear legacy bulk-seeded words');
 }
 const serverCourseMetricsSource = educationSource.slice(
   educationSource.indexOf('function applyServerLearningStats'),
