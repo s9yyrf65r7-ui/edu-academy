@@ -1268,6 +1268,53 @@ EDU.getCurriculum = getCurriculum;
     levels: Object.keys(COURSE)
   };
 
+  // Final compatibility layer: this must run AFTER the legacy catalog is assigned.
+  // The earlier bridge was overwritten by the assignment above.
+  const legacyCatalog = EDU.courseCatalog;
+  const parseAuthoredCourseKey = value => {
+    const key = String(value || '').toUpperCase().replace(/\\s+/g, '');
+    const match = key.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK[1-9])$/);
+    if (!match) return null;
+    return {
+      language: match[1].toLowerCase(),
+      level: match[2].startsWith('HSK') ? 'HSK ' + match[2].slice(3) : match[2]
+    };
+  };
+  EDU.courseCatalog = {
+    ...legacyCatalog,
+    getCourse(value) {
+      const parsed = parseAuthoredCourseKey(value);
+      if (parsed && EDU.authoredCurriculum?.getCourse) {
+        const authored = EDU.authoredCurriculum.getCourse(parsed.language, parsed.level);
+        if (Array.isArray(authored) && authored.length) {
+          const names = { en:'Английский', de:'Немецкий', es:'Испанский', fr:'Французский', zh:'Китайский' };
+          return {
+            title: (names[parsed.language] || parsed.language.toUpperCase()) + ' ' + parsed.level,
+            description: 'Авторская программа с последовательной практикой и повторением.',
+            language: parsed.language,
+            courseLevel: parsed.level,
+            units: authored
+          };
+        }
+      }
+      return legacyCatalog.getCourse(value);
+    },
+    getUnit(value, unitIndex) {
+      const course = this.getCourse(value);
+      if (!course || !Number.isInteger(Number(unitIndex))) return null;
+      const unit = course.units?.[Number(unitIndex)];
+      if (!unit) return null;
+      if (!Array.isArray(unit)) return unit;
+      return {
+        level: String(value).toUpperCase(),
+        index: Number(unitIndex),
+        title: unit[1],
+        englishTitle: unit[0],
+        grammar: unit[2]
+      };
+    }
+  };
+
   EDU.courseCatalogData = COURSE;
 
 })();
