@@ -10,7 +10,7 @@
    const base=unit.exercises.map((exercise,i)=>({...exercise,id:'en_a1_u'+(index+1)+'_e'+(i+1)}));
    const extras=[];
    const pairs=(unit.vocab||[]).map(item=>{
-     const parts=String(item).split(/\\s+[—–-]\\s+/);
+     const parts=String(item).split(/\s+[—–-]\s+/);
      return parts.length>1?{left:parts[0].trim(),right:parts.slice(1).join(' — ').trim()}:null;
    }).filter(pair=>pair&&pair.left&&pair.right).slice(0,4);
    if(pairs.length>=3) extras.push({
