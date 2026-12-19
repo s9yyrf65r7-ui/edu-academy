@@ -4799,7 +4799,20 @@ async function openLanguageLevel(id,level){
   </div>
       <h2>Твой учебный маршрут</h2><div id="eduEngineCourseMap"></div>
   <button class="secondary" style="width:100%;margin-top:14px" onclick="openLanguage('${id}')">Изменить уровень</button>`;
-  renderLanguageCourses();renderStats();showPage('languageLevel');return;
+  renderLanguageCourses();renderStats();showPage('languageLevel');
+  // Render the authored course route directly after its DOM container exists.
+  // Do not rely on an external script wrapper to detect this navigation.
+  const courseMap=document.getElementById('eduEngineCourseMap');
+  if(courseMap){
+   const courseKey=id==='en'&&level==='A1'?'A1':id+'_'+(String(level).startsWith('HSK ')?'HSK'+String(level).slice(4):level);
+   if(EDU.courseUI?.renderOverview){
+    try{EDU.courseUI.renderOverview(courseMap,courseKey);}
+    catch(error){console.error('[EDU course route]',error);courseMap.innerHTML='<p class="muted">Не удалось загрузить учебный маршрут. Обнови страницу и попробуй снова.</p>';}
+   }else{
+    courseMap.innerHTML='<p class="muted">Учебный модуль ещё загружается. Закрой и снова открой курс.</p>';
+   }
+  }
+  return;
  }
  document.getElementById('languageLevelContent').innerHTML=`
  <div class="eyebrow">${lang.flag} ${lang.name.toUpperCase()} · ${level}</div>
