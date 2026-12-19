@@ -7,7 +7,39 @@
    English A1–C2
    ========================================= */
 
+
 const EDU = window.EDU || {};
+
+// Compatibility bridge: use authoredCurriculum as the single source of truth
+// while the progress engine still consumes the legacy courseCatalog interface.
+if (!EDU.courseCatalog && EDU.authoredCurriculum) {
+  const parseCourseKey = value => {
+    const key = String(value || '').toUpperCase().replace(/\s+/g, '');
+    const match = key.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK[1-9])$/);
+    if (match) return {
+      language: match[1].toLowerCase(),
+      level: match[2].startsWith('HSK') ? 'HSK ' + match[2].slice(3) : match[2]
+    };
+    return { language: 'en', level: key };
+  };
+  const languageNames = { en:'Английский', de:'Немецкий', es:'Испанский', fr:'Французский', zh:'Китайский' };
+  EDU.courseCatalog = {
+    getCourse(value) {
+      const parsed = parseCourseKey(value);
+      const units = EDU.authoredCurriculum.getCourse(parsed.language, parsed.level);
+      if (!Array.isArray(units) || !units.length) return null;
+      return {
+        title: (languageNames[parsed.language] || parsed.language.toUpperCase()) + ' ' + parsed.level,
+        description: 'Последовательная программа: изучение, практика и закрепление материала.',
+        units
+      };
+    },
+    getUnit(value, unitIndex) {
+      return this.getCourse(value)?.units?.[Number(unitIndex)] || null;
+    }
+  };
+}
+
 const STORAGE = {
   progress: 'edu_course_progress_v3',
   xp: 'edu_xp',
