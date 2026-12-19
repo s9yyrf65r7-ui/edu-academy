@@ -1405,6 +1405,7 @@ EDU.getCurriculum = getCurriculum;
       units
     };
   }
+  EDU.getAuthoredCourse = getAuthoredCourse;
 
   function getUnitCount(level) {
     const authored = getAuthoredCourse(level);
@@ -2340,7 +2341,7 @@ EDU.getCurriculum = getCurriculum;
       document.head.appendChild(courseStyle);
     }
 
-    const course = getAuthoredCourse(level) || EDU.courseCatalog?.getCourse?.(level);
+    const course = EDU.getAuthoredCourse?.(level) || EDU.courseCatalog?.getCourse?.(level);
     if (!course) {
       container.innerHTML = '<p class="muted">Материалы курса пока не подключены.</p>';
       return;
