@@ -4687,7 +4687,7 @@ EDU.getCurriculum = getCurriculum;
       container.appendChild(heading);
       container.appendChild(root);
     }
-    const courseKey = courseLanguage === 'en' && courseLevel === 'A1' ? 'A1' : courseLanguage + '_' + (courseLevel.startsWith('HSK ') ? 'HSK' + courseLevel.slice(4) : courseLevel);
+    const courseKey = courseLanguage.toUpperCase() + '_' + courseLevel.replace(/\s+/g, '');
     EDU.courseUI.renderOverview(root, courseKey);
   }
 
