@@ -2373,7 +2373,7 @@ EDU.getCurriculum = getCurriculum;
         const done = !!stage.completed;
         const next = unlocked && !done && !unit.stages.slice(0,index).some(item => !item.completed);
         const actualExercises = authoredUnit?.exercises
-          ? selectStageExercises(authoredUnit.exercises, plan.id, 5, unit.unitIndex)
+          ? (EDU.selectStageExercises || selectStageExercises)(authoredUnit.exercises, plan.id, 5, unit.unitIndex)
           : [];
         const typeLabels = {
           choice:'Выбор ответа', fill:'Заполни пропуск', translate:'Перевод',
@@ -5040,6 +5040,9 @@ EDU.getCurriculum = getCurriculum;
     });
     return selected.slice(0, limit);
   }
+  // Export for the course renderer, which is declared in a separate IIFE.
+  EDU.selectStageExercises = selectStageExercises;
+
   function openEngineStage(stage) {
     if (!stage || stage.level == null) return;
     const courseKey = String(stage.level).toUpperCase();
