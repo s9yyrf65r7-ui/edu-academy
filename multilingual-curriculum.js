@@ -28,7 +28,7 @@
           fill('Meine ___ heißt Anna. (сестра)','Schwester','Schwester — сестра.','Нужно назвать члена семьи женского рода.','Это слово начинается на Schw-.'),
           translate('Переведи: У меня есть сестра.','Ich habe eine Schwester.',['Ich habe eine Schwester.'],'Haben + объект; Schwester женского рода.','Построй фразу от «Ich habe…».','Перед Schwester нужен неопределённый артикль женского рода.'),
           order('Составь предложение: Мой отец работает.','Mein Vater arbeitet.',['Mein','Vater','arbeitet'],'В обычном предложении глагол стоит на втором месте.','Начни с притяжательного слова и члена семьи.','Спрягаемый глагол поставь вторым.'),
-          speak('Скажи: «Это моя семья».','Das ist meine Familie.',['Das ist meine Familie.'],'Das ist… — «Это…».','Используй указательное Das и sein.','Familie — женского рода, поэтому притяжательная форма оканчивается на -e.')
+          speak('Скажи: «Моя сестра работает в больнице».','Meine Schwester arbeitet im Krankenhaus.',['Meine Schwester arbeitet im Krankenhaus.'],'Meine Schwester — моя сестра; arbeitet — работает.','Начни с притяжательного слова и члена семьи.','После подлежащего поставь форму arbeitet, затем место работы.')
         ]},
         {title:'Дом и комнаты',englishTitle:'Home and rooms',grammar:'Es gibt, предлоги in/auf/unter, вопрос wo.',theory:'Es gibt означает «есть, имеется» и не меняется по числу. Для места используйте in (в), auf (на поверхности), unter (под), neben (рядом). Вопрос Wo? спрашивает о местоположении.',vocab:['das Haus — дом','die Wohnung — квартира','das Zimmer — комната','die Küche — кухня','das Bad — ванная','das Bett — кровать','der Tisch — стол','der Stuhl — стул','der Schrank — шкаф','neben — рядом'],dialogue:'A: Wo ist die Küche? — Где кухня?\nB: Die Küche ist neben dem Wohnzimmer. — Кухня рядом с гостиной.\nA: Gibt es einen Balkon? — Есть балкон?\nB: Ja, es gibt einen kleinen Balkon. — Да, есть небольшой балкон.',reading:'Meine Wohnung ist nicht groß. Es gibt ein Wohnzimmer, eine Küche und zwei Schlafzimmer. Das Bett steht im Schlafzimmer. Der Tisch steht in der Küche.',exercises:[
           choice('Das Buch liegt ___ dem Tisch.','auf',['auf','unter','zwischen','aus'],'Auf означает «на поверхности».','Представь, где лежит книга относительно стола.','Нужен предлог со значением «на».'),
@@ -52,7 +52,7 @@
           fill('Ein Wasser, ___.','bitte','Bitte делает просьбу вежливой.','Вспомни стандартное слово в конце заказа.','Одно короткое слово со значением «пожалуйста».'),
           translate('Переведи: Я бы хотел чай.','Ich möchte einen Tee.',['Ich möchte einen Tee.'],'Ich möchte — я бы хотел.','Используй вежливую форму möchten.','Tee — мужского рода; после möchte нужен винительный падеж.'),
           order('Составь заказ: Один салат, пожалуйста.','Einen Salat, bitte.',['Einen','Salat','bitte'],'Короткий заказ может состоять из объекта и bitte.','Начни с неопределённого артикля в нужной форме.','Salat — мужского рода; при заказе употребляется Akkusativ.'),
-          speak('Скажи: «Счёт, пожалуйста».','Die Rechnung, bitte.',['Die Rechnung, bitte.'],'Это стандартная фраза в кафе.','Назови предмет, который нужен перед оплатой.','Используй существительное Rechnung с артиклем die.')
+          speak('Скажи: «Можно меню, пожалуйста?»','Die Speisekarte, bitte.',['Die Speisekarte, bitte.'],'Speisekarte — меню; bitte делает просьбу вежливой.','Попроси документ, где перечислены блюда.','Используй артикль die перед Speisekarte.')
         ]},
         {title:'Город и транспорт',englishTitle:'Town and transport',grammar:'Вопросы wo/wohin, предлоги nach/zu, модальный können.',theory:'Wo? — где, Wohin? — куда. Для направления в город обычно используют nach: nach Berlin. Для места назначения/человека часто zu: zum Bahnhof. Können помогает спросить о возможности: Können Sie mir helfen?',vocab:['der Bahnhof — вокзал','die Haltestelle — остановка','der Bus — автобус','der Zug — поезд','die Straße — улица','links — налево','rechts — направо','geradeaus — прямо','das Ticket — билет','helfen — помогать'],dialogue:'A: Entschuldigung, wo ist der Bahnhof? — Извините, где вокзал?\nB: Gehen Sie geradeaus und dann links. — Идите прямо, затем налево.\nA: Vielen Dank! — Большое спасибо!\nB: Bitte schön. — Пожалуйста.',reading:'Max fährt mit dem Bus ins Zentrum. Er kauft ein Ticket an der Haltestelle. Der Bahnhof ist neben dem großen Platz.',exercises:[
           choice('Wo ist ___ Bahnhof?','der',['der','die','das','den'],'Bahnhof — мужского рода.','Проверь род существительного Bahnhof.','В именительном падеже с вопросом Wo? здесь нужен определённый артикль мужского рода.'),
@@ -66,7 +66,7 @@
           choice('Ich ___ gern Bücher.','lese',['lese','liest','lesen','lest'],'С ich используется lese.','Найди подлежащее и глагол lesen.','Подлежащее ich требует окончание -e.'),
           choice('Heute ___ es kalt.','ist',['bin','bist','ist','sind'],'Безличное es сочетается с ist.','Подлежащее здесь es.','Вспомни форму sein для третьего лица.'),
           fill('Ich höre ___ gern. (музыка)','Musik','Musik — музыка.','Назови то, что можно слушать.','Слово начинается на M.'),
-          translate('Переведи: Мне нравится плавать.','Ich schwimme gern.',['Ich schwimme gern.'],'Gern после глагола выражает удовольствие от действия.','Используй глагол schwimmen.','С ich глагол получает окончание первого лица.'),
+          translate('Переведи: Я люблю кататься на велосипеде.','Ich fahre gern Fahrrad.',['Ich fahre gern Fahrrad.'],'Gern выражает удовольствие от действия; Fahrrad fahren — ездить на велосипеде.','Назови занятие, которое тебе нравится.','Используй ich fahre gern и слово Fahrrad.'),
           order('Составь предложение: Сегодня идёт дождь.','Heute regnet es.',['Heute','regnet','es'],'В немецком безличное es обязательно в погодных выражениях.','Начни с Heute.','После обстоятельства времени поставь глагол, затем es.'),
           speak('Скажи: «Я люблю музыку».','Ich mag Musik.',['Ich mag Musik.'],'Mögen + существительное.','Используй mögen, а не gern + инфинитив.','С ich форма mögen — mag.')
         ]},
@@ -74,9 +74,9 @@
           choice('Wie viel ___ das?','kostet',['kosten','kostet','koste','kostest'],'Das — третье лицо единственного числа.','Спроси о цене одного предмета.','Подлежащее das требует форму глагола для er/sie/es.'),
           choice('Ich habe ___. (головная боль)','Kopfschmerzen',['Kopfschmerzen','Wetter','Bahnhof','Schwester'],'Kopfschmerzen — головная боль.','Это слово описывает симптом.','Начинается на Kopf- (голова).'),
           fill('Die Tasche ist sehr ___. (дорогая)','teuer','Teuer — дорогой.','Подбери характеристику высокой цены.','Противоположность billig.'),
-          translate('Переведи: Сколько это стоит?','Wie viel kostet das?',['Wie viel kostet das?'],'Устойчивый вопрос о цене.','Начни с Wie viel.','После вопросительного оборота поставь глагол kostet.'),
+          translate('Переведи: Сколько стоит билет на поезд?','Wie viel kostet das Zugticket?',['Wie viel kostet das Zugticket?'],'Zugticket — билет на поезд; вопрос строится с Wie viel kostet…?','Сначала назови вопрос о цене, затем предмет.','После kostet поставь составное существительное Zugticket.'),
           order('Составь предложение: Я покупаю куртку.','Ich kaufe eine Jacke.',['Ich','kaufe','eine','Jacke'],'Kaufen с ich: kaufe.','Начни с Ich.','Поставь глагол вторым, затем объект.'),
-          speak('Скажи: «Мне нужна помощь».','Ich brauche Hilfe.',['Ich brauche Hilfe.'],'Brauchen означает «нуждаться».','Начни с Ich и используй brauchen.','После ich форма глагола оканчивается на -e.')
+          speak('Скажи: «Где находится вокзал?»','Wo ist der Bahnhof?',['Wo ist der Bahnhof?'],'Wo ist…? спрашивает о местоположении.','Спроси, где находится важное место в городе.','Начни с вопросительного слова Wo.')
         ]}
       ]
     },
@@ -97,7 +97,7 @@
           fill('Mi ___ se llama Luis. (отец)','padre','Padre — отец.','Назови мужчину-родителя.','Слово начинается на p.'),
           translate('Переведи: У меня есть брат.','Tengo un hermano.',['Tengo un hermano.'],'Tengo — у меня есть; hermano — брат.','Начни с формы tener для yo.','Перед hermano мужского рода нужен un.'),
           order('Составь предложение: Моя мама добрая.','Mi madre es amable.',['Mi','madre','es','amable'],'Ser связывает человека с характеристикой.','Начни с Mi madre.','Поставь форму es перед прилагательным.'),
-          speak('Скажи: «Это моя семья».','Esta es mi familia.',['Esta es mi familia.'],'Esta es… — это… (женский род).','Используй указательное esta.','Familia — женского рода.')
+          speak('Di: «Mi hermano estudia en la universidad».','Mi hermano estudia en la universidad.',['Mi hermano estudia en la universidad.'],'Mi hermano — мой брат; estudia — учится.','Назови родственника и его занятие.','После Mi hermano поставь форму estudia.')
         ]},
         {title:'Дом и комнаты',englishTitle:'Home and rooms',grammar:'Hay, estar, предлоги en/debajo de/al lado de.',theory:'Hay означает «есть/имеется» и не меняется: Hay una mesa. Estar описывает расположение: La mesa está en la cocina. En — в/на, debajo de — под, al lado de — рядом.',vocab:['la casa — дом','el apartamento — квартира','la habitación — комната','la cocina — кухня','el baño — ванная','la cama — кровать','la mesa — стол','la silla — стул','la puerta — дверь','al lado de — рядом с'],dialogue:'A: ¿Dónde está la cocina? — Где кухня?\nB: Está al lado del salón. — Она рядом с гостиной.\nA: ¿Hay un balcón? — Есть балкон?\nB: Sí, hay un balcón pequeño. — Да, есть маленький балкон.',reading:'Mi apartamento es pequeño. Hay una cocina, un baño y dos habitaciones. La cama está en el dormitorio y la mesa está en la cocina.',exercises:[
           choice('___ una mesa en la cocina.','Hay',['Hay','Está','Es','Son'],'Hay вводит наличие предмета.','Здесь говорится, что предмет существует.','Выбери безличную форму «есть».'),
@@ -121,7 +121,7 @@
           fill('Me ___ el té. (нравится)','gusta','Me gusta — мне нравится.','Вспомни конструкцию выражения предпочтения.','После me используй форму gusta для одного предмета.'),
           translate('Переведи: Я хочу воду, пожалуйста.','Quiero agua, por favor.',['Quiero agua, por favor.'],'Quiero — хочу; agua — вода.','Начни с quiero.','В этой фразе перед agua обычно артикль не нужен.'),
           order('Составь заказ: Один чай, пожалуйста.','Un té, por favor.',['Un','té','por','favor'],'Короткий заказ: предмет + por favor.','Начни с артикля мужского рода.','Добавь té и вежливое por favor.'),
-          speak('Скажи: «Счёт, пожалуйста».','La cuenta, por favor.',['La cuenta, por favor.'],'Стандартная фраза в кафе.','Назови то, что нужно перед оплатой.','Cuenta — существительное женского рода.')
+          speak('Di: «Una mesa para dos, por favor».','Una mesa para dos, por favor.',['Una mesa para dos, por favor.'],'Una mesa para dos — столик на двоих.','Попроси место для двух человек.','Используй una перед существительным mesa.')
         ]},
         {title:'Город и транспорт',englishTitle:'Town and transport',grammar:'Hay/estar, ir a, повелительные инструкции.',theory:'Для направления используйте ir a: Voy al centro. Местоположение — estar: El banco está aquí. Для простых инструкций: gira a la izquierda (поверни налево), sigue recto (иди прямо).',vocab:['la estación — станция/вокзал','la parada — остановка','el autobús — автобус','el tren — поезд','la calle — улица','a la izquierda — налево','a la derecha — направо','todo recto — прямо','el billete — билет','el centro — центр'],dialogue:'A: Perdón, ¿dónde está la estación? — Извините, где вокзал?\nB: Sigue todo recto y gira a la derecha. — Идите прямо и поверните направо.\nA: ¡Muchas gracias! — Большое спасибо!\nB: De nada. — Не за что.',reading:'Pablo va al centro en autobús. Compra un billete en la parada. La estación está cerca de la plaza.',exercises:[
           choice('¿Dónde ___ la estación?','está',['hay','está','es','son'],'Estar указывает местоположение конкретного объекта.','Здесь спрашивают, где находится вокзал.','Нужен глагол местоположения, а не наличия.'),
@@ -135,7 +135,7 @@
           choice('Me ___ leer.','gusta',['gusto','gustas','gusta','gustan'],'С инфинитивом gustar используется gusta.','После me стоит инфинитив leer.','Когда нравится действие в форме инфинитива, выбери форму единственного числа.'),
           choice('Hoy hace ___. (холодно)','frío',['frío','calor','sol','lluvia'],'Hace frío — холодно.','Вспомни выражение для низкой температуры.','Это противоположность hace calor.'),
           fill('Me gusta escuchar ___. (музыку)','música','Música — музыка.','Что можно слушать?','Слово начинается на m.'),
-          translate('Переведи: Мне нравится плавать.','Me gusta nadar.',['Me gusta nadar.'],'Me gusta + инфинитив.','Используй конструкцию me gusta.','После gusta поставь инфинитив nadar.'),
+          translate('Переведи: Мне нравится готовить.','Me gusta cocinar.',['Me gusta cocinar.'],'Me gusta + инфинитив выражает предпочтение.','Назови занятие, которое тебе нравится.','После gusta поставь инфинитив cocinar.'),
           order('Составь предложение: Сегодня солнечно.','Hoy está soleado.',['Hoy','está','soleado'],'Для описания погоды можно использовать estar + прилагательное.','Начни с Hoy.','После está поставь прилагательное soleado.'),
           speak('Скажи: «Я люблю слушать музыку».','Me gusta escuchar música.',['Me gusta escuchar música.'],'Me gusta expresar предпочтение.','Начни с Me gusta.','После gusta используй инфинитив escuchar.')
         ]},
@@ -143,9 +143,9 @@
           choice('¿Cuánto ___ esta camisa?','cuesta',['cuesto','cuestas','cuesta','cuestan'],'Camisa — единственное число, третье лицо.','Спроси цену одной рубашки.','Подлежащее esta camisa требует форму для ella.'),
           choice('Tengo dolor de ___.','cabeza',['cabeza','cocina','calle','cuenta'],'Dolor de cabeza — головная боль.','Назови часть тела, которая болит.','Устойчивое выражение начинается с dolor de…'),
           fill('Necesito una ___. (размер)','talla','Talla — размер одежды.','Это слово спрашивают при примерке.','Слово начинается на t.'),
-          translate('Переведи: Сколько это стоит?','¿Cuánto cuesta?',['¿Cuánto cuesta?'],'Вопрос о цене.','Начни с cuánto.','Используй глагол costar в форме для одного предмета.'),
+          translate('Переведи: Сколько стоит эта футболка?','¿Cuánto cuesta esta camiseta?',['¿Cuánto cuesta esta camiseta?'],'Esta camiseta — эта футболка; cuesta согласуется с одним предметом.','Назови предмет одежды, цену которого спрашиваешь.','Используй esta перед существительным camiseta.'),
           order('Составь предложение: Я покупаю хлеб.','Compro pan.',['Compro','pan'],'Местоимение yo можно опустить.','Начни с формы comprar для yo.','Правильный глагол на -ar с yo заканчивается на -o.'),
-          speak('Скажи: «Мне нужна помощь».','Necesito ayuda.',['Necesito ayuda.'],'Necesito — мне нужно.','Начни с формы necesitar для yo.','Добавь существительное ayuda.')
+          speak('Di: «¿Dónde está la parada?»','¿Dónde está la parada?',['¿Dónde está la parada?'],'¿Dónde está…? спрашивает о местоположении; parada — остановка.','Спроси, где находится остановка.','Начни с вопросительного слова Dónde.')
         ]}
       ]
     },
@@ -166,7 +166,7 @@
           fill('Mon ___ s’appelle Paul. (брат)','frère','Frère — брат.','Назови мужчину из семьи.','Слово с ударением grave на è.'),
           translate('Переведи: У меня есть брат.','J’ai un frère.',['J’ai un frère.','J ai un frère.'],'J’ai — у меня есть; un frère — брат.','Начни с avoir в форме je.','Перед frère мужского рода нужен un.'),
           order('Составь предложение: Моя мама добрая.','Ma mère est gentille.',['Ma','mère','est','gentille'],'Être связывает человека с характеристикой.','Начни с Ma mère.','После est поставь прилагательное в женском роде.'),
-          speak('Скажи: «Это моя семья».','C’est ma famille.',['C’est ma famille.','C est ma famille.'],'C’est — это.','Начни с C’est.','Famille — женского рода, используй ma.')
+          speak('Dis : «Mon frère travaille à Paris».','Mon frère travaille à Paris.',['Mon frère travaille à Paris.','Mon frere travaille a Paris.'],'Mon frère — мой брат; travaille — работает.','Назови родственника и место его работы.','Используй mon перед frère и à перед городом.')
         ]},
         {title:'Дом и комнаты',englishTitle:'Home and rooms',grammar:'Il y a, être, предлоги dans/sur/sous/à côté de.',theory:'Il y a означает «есть, имеется». Être описывает расположение: Le livre est sur la table. Dans — внутри, sur — на, sous — под, à côté de — рядом с.',vocab:['la maison — дом','l’appartement — квартира','la chambre — комната/спальня','la cuisine — кухня','la salle de bains — ванная','le lit — кровать','la table — стол','la chaise — стул','la porte — дверь','à côté de — рядом с'],dialogue:'A: Où est la cuisine ? — Где кухня?\nB: Elle est à côté du salon. — Она рядом с гостиной.\nA: Il y a un balcon ? — Есть балкон?\nB: Oui, il y a un petit balcon. — Да, есть небольшой балкон.',reading:'Mon appartement est petit. Il y a une cuisine, une salle de bains et deux chambres. Le lit est dans la chambre et la table est dans la cuisine.',exercises:[
           choice('Il ___ une table dans la cuisine.','y a',['y a','est','sont','ai'],'Il y a выражает наличие.','Здесь говорится, что предмет имеется.','Выбери устойчивую конструкцию «есть».'),
@@ -190,7 +190,7 @@
           fill('Je voudrais ___ thé. (чай)','un','Thé — мужского рода.','Подбери артикль к слову thé.','Для одного предмета мужского рода используй un.'),
           translate('Переведи: Я бы хотел воду, пожалуйста.','Je voudrais de l’eau, s’il vous plaît.',['Je voudrais de l’eau, s’il vous plaît.','Je voudrais de l eau, s il vous plaît.'],'Je voudrais — вежливая просьба.','Начни с Je voudrais.','Для неисчисляемого eau используется de l’.'),
           order('Составь заказ: Один чай, пожалуйста.','Un thé, s’il vous plaît.',['Un','thé','s’il','vous','plaît'],'Предмет + вежливая формула.','Начни с артикля и напитка.','Заверши формулой s’il vous plaît.'),
-          speak('Скажи: «Счёт, пожалуйста».','L’addition, s’il vous plaît.',['L’addition, s’il vous plaît.','L addition, s il vous plaît.'],'Стандартная фраза в кафе.','Назови то, что нужно перед оплатой.','Используй l’ перед addition.')
+          speak('Dis : «Je voudrais un thé, s’il vous plaît».','Je voudrais un thé, s’il vous plaît.',['Je voudrais un thé, s’il vous plaît.'],'Je voudrais — я бы хотел(а); un thé — чай.','Сделай вежливый заказ напитка.','Начни с Je voudrais и добавь un thé.')
         ]},
         {title:'Город и транспорт',englishTitle:'Town and transport',grammar:'Aller à, être, вопросы où, повелительные инструкции.',theory:'Aller: je vais, tu vas, il/elle va. Направление: Je vais à la gare. Местоположение: La gare est ici. Для инструкций: tournez à gauche (поверните налево), allez tout droit (идите прямо).',vocab:['la gare — вокзал','l’arrêt — остановка','le bus — автобус','le train — поезд','la rue — улица','à gauche — налево','à droite — направо','tout droit — прямо','le billet — билет','le centre-ville — центр города'],dialogue:'A: Excusez-moi, où est la gare ? — Извините, где вокзал?\nB: Allez tout droit, puis tournez à gauche. — Идите прямо, затем поверните налево.\nA: Merci beaucoup ! — Большое спасибо!\nB: Je vous en prie. — Пожалуйста.',reading:'Paul va au centre-ville en bus. Il achète un billet à l’arrêt. La gare est près de la grande place.',exercises:[
           choice('Je ___ à la gare.','vais',['vais','vas','va','allons'],'Aller с je: je vais.','Подлежащее je.','Вспомни неправильную форму aller для первого лица.'),
@@ -204,7 +204,7 @@
           choice('J’aime ___ des livres.','lire',['lire','lis','lit','lu'],'После aimer можно использовать инфинитив.','После j’aime назови действие.','Оставь глагол в начальной форме.'),
           choice('Aujourd’hui, il fait ___. (холодно)','froid',['froid','chaud','soleil','pluie'],'Il fait froid — холодно.','Вспомни выражение для низкой температуры.','Это противоположность il fait chaud.'),
           fill('J’écoute de la ___. (музыка)','musique','Musique — музыка.','Что можно слушать?','Слово начинается на m.'),
-          translate('Переведи: Мне нравится плавать.','J’aime nager.',['J’aime nager.','J aime nager.'],'Aimer + infinitif.','Начни с J’aime.','После aimer используй инфинитив nager.'),
+          translate('Переведи: Мне нравится танцевать.','J’aime danser.',['J’aime danser.','J aime danser.'],'Aimer + infinitif выражает предпочтение.','Назови занятие, которое тебе нравится.','После J’aime поставь инфинитив danser.'),
           order('Составь предложение: Сегодня идёт дождь.','Aujourd’hui, il pleut.',['Aujourd’hui','il','pleut'],'Il pleut — безличная конструкция.','Начни с обстоятельства времени.','Заверши конструкцией с il.'),
           speak('Скажи: «Я люблю музыку».','J’aime la musique.',['J’aime la musique.','J aime la musique.'],'С существительным musique нужен артикль.','Начни с J’aime.','Добавь la перед musique.')
         ]},
@@ -212,9 +212,9 @@
           choice('Combien ___ cette chemise ?','coûte',['coûte','coûtes','coûtons','coûtez'],'Cette chemise — третье лицо единственного числа.','Спроси цену одной рубашки.','Подлежащее женского рода в единственном числе требует форму elle.'),
           choice('J’ai mal à la ___. (голова)','tête',['tête','gare','table','porte'],'Avoir mal à la tête — болит голова.','Назови часть тела.','Устойчивое выражение начинается с avoir mal à la…'),
           fill('Je voudrais une autre ___. (размер)','taille','Taille — размер.','Это спрашивают при примерке.','Слово начинается на t.'),
-          translate('Переведи: Сколько это стоит?','Combien ça coûte ?',['Combien ça coûte ?','Combien ca coute ?'],'Вопрос о цене.','Начни с Combien.','Используй ça и форму coûte.'),
+          translate('Переведи: Сколько стоит этот кофе?','Combien coûte ce café ?',['Combien coûte ce café ?','Combien coute ce cafe ?'],'Ce café — этот кофе; вопрос строится с coûter.','Назови напиток, цену которого спрашиваешь.','Поставь ce перед существительным мужского рода café.'),
           order('Составь предложение: Я покупаю хлеб.','J’achète du pain.',['J’achète','du','pain'],'Acheter с je: j’achète.','Начни с глагола acheter в форме je.','Для хлеба как продукта используется du.'),
-          speak('Скажи: «Мне нужна помощь».','J’ai besoin d’aide.',['J’ai besoin d’aide.','J ai besoin d aide.'],'Avoir besoin de — нуждаться.','Начни с J’ai besoin.','Перед aide используй d’.')
+          speak('Dis : «Où est la pharmacie ?»','Où est la pharmacie ?',['Où est la pharmacie ?','Ou est la pharmacie ?'],'Où est…? спрашивает о местоположении; pharmacie — аптека.','Спроси, где находится аптека.','Начни с вопросительного слова Où.')
         ]}
       ]
     },
@@ -281,7 +281,7 @@
           choice('多少钱 означает…','сколько стоит',['где находится','сколько стоит','который час','как зовут'],'多少钱 — сколько денег/сколько стоит.','Это вопрос о цене.','В выражении есть 钱 — деньги.'),
           choice('医生 означает…','врач',['учитель','врач','студент','друг'],'医生 — врач.','Выбери профессию, связанную с лечением.','Первый иероглиф 医 связан с медициной.'),
           fill('我不___。 (плохо себя чувствую)','舒服','不舒服 — плохо себя чувствовать.','Заверши устойчивую фразу о самочувствии.','После 不 поставь 舒服.'),
-          translate('Переведи: Сколько это стоит?','这个多少钱？',['这个多少钱？','这个多少钱'],'这个 — это; 多少钱 — сколько стоит.','Начни с указания на предмет.','После 这个 поставь вопрос о цене.'),
+          translate('Переведи: Сколько стоит эта книга?','这本书多少钱？',['这本书多少钱？','这本书多少钱'],'这本书 — эта книга; 多少钱 спрашивает о цене.','Сначала укажи на книгу, затем спроси цену.','Используй счётное слово 本 перед 书.'),
           order('Составь предложение: Я покупаю одежду.','我买衣服。',['我','买','衣服'],'Базовый порядок SVO.','Начни с 我.','После местоимения поставь 买, затем объект.'),
           speak('Произнеси: 我要这个。','我要这个。',['我要这个','我要这个。'],'我要这个 — я хочу/возьму это.','Скажи wǒ yào zhège.','Сначала 我, затем 要 и указание 这个.')
         ]}
