@@ -5548,9 +5548,13 @@ async function requireEduLearningAccess(courseKey){
   if(!status.used||status.course_key===courseKey)return true;
   showFreeDailyLessonLimitModal();return false;
  }catch(error){
-  console.warn('Free lesson access check failed:',error);
-  alert('Не удалось проверить доступ к бесплатному уроку. Проверь соединение и попробуй ещё раз.');
-  return false;
+  // The status check is only a preflight for opening the course.
+  // The server independently enforces the daily free-lesson limit in complete_stage,
+  // so a temporary status-check failure must not lock the entire curriculum.
+  console.warn('Free lesson preflight unavailable; course browsing remains enabled:',error);
+  window.EDU=window.EDU||{};
+  window.EDU.freeDailyLessonStatus={success:false,check_unavailable:true};
+  return true;
  }
 }
 const eduPremiumRestrictedPages=new Set(['battleGame','review','ai','speaking']);
