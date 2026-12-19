@@ -1389,20 +1389,33 @@ EDU.getCurriculum = getCurriculum;
     return levelData.units[key];
   }
 
+  function getAuthoredCourse(level) {
+    const match = String(level || '').toUpperCase().replace(/\\s+/g, '').match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK[1-9])$/);
+    if (!match || !EDU.authoredCurriculum?.getCourse) return null;
+    const language = match[1].toLowerCase();
+    const courseLevel = match[2].startsWith('HSK') ? 'HSK ' + match[2].slice(3) : match[2];
+    const units = EDU.authoredCurriculum.getCourse(language, courseLevel);
+    if (!Array.isArray(units) || !units.length) return null;
+    const names = { en:'Английский', de:'Немецкий', es:'Испанский', fr:'Французский', zh:'Китайский' };
+    return {
+      language,
+      level: courseLevel,
+      title: (names[language] || language.toUpperCase()) + ' ' + courseLevel,
+      description: 'Авторская программа с последовательной практикой и закреплением материала.',
+      units
+    };
+  }
+
   function getUnitCount(level) {
-    const catalog = EDU.courseCatalog;
-
-    if (!catalog) return 0;
-
-    const course = catalog.getCourse(level);
-
-    return course && Array.isArray(course.units)
-      ? course.units.length
-      : 0;
+    const authored = getAuthoredCourse(level);
+    if (authored) return authored.units.length;
+    const course = EDU.courseCatalog?.getCourse?.(level);
+    return course && Array.isArray(course.units) ? course.units.length : 0;
   }
 
   function getUnitPath(level, unitIndex) {
-    const unit = EDU.courseCatalog?.getUnit(level, unitIndex);
+    const authored = getAuthoredCourse(level);
+    const unit = authored?.units?.[unitIndex] || EDU.courseCatalog?.getUnit?.(level, unitIndex);
 
     if (!unit) return null;
 
@@ -2327,7 +2340,11 @@ EDU.getCurriculum = getCurriculum;
       document.head.appendChild(courseStyle);
     }
 
-    const course = EDU.courseCatalog.getCourse(level);
+    const course = getAuthoredCourse(level) || EDU.courseCatalog?.getCourse?.(level);
+    if (!course) {
+      container.innerHTML = '<p class="muted">Материалы курса пока не подключены.</p>';
+      return;
+    }
     const progress = overview.progress;
     let currentUnitFound = false;
     const stagePlan = [
