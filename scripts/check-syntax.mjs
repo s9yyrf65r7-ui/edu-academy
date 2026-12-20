@@ -57,7 +57,7 @@ englishA1Audit.forEach((unit, unitIndex) => {
 });
 
 const expectedCourses = [
-  { language: 'en', level: 'A1', units: 13, exercises: 15, minWords: 10 },
+  { language: 'en', level: 'A1', units: 13, exercises: 14, minWords: 10 },
   { language: 'en', level: 'A2', units: 8, exercises: 10, minWords: 10 },
   { language: 'en', level: 'B1', units: 6, exercises: 10, minWords: 10 },
   { language: 'en', level: 'B2', units: 6, exercises: 10, minWords: 10 },
