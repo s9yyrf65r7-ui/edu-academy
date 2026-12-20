@@ -44,6 +44,7 @@ const sessionEnd = source.indexOf('\n  let speechRequestId', sessionStart);
 assert.ok(sessionStart >= 0 && sessionEnd > sessionStart, 'Lesson session factory was not found');
 const updateCalls = [];
 const sessionContext = {
+  shuffle: items => items.slice().reverse(),
   checkExercise: () => ({ correct: true, expected: 'hello', explanation: '' }),
   updateReview: (id, correct) => updateCalls.push({ id, correct }),
   addToReview() {},
