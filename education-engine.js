@@ -537,7 +537,11 @@ EDU.getCurriculum = getCurriculum;
       throw new Error('Урок должен содержать массив exercises.');
     }
 
-    const exercises = lesson.exercises.map((exercise, index) => ({
+    // A fresh attempt gets a new exercise order; resumed attempts keep their saved order.
+    const sessionSource = Array.isArray(lesson.resumeAnswers) && lesson.resumeAnswers.length
+      ? lesson.exercises.slice()
+      : shuffle(lesson.exercises);
+    const exercises = sessionSource.map((exercise, index) => ({
       ...exercise,
       ...(exercise.type === 'word_order' ? { words: shuffleWordBank(exercise.words) } : {}),
       ...(Array.isArray(exercise.options) && ['choice','listening'].includes(exercise.type)
@@ -5000,10 +5004,13 @@ EDU.getCurriculum = getCurriculum;
     const isFoundation = item => isVocabulary(item)
       || ['choice','fill'].includes(typeOf(item))
       || skillOf(item) === 'grammar';
-    const rotate = list => {
-      if (list.length < 2) return list.slice();
-      const offset = (Math.max(0, Number(unitIndex) || 0) * 2) % list.length;
-      return list.slice(offset).concat(list.slice(0, offset));
+    const shuffle = list => {
+      const result = list.slice();
+      for (let index = result.length - 1; index > 0; index--) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [result[index], result[swapIndex]] = [result[swapIndex], result[index]];
+      }
+      return result;
     };
     const priority = stageId === 'learn'
       ? [items.filter(item => isVocabulary(item)), items.filter(item => isFoundation(item) && !isChallenge(item)), items.filter(item => isGuided(item) && !isChallenge(item)), items.filter(item => isChallenge(item))]
@@ -5017,7 +5024,7 @@ EDU.getCurriculum = getCurriculum;
     const typeCounts = new Map();
     // Take one task per interaction type first, then fill remaining slots without duplicating tasks.
     priority.forEach(group => {
-      rotate(group).forEach(exercise => {
+      shuffle(group).forEach(exercise => {
         const key = String(exercise.id || exercise.prompt || '');
         const type = typeOf(exercise);
         if (selected.length < limit && !seen.has(key) && (typeCounts.get(type) || 0) === 0) {
@@ -5038,7 +5045,8 @@ EDU.getCurriculum = getCurriculum;
         }
       });
     });
-    return selected.slice(0, limit);
+    // Shuffle the final set too: the same exercise types should not always appear in the same order.
+    return shuffle(selected).slice(0, limit);
   }
   // Export for the course renderer, which is declared in a separate IIFE.
   EDU.selectStageExercises = selectStageExercises;
@@ -5083,7 +5091,12 @@ EDU.getCurriculum = getCurriculum;
       exercises: selectStageExercises(sample.exercises, stage.stageId, 5, stage.unitIndex),
       reviewCount: 0
     };
-    const exercises = adaptive.exercises;
+    // Stable IDs must refer to the authored exercise, not its random position in this attempt.
+    // This keeps spaced repetition accurate when a different random subset is selected next time.
+    const exercises = adaptive.exercises.map(exercise => ({
+      ...exercise,
+      id: exercise.id || sample.id + '_unit' + stage.unitIndex + '_exercise' + (sample.exercises.indexOf(exercise) + 1)
+    }));
     const lesson = {
       ...sample,
       courseKey: language + ':' + courseLevel,
