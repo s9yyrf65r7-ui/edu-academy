@@ -99,7 +99,7 @@ for (const expected of expectedCourses) {
   }
   units.forEach((unit, index) => {
     if ((unit.exercises || []).length !== expected.exercises) {
-      throw new Error(`${expected.language} unit ${index + 1}: expected ${expected.exercises} exercises`);
+      throw new Error(`${expected.language} unit ${index + 1}: expected ${expected.exercises} exercises, got ${(unit.exercises || []).length}`);
     }
     if ((unit.vocab || []).length < expected.minWords) {
       throw new Error(`${expected.language} unit ${index + 1}: vocabulary below ${expected.minWords} items`);
