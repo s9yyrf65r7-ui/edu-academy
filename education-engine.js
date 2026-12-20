@@ -4990,7 +4990,9 @@ EDU.getCurriculum = getCurriculum;
   // through the same mixed pool. Due mistakes remain a priority in practice/challenge.
   const stageExerciseSelectionCache = EDU.stageExerciseSelectionCache || (EDU.stageExerciseSelectionCache = new Map());
 
-  function selectStageExercises(source, stageId, limit = 5, unitIndex = 0, selectionKey = '', consumeCached = false) {
+  function selectStageExercises(source, stageId, limit = 5, unitIndex = 0) {
+    const selectionKey = String(arguments[4] || '');
+    const consumeCached = arguments[5] === true;
     if (selectionKey && stageExerciseSelectionCache.has(selectionKey)) {
       const cached = stageExerciseSelectionCache.get(selectionKey);
       if (consumeCached) stageExerciseSelectionCache.delete(selectionKey);
