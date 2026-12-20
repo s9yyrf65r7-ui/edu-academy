@@ -149,7 +149,7 @@ function selectStageExercises(source, stageId, limit = 5, unitIndex = 0) {
   });
   return selected.slice(0, limit);
 }
-function getStageExercises(courseKey: string, unitIndex: number, stageId: string) {
+function getStageExercises(courseKey: string, unitIndex: number, stageId: string, requestedIds: unknown) {
   const match = String(courseKey || "").match(/^(en|de|es|fr|zh):(.+)$/);
   if (!match) return null;
   const language = match[1];
@@ -159,7 +159,11 @@ function getStageExercises(courseKey: string, unitIndex: number, stageId: string
   const unit = units[unitIndex];
   if (!STAGES.includes(stageId) || !Array.isArray(unit?.exercises) || !unit.exercises.length) return null;
   const exerciseCount = Math.min(5, Math.max(1, unit.exercises.length));
-  const exercises = selectStageExercises(unit.exercises, stageId, exerciseCount, unitIndex);
+  const exerciseIds = Array.isArray(requestedIds) ? requestedIds.map(id => String(id || "")) : [];
+  if (exerciseIds.length !== exerciseCount || exerciseIds.some(id => !id)
+    || new Set(exerciseIds).size !== exerciseIds.length) return null;
+  const exerciseById = new Map(unit.exercises.map((exercise: any) => [String(exercise.id || ""), exercise]));
+  const exercises = exerciseIds.map(id => exerciseById.get(id)).filter(Boolean);
   if (exercises.length !== exerciseCount) return null;
   return { language, level, unitCount: units.length, exercises };
 }
@@ -436,7 +440,7 @@ Deno.serve(async (req) => {
 
     const stageId = String(body.stageId || "");
     const courseKey = String(body.courseKey || "");
-    const stage = getStageExercises(courseKey, unitIndex, stageId);
+    const stage = getStageExercises(courseKey, unitIndex, stageId, body.exerciseIds);
     if (!stage) return reply({ success: false, error: "Неизвестный этап курса." }, 400);
     const expected = stage.exercises;
     if (!Array.isArray(body.answers) || body.answers.length !== expected.length) {
@@ -455,7 +459,7 @@ Deno.serve(async (req) => {
             Object.prototype.hasOwnProperty.call(response, String(pair.left))
             && normalize(response[String(pair.left)]) === normalize(pair.right))
         : accepted.some((answer: string) => normalize(answer) === normalize(response));
-      return { index, response, correct };
+      return { index, exerciseId: exercise.id, response, correct };
     });
     const correctCount = results.filter((item: any) => item.correct).length;
     const score = Math.round(correctCount / expected.length * 100);
