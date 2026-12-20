@@ -592,7 +592,8 @@ EDU.getCurriculum = getCurriculum;
         total: exercises.length,
         percent,
         passed: percent >= (lesson.passPercent || 70),
-        answers: answerLog.slice()
+        answers: answerLog.slice(),
+        exerciseIds: exercises.map(exercise => exercise.id)
       };
     }
 
@@ -4940,6 +4941,7 @@ EDU.getCurriculum = getCurriculum;
         unitIndex: stage.unitIndex,
         stageId: stage.stageId,
         answers: result.answers || [],
+        exerciseIds: result.exerciseIds || [],
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
       }
     });
