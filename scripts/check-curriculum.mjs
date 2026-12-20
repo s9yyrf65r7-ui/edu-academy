@@ -121,26 +121,28 @@ for (const [language, level] of courses) {
 
 const engineSource = fs.readFileSync('education-engine.js', 'utf8');
 const syncSource = fs.readFileSync('supabase/functions/learning-sync/index.ts', 'utf8');
-assert.match(engineSource, /selectStageExercises\(sample\.exercises, stage\.stageId, 5, stage\.unitIndex\)/, 'Client stages must use deterministic stage-specific exercise selection');
-assert.match(engineSource, /const exercises = adaptive\.exercises/, 'Stage-specific selection must feed the lesson session');
-assert.match(syncSource, /Math\.min\(5, Math\.max\(1, unit\.exercises\.length\)\)/, 'Server must validate the same five-exercise stage set');
-assert.match(syncSource, /selectStageExercises\(unit\.exercises, stageId, exerciseCount, unitIndex\)/, 'Server must use the same stage-specific selection as the client');
+assert.match(engineSource, /selectStageExercises\\(sample\\.exercises, stage\\.stageId, 5, stage\\.unitIndex, selectionKey, true\\)/, 'Client stages must consume a randomized stage selection');
+assert.match(engineSource, /exerciseIds: exercises\\.map\\(exercise => exercise\\.id\\)/, 'Completed sessions must preserve the randomized exercise order');
+assert.match(engineSource, /exerciseIds: result\\.exerciseIds \\|\\| \\[\\]/, 'Client must send the selected exercise IDs to the server');
+assert.match(syncSource, /getStageExercises\\(courseKey, unitIndex, stageId, body\\.exerciseIds\\)/, 'Server must grade the exact randomized exercise set');
+assert.match(syncSource, /new Set\\(exerciseIds\\)\\.size !== exerciseIds\\.length/, 'Server must reject duplicate exercise IDs');
 const clientSelectorStart = engineSource.indexOf('  function selectStageExercises(');
-const clientSelectorEnd = engineSource.indexOf('\n  function openEngineStage(stage)', clientSelectorStart);
-const serverSelectorStart = syncSource.indexOf('function selectStageExercises(');
-const serverSelectorEnd = syncSource.indexOf('\nfunction getStageExercises(', serverSelectorStart);
+const clientSelectorEnd = engineSource.indexOf('\\n  function openEngineStage(stage)', clientSelectorStart);
 assert.ok(clientSelectorStart >= 0 && clientSelectorEnd > clientSelectorStart, 'Client stage selector missing');
-assert.ok(serverSelectorStart >= 0 && serverSelectorEnd > serverSelectorStart, 'Server stage selector missing');
 const clientSelector = vm.runInNewContext('(' + engineSource.slice(clientSelectorStart, clientSelectorEnd).trim() + ')');
-const serverSelector = vm.runInNewContext('(' + syncSource.slice(serverSelectorStart, serverSelectorEnd).trim() + ')');
 for (const [language, levels] of Object.entries(catalog)) {
   for (const [level, units] of Object.entries(levels || {})) {
     if (!Array.isArray(units)) continue;
     units.forEach((unit, unitIndex) => {
       for (const stageId of ['learn','practice','challenge']) {
-        const clientSet = clientSelector(unit.exercises, stageId, 5, unitIndex).map(item => item.id);
-        const serverSet = serverSelector(unit.exercises, stageId, Math.min(5, Math.max(1, unit.exercises.length)), unitIndex).map(item => item.id);
-        assert.equal(JSON.stringify(clientSet), JSON.stringify(serverSet), language + ' ' + level + ' unit ' + (unitIndex + 1) + ' ' + stageId + ': client/server exercise order mismatch');
+        const chosen = clientSelector(unit.exercises, stageId, 5, unitIndex);
+        assert.equal(chosen.length, Math.min(5, unit.exercises.length), language + ' ' + level + ' unit ' + (unitIndex + 1) + ' ' + stageId + ': wrong task count');
+        assert.equal(new Set(chosen.map(item => item.id)).size, chosen.length, language + ' ' + level + ' unit ' + (unitIndex + 1) + ' ' + stageId + ': duplicate task selected');
+        assert.ok(new Set(chosen.map(item => item.type)).size >= 3, language + ' ' + level + ' unit ' + (unitIndex + 1) + ' ' + stageId + ': insufficient task variety');
+        const signatures = new Set(Array.from({length:6}, () =>
+          clientSelector(unit.exercises, stageId, 5, unitIndex).map(item => item.id).sort().join('|')
+        ));
+        assert.ok(signatures.size > 1, language + ' ' + level + ' unit ' + (unitIndex + 1) + ' ' + stageId + ': selection is not randomized');
       }
     });
   }
