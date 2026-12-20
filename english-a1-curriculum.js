@@ -76,15 +76,6 @@
    const translation=base.find(item=>item.type==='translate'&&item.answer);
    if(translation){
      const answer=String(translation.answer);
-     const alternatives=base.filter(item=>item!==translation&&item.answer&&String(item.answer)!==answer)
-       .map(item=>String(item.answer)).filter(value=>value.length>3).slice(0,2);
-     const options=[answer,...alternatives];
-     if(options.length>=2) extras.push({
-       id:'en_a1_u'+(index+1)+'_listening',type:'listening',skill:'listening',
-       prompt:'Прослушай фразу и выбери услышанный вариант.',
-       audioText:answer,options,answer,
-       explanation:'Сначала улови общий смысл фразы, затем проверь ключевые слова.'
-     });
      extras.push({
        id:'en_a1_u'+(index+1)+'_speaking',type:'speaking',skill:'speaking',
        prompt:'Произнеси фразу вслух: '+answer,
