@@ -5033,29 +5033,29 @@ EDU.getCurriculum = getCurriculum;
     const selected = [];
     const seen = new Set();
     const typeCounts = new Map();
-    // Take one task per interaction type first, then fill remaining slots without duplicating tasks.
+    const keyOf = exercise => String(exercise.id || exercise.prompt || '');
+    const take = exercise => {
+      const key = keyOf(exercise);
+      if (selected.length >= limit || seen.has(key)) return false;
+      selected.push(exercise);
+      seen.add(key);
+      const type = typeOf(exercise);
+      typeCounts.set(type, (typeCounts.get(type) || 0) + 1);
+      return true;
+    };
+    // First draw from each pedagogical priority group, preferring a new interaction type.
     priority.forEach(group => {
-      shuffle(group).forEach(exercise => {
-        const key = String(exercise.id || exercise.prompt || '');
-        const type = typeOf(exercise);
-        if (selected.length < limit && !seen.has(key) && (typeCounts.get(type) || 0) === 0) {
-          selected.push(exercise);
-          seen.add(key);
-          typeCounts.set(type, 1);
-        }
-      });
+      const candidates = shuffle(group).filter(exercise => !seen.has(keyOf(exercise)));
+      const diverse = candidates.find(exercise => (typeCounts.get(typeOf(exercise)) || 0) === 0);
+      if (diverse) take(diverse);
+      else if (candidates.length) take(candidates[0]);
     });
-    priority.forEach(group => {
-      shuffle(group).forEach(exercise => {
-        const key = String(exercise.id || exercise.prompt || '');
-        const type = typeOf(exercise);
-        if (selected.length < limit && !seen.has(key)) {
-          selected.push(exercise);
-          seen.add(key);
-          typeCounts.set(type, (typeCounts.get(type) || 0) + 1);
-        }
-      });
+    // Fill the remaining places from the whole lesson bank, not a fixed rotation.
+    const remaining = shuffle(items.filter(exercise => !seen.has(keyOf(exercise))));
+    remaining.forEach(exercise => {
+      if (selected.length < limit && (typeCounts.get(typeOf(exercise)) || 0) < 2) take(exercise);
     });
+    if (selected.length < limit) remaining.forEach(take);
     // Shuffle the final set too: the same exercise types should not always appear in the same order.
     const result = shuffle(selected).slice(0, limit);
     if (selectionKey && !consumeCached) stageExerciseSelectionCache.set(selectionKey, result.slice());
