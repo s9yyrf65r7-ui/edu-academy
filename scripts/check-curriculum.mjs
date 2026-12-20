@@ -122,9 +122,10 @@ for (const [language, level] of courses) {
 const engineSource = fs.readFileSync('education-engine.js', 'utf8');
 const syncSource = fs.readFileSync('supabase/functions/learning-sync/index.ts', 'utf8');
 assert.match(engineSource, /selectStageExercises\\(sample\\.exercises, stage\\.stageId, 5, stage\\.unitIndex, selectionKey, true\\)/, 'Client stages must consume a randomized stage selection');
-assert.match(engineSource, /exerciseIds: exercises\\.map\\(exercise => exercise\\.id\\)/, 'Completed sessions must preserve the randomized exercise order');
-assert.match(engineSource, /exerciseIds: result\\.exerciseIds \\|\\| \\[\\]/, 'Client must send the selected exercise IDs to the server');
+assert.match(engineSource, /exerciseIds: exercises\\.map\\(exercise => exercise\\.id\\)/, 'Session summaries must preserve randomized exercise order');
+assert.match(engineSource, /exerciseIds: result\\.exerciseIds \\|\\| \\[\\]/, 'Client must send selected exercise IDs to the server');
 assert.match(syncSource, /getStageExercises\\(courseKey, unitIndex, stageId, body\\.exerciseIds\\)/, 'Server must grade the exact randomized exercise set');
+assert.match(syncSource, /exerciseIds\\.length !== exerciseCount/, 'Server must require the complete stage exercise set');
 assert.match(syncSource, /new Set\\(exerciseIds\\)\\.size !== exerciseIds\\.length/, 'Server must reject duplicate exercise IDs');
 const clientSelectorStart = engineSource.indexOf('  function selectStageExercises(');
 const clientSelectorEnd = engineSource.indexOf('\\n  function openEngineStage(stage)', clientSelectorStart);
@@ -135,13 +136,14 @@ for (const [language, levels] of Object.entries(catalog)) {
     if (!Array.isArray(units)) continue;
     units.forEach((unit, unitIndex) => {
       for (const stageId of ['learn','practice','challenge']) {
-        const chosen = clientSelector(unit.exercises, stageId, 5, unitIndex);
-        assert.equal(chosen.length, Math.min(5, unit.exercises.length), language + ' ' + level + ' unit ' + (unitIndex + 1) + ' ' + stageId + ': wrong task count');
-        assert.equal(new Set(chosen.map(item => item.id)).size, chosen.length, language + ' ' + level + ' unit ' + (unitIndex + 1) + ' ' + stageId + ': duplicate task selected');
-        assert.ok(new Set(chosen.map(item => item.type)).size >= 3, language + ' ' + level + ' unit ' + (unitIndex + 1) + ' ' + stageId + ': insufficient task variety');
-        const signatures = new Set(Array.from({length:6}, () =>
-          clientSelector(unit.exercises, stageId, 5, unitIndex).map(item => item.id).sort().join('|')
-        ));
+        const signatures = new Set();
+        for (let attempt = 0; attempt < 6; attempt++) {
+          const chosen = clientSelector(unit.exercises, stageId, 5, unitIndex);
+          assert.equal(chosen.length, Math.min(5, unit.exercises.length), language + ' ' + level + ' unit ' + (unitIndex + 1) + ' ' + stageId + ': wrong task count');
+          assert.equal(new Set(chosen.map(item => item.id)).size, chosen.length, language + ' ' + level + ' unit ' + (unitIndex + 1) + ' ' + stageId + ': duplicate task selected');
+          assert.ok(new Set(chosen.map(item => item.type)).size >= 3, language + ' ' + level + ' unit ' + (unitIndex + 1) + ' ' + stageId + ': insufficient task variety');
+          signatures.add(chosen.map(item => item.id).sort().join('|'));
+        }
         assert.ok(signatures.size > 1, language + ' ' + level + ' unit ' + (unitIndex + 1) + ' ' + stageId + ': selection is not randomized');
       }
     });
