@@ -5035,7 +5035,7 @@ EDU.getCurriculum = getCurriculum;
       });
     });
     priority.forEach(group => {
-      rotate(group).forEach(exercise => {
+      shuffle(group).forEach(exercise => {
         const key = String(exercise.id || exercise.prompt || '');
         const type = typeOf(exercise);
         if (selected.length < limit && !seen.has(key)) {
