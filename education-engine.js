@@ -2377,7 +2377,7 @@ EDU.getCurriculum = getCurriculum;
         const done = !!stage.completed;
         const next = unlocked && !done && !unit.stages.slice(0,index).some(item => !item.completed);
         const actualExercises = authoredUnit?.exercises
-          ? (EDU.selectStageExercises || selectStageExercises)(authoredUnit.exercises, plan.id, 5, unit.unitIndex)
+          ? (EDU.selectStageExercises || selectStageExercises)(authoredUnit.exercises, plan.id, 5, unit.unitIndex, String(level).toUpperCase() + '_unit_' + unit.unitIndex + '_stage_' + plan.id)
           : [];
         const typeLabels = {
           choice:'Выбор ответа', fill:'Заполни пропуск', translate:'Перевод',
@@ -4988,7 +4988,14 @@ EDU.getCurriculum = getCurriculum;
 
   // Select exercises by the learning purpose of each stage instead of rotating
   // through the same mixed pool. Due mistakes remain a priority in practice/challenge.
-  function selectStageExercises(source, stageId, limit = 5, unitIndex = 0) {
+  const stageExerciseSelectionCache = EDU.stageExerciseSelectionCache || (EDU.stageExerciseSelectionCache = new Map());
+
+  function selectStageExercises(source, stageId, limit = 5, unitIndex = 0, selectionKey = '', consumeCached = false) {
+    if (selectionKey && stageExerciseSelectionCache.has(selectionKey)) {
+      const cached = stageExerciseSelectionCache.get(selectionKey);
+      if (consumeCached) stageExerciseSelectionCache.delete(selectionKey);
+      return cached.slice();
+    }
     const items = (Array.isArray(source) ? source : []).filter(Boolean);
     const typeOf = item => String(item.type || '').toLowerCase();
     const skillOf = item => String(item.skill || '').toLowerCase();
@@ -5046,7 +5053,9 @@ EDU.getCurriculum = getCurriculum;
       });
     });
     // Shuffle the final set too: the same exercise types should not always appear in the same order.
-    return shuffle(selected).slice(0, limit);
+    const result = shuffle(selected).slice(0, limit);
+    if (selectionKey && !consumeCached) stageExerciseSelectionCache.set(selectionKey, result.slice());
+    return result;
   }
   // Export for the course renderer, which is declared in a separate IIFE.
   EDU.selectStageExercises = selectStageExercises;
@@ -5087,8 +5096,9 @@ EDU.getCurriculum = getCurriculum;
     if (stageIndex < 0) return;
 
     // Each stage has a distinct pedagogical focus; practice/challenge revisit due mistakes.
+    const selectionKey = courseKey + '_unit_' + stage.unitIndex + '_stage_' + stage.stageId;
     const adaptive = {
-      exercises: selectStageExercises(sample.exercises, stage.stageId, 5, stage.unitIndex),
+      exercises: selectStageExercises(sample.exercises, stage.stageId, 5, stage.unitIndex, selectionKey, true),
       reviewCount: 0
     };
     // Stable IDs must refer to the authored exercise, not its random position in this attempt.
