@@ -121,14 +121,14 @@ for (const [language, level] of courses) {
 
 const engineSource = fs.readFileSync('education-engine.js', 'utf8');
 const syncSource = fs.readFileSync('supabase/functions/learning-sync/index.ts', 'utf8');
-assert.match(engineSource, /selectStageExercises\\(sample\\.exercises, stage\\.stageId, 5, stage\\.unitIndex, selectionKey, true\\)/, 'Client stages must consume a randomized stage selection');
-assert.match(engineSource, /exerciseIds: exercises\\.map\\(exercise => exercise\\.id\\)/, 'Session summaries must preserve randomized exercise order');
-assert.match(engineSource, /exerciseIds: result\\.exerciseIds \\|\\| \\[\\]/, 'Client must send selected exercise IDs to the server');
-assert.match(syncSource, /getStageExercises\\(courseKey, unitIndex, stageId, body\\.exerciseIds\\)/, 'Server must grade the exact randomized exercise set');
-assert.match(syncSource, /exerciseIds\\.length !== exerciseCount/, 'Server must require the complete stage exercise set');
-assert.match(syncSource, /new Set\\(exerciseIds\\)\\.size !== exerciseIds\\.length/, 'Server must reject duplicate exercise IDs');
+assert.match(engineSource, /selectStageExercises\(sample\.exercises, stage\.stageId, 5, stage\.unitIndex, selectionKey, true\)/, 'Client stages must consume a randomized stage selection');
+assert.match(engineSource, /exerciseIds: exercises\.map\(exercise => exercise\.id\)/, 'Session summaries must preserve randomized exercise order');
+assert.match(engineSource, /exerciseIds: result\.exerciseIds \|\| \[\]/, 'Client must send selected exercise IDs to the server');
+assert.match(syncSource, /getStageExercises\(courseKey, unitIndex, stageId, body\.exerciseIds\)/, 'Server must grade the exact randomized exercise set');
+assert.match(syncSource, /exerciseIds\.length !== exerciseCount/, 'Server must require the complete stage exercise set');
+assert.match(syncSource, /new Set\(exerciseIds\)\.size !== exerciseIds\.length/, 'Server must reject duplicate exercise IDs');
 const clientSelectorStart = engineSource.indexOf('  function selectStageExercises(');
-const clientSelectorEnd = engineSource.indexOf('\\n  function openEngineStage(stage)', clientSelectorStart);
+const clientSelectorEnd = engineSource.indexOf('\n  function openEngineStage(stage)', clientSelectorStart);
 assert.ok(clientSelectorStart >= 0 && clientSelectorEnd > clientSelectorStart, 'Client stage selector missing');
 const clientSelector = vm.runInNewContext('(' + engineSource.slice(clientSelectorStart, clientSelectorEnd).trim() + ')');
 for (const [language, levels] of Object.entries(catalog)) {
