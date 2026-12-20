@@ -128,7 +128,7 @@ assert.match(syncSource, /getStageExercises\(courseKey, unitIndex, stageId, body
 assert.match(syncSource, /exerciseIds\.length !== exerciseCount/, 'Server must require the complete stage exercise set');
 assert.match(syncSource, /new Set\(exerciseIds\)\.size !== exerciseIds\.length/, 'Server must reject duplicate exercise IDs');
 const clientSelectorStart = engineSource.indexOf('  function selectStageExercises(');
-const clientSelectorEnd = engineSource.indexOf('\n  function openEngineStage(stage)', clientSelectorStart);
+const clientSelectorEnd = engineSource.indexOf('\n  EDU.selectStageExercises = selectStageExercises;', clientSelectorStart);
 assert.ok(clientSelectorStart >= 0 && clientSelectorEnd > clientSelectorStart, 'Client stage selector missing');
 const clientSelector = vm.runInNewContext('(' + engineSource.slice(clientSelectorStart, clientSelectorEnd).trim() + ')');
 for (const [language, levels] of Object.entries(catalog)) {
