@@ -1,0 +1,247 @@
+/* Original EDU Academy advanced English syllabus: C1–C2. */
+(function(){'use strict';const EDU=window.EDU=window.EDU||{};EDU.englishMasterySource=EDU.englishMasterySource||{};Object.assign(EDU.englishMasterySource,{
+  "C1": [
+    [
+      "Cleft sentences: фокус высказывания",
+      "It is/was X that…; What… is…",
+      "Расщеплённое предложение выделяет конкретную часть сообщения. It was Maya who called подчёркивает исполнителя; What we need is time выделяет необходимое.",
+      "What we need are to wait → What we need is to wait.",
+      "emphasis — акцент;clarify — уточнять;priority — приоритет",
+      "It was the delay ___ caused the problem.~that~what~where§___ I find surprising is the lack of evidence.~What~That what~Which of§It was not until Friday ___ we heard the news.~that~when that~what§What the team needs ___ a clear deadline.~is~are to~be§It was Maya ___ took the final decision.~who~which~what",
+      "The issue was not that the proposal lacked ambition. What concerned the panel was the absence of a credible funding plan.",
+      "What is being emphasised?",
+      "The absence of credible funding~The lack of ambition~The panel's existence",
+      "Переформулируй пять утверждений, меняя фокус на причину, исполнителя и время."
+    ],
+    [
+      "Номинализация",
+      "verb/adjective → noun phrase",
+      "Номинализация позволяет сделать аналитический текст компактнее: prices increased → an increase in prices. Не перегружай текст существительными, если важен исполнитель.",
+      "The improve of services → The improvement of services.",
+      "allocation — распределение;implementation — внедрение;decline — снижение",
+      "The ___ of the new system took six months.~implementation~implement~implementing of§A sharp ___ in demand affected sales.~decline~declining of~declined§The ___ of resources requires planning.~allocation~allocate~allocated§Their ___ to cooperate delayed the project.~reluctance~reluctant~reluctantly§The ___ of the findings remains uncertain.~interpretation~interpret~interpreted",
+      "The expansion of the network reduced travel times. However, the allocation of maintenance funds remained uneven.",
+      "Which process was still uneven?",
+      "Allocation of funds~Expansion of the network~Reduction in travel times",
+      "Перепиши абзац отчёта, используя номинализацию там, где она повышает ясность."
+    ],
+    [
+      "Subjunctive и рекомендации",
+      "recommend/insist/essential + that + base verb",
+      "В формальном американском и международном английском mandative subjunctive использует начальную форму даже с he/she. В британском возможен should + verb. Отличай insist о требовании от insist о факте.",
+      "They demanded that he apologises (mandative) → They demanded that he apologise.",
+      "requirement — требование;mandatory — обязательный;compliance — соответствие",
+      "The board recommends that she ___ appointed.~be~is being~was to§It is essential that every applicant ___ the form.~complete~completes yesterday~completed yesterday§They demanded that the payment ___ made immediately.~be~was~being§The committee proposed that the rule ___ revised.~be~has been~revises§We suggest that he ___ the evidence first.~review~reviewing~reviewed yesterday",
+      "The panel recommended that the draft be revised before publication. This was a requirement, not a prediction that revision had already occurred.",
+      "What is the panel expressing?",
+      "A recommendation for future action~A report of completed revision~A prediction of failure",
+      "Напиши пять рекомендаций комиссии, используя формальный mandative subjunctive."
+    ],
+    [
+      "Уступка и сложные связки",
+      "albeit / notwithstanding / even if / provided that",
+      "Albeit вводит сокращённую уступку, notwithstanding означает несмотря на, provided that — строгое условие. Even if не утверждает, что условие действительно выполнено.",
+      "Provided that the data are verified, we can proceed.",
+      "constraint — ограничение;provision — условие;feasible — осуществимый",
+      "The proposal is feasible, ___ expensive.~albeit~although of~despite of§We can proceed ___ the data are verified.~provided that~notwithstanding of~despite that§___ these concerns, the decision stands.~Notwithstanding~Although of~Provided that of§Even ___ costs rise, the service will continue.~if~despite~provided of§The plan was approved, ___ with reservations.~albeit~even despite of~although of",
+      "The scheme is promising, albeit costly. It will proceed provided that independent reviewers confirm its safety; notwithstanding public pressure, the review cannot be skipped.",
+      "Is implementation unconditional?",
+      "No, safety must be confirmed~Yes, costs are irrelevant~Yes, pressure overrides review",
+      "Напиши формальный абзац с уступкой, ограничением и условием."
+    ],
+    [
+      "Hedging и степень достоверности",
+      "appears to / is consistent with / cannot rule out",
+      "Различай наблюдение и причинный вывод. Consistent with не доказывает гипотезу, cannot rule out оставляет альтернативу открытой. Формулируй уверенность соразмерно данным.",
+      "The correlation establishes causation → The correlation is consistent with the hypothesis.",
+      "plausible — правдоподобный;causal — причинный;preliminary — предварительный",
+      "The observations are consistent ___ the hypothesis.~with~to~for§We cannot rule ___ an alternative explanation.~out~off~away§The findings appear ___ support the claim.~to~for~that to§The evidence is ___ conclusive.~far from~far to~far away of§It would be premature ___ draw a firm conclusion.~to~for~that to",
+      "The pilot showed improved retention, but participants selected themselves. The authors therefore cannot rule out selection bias and recommend a controlled follow-up.",
+      "Which conclusion is warranted?",
+      "The pilot suggests improvement but not causation~The intervention certainly caused improvement~Selection bias has been disproved",
+      "Напиши осторожную интерпретацию результатов исследования с двумя альтернативными объяснениями."
+    ],
+    [
+      "Reporting verbs: точность намерения",
+      "deny/admit + -ing; claim + to; accuse + of; warn + against",
+      "Глаголы пересказа передают позицию и намерение. Deny отрицает обвинение, admit признаёт факт, claim заявляет без подтверждения, accuse of указывает на обвинение.",
+      "He denied to take it → He denied taking it.",
+      "allege — утверждать без доказательств;acknowledge — признавать;misconduct — проступок",
+      "She denied ___ the documents.~altering~to alter~alter§He claimed ___ witnessed the event.~to have~having to~that to§They accused him ___ misleading investors.~of~for to~with§The manager warned us ___ sharing the file.~against~to against~from to§She admitted ___ a mistake.~making~to make~make",
+      "The employee acknowledged sending the email but denied disclosing confidential data. The company alleged misconduct; no finding has yet been made.",
+      "What has actually been admitted?",
+      "Sending the email~Disclosing confidential data~All alleged misconduct",
+      "Перескажи пять заявлений участников конфликта, точно сохраняя их намерения."
+    ],
+    [
+      "Ellipsis и substitution",
+      "do so / so do I / neither do I / one(s)",
+      "Опускай повторяемые элементы, когда смысл однозначен. Do so заменяет действие; one/ones — исчисляемый предмет; so/neither + auxiliary + subject выражают согласие.",
+      "I like it. So I do (для согласия с другим человеком) → So do I.",
+      "substitute — заменять;redundant — избыточный;referent — референт",
+      "Mia has finished the report and Ben has ___ too.~done so~done it so~made so§I don't agree, and neither ___ my colleague.~does~is~has§The blue notebooks are cheaper than the red ___.~ones~one~those ones of§She can speak French, and so ___ he.~can~does~is§If you need to cancel, please do ___ by Friday.~so~it so~that so",
+      "Some departments have adopted the policy; others have promised to do so next year. The latter have not yet implemented it.",
+      "What does do so refer to?",
+      "Adopting the policy~Promising next year~Closing departments",
+      "Сократи повторения в пяти предложениях, сохранив однозначность отсылок."
+    ],
+    [
+      "Formal register: запрос и отказ",
+      "I would appreciate… / regret to inform… / subject to…",
+      "Профессиональный регистр сочетает вежливость с ясностью. Regret to inform — сообщение неприятной новости; subject to — при условии. Не прячь отказ за бессмысленными эвфемизмами.",
+      "I look forward to hear → I look forward to hearing.",
+      "clarification — уточнение;availability — наличие;exception — исключение",
+      "I would appreciate ___ if you could reply today.~it~that it~of it§We regret ___ inform you that the deadline has passed.~to~for~that to§The offer is subject ___ availability.~to~for~with§I look forward to ___ from you.~hearing~hear~heard§Could you clarify ___ the fee includes?~what~what does~which does",
+      "A supplier cannot meet the requested delivery date. A professional response acknowledges the inconvenience, gives a realistic alternative and avoids promising what cannot be delivered.",
+      "Which response best preserves trust?",
+      "Acknowledge the problem and offer a realistic date~Promise any date without checking~Ignore the inconvenience",
+      "Напиши формальное письмо с ясным отказом и конструктивной альтернативой."
+    ],
+    [
+      "Лексическая точность: dependent prepositions",
+      "account for / attribute to / rely on / susceptible to",
+      "Предлог часто задаётся конкретным словом. Account for — объяснять или составлять долю, attribute X to Y — приписывать X причине Y, susceptible to — подверженный.",
+      "depend of → depend on.",
+      "account for — объяснять;attribute — приписывать;reliance — зависимость",
+      "The increase can be attributed ___ higher demand.~to~with~for§Small firms account ___ half of the total.~for~to~with§The system relies ___ accurate input.~on~of~to§The material is susceptible ___ moisture.~to~for~with§We need to distinguish evidence ___ speculation.~from~of~with",
+      "Analysts attributed the rise to seasonal demand, which accounted for most of the additional sales. They cautioned against assuming the pattern would continue.",
+      "What was considered the main explanation?",
+      "Seasonal demand~A permanent increase in productivity~Speculation alone",
+      "Напиши аналитический абзац с пятью точными сочетаниями."
+    ],
+    [
+      "Синтез аргументов",
+      "while / by contrast / taken together / in light of",
+      "Синтез сопоставляет источники по общему вопросу, а не пересказывает их по очереди. Указывай различия, ограничения и обоснованный общий вывод.",
+      "Both sources prove different things → The sources offer complementary but limited evidence.",
+      "complementary — взаимодополняющий;limitation — ограничение;implication — следствие",
+      "Taken ___, the findings support further investigation.~together~along of~apart from of§In light ___ the new evidence, we revised the estimate.~of~for~with§___ the first study focused on costs, the second examined access.~While~Despite of~Nevertheless of§The results should be interpreted ___ caution.~with~for~at§The two accounts differ ___ their assumptions.~in~of~to",
+      "One report found lower operating costs after automation. Another documented higher training expenses during transition. Neither examined long-term customer satisfaction.",
+      "What synthesis is warranted?",
+      "Costs changed in different ways; customer impact remains unknown~Automation certainly improves satisfaction~The two reports contradict every claim",
+      "Напиши синтез двух источников, отделив общий вывод от нерешённых вопросов."
+    ]
+  ],
+  "C2": [
+    [
+      "Риторика: параллелизм и антитеза",
+      "parallel grammatical forms / balanced contrast",
+      "Параллелизм создаёт структурный ритм, антитеза — контраст смыслов. Сопоставляй грамматически равные элементы; риторический эффект не должен подменять доказательство.",
+      "The aim is to inform, persuading and entertainment → to inform, to persuade and to entertain.",
+      "antithesis — антитеза;parallelism — параллелизм;cadence — ритм",
+      "The policy aims to inform, to persuade and to ___.~educate~education~educating of§Not because it is easy, ___ because it is necessary.~but~and of~despite of§The sentence contrasts short-term gain with long-term ___.~loss~lose~losing of§Repetition at the start of successive clauses is called ___.~anaphora~metonymy~euphemism§The phrase 'less noise, more substance' uses ___.~antithesis~onomatopoeia~literal definition",
+      "The campaign declares: 'We need less spectacle and more scrutiny; fewer slogans and better evidence.' Its symmetry makes the contrast memorable without establishing that the proposed reforms will work.",
+      "What is the passage's main rhetorical technique?",
+      "Balanced contrast~Statistical proof~Chronological narration",
+      "Составь короткую убедительную речь с параллелизмом и антитезой, не подменяя аргументы эффектными фразами."
+    ],
+    [
+      "Прагматика: импликатура и ирония",
+      "literal meaning versus context-dependent implication",
+      "Смысл реплики может отличаться от буквального. 'Some' может намекать на 'not all', но это не логическое следствие. Иронию определяют контекст, интонация и общие знания.",
+      "Some students passed не доказывает, что не все сдали.",
+      "implicature — импликатура;literal — буквальный;understatement — преуменьшение",
+      "An implication inferred from context rather than explicitly stated is an ___.~implicature~entailment~inflection§'Some of the guests arrived' does not logically entail that ___ arrived.~not all~some~at least one§Calling a disastrous trip 'rather eventful' may be an ___.~understatement~exact measurement~apostrophe§In 'Could you close the door?', the usual function is a ___.~request~test of physical strength~historical claim§The remark 'Brilliant timing!' after a long delay may be ___.~ironic~a literal compliment necessarily~a numerical comparison",
+      "A colleague arrives forty minutes late and says, 'Well, at least I'm here.' The host answers, 'A triumph of punctuality.' The surrounding facts strongly support a critical, rather than congratulatory, reading.",
+      "What does the host most likely imply?",
+      "The colleague was not punctual~The colleague was unusually early~Punctuality is irrelevant",
+      "Проанализируй три неоднозначные реплики, объясни буквальный смысл и вероятную импликатуру."
+    ],
+    [
+      "Семантическая точность: близкие слова",
+      "denotation / connotation / context",
+      "Близкие слова могут различаться оценкой и оттенком. Economical — экономный, economic — экономический; credible — заслуживающий доверия, credulous — легковерный; disinterested — беспристрастный.",
+      "A credulous witness is not necessarily a credible witness.",
+      "connotation — коннотация;credible — достоверный;disinterested — беспристрастный",
+      "The report analyses the ___ impact of the reform.~economic~economical~economised§The new engine is more ___ to run.~economical~economic in theory~economics§A judge must be ___.~impartial~indifferent to evidence~credulous§The witness gave a ___ account supported by records.~credible~credulous~creditable of§Someone too ready to believe unsupported claims is ___.~credulous~credible~credibly",
+      "The article calls the reviewer disinterested, then clarifies that she examined every submission carefully and had no personal stake in the outcome.",
+      "What does disinterested mean here?",
+      "Impartial~Bored~Uninformed",
+      "Перепиши пять предложений, заменяя приблизительные слова точными и объясняя изменение оттенка."
+    ],
+    [
+      "Epistemic stance: доказательность",
+      "corroborate / substantiate / entail / refute / be compatible with",
+      "Corroborate — независимо подкреплять, substantiate — обосновывать, entail — логически влечь, refute — опровергать, be compatible with — не противоречить. Не смешивай силу утверждений.",
+      "Evidence compatible with a theory does not necessarily establish it.",
+      "corroboration — подтверждение;entailment — логическое следствие;refutation — опровержение",
+      "Independent records ___ the witness's account.~corroborate~contradict of~entail to§A claim requires evidence to ___ it.~substantiate~speculate~assume of§The premises do not logically ___ the conclusion.~entail~enquire~emphasise to§The new data are compatible ___ both explanations.~with~to~for§A decisive counterexample may ___ a universal claim.~refute~corroborate~summarise",
+      "Two models predict the same observed outcome. A new measurement matches both. The research team argues that the observation is informative but cannot discriminate between the models.",
+      "What is justified?",
+      "The observation is compatible with both models~One model has been disproved~Both models have been proven true",
+      "Напиши оценку аргумента, точно различая совместимость, подтверждение и доказательство."
+    ],
+    [
+      "Дискурс: когезия и отсылки",
+      "reference / substitution / lexical chains",
+      "Когезия связывает текст через местоимения, замены и повтор ключевых понятий. Когерентность требует логического единства, а не только связок. Следи за однозначным antecedent.",
+      "When Anna told Mia she was late — уточни, кто опоздал.",
+      "antecedent — антецедент;coherence — связность;cohesion — сцепление",
+      "A noun phrase to which a pronoun refers is its ___.~antecedent~predicate~suffix§The text's logical unity is its ___.~coherence~punctuation~alliteration§The repeated reference to one topic forms a lexical ___.~chain~tense~article§Using 'the former' requires an unambiguous ___.~referent~rhyme~comparative§A paragraph can be cohesive but still lack logical ___.~coherence~capitalisation~pronunciation",
+      "The report states that the contractor contacted the supplier after it missed the deadline. Both organisations could plausibly have missed it. Later conclusions depend on which organisation was responsible.",
+      "What is the main defect?",
+      "Ambiguous pronoun reference~An incorrect verb tense~Lack of a rhetorical question",
+      "Отредактируй неоднозначный абзац так, чтобы отсылки и логическая последовательность были ясны."
+    ],
+    [
+      "Register и стилистическая экономия",
+      "plain language / appropriate register / concision",
+      "Высокий уровень проявляется в точном выборе регистра, а не искусственной сложности. In order to часто сокращается до to; notwithstanding уместно в формальном тексте, despite — нейтральнее.",
+      "Due to the fact that → Because (если не меняется смысл).",
+      "concise — лаконичный;redundancy — избыточность;accessible — доступный",
+      "A concise replacement for 'at this point in time' is ___.~now~in the current moment of time~temporally speaking§'Due to the fact that' can often be replaced by ___.~because~despite~nevertheless§A message to a friend usually calls for a more ___ register.~informal~legalistic~bureaucratic§The phrase 'repeat again' contains ___.~redundancy~ambiguity necessarily~alliteration§A precise alternative to 'a thing that measures temperature' is ___.~thermometer~measurement~temperature",
+      "The memo requests that all team members 'undertake the initiation of the process of checking the figures.' The revision reads: 'Please start checking the figures.' Both convey the action, but the revision removes needless abstraction.",
+      "What is the revision's advantage?",
+      "Greater clarity without loss of meaning~More technical terminology~A different instruction",
+      "Перепиши один текст в трёх регистрах: официальный, нейтральный и разговорный."
+    ],
+    [
+      "Сложные контрфактуальные конструкции",
+      "Had/Were/Should + subject; but for; otherwise",
+      "Формальная условная инверсия заменяет if: Had I known; Were it not for; Should you require. But for вводит условие, отсутствие которого изменило бы результат. Otherwise указывает альтернативное последствие.",
+      "Had I knew → Had I known.",
+      "counterfactual — контрфактуальный;contingency — непредвиденное условие;intervention — вмешательство",
+      "Had we ___ earlier, the result might have differed.~acted~act~acting§Were it not ___ her support, we would struggle.~for~of~with§Should you ___ further information, contact us.~require~required~requiring§But ___ the timely intervention, the plan would have failed.~for~to~with§The backup worked; ___, we would have lost the data.~otherwise~therefore~similarly",
+      "Had the archive not been digitised, the flood might have destroyed its only copies. The digital records survived, but the damage to the originals remains irreparable.",
+      "What is counterfactual?",
+      "The possible loss without digitisation~The actual flood~The actual survival of digital records",
+      "Составь анализ альтернативных исходов, используя инверсию и but for."
+    ],
+    [
+      "Идиоматические сочетания в контексте",
+      "idiomatic collocation / figurative meaning",
+      "Идиомы требуют контекста и правильного регистра: draw a distinction — провести различие, strike a balance — найти баланс, take issue with — возразить. Не используй буквальный перевод.",
+      "Make a balance between X and Y → Strike a balance between X and Y.",
+      "scrutiny — тщательная проверка;distinction — различие;compromise — компромисс",
+      "We need to ___ a distinction between the two claims.~draw~paint~build§The policy must ___ a balance between speed and accuracy.~strike~hit to~make to§Several reviewers took issue ___ the conclusion.~with~to~for§The proposal came under close ___.~scrutiny~scrutinise~scrutinised§The new evidence sheds light ___ the problem.~on~for~at",
+      "The committee sought to strike a balance between confidentiality and public accountability. Several members took issue with the proposed exemptions, arguing that they were too broad.",
+      "What did some members do?",
+      "Objected to the exemptions~Accepted every exemption~Ended the debate without comment",
+      "Напиши абзац переговоров с пятью естественными сочетаниями, соблюдая регистр."
+    ],
+    [
+      "Аргументативные уловки и логика",
+      "concession / qualified claim / alternative explanation",
+      "Отличай обоснованный вывод от ложной дилеммы, подмены тезиса и поспешного обобщения. Контраргумент должен отвечать на реальную позицию, а не её карикатуру.",
+      "A few examples do not establish that every case behaves identically.",
+      "fallacy — логическая ошибка;premise — посылка;generalisation — обобщение",
+      "Presenting only two options when others exist is a false ___.~dilemma~analogy necessarily~syllable§Misrepresenting an opponent's argument to attack it is a straw ___ argument.~man~poll~hat§Inferring a universal rule from too few examples is a hasty ___.~generalisation~definition~translation§A premise is a statement offered in support of a ___.~conclusion~syllable~punctuation mark§A counterexample may challenge a ___ claim.~universal~purely personal preference necessarily~grammatical inflection",
+      "The editorial claims that either the city funds every proposed project or it abandons public transport altogether. It dismisses a critic who proposed phased funding as someone opposed to buses.",
+      "Which weakness is evident?",
+      "False dilemma and misrepresentation~A properly controlled experiment~A comprehensive cost comparison",
+      "Напиши корректный контраргумент, признавая сильную часть исходной позиции."
+    ],
+    [
+      "Синтез сложных текстов и критическая оценка",
+      "source attribution / synthesis / evaluation",
+      "Синтез высокого уровня сопоставляет предпосылки, методы и ограничения. Цитируй позицию автора отдельно от своего вывода; оцени применимость доказательств, не выдумывая фактов.",
+      "Both reports agree on everything → They converge on X but differ in their assessment of Y.",
+      "convergence — сближение;generalisability — обобщаемость;methodological — методологический",
+      "The reports converge ___ the central finding.~on~to~for§The sample limits the ___ of the results.~generalisability~generalise~generalising of§The conclusion is contingent ___ several assumptions.~on~with~of§The second study calls the earlier interpretation ___ question.~into~for~at§The evidence should be assessed ___ its methodological context.~in~to~of",
+      "A longitudinal study associates stable employment with better wellbeing. A smaller interview study suggests that flexibility matters more to some workers than stability. The first cannot establish every causal mechanism; the second cannot estimate population-wide effects.",
+      "What synthesis best reflects both sources?",
+      "Stability and flexibility may matter; their effects need further study~Flexibility always matters more than stability~Stable employment definitively causes wellbeing for everyone",
+      "Напиши критический синтез двух источников на 180–220 слов с атрибуцией и ограничениями."
+    ]
+  ]
+});})();
