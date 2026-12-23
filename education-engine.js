@@ -586,7 +586,7 @@ EDU.getCurriculum = getCurriculum;
           addToReview(exercise, result.expected, result.explanation);
           EDU.reviewPractice?.captureMistakes?.(exercise, response, {
             courseKey: lesson.courseKey || 'en:A1',
-            unitIndex: lesson.unitIndex
+            unitIndex: exercise.unitIndex ?? lesson.unitIndex
           });
         }
       }
@@ -1420,7 +1420,10 @@ EDU.getCurriculum = getCurriculum;
           ...stage,
           unlocked: dailyAllowed && (unitIndex < 3 || (previousCompleted && previousStageCompleted)) && previousStageCompleted,
           completed: Boolean(saved?.completed),
-          bestScore: saved?.bestScore || 0
+          bestScore: saved?.bestScore || 0,
+          lastScore: saved?.lastScore,
+          completedAt: saved?.completedAt,
+          firstCompletedAt: saved?.firstCompletedAt
         };
       })
     };
@@ -1487,6 +1490,7 @@ EDU.getCurriculum = getCurriculum;
       bestScore: Math.max(previous.bestScore || 0, numericScore),
       lastScore: numericScore,
       attempts: (previous.attempts || 0) + 1,
+      firstCompletedAt: previous.firstCompletedAt || (previous.completed && previous.completedAt) || Date.now(),
       completedAt: Date.now()
     };
 
@@ -1668,12 +1672,15 @@ EDU.getCurriculum = getCurriculum;
       const levelData = getLevelData(data, levelKey);
       const unitData = getUnitData(data, levelKey, unitIndex);
       const previous = unitData.lessons[stageId] || {};
+      const at = Date.parse(attempt.completed_at) || 0;
+      const previousTime = Number(previous.completedAt) || 0;
       unitData.lessons[stageId] = {
         completed: true,
+        firstCompletedAt: Math.min(previous.firstCompletedAt || previousTime || at, at || previousTime),
         bestScore: Math.max(Number(previous.bestScore || 0), Number(attempt.score || 0)),
-        lastScore: Number(attempt.score || 0),
+        lastScore: at >= previousTime ? Number(attempt.score || 0) : previous.lastScore,
         attempts: Math.max(Number(previous.attempts || 0), Number(attempt.attempt_number || 1)),
-        completedAt: attempt.completed_at ? new Date(attempt.completed_at).getTime() : Date.now()
+        completedAt: Math.max(previousTime,at)
       };
       const allDone = LESSON_STAGES.every(stage => unitData.lessons[stage.id]?.completed);
       unitData.completed = allDone;
@@ -2340,26 +2347,12 @@ EDU.getCurriculum = getCurriculum;
         const actualExercises = authoredUnit?.exercises
           ? (EDU.selectStageExercises || selectStageExercises)(authoredUnit.exercises, plan.id, authoredUnit.masteryVersion===2?6:5, unit.unitIndex, String(level).toUpperCase() + (authoredUnit.masteryVersion===2?'@V2':'') + '_unit_' + unit.unitIndex + '_stage_' + plan.id)
           : [];
-        const typeLabels = {
-          choice:'Выбор ответа', fill:'Заполни пропуск', translate:'Перевод',
-          word_order:'Сборка предложения', matching:'Сопоставление слов',
-          listening:'Аудирование', speaking:'Говорение', writing:'Письмо',
-          reading:'Чтение', comprehension:'Понимание текста'
-        };
-        const taskRows = actualExercises.length
-          ? actualExercises.map((exercise, taskIndex) => {
-              const typeLabel = typeLabels[exercise.type] || 'Практическое задание';
-              const prompt = String(exercise.prompt || exercise.question || '').trim();
-              return `<div class="edu-flow-task"><span class="edu-flow-task-icon">${done ? '✓' : taskIndex + 1 + '.'}</span><span><b>${escapeHTML(typeLabel)}</b><small>${escapeHTML(prompt)}</small></span></div>`;
-            }).join('')
-          : plan.tasks.map((task, taskIndex) => `<div class="edu-flow-task"><span class="edu-flow-task-icon">${done ? '✓' : taskIndex + 1 + '.'}</span><span>${escapeHTML(task)}</span></div>`).join('');
         return `
           <section class="edu-flow-stage ${done ? 'is-done' : ''} ${unlocked ? '' : 'is-locked'}">
             <div class="edu-flow-stage-head">
               <span class="edu-flow-stage-icon">${done ? '✓' : plan.icon}</span>
               <span><strong>${index + 1}. ${plan.title}</strong><small>${plan.subtitle} · ${actualExercises.length || 5} заданий</small></span>
             </div>
-            <div class="edu-flow-tasks">${taskRows}</div>
             <button type="button" class="edu-stage-button ${done ? 'is-done' : ''} ${next ? 'is-next' : ''}"
               data-unit="${unit.unitIndex}" data-stage="${escapeHTML(plan.id)}" ${unlocked ? '' : 'disabled'}>
               ${done ? 'Повторить этап' : next ? 'Начать этап' : unlocked ? 'Открыть этап' : 'Сначала предыдущий этап'}
@@ -2374,7 +2367,7 @@ EDU.getCurriculum = getCurriculum;
             <span class="edu-unit-mascot" aria-hidden="true">${mascot}</span>
             <span class="edu-unit-main">
               <span class="edu-unit-topline"><h3>${escapeHTML(unit.title)}</h3><span class="edu-unit-state">${stateLabel}</span></span>
-              <span class="edu-unit-subline">Урок ${unit.unitIndex + 1} · ${escapeHTML(unit.englishTitle)} · ${completedStages}/3 этапа</span>
+              <span class="edu-unit-subline">Тема ${unit.unitIndex + 1} · ${completedStages} из 3 этапов</span>
             </span>
             <span class="edu-unit-chevron" aria-hidden="true">⌄</span>
           </summary>
@@ -2410,6 +2403,7 @@ EDU.getCurriculum = getCurriculum;
       </section>
     `;
 
+    EDU.study?.decorateRoute(container,level);
     const reviewEntry = container.querySelector('[data-open-review]');
     if (reviewEntry) {
       const due = EDU.reviewPractice?.dueCount?.(level) || 0;
@@ -2450,6 +2444,7 @@ EDU.getCurriculum = getCurriculum;
     let selected = null;
     let selectedWords = [];
     let answered = false;
+    let hintLevel = 0;
 
     const lang = options.language || 'en-US';
 
@@ -2566,6 +2561,10 @@ EDU.getCurriculum = getCurriculum;
     }
 
     function bind() {
+      if (options.exam) {
+        container.querySelector('[data-hint]')?.remove();
+        container.querySelector('[data-submit]').textContent = 'Принять ответ';
+      }
       const submitButton = container.querySelector('[data-submit]');
       const feedback = container.querySelector('[data-feedback]');
 
@@ -2607,7 +2606,6 @@ EDU.getCurriculum = getCurriculum;
         draw();
       });
 
-      let hintLevel = 0;
       const hintButton = container.querySelector('[data-hint]');
       hintButton?.addEventListener('click', () => {
         if (answered) return;
@@ -2700,8 +2698,20 @@ EDU.getCurriculum = getCurriculum;
 
         answered = true;
         container.querySelectorAll('input,select,[data-speak],[data-clear-words],[data-hint]').forEach(el=>el.disabled=true);
+        if (!session.lesson.correction && session.lesson.courseKey) {
+          EDU.studyModel?.noteRecall(session.lesson.courseKey,exercise,result.correct,hintLevel);
+        }
         if (typeof options.onProgress === 'function') {
           options.onProgress(session.snapshot());
+        }
+
+        if (options.exam) {
+          EDU.lessonEngine.stopSpeaking();
+          const next=session.next();
+          if (next.finished) options.onPracticeEnd(next);
+          else renderExercise(next.exercise,session,container,options);
+          container.scrollIntoView({block:'start'});
+          return;
         }
 
         feedback.innerHTML = `
@@ -5168,6 +5178,7 @@ EDU.getCurriculum = getCurriculum;
       return;
     }
 
+    EDU.study?.setActive(language,courseLevel);
     const stages = ['learn', 'practice', 'challenge'];
     const stageIndex = stages.indexOf(stage.stageId);
     if (stageIndex < 0) return;
@@ -5411,6 +5422,14 @@ EDU.getCurriculum = getCurriculum;
       }
     });
     const exerciseContainer = document.getElementById('eduEngineStageExercise');
+    if (stage.stageId==='learn') {
+      const jump=document.createElement('button');
+      jump.type='button';
+      jump.className='study-jump';
+      jump.textContent='К заданиям ↓';
+      jump.onclick=()=>exerciseContainer.scrollIntoView({block:'start'});
+      container.querySelector('.edu-goal')?.append(jump);
+    }
     showPage('languageLesson');
     const checkpointKey = 'edu_lesson_checkpoint_v2:' + [lesson.courseKey, sample.id, stage.stageId].join(':');
     let resumeAnswers = [];
@@ -5498,6 +5517,7 @@ EDU.getCurriculum = getCurriculum;
       },
       onFinish: finishStage
     };
+    if (resumeAnswers.length) requestAnimationFrame(()=>exerciseContainer.scrollIntoView({block:'start'}));
     if (session.finished) {
       EDU.courseUI.renderResult(exerciseContainer, session.summary(), exerciseOptions);
     } else {
@@ -5508,18 +5528,6 @@ EDU.getCurriculum = getCurriculum;
   function install() {
     // The course map must render independently from optional gamification.
     EDU.onOpenStage = openEngineStage;
-    if (typeof window.openLanguageLevel === 'function' && !window.__eduLanguageLevelWrapped) {
-      const originalOpenLanguageLevel = window.openLanguageLevel;
-      window.openLanguageLevel = async function () {
-        await originalOpenLanguageLevel.apply(this, arguments);
-        // The legacy screen is rendered asynchronously (access check + DOM update).
-        // Render the course map only after its target node exists.
-        if (document.getElementById('eduEngineCourseMap')) {
-          renderEngineCourseMap(arguments[0], arguments[1]);
-        }
-      };
-      window.__eduLanguageLevelWrapped = true;
-    }
     // Only the legacy progress bridge depends on gamification.
     if (!EDU.gamification || window.__eduLegacyBridgeInstalled) return;
     window.__eduLegacyBridgeInstalled = true;

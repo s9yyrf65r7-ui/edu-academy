@@ -22,6 +22,8 @@ OGE/EGE exam preparation is outside the product scope and its legacy course cata
 - `index.html`: Telegram Mini App UI and client-side navigation.
 - `multilingual-curriculum.js`: authored language curriculum.
 - `english-a1-curriculum.js`: legacy English A1 source for compatibility.
+- `case-studies.js` adds 100 scenarios at B1–C2 and HSK 3–6 to the 238 original units.
+- `study-model.js` and `study.js` handle lesson resumption, daily plans, weekly recall, role play and 68 practice exams.
 - `education-engine.js`: lesson stages, progress, speech, review, and gamification.
 - `supabase/functions/friends/`: Telegram initData verification, friend graph, and server-authoritative battles.
 - `supabase/functions/ai-tutor/`: AI tutor and audio transcription.
@@ -40,7 +42,7 @@ node scripts/check-syntax.mjs
 node scripts/check-curriculum.mjs
 ```
 
-The validator checks JavaScript syntax, authored course coverage and exercise structure across 31 language-level courses, graded sessions for all 714 stages, and the 30 existing battle banks.
+The validator checks JavaScript syntax, authored course coverage and exercise structure across 31 language-level courses, graded sessions for all 1,014 stages, and the 30 existing battle banks.
 
 ## Security notes
 

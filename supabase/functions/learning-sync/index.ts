@@ -232,13 +232,30 @@ async function saveAppState(telegramId: string, incoming: unknown) {
   return { success: true, state: merged };
 }
 
+// One pass through the catalogue already exceeds PostgREST's default page size.
+// Page by identity so that subsequent attempts cannot shift the earlier pages.
+async function completedAttempts(encodedId: string) {
+  const size = 1000;
+  const attempts = [];
+  let cursor = 0;
+  while (true) {
+    const rows = await db(`learning_lesson_attempts?telegram_id=eq.${encodedId}&completed=eq.true&id=gt.${cursor}&select=id,course_key,lesson_key,attempt_number,score,completed,completed_at&order=id.asc&limit=${size}`);
+    for (const { id, ...attempt } of rows) {
+      cursor = Number(id);
+      attempts.push(attempt);
+    }
+    if (rows.length < size) return attempts;
+    if (!Number.isSafeInteger(cursor) || cursor <= 0) throw new Error("Invalid attempt cursor");
+  }
+}
+
 async function getState(telegramId: string) {
   const id = encodeURIComponent(telegramId);
   const [profiles, progress, activity, attempts] = await Promise.all([
     db(`learning_profiles?telegram_id=eq.${id}&select=telegram_id,public_id,display_name,xp,store_xp_balance,current_streak,longest_streak,last_activity_date,timezone&limit=1`),
     db(`learning_course_progress?telegram_id=eq.${id}&select=course_key,language_code,level_code,current_unit,completed_lessons,status,last_studied_at,completed_at`),
     db(`learning_activity_days?telegram_id=eq.${id}&select=activity_date,lessons_completed,xp_earned,minutes_studied&order=activity_date.desc&limit=30`),
-    db(`learning_lesson_attempts?telegram_id=eq.${id}&completed=eq.true&select=course_key,lesson_key,attempt_number,score,completed,completed_at&order=completed_at.asc&limit=1000`),
+    completedAttempts(id),
   ]);
   return { success: true, profile: profiles?.[0] || null, courses: progress || [], activity: activity || [], attempts: attempts || [] };
 }

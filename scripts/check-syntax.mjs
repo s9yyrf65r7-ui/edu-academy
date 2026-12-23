@@ -59,32 +59,32 @@ englishA1Audit.forEach((unit, unitIndex) => {
 
 const expectedCourses = [
   ...['A0','A1','A2','B1','B2','C1','C2'].map((level,i)=>({
-    language:'en',level,units:[12,40,10,10,10,10,10][i],exercises:[23,29,22,22,22,21,21][i],minWords:3
+    language:'en',level,units:[12,40,10,15,15,15,15][i],exercises:[23,29,22,22,22,21,21][i],minWords:3
   })),
   { language: 'de', level: 'A1', units: 8, exercises: 12, minWords: 10 },
   { language: 'de', level: 'A2', units: 6, exercises: 12, minWords: 10 },
-  { language: 'de', level: 'B1', units: 5, exercises: 12, minWords: 10 },
-  { language: 'de', level: 'B2', units: 5, exercises: 12, minWords: 10 },
-  { language: 'de', level: 'C1', units: 5, exercises: 12, minWords: 10 },
-  { language: 'de', level: 'C2', units: 5, exercises: 12, minWords: 10 },
+  { language: 'de', level: 'B1', units: 10, exercises: 12, minWords: 10 },
+  { language: 'de', level: 'B2', units: 10, exercises: 12, minWords: 10 },
+  { language: 'de', level: 'C1', units: 10, exercises: 12, minWords: 10 },
+  { language: 'de', level: 'C2', units: 10, exercises: 12, minWords: 10 },
   { language: 'es', level: 'A1', units: 8, exercises: 12, minWords: 10 },
   { language: 'es', level: 'A2', units: 6, exercises: 12, minWords: 10 },
-  { language: 'es', level: 'B1', units: 5, exercises: 12, minWords: 10 },
-  { language: 'es', level: 'B2', units: 5, exercises: 12, minWords: 10 },
-  { language: 'es', level: 'C1', units: 5, exercises: 12, minWords: 10 },
-  { language: 'es', level: 'C2', units: 5, exercises: 12, minWords: 10 },
+  { language: 'es', level: 'B1', units: 10, exercises: 12, minWords: 10 },
+  { language: 'es', level: 'B2', units: 10, exercises: 12, minWords: 10 },
+  { language: 'es', level: 'C1', units: 10, exercises: 12, minWords: 10 },
+  { language: 'es', level: 'C2', units: 10, exercises: 12, minWords: 10 },
   { language: 'fr', level: 'A1', units: 8, exercises: 12, minWords: 10 },
   { language: 'fr', level: 'A2', units: 6, exercises: 12, minWords: 10 },
-  { language: 'fr', level: 'B1', units: 5, exercises: 12, minWords: 10 },
-  { language: 'fr', level: 'B2', units: 5, exercises: 12, minWords: 10 },
-  { language: 'fr', level: 'C1', units: 5, exercises: 12, minWords: 10 },
-  { language: 'fr', level: 'C2', units: 5, exercises: 12, minWords: 10 },
+  { language: 'fr', level: 'B1', units: 10, exercises: 12, minWords: 10 },
+  { language: 'fr', level: 'B2', units: 10, exercises: 12, minWords: 10 },
+  { language: 'fr', level: 'C1', units: 10, exercises: 12, minWords: 10 },
+  { language: 'fr', level: 'C2', units: 10, exercises: 12, minWords: 10 },
   { language: 'zh', level: 'HSK 1', units: 8, exercises: 12, minWords: 10 },
   { language: 'zh', level: 'HSK 2', units: 6, exercises: 12, minWords: 10 },
-  { language: 'zh', level: 'HSK 3', units: 5, exercises: 12, minWords: 10 },
-  { language: 'zh', level: 'HSK 4', units: 5, exercises: 12, minWords: 10 },
-  { language: 'zh', level: 'HSK 5', units: 5, exercises: 12, minWords: 10 },
-  { language: 'zh', level: 'HSK 6', units: 5, exercises: 12, minWords: 10 }
+  { language: 'zh', level: 'HSK 3', units: 10, exercises: 12, minWords: 10 },
+  { language: 'zh', level: 'HSK 4', units: 10, exercises: 12, minWords: 10 },
+  { language: 'zh', level: 'HSK 5', units: 10, exercises: 12, minWords: 10 },
+  { language: 'zh', level: 'HSK 6', units: 10, exercises: 12, minWords: 10 }
 ];
 
 for (const expected of expectedCourses) {
