@@ -368,14 +368,15 @@ EDU.getCurriculum = getCurriculum;
 
   function readReview() {
     try {
-      return JSON.parse(localStorage.getItem(REVIEW_KEY) || '[]');
+      const items = JSON.parse(localStorage.getItem(REVIEW_KEY) || '[]');
+      return Array.isArray(items) ? items.filter(item => item && typeof item === 'object') : [];
     } catch {
       return [];
     }
   }
 
   function saveReview(items) {
-    localStorage.setItem(REVIEW_KEY, JSON.stringify(items));
+    try { localStorage.setItem(REVIEW_KEY, JSON.stringify(items)); } catch (error) { console.warn('EDU review storage unavailable', error); }
   }
 
   function addToReview(question, answer, explanation) {
@@ -468,9 +469,7 @@ EDU.getCurriculum = getCurriculum;
     const type = exercise.type;
     let correct = false;
     let expected = exercise.answer;
-    const accepted = Array.isArray(exercise.accept) && exercise.accept.length
-      ? exercise.accept
-      : [exercise.answer];
+    const accepted = [exercise.answer, ...(Array.isArray(exercise.accept) ? exercise.accept : [])].filter(value => value != null && String(value).trim() !== '');
     const matchesAccepted = value => accepted.some(answer =>
       normalize(value) === normalize(answer)
     );
@@ -480,7 +479,7 @@ EDU.getCurriculum = getCurriculum;
       expected = accepted[0];
     }
 
-    if (type === 'translate' || type === 'fill' || type === 'writing') {
+    if (['translate','fill','writing','reading','comprehension','vocabulary'].includes(type)) {
       correct = matchesAccepted(response);
       expected = accepted[0];
     }
@@ -1224,7 +1223,7 @@ EDU.getCurriculum = getCurriculum;
 
   function getCourse(level) {
     const key = String(level).toUpperCase();
-    const match = key.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK1|HSK2|HSK3|HSK4|HSK5|HSK6)$/);
+    const match = key.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK[1-9])$/);
     if (match && EDU.authoredCurriculum?.getCourse) {
       const language = match[1].toLowerCase();
       const courseLevel = match[2].startsWith('HSK') ? 'HSK ' + match[2].slice(3) : match[2];
@@ -4920,7 +4919,7 @@ EDU.getCurriculum = getCurriculum;
 
   async function syncLearningStage(stage, result) {
     const levelKey = String(stage?.level || '').toUpperCase();
-    const composite = levelKey.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK1|HSK2|HSK3|HSK4|HSK5|HSK6)$/);
+    const composite = levelKey.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK[1-9])$/);
     const language = composite ? composite[1].toLowerCase() : 'en';
     const courseLevel = composite
       ? (composite[2].startsWith('HSK') ? 'HSK ' + composite[2].slice(3) : composite[2])
@@ -5061,6 +5060,13 @@ EDU.getCurriculum = getCurriculum;
       typeCounts.set(type, (typeCounts.get(type) || 0) + 1);
       return true;
     };
+    // Revisit due mistakes only in practice and challenge, retaining room for new material.
+    if (stageId === 'practice' || stageId === 'challenge') {
+      const due = EDU.lessonEngine?.getReviewQueue?.(500) || [];
+      const dueIds = new Set(due.map(item => String(item.id)));
+      items.filter(item => item.id && dueIds.has(String(item.id))).slice(0, Math.min(2, limit)).forEach(take);
+    }
+    if (freshItems.length < limit) ordered(freshItems).forEach(take);
     // First draw from each pedagogical priority group, preferring a new interaction type.
     priority.forEach(group => {
       const candidates = ordered(group).filter(exercise => !seen.has(keyOf(exercise)));
@@ -5086,7 +5092,7 @@ EDU.getCurriculum = getCurriculum;
   function openEngineStage(stage) {
     if (!stage || stage.level == null) return;
     const courseKey = String(stage.level).toUpperCase();
-    const composite = courseKey.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK1|HSK2|HSK3|HSK4|HSK5|HSK6)$/);
+    const composite = courseKey.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK[1-9])$/);
     const language = composite ? composite[1].toLowerCase() : 'en';
     const courseLevel = composite ? (composite[2].startsWith('HSK') ? 'HSK ' + composite[2].slice(3) : composite[2]) : courseKey;
     const serverAuthoritative = true;
@@ -5494,7 +5500,7 @@ EDU.getCurriculum = getCurriculum;
   function normalizeCourseKey(level) {
     const key=String(level).toUpperCase();
     if(key==='A1') return 'en:A1';
-    const match=key.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK1|HSK2|HSK3|HSK4|HSK5|HSK6)$/);
+    const match=key.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK[1-9])$/);
     if(!match) return String(level);
     return match[1].toLowerCase()+':'+(match[2].startsWith('HSK')?'HSK '+match[2].slice(3):match[2]);
   }
@@ -5665,7 +5671,7 @@ EDU.getCurriculum = getCurriculum;
   function open(container, level) {
     if (!container || !EDU.authoredCurriculum?.getLesson) return;
     const key=String(level).toUpperCase();
-    const match=key.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK1|HSK2|HSK3|HSK4|HSK5|HSK6)$/);
+    const match=key.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK[1-9])$/);
     const language=match?match[1].toLowerCase():'en';
     const courseLevel=match?(match[2].startsWith('HSK')?'HSK '+match[2].slice(3):match[2]):key;
     const locale=({en:'en-US',de:'de-DE',es:'es-ES',fr:'fr-FR',zh:'zh-CN'})[language]||'en-US';
@@ -5806,7 +5812,7 @@ EDU.getCurriculum = getCurriculum;
     if (!container) return;
     if (!EDU.authoredCurriculum?.getLesson) return;
     const key=String(level).toUpperCase();
-    const match=key.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK1|HSK2|HSK3|HSK4|HSK5|HSK6)$/);
+    const match=key.match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK[1-9])$/);
     const language=match?match[1].toLowerCase():'en';
     const courseLevel=match?(match[2].startsWith('HSK')?'HSK '+match[2].slice(3):match[2]):key;
     const locale=({en:'en-US',de:'de-DE',es:'es-ES',fr:'fr-FR',zh:'zh-CN'})[language]||'en-US';
