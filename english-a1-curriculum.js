@@ -85,12 +85,28 @@ const source=[
     "brother — брат;small — маленький;tall — высокий"
   ],
   [
+    "Объектные местоимения",
+    "verb/preposition + me/you/him/her/it/us/them",
+    "После глагола или предлога вместо I, he, she, we, they нужны me, him, her, us, them. You и it не меняются.",
+    "She helps I → She helps me.",
+    "She helps me|Она помогает мне;I know him|Я знаю его;He likes her|Она ему нравится;They see us|Они видят нас;We call them|Мы звоним им;I need it|Мне это нужно",
+    "help — помогать;call — звонить;know — знать"
+  ],
+  [
     "Have и has",
     "I/you/we/they + have; he/she/it + has",
     "Have означает иметь. Has используется с третьим лицом единственного числа. В утвердительном предложении do не нужен.",
     "She have a car → She has a car.",
     "I have a dog|У меня есть собака;She has a sister|У неё есть сестра;We have two books|У нас есть две книги;He has a bicycle|У него есть велосипед;They have a garden|У них есть сад;You have a nice bag|У тебя красивая сумка",
     "garden — сад;bicycle — велосипед;sister — сестра"
+  ],
+  [
+    "Притяжательный падеж 's",
+    "person + 's + noun",
+    "Для принадлежности человеку добавляем 's: Anna's book. После обычного множественного числа на -s ставим только апостроф: my parents' house.",
+    "Anna book → Anna's book.",
+    "This is Anna's bag|Это сумка Анны;Tom's car is red|Машина Тома красная;My sister's room is small|Комната моей сестры маленькая;This is John's phone|Это телефон Джона;My brother's bike is new|Велосипед моего брата новый;Emma's dog is here|Собака Эммы здесь",
+    "room — комната;phone — телефон;new — новый"
   ],
   [
     "Present Simple: I, you, we, they",
@@ -141,6 +157,14 @@ const source=[
     "usually — обычно;often — часто;never — никогда"
   ],
   [
+    "Предлоги времени",
+    "at + время; on + день; in + месяц/год",
+    "At употребляется с точным временем, on — с днями недели и датами, in — с месяцами, годами и частями дня. Исключения: at night, at the weekend (BrE).",
+    "in Monday → on Monday.",
+    "I get up at seven|Я встаю в семь;We work on Monday|Мы работаем в понедельник;She studies in the evening|Она учится вечером;My birthday is in May|Мой день рождения в мае;He works at night|Он работает ночью;The lesson starts at nine|Урок начинается в девять",
+    "Monday — понедельник;evening — вечер;May — май"
+  ],
+  [
     "Can: способности и просьбы",
     "can/cannot + начальная форма",
     "Can означает могу/умею. Не меняется по лицам. Для вопроса can ставится перед подлежащим. Отрицание cannot или can't.",
@@ -165,12 +189,28 @@ const source=[
     "under — под;behind — за;between — между"
   ],
   [
+    "Повелительное наклонение",
+    "base verb; don't + base verb",
+    "Для инструкции или просьбы начальная форма глагола используется без подлежащего. Don't делает запрет; please смягчает просьбу.",
+    "You turn left (как инструкция) → Turn left.",
+    "Open the door|Открой дверь;Turn left|Поверни налево;Please sit down|Пожалуйста, садись;Do not touch it|Не трогай это;Close the window|Закрой окно;Go straight ahead|Иди прямо",
+    "open — открывать;close — закрывать;turn — поворачивать"
+  ],
+  [
     "Some и any",
     "some + noun; any в вопросах и отрицаниях",
     "Some обычно используется в утверждениях и предложениях/просьбах, any — в нейтральных вопросах и отрицаниях. С water или bread не ставим a.",
     "I don't have some milk → I don't have any milk.",
     "I have some milk|У меня есть немного молока;Do you have any bread?|У тебя есть хлеб?;We do not have any rice|У нас нет риса;Can I have some water?|Можно мне немного воды?;There are some apples|Есть несколько яблок;Is there any coffee?|Есть кофе?",
     "milk — молоко;bread — хлеб;rice — рис"
+  ],
+  [
+    "The: определённый артикль",
+    "the + известный/конкретный предмет",
+    "The указывает на предмет, который уже назвали, который понятен собеседникам или единственный в ситуации. A/an вводит один неизвестный предмет.",
+    "A sun → The sun.",
+    "Open the door|Открой дверь (эту);The sun is hot|Солнце горячее;The book is on the table|Книга на столе (известные предметы);Where is the station?|Где вокзал?;The kitchen is small|Кухня маленькая (известная);Close the window|Закрой окно (это)",
+    "sun — солнце;door — дверь;station — вокзал"
   ],
   [
     "How much / how many",
@@ -189,6 +229,14 @@ const source=[
     "cook — готовить;run — бегать;rain — идти (о дожде)"
   ],
   [
+    "Like, love и enjoy",
+    "like/love/enjoy + verb-ing",
+    "Для занятий, которые нравятся, можно употреблять -ing. Like и love также допускают to + глагол; после enjoy — только -ing.",
+    "I enjoy to read → I enjoy reading.",
+    "I enjoy reading|Мне нравится читать;She likes swimming|Ей нравится плавать;We love cooking|Мы любим готовить;He enjoys playing tennis|Ему нравится играть в теннис;They like watching films|Им нравится смотреть фильмы;I enjoy learning English|Мне нравится изучать английский",
+    "enjoy — получать удовольствие;swimming — плавание;film — фильм"
+  ],
+  [
     "Present Continuous: вопросы и отрицания",
     "be + not + -ing; be + subject + -ing?",
     "Для отрицания добавь not после be. Для вопроса перенеси be перед подлежащим. Do/does не используется.",
@@ -197,12 +245,28 @@ const source=[
     "sleep — спать;listen — слушать;watch — смотреть"
   ],
   [
+    "Вежливые просьбы: would like",
+    "would like + noun/to + verb",
+    "Would like — вежливое «хотел бы». После существительного частица to не нужна; перед глаголом — нужна. I'd like = I would like.",
+    "I would like drink → I would like to drink.",
+    "I would like a coffee|Я бы хотел чашку кофе;She would like some water|Она бы хотела немного воды;Would you like some tea?|Хотите чаю?;I would like to go home|Я бы хотел пойти домой;We would like a table|Мы бы хотели столик;Would you like to come?|Ты хотел бы прийти?",
+    "coffee — кофе;table — столик;come — приходить"
+  ],
+  [
     "Present Simple или Continuous",
     "every day → Simple; now → Continuous",
     "Simple описывает обычное действие, Continuous — происходящее сейчас. Know, like, want обычно употребляются в Simple.",
     "I am knowing → I know.",
     "I work every day|Я работаю каждый день;I am working now|Я сейчас работаю;She usually walks to school|Она обычно ходит в школу пешком;She is walking now|Она сейчас идёт пешком;They play tennis on Sundays|Они играют в теннис по воскресеньям;They are playing tennis now|Они сейчас играют в теннис",
     "now — сейчас;every day — каждый день;usually — обычно"
+  ],
+  [
+    "Сравнительная степень",
+    "adjective-er + than; more + long adjective",
+    "Короткие прилагательные обычно получают -er, длинные — more. Good → better, bad → worse. После сравнения с другим объектом используется than.",
+    "more taller → taller.",
+    "He is taller than me|Он выше меня;This bag is cheaper|Эта сумка дешевле;My car is older than yours|Моя машина старше твоей;This book is more interesting|Эта книга интереснее;She is younger than him|Она младше него;This hotel is better|Этот отель лучше",
+    "cheap — дешёвый;old — старый;interesting — интересный"
   ],
   [
     "Past Simple: was и were",
@@ -243,13 +307,29 @@ const source=[
     "She going to study → She is going to study.",
     "I am going to study tomorrow|Я собираюсь заниматься завтра;She is going to travel|Она собирается путешествовать;We are going to cook dinner|Мы собираемся готовить ужин;Are you going to work tomorrow?|Ты собираешься работать завтра?;He is not going to drive|Он не собирается водить машину;They are going to visit us|Они собираются навестить нас",
     "tomorrow — завтра;travel — путешествовать;visit — навещать"
+  ],
+  [
+    "Советы: should и shouldn't",
+    "should/shouldn't + base verb",
+    "Should выражает совет, а не строгий приказ. После него используется начальная форма глагола без to. Вопрос: Should I...?",
+    "You should to rest → You should rest.",
+    "You should rest|Тебе следует отдохнуть;He should drink water|Ему следует пить воду;You should not worry|Тебе не стоит волноваться;Should I call her?|Мне следует ей позвонить?;We should leave now|Нам следует уйти сейчас;She should see a doctor|Ей следует обратиться к врачу",
+    "rest — отдыхать;worry — волноваться;leave — уходить"
+  ],
+  [
+    "Will: решения и обещания",
+    "will/won't + base verb",
+    "Will используется для обещаний, прогнозов и решений, принятых в момент речи. Won't = will not. После will глагол без to и -s.",
+    "She will goes → She will go.",
+    "I will help you|Я помогу тебе;She will call tomorrow|Она позвонит завтра;We will not be late|Мы не опоздаем;Will you come?|Ты придёшь?;It will rain tomorrow|Завтра будет дождь;I will open the door|Я открою дверь",
+    "tomorrow — завтра;rain — дождь;promise — обещать"
   ]
 ];
 const contractions=[[/\bI am\b/gi,"I'm"],[/\byou are\b/gi,"you're"],[/\bwe are\b/gi,"we're"],[/\bthey are\b/gi,"they're"],[/\bhe is\b/gi,"he's"],[/\bshe is\b/gi,"she's"],[/\bit is\b/gi,"it's"],[/\bis not\b/gi,"isn't"],[/\bare not\b/gi,"aren't"],[/\bdo not\b/gi,"don't"],[/\bdoes not\b/gi,"doesn't"],[/\bdid not\b/gi,"didn't"],[/\bcannot\b/gi,"can't"],[/\bwas not\b/gi,"wasn't"],[/\bwere not\b/gi,"weren't"]];
 function variants(answer){const set=new Set([answer]); for(const [re,to] of contractions){for(const v of [...set])set.add(v.replace(re,to));}return [...set];}
 catalog.en.A1=source.map(([title,formula,theory,mistake,raw,words],index)=>{
  const pairs=raw.split(';').map(x=>x.split('|'));const vocab=words.split(';');const id='en_mastery_v2_a1_'+String(index+1).padStart(2,'0');
- const examples=pairs.map(([en,ru])=>en+' — '+ru);
+ const examples=pairs.slice(0,3).map(([en,ru])=>en+' — '+ru);
  const exercises=pairs.flatMap(([answer,ru],i)=>{
  const other=pairs.filter((_,j)=>j!==i).slice(0,3);
  const explanation=answer+' — '+ru+'. '+theory;
