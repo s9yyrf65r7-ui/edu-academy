@@ -1,349 +1,94 @@
-/* EDU Academy: original English A1 mastery curriculum v2. */
+/* EDU Academy — authored English A1 curriculum. Original exercises aligned to CEFR A1 can-do outcomes. */
 (function(){'use strict';
-const root=globalThis as typeof globalThis & { EDU?: any };
-const EDU=root.EDU=root.EDU||{};
-const catalog=EDU.authoredCurriculum=EDU.authoredCurriculum||{};
-catalog.en=catalog.en||{};
-const source=[
+ const EDU = globalThis.EDU = globalThis.EDU || {};
+ const units=[{"title":"Hello! Introducing yourself","theory":"Используй I am / I'm для имени и состояния. Вопрос What is your name? задаёт имя; Where are you from? — страну происхождения. Ответ: I'm from Russia. Артикль a/an ставится перед профессией в единственном числе: I'm a student.","vocab":["hello — здравствуйте","name — имя","from — из","student — студент","teacher — учитель"],"exercises":[{"type":"choice","prompt":"This is ___ bag.","options":["My","Me","I","Mine"],"answer":"My","explanation":"Перед существительным bag используется притяжательное местоимение my."},{"type":"choice","prompt":"Where ___ you from?","options":["is","are","am","be"],"answer":"are","explanation":"С местоимением you используется форма are."},{"type":"fill","prompt":"I ___ a student.","answer":"am","explanation":"С I используется am: I am a student."},{"type":"translate","prompt":"Переведи: Они из Италии.","answer":"They are from Italy.","accept":["They are from Italy.","They're from Italy."],"explanation":"They are from + название страны."},{"type":"word_order","prompt":"Составь вопрос: Откуда ты?","words":["Where","are","you","from"],"answer":"Where are you from?","explanation":"Вопросительное слово + are + подлежащее + from."},{"type":"choice","prompt":"Choose the correct sentence about a person’s job.","options":["She are a teacher.","She is a teacher.","She am teacher.","She be a teacher."],"answer":"She is a teacher.","explanation":"С he/she/it используется is; перед профессией в единственном числе нужен a/an."}]},{"title":"People, countries and nationalities","theory":"Названия стран и национальностей пишутся с заглавной буквы: Japan — Japanese, Spain — Spanish. Для описания человека используйте be: He is Italian. Вопросы: Is she...? Are they...?","vocab":["country — страна","nationality — национальность","Japanese — японец/японский","Spanish — испанец/испанский","Brazilian — бразилец/бразильский"],"exercises":[{"type":"choice","prompt":"Maria is from Spain. She is ___.","options":["Spain","Spanish","Spaniardly","a Spain"],"answer":"Spanish","explanation":"Для национальности используется Spanish."},{"type":"fill","prompt":"They ___ from Brazil.","answer":"are","explanation":"They сочетается с are."},{"type":"choice","prompt":"___ he from Germany?","options":["Are","Am","Is","Be"],"answer":"Is","explanation":"Вопрос с he строится с Is."},{"type":"translate","prompt":"Переведи: Мы из Японии.","answer":"We are from Japan.","accept":["We are from Japan.","We're from Japan."],"explanation":"We are from + страна."},{"type":"word_order","prompt":"Составь предложение: Она из Канады.","words":["She","is","from","Canada"],"answer":"She is from Canada.","explanation":"Утвердительный порядок: подлежащее + is + from + страна."},{"type":"choice","prompt":"Choose the correct question.","options":["Are they from Italy?","Is they from Italy?","They are from Italy?","Do they from Italy?"],"answer":"Are they from Italy?","explanation":"С they используется are; в общем вопросе are ставится перед подлежащим."}]},{"title":"Family and relationships","theory":"Притяжательное 's показывает принадлежность: Anna's brother. Have got обозначает наличие: I have got a sister; He has got two brothers. В отрицании: haven't got / hasn't got.","vocab":["parents — родители","brother — брат","sister — сестра","husband — муж","wife — жена","cousin — двоюродный брат/сестра"],"exercises":[{"type":"choice","prompt":"Tom ___ got two sisters.","options":["have","has","is","are"],"answer":"has","explanation":"С he/she/it используется has got."},{"type":"fill","prompt":"I have got one ___. (брат)","answer":"brother","explanation":"Brother означает «брат»."},{"type":"choice","prompt":"This is ___ car. (машина Анны)","options":["Anna","Annas","Anna's","Annas'"],"answer":"Anna's","explanation":"Апостроф + s обозначает принадлежность в единственном числе."},{"type":"translate","prompt":"Переведи: У меня нет сестры.","answer":"I haven't got a sister.","accept":["I haven't got a sister.","I do not have a sister.","I don't have a sister."],"explanation":"Отрицание have got — haven't got."},{"type":"word_order","prompt":"Составь предложение: У него большая семья.","words":["He","has","got","a","big","family"],"answer":"He has got a big family.","explanation":"He + has got + объект."},{"type":"choice","prompt":"___ you got any cousins?","options":["Has","Have","Are","Do"],"answer":"Have","explanation":"В вопросе с you используется Have you got...?"}]},{"title":"My home","theory":"There is используется с одним предметом, there are — с несколькими: There is a table. There are two chairs. Для местоположения используйте in, on, under, next to и between.","vocab":["kitchen — кухня","bedroom — спальня","living room — гостиная","shelf — полка","between — между","next to — рядом"],"exercises":[{"type":"choice","prompt":"There ___ a sofa in the living room.","options":["are","is","am","be"],"answer":"is","explanation":"Sofa — единственное число, поэтому there is."},{"type":"fill","prompt":"There ___ three windows in the room.","answer":"are","explanation":"Three windows — множественное число, поэтому there are."},{"type":"choice","prompt":"The book is ___ the table.","options":["on","between","under to","at"],"answer":"on","explanation":"On означает «на поверхности»."},{"type":"translate","prompt":"Переведи: На кухне есть два стула.","answer":"There are two chairs in the kitchen.","accept":["There are two chairs in the kitchen."],"explanation":"Two chairs — множественное число; место обозначается in the kitchen."},{"type":"word_order","prompt":"Составь предложение: Моя спальня рядом с кухней.","words":["My","bedroom","is","next","to","the","kitchen"],"answer":"My bedroom is next to the kitchen.","explanation":"Next to — устойчивый предлог «рядом с»."},{"type":"choice","prompt":"Which sentence correctly describes two desks?","options":["There are a desk.","There is two desks.","There are two desks.","There be two desks."],"answer":"There are two desks.","explanation":"С множественным числом используется there are."}]},{"title":"Daily routine and the time","theory":"Present Simple описывает привычки. I/you/we/they work; he/she/it works. Вопросы строятся с do/does. Наречия частотности usually, often, never обычно стоят перед смысловым глаголом.","vocab":["wake up — просыпаться","get dressed — одеваться","have breakfast — завтракать","usually — обычно","sometimes — иногда","at seven — в семь часов"],"exercises":[{"type":"choice","prompt":"She ___ up at 7 every day.","options":["wake","wakes","waking","woken"],"answer":"wakes","explanation":"В Present Simple после she к глаголу добавляется -s."},{"type":"fill","prompt":"I ___ breakfast at eight. (have)","answer":"have","explanation":"С I используется начальная форма глагола."},{"type":"choice","prompt":"___ he work on Sundays?","options":["Do","Does","Is","Are"],"answer":"Does","explanation":"Вопрос в Present Simple с he начинается с Does; основной глагол остаётся без -s."},{"type":"translate","prompt":"Переведи: Я обычно хожу на работу на автобусе.","answer":"I usually go to work by bus.","accept":["I usually go to work by bus.","I usually travel to work by bus."],"explanation":"Usually ставится перед смысловым глаголом; by bus — на автобусе."},{"type":"word_order","prompt":"Составь вопрос: Во сколько ты встаёшь?","words":["What","time","do","you","get","up"],"answer":"What time do you get up?","explanation":"What time + do + you + начальная форма глагола."},{"type":"choice","prompt":"Choose the correct negative sentence.","options":["He don't like tea.","He doesn't likes tea.","He doesn't like tea.","He not like tea."],"answer":"He doesn't like tea.","explanation":"После doesn't смысловой глагол используется без окончания -s."}]},{"title":"Food and ordering in a café","theory":"Исчисляемые существительные имеют форму множественного числа: an apple — apples. Неисчисляемые: water, rice, bread. Some обычно употребляется в утверждениях, any — в вопросах и отрицаниях. Вежливый заказ: I'd like..., Can I have...?","vocab":["menu — меню","bill — счёт","water — вода","bread — хлеб","some — немного/несколько","I'd like — я бы хотел"],"exercises":[{"type":"choice","prompt":"How ___ apples do you need?","options":["much","many","any","some"],"answer":"many","explanation":"Apples — исчисляемое существительное во множественном числе."},{"type":"choice","prompt":"There isn't ___ milk.","options":["some","many","any","a"],"answer":"any","explanation":"В отрицании с неисчисляемым существительным используется any."},{"type":"fill","prompt":"I'd ___ a cup of tea, please.","answer":"like","explanation":"Вежливая просьба: I'd like."},{"type":"translate","prompt":"Переведи: Можно мне меню, пожалуйста?","answer":"Can I have the menu, please?","accept":["Can I have the menu, please?","Could I have the menu, please?"],"explanation":"Can I have...? — стандартная вежливая просьба."},{"type":"word_order","prompt":"Составь фразу заказа: Я бы хотел салат.","words":["I'd","like","a","salad"],"answer":"I'd like a salad.","explanation":"I'd like + существительное; перед salad нужен артикль a."},{"type":"choice","prompt":"Which noun is uncountable?","options":["banana","sandwich","rice","tomato"],"answer":"rice","explanation":"Rice обычно неисчисляемое существительное."}]},{"title":"In the town and asking for directions","theory":"Can используется для просьб и возможностей: Can you help me? Повелительное наклонение даёт инструкции: Turn left, Go straight on. Предлоги: opposite — напротив, next to — рядом, between — между.","vocab":["turn left — поверните налево","go straight — идите прямо","opposite — напротив","traffic lights — светофор","station — станция/вокзал"],"exercises":[{"type":"choice","prompt":"___ you tell me the way to the station?","options":["Do","Are","Can","Have"],"answer":"Can","explanation":"Can you...? используется для вежливой просьбы."},{"type":"fill","prompt":"Go ___ on and turn right. (прямо)","answer":"straight","explanation":"Go straight on — идите прямо."},{"type":"choice","prompt":"The bank is ___ the supermarket. They are across the street.","options":["opposite","under","between","inside"],"answer":"opposite","explanation":"Opposite означает «напротив»."},{"type":"translate","prompt":"Переведи: Поверните налево у светофора.","answer":"Turn left at the traffic lights.","accept":["Turn left at the traffic lights.","Turn left at the traffic light."],"explanation":"Turn left — поверните налево; at the traffic lights — у светофора."},{"type":"word_order","prompt":"Составь вопрос: Где ближайшая автобусная остановка?","words":["Where","is","the","nearest","bus","stop"],"answer":"Where is the nearest bus stop?","explanation":"Where + is + определённая группа подлежащего."},{"type":"choice","prompt":"Choose the correct instruction.","options":["Turns right.","Turning right.","Turn right.","To turn right."],"answer":"Turn right.","explanation":"Повелительная форма глагола совпадает с начальной формой."}]},{"title":"Work, study and abilities","theory":"Can/can't выражает способность и разрешение. После can всегда используется начальная форма глагола без to: She can speak English. Вопрос: Can you...? Для профессий используйте a/an.","vocab":["job — работа","office — офис","colleague — коллега","learn — учиться/изучать","speak — говорить","drive — водить"],"exercises":[{"type":"choice","prompt":"My brother can ___ very well.","options":["swims","swimming","swim","to swim"],"answer":"swim","explanation":"После can используется инфинитив без to."},{"type":"fill","prompt":"She ___ speak French. (умеет)","answer":"can","explanation":"Can не меняется по лицам."},{"type":"choice","prompt":"He is ___ engineer.","options":["a","an","the","—"],"answer":"an","explanation":"Перед engineer используется an, так как слово начинается с гласного звука."},{"type":"translate","prompt":"Переведи: Я не умею водить машину.","answer":"I can't drive a car.","accept":["I can't drive a car.","I cannot drive a car."],"explanation":"Can't выражает отсутствие способности."},{"type":"word_order","prompt":"Составь вопрос: Ты говоришь по-английски?","words":["Can","you","speak","English"],"answer":"Can you speak English?","explanation":"Can ставится перед подлежащим в общем вопросе."},{"type":"choice","prompt":"Which sentence correctly describes an ability?","options":["She cans sing.","She can sings.","She can sing.","She can to sing."],"answer":"She can sing.","explanation":"Can не получает окончание -s; после него глагол без to."}]},{"title":"Free time and hobbies","theory":"Для предпочтений используйте like/love/hate + существительное или глагол с -ing: I like music. I enjoy reading. Для предложений и приглашений: Would you like to...? — не путайте с Do you like...?","vocab":["hobby — увлечение","reading — чтение","cycling — езда на велосипеде","enjoy — получать удовольствие","would you like — не хотели бы вы"],"exercises":[{"type":"choice","prompt":"I enjoy ___ books.","options":["read","to reading","reading","reads"],"answer":"reading","explanation":"После enjoy используется герундий — форма глагола с -ing."},{"type":"fill","prompt":"She likes ___ football. (play)","answer":"playing","explanation":"После like возможно -ing; здесь ожидается playing."},{"type":"choice","prompt":"___ you like to go to the cinema?","options":["Do","Would","Are","Have"],"answer":"Would","explanation":"Would you like to...? — приглашение или предложение."},{"type":"translate","prompt":"Переведи: Мне нравится кататься на велосипеде.","answer":"I like cycling.","accept":["I like cycling.","I like riding a bike."],"explanation":"Like + -ing описывает занятие, которое нравится."},{"type":"word_order","prompt":"Составь предложение: Они любят слушать музыку.","words":["They","love","listening","to","music"],"answer":"They love listening to music.","explanation":"Love + герундий; listen требует to перед music."},{"type":"choice","prompt":"Choose the natural invitation.","options":["Do you like come with us?","Would you like to come with us?","Are you like to come?","Would you like coming with us?"],"answer":"Would you like to come with us?","explanation":"После Would you like используется to + начальная форма."}]},{"title":"Clothes and the weather","theory":"Present Continuous описывает действие сейчас: am/is/are + глагол-ing. Сравни: I wear a coat every winter (привычка) и I'm wearing a coat now (сейчас). Для погоды: It's sunny/raining/cold.","vocab":["jacket — куртка","coat — пальто","trainers — кроссовки","cloudy — облачно","raining — идёт дождь","wear — носить"],"exercises":[{"type":"choice","prompt":"Look! It ___.","options":["rains","is raining","rain"," raining"],"answer":"is raining","explanation":"Look! указывает на происходящее сейчас; Present Continuous."},{"type":"fill","prompt":"She is ___ a blue jacket. (wear)","answer":"wearing","explanation":"Present Continuous: is + wearing."},{"type":"choice","prompt":"I usually ___ jeans to work.","options":["am wearing","wear","wearing","wears"],"answer":"wear","explanation":"Usually обозначает привычку, поэтому Present Simple."},{"type":"translate","prompt":"Переведи: Сейчас они играют в парке.","answer":"They are playing in the park now.","accept":["They are playing in the park now.","They're playing in the park now."],"explanation":"Now — маркер Present Continuous."},{"type":"word_order","prompt":"Составь вопрос: Что ты сейчас делаешь?","words":["What","are","you","doing","now"],"answer":"What are you doing now?","explanation":"Вопрос: What + are + you + глагол-ing."},{"type":"choice","prompt":"Choose the correct contrast.","options":["I am going to work every day.","I go to work every day.","I going to work every day.","I goes to work every day."],"answer":"I go to work every day.","explanation":"Регулярное действие выражается Present Simple."}]},{"title":"Health and giving advice","theory":"Have got описывает симптомы и состояния: I've got a headache. Should/shouldn't дают совет: You should rest. Для запрета или необходимости на базовом уровне используйте must/mustn't.","vocab":["headache — головная боль","stomach ache — боль в животе","cough — кашель","rest — отдыхать","should — следует","medicine — лекарство"],"exercises":[{"type":"choice","prompt":"I've got ___ headache.","options":["a","an","the","—"],"answer":"a","explanation":"Headache — исчисляемое существительное в единственном числе."},{"type":"fill","prompt":"You ___ drink more water. (совет)","answer":"should","explanation":"Should используется для рекомендации."},{"type":"choice","prompt":"You ___ smoke in a hospital.","options":["should","mustn't","can","are"],"answer":"mustn't","explanation":"Mustn't выражает строгий запрет."},{"type":"translate","prompt":"Переведи: Тебе следует отдохнуть.","answer":"You should rest.","accept":["You should rest.","You ought to rest."],"explanation":"Should + начальная форма глагола."},{"type":"word_order","prompt":"Составь предложение: У неё болит живот.","words":["She","has","got","a","stomach","ache"],"answer":"She has got a stomach ache.","explanation":"Have got в третьем лице принимает форму has got."},{"type":"choice","prompt":"Choose the correct advice.","options":["You should to see a doctor.","You should seeing a doctor.","You should see a doctor.","You should sees a doctor."],"answer":"You should see a doctor.","explanation":"После should используется начальная форма без to."}]},{"title":"Past events and memories","theory":"Past Simple описывает завершённые действия в прошлом. Для be: was с I/he/she/it, were с you/we/they. Правильные глаголы получают -ed; неправильные имеют отдельную форму: go — went, see — saw. В вопросах используется did + начальная форма.","vocab":["yesterday — вчера","last week — на прошлой неделе","visited — посетил","went — ходил/ездил","saw — видел","bought — купил"],"exercises":[{"type":"choice","prompt":"We ___ to the museum yesterday.","options":["go","went","gone","going"],"answer":"went","explanation":"Go — неправильный глагол; Past Simple — went."},{"type":"fill","prompt":"She ___ at home last night. (be)","answer":"was","explanation":"С she используется was."},{"type":"choice","prompt":"___ you watch the film yesterday?","options":["Do","Were","Did","Have"],"answer":"Did","explanation":"Вопрос Past Simple строится с did + начальная форма watch."},{"type":"translate","prompt":"Переведи: Вчера я купил новую книгу.","answer":"I bought a new book yesterday.","accept":["I bought a new book yesterday.","Yesterday I bought a new book."],"explanation":"Buy — bought в Past Simple."},{"type":"word_order","prompt":"Составь вопрос: Где ты был вчера?","words":["Where","were","you","yesterday"],"answer":"Where were you yesterday?","explanation":"С be вопрос строится перестановкой was/were перед подлежащим."},{"type":"choice","prompt":"Choose the correct negative.","options":["I didn't went there.","I not went there.","I didn't go there.","I don't went there."],"answer":"I didn't go there.","explanation":"После didn't используется начальная форма go."}]},{"title":"Future plans and A1 review","theory":"Be going to используется для планов и намерений: I'm going to study tonight. Вопрос: Are you going to...? Повтори базовые времена, вопросы, артикли и лексику. Итоговый блок проверяет применение материала в контексте.","vocab":["plan — план","tomorrow — завтра","next week — на следующей неделе","travel — путешествовать","intention — намерение"],"exercises":[{"type":"choice","prompt":"They ___ going to visit London next year.","options":["is","am","are","be"],"answer":"are","explanation":"С they используется are."},{"type":"fill","prompt":"I'm going to ___ English tonight. (study)","answer":"study","explanation":"После going to используется начальная форма глагола."},{"type":"choice","prompt":"___ she going to travel tomorrow?","options":["Does","Is","Do","Are"],"answer":"Is","explanation":"С she используется Is she going to...?"},{"type":"translate","prompt":"Переведи: Мы собираемся учиться вместе.","answer":"We are going to study together.","accept":["We are going to study together.","We're going to study together."],"explanation":"Be going to + начальная форма."},{"type":"word_order","prompt":"Составь предложение: Я собираюсь позвонить маме завтра.","words":["I'm","going","to","call","my","mum","tomorrow"],"answer":"I'm going to call my mum tomorrow.","explanation":"I'm going to + verb; tomorrow обозначает будущее время."},{"type":"choice","prompt":"Choose the grammatically correct sentence.","options":["She don't work on Mondays.","She doesn't works on Mondays.","She doesn't work on Mondays.","She isn't work on Mondays."],"answer":"She doesn't work on Mondays.","explanation":"Present Simple отрицание с she: doesn't + начальная форма."}]}];
+ EDU.authoredCurriculum=EDU.authoredCurriculum||{};
+ EDU.authoredCurriculum.en=EDU.authoredCurriculum.en||{};
+ const lessonGuides = [{"goal":"Научишься представляться, называть имя, страну и профессию.","sections":[{"title":"Личные местоимения","body":"Местоимение заменяет имя человека или предмет. В английском важно выбрать правильное местоимение.","examples":["I — я","you — ты / вы","he — он, she — она, it — оно","we — мы, they — они"]},{"title":"Глагол to be: am / is / are","body":"To be означает «быть» или «являться». В русском настоящем времени его часто пропускают, но в английском предложении он обычно обязателен.","formula":"I am · he / she / it is · you / we / they are","examples":["I am Alex. — Я Алекс.","She is a student. — Она студентка.","They are from Spain. — Они из Испании."]},{"title":"Как задать вопрос","body":"Чтобы спросить имя, используй What is your name? Чтобы спросить страну — Where are you from? В вопросе с to be глагол ставится перед человеком.","formula":"Вопросительное слово + am / is / are + человек?","examples":["What is your name? — Как тебя зовут?","Are you a student? — Ты студент?"]},{"title":"Артикль a / an с профессией","body":"Перед профессией в единственном числе обычно нужен a или an. Выбор зависит от первого звука следующего слова: a teacher, an actor.","examples":["I am a teacher. — Я учитель.","She is an artist. — Она художница."]}],"mistakes":["I is Alex. → I am Alex.","I am student. → I am a student."]},{"goal":"Научишься говорить, откуда человек и какой у него национальности.","sections":[{"title":"Страна и национальность — не одно и то же","body":"Страна — место: Spain. Национальность — слово о человеке или его происхождении: Spanish. В английском названия стран и национальностей пишутся с заглавной буквы.","examples":["Japan — Japanese","Brazil — Brazilian","Germany — German","Russia — Russian"]},{"title":"Глагол to be для описания","body":"Используй am / is / are, чтобы сказать, откуда человек или какой он национальности.","formula":"He / She is + nationality. · They are + nationality.","examples":["He is Italian. — Он итальянец.","We are from Japan. — Мы из Японии."]},{"title":"Вопросы Is...? и Are...?","body":"Для вопроса поставь is или are перед подлежащим. Форма зависит от того, о ком спрашиваешь.","examples":["Is she from Canada? — Она из Канады?","Are they Brazilian? — Они бразильцы?"]}],"mistakes":["She are Spanish. → She is Spanish.","I am from russian. → I am from Russia."]},{"goal":"Научишься рассказывать о семье и говорить, что кому принадлежит.","sections":[{"title":"Притяжательные местоимения","body":"Они показывают, кому принадлежит предмет: my — мой, your — твой, his — его, her — её, our — наш, their — их. Ставятся перед существительным.","examples":["my sister — моя сестра","his father — его отец","their house — их дом"]},{"title":"Have got — иметь","body":"Have got / has got говорят о том, что у кого-то есть. С he, she, it используется has got; с I, you, we, they — have got.","formula":"I / you / we / they have got · he / she / it has got","examples":["I have got a sister. — У меня есть сестра.","He has got two brothers. — У него два брата."]},{"title":"Отрицание и вопрос","body":"Для отрицания добавь not: have not got (haven't got) или has not got (hasn't got). В вопросе have или has ставится перед человеком.","examples":["I haven't got a car. — У меня нет машины.","Have you got a cousin? — У тебя есть двоюродный брат или сестра?"]},{"title":"Притяжательное 's","body":"Чтобы показать принадлежность человеку, добавь апостроф и s к имени: Anna's book — книга Анны.","examples":["Tom's mother — мама Тома","My sister's phone — телефон моей сестры"]}],"mistakes":["He have got… → He has got…","Anna book → Anna's book."]},{"goal":"Научишься описывать комнату и говорить, где находятся вещи.","sections":[{"title":"There is и There are","body":"Эти конструкции означают «есть / находится». There is используется с одним предметом, there are — с несколькими.","formula":"There is + один предмет · There are + несколько предметов","examples":["There is a table. — Есть стол.","There are two chairs. — Есть два стула."]},{"title":"Артикли a / an","body":"A и an ставятся перед одним исчисляемым предметом, когда говорим о нём впервые. An используется перед гласным звуком, a — перед согласным.","examples":["a room — комната","an apple — яблоко"]},{"title":"Предлоги места","body":"Предлоги показывают, где находится предмет. Их удобно учить вместе с картинкой или реальным предметом.","examples":["in — внутри: in the room","on — на поверхности: on the table","under — под: under the chair","next to — рядом, between — между"]}],"mistakes":["There is two chairs. → There are two chairs.","The book is in the table (если книга сверху). → The book is on the table."]},{"goal":"Научишься рассказывать о привычках, распорядке дня и времени.","sections":[{"title":"Что такое Present Simple","body":"Present Simple — настоящее простое время. Оно описывает привычки, повторяющиеся действия, расписание и общеизвестные факты. Это не обязательно действие прямо сейчас.","examples":["I work every day. — Я работаю каждый день.","The sun rises in the east. — Солнце встаёт на востоке."]},{"title":"Утверждение","body":"С I, you, we, they используй обычную форму глагола. С he, she, it добавляй -s или -es. Если глагол заканчивается на согласную + y, обычно y меняется на ies: study → studies.","formula":"I / you / we / they work · he / she / it works","examples":["We study English. — Мы изучаем английский.","She watches TV. — Она смотрит телевизор."]},{"title":"Вопросы с do / does","body":"В Present Simple общий вопрос строится с do или does в начале. После does смысловой глагол возвращается к начальной форме без -s.","formula":"Do + I / you / we / they + verb? · Does + he / she / it + verb?","examples":["Do you work? — Ты работаешь?","Does he live here? — Он живёт здесь?"]},{"title":"Отрицание don't / doesn't","body":"Для отрицания используй don't или doesn't. После doesn't тоже ставится начальная форма глагола.","examples":["I don't drink coffee. — Я не пью кофе.","She doesn't drive. — Она не водит машину."]},{"title":"Наречия частотности","body":"Always — всегда, usually — обычно, often — часто, sometimes — иногда, never — никогда. Обычно они стоят перед смысловым глаголом, но после be.","examples":["I usually get up at seven.","She is always busy."]}],"mistakes":["She work → She works.","Does he works? → Does he work?","He doesn't likes tea → He doesn't like tea."]},{"goal":"Научишься говорить о еде, количестве и делать заказ в кафе.","sections":[{"title":"Исчисляемые существительные","body":"Их можно посчитать поштучно: one apple, two apples. В единственном числе перед ними обычно нужен a/an.","examples":["an egg — одно яйцо","three eggs — три яйца"]},{"title":"Неисчисляемые существительные","body":"Их обычно не считают поштучно: water, milk, rice, bread. Не добавляй к ним обычное окончание множественного числа.","examples":["some water — немного воды","some bread — немного хлеба"]},{"title":"Some и any","body":"Some чаще используется в утвердительных предложениях. Any обычно используется в вопросах и отрицаниях. Есть исключения, например вежливые предложения с просьбой.","examples":["There is some milk. — Есть немного молока.","Is there any juice? — Есть сок?","I don't have any apples. — У меня нет яблок."]},{"title":"Вежливый заказ","body":"I'd like — вежливое «я бы хотел». Can I have...? — «Можно мне...?». Это естественные фразы для кафе.","examples":["I'd like a coffee, please. — Я бы хотел кофе, пожалуйста.","Can I have the menu? — Можно меню?"]}],"mistakes":["two bread → some bread / two pieces of bread.","I like a rice → I like rice."]},{"goal":"Научишься спрашивать дорогу и понимать простые инструкции.","sections":[{"title":"Can для просьб","body":"Can означает «мочь / уметь». С его помощью можно вежливо попросить о помощи. После can всегда идёт глагол в начальной форме без to.","formula":"Can + человек + verb?","examples":["Can you help me? — Вы можете мне помочь?","Can I ask a question? — Можно задать вопрос?"]},{"title":"Повелительные предложения","body":"Чтобы дать инструкцию или направление, используй начальную форму глагола без подлежащего you.","examples":["Turn left. — Поверните налево.","Go straight. — Идите прямо.","Cross the street. — Перейдите улицу."]},{"title":"Слова о расположении","body":"Они помогают объяснить, где находится место.","examples":["opposite — напротив","next to — рядом","between — между","near — недалеко от"]}],"mistakes":["Can you to help? → Can you help?","Turn to left → Turn left."]},{"goal":"Научишься говорить о работе, учёбе и своих умениях.","sections":[{"title":"Can и can't","body":"Can выражает умение или возможность, can't — отсутствие умения или невозможность. Форма can одинакова для всех лиц.","formula":"I / she / they can + verb · cannot / can't + verb","examples":["I can swim. — Я умею плавать.","He can't drive. — Он не умеет водить."]},{"title":"Вопрос с can","body":"Поставь can перед человеком. После него используй начальную форму глагола.","examples":["Can you speak English? — Ты умеешь говорить по-английски?","Can she use a computer? — Она умеет пользоваться компьютером?"]},{"title":"Профессии и a/an","body":"Перед профессией в единственном числе обычно ставится a или an.","examples":["He is a doctor. — Он врач.","She is an engineer. — Она инженер."]}],"mistakes":["She cans swim → She can swim.","I can to drive → I can drive."]},{"goal":"Научишься рассказывать о хобби и предпочтениях, приглашать людей.","sections":[{"title":"Like / love / hate","body":"Эти глаголы выражают отношение и предпочтения. После них можно поставить существительное или глагол с окончанием -ing.","formula":"like / love / hate + noun · like / love / hate + verb-ing","examples":["I like music. — Мне нравится музыка.","I love reading. — Я люблю читать.","He hates cooking. — Он ненавидит готовить."]},{"title":"Enjoy + -ing","body":"После enjoy используется форма глагола с -ing, а не инфинитив с to.","examples":["She enjoys dancing. — Ей нравится танцевать.","We enjoy travelling. — Нам нравится путешествовать."]},{"title":"Do you like? и Would you like?","body":"Do you like...? спрашивает о предпочтении вообще. Would you like...? предлагает что-то сейчас или приглашает.","examples":["Do you like tea? — Ты любишь чай?","Would you like some tea? — Хочешь чаю?"]}],"mistakes":["I enjoy to read → I enjoy reading.","Would you like go? → Would you like to go?"]},{"goal":"Научишься описывать одежду и погоду, отличать привычки от действий сейчас.","sections":[{"title":"Present Continuous","body":"Present Continuous описывает действие, которое происходит сейчас или в текущий период. Он строится из формы be и глагола с окончанием -ing.","formula":"am / is / are + verb-ing","examples":["I am reading now. — Я сейчас читаю.","They are playing. — Они играют."]},{"title":"Как добавить -ing","body":"Обычно добавь -ing: work → working. Если слово заканчивается на немую -e, убери её: make → making. В некоторых коротких словах согласная удваивается: run → running.","examples":["write → writing","swim → swimming"]},{"title":"Present Simple или Present Continuous","body":"Present Simple — привычка или регулярное действие. Present Continuous — действие прямо сейчас или временная ситуация.","examples":["I wear a coat every winter. — Я ношу пальто каждую зиму.","I'm wearing a coat now. — Сейчас на мне пальто."]},{"title":"Погода","body":"Для описания погоды часто используется it: It's sunny, It's cold, It's raining.","examples":["It's cloudy today. — Сегодня облачно.","It's raining now. — Сейчас идёт дождь."]}],"mistakes":["She is wear a coat → She is wearing a coat.","I am work every day → I work every day."]},{"goal":"Научишься назвать простые симптомы и давать советы.","sections":[{"title":"Как сказать, что болит","body":"Have got часто используется, чтобы сообщить о симптоме или состоянии. Перед некоторыми названиями недомоганий используется a.","examples":["I've got a headache. — У меня болит голова.","He's got a cough. — У него кашель."]},{"title":"Should и shouldn't","body":"Should — мягкий совет «следует». Shouldn't — совет не делать что-либо. После них используется начальная форма глагола без to.","formula":"should / shouldn't + verb","examples":["You should rest. — Тебе следует отдохнуть.","You shouldn't work when you're ill. — Не стоит работать, когда ты болеешь."]},{"title":"Must и mustn't","body":"Must выражает сильную необходимость или правило. Mustn't означает строгий запрет.","examples":["You must see a doctor. — Тебе нужно обратиться к врачу.","You mustn't take too much medicine. — Нельзя принимать слишком много лекарства."]}],"mistakes":["You should to rest → You should rest.","He should rests → He should rest."]},{"goal":"Научишься рассказывать о событиях, которые уже произошли.","sections":[{"title":"Что такое Past Simple","body":"Past Simple — простое прошедшее время. Оно описывает действие, которое произошло и завершилось в прошлом. Часто рядом стоят yesterday, last week, two days ago.","examples":["I visited my friend yesterday. — Я навестил друга вчера.","She bought a book last week. — Она купила книгу на прошлой неделе."]},{"title":"Правильные глаголы","body":"У правильных глаголов прошедшая форма обычно образуется добавлением -ed: work → worked. Если глагол заканчивается на -e, добавь только -d: live → lived. У согласной + y часто y меняется на ied: study → studied.","examples":["play → played","live → lived","study → studied"]},{"title":"Неправильные глаголы","body":"У неправильных глаголов прошедшая форма не образуется по общему правилу -ed. Её нужно запомнить: go → went, see → saw, buy → bought. Третья форма нужна в других временах, сейчас сосредоточься на второй форме.","examples":["go → went — идти → ходил","see → saw — видеть → видел","buy → bought — покупать → купил"]},{"title":"Was и were","body":"Прошедшие формы глагола be: was используется с I / he / she / it; were — с you / we / they.","examples":["I was at home. — Я был дома.","They were happy. — Они были счастливы."]},{"title":"Вопросы и отрицания с did","body":"В вопросе ставь did перед человеком, в отрицании используй didn't. После did / didn't смысловой глагол всегда возвращается к начальной форме.","formula":"Did + subject + verb? · subject + didn't + verb","examples":["Did you go? — Ты ходил?","I didn't see him. — Я его не видел."]}],"mistakes":["Did you went? → Did you go?","I didn't saw → I didn't see.","buyed → bought."]},{"goal":"Научишься говорить о планах и повторишь основные темы уровня A1.","sections":[{"title":"Be going to — планы","body":"Конструкция be going to используется, когда говорим о намерении или плане на будущее. Форма be меняется в зависимости от подлежащего.","formula":"am / is / are + going to + начальная форма глагола","examples":["I'm going to study tonight. — Я собираюсь заниматься сегодня вечером.","They are going to travel. — Они собираются путешествовать."]},{"title":"Вопросы и отрицания","body":"Вопрос строится перестановкой am / is / are перед человеком. Для отрицания добавь not после be.","examples":["Are you going to work tomorrow? — Ты собираешься работать завтра?","She isn't going to drive. — Она не собирается водить."]},{"title":"Как выбрать время","body":"Present Simple — привычки и факты. Present Continuous — то, что происходит сейчас. Past Simple — завершённое прошлое. Be going to — планы и намерения.","examples":["I work every day. — Я работаю каждый день.","I'm working now. — Я сейчас работаю.","I worked yesterday. — Я работал вчера.","I'm going to work tomorrow. — Я собираюсь работать завтра."]}],"mistakes":["I going to study → I'm going to study.","She is going to studies → She is going to study."]}];
+ // Extra topic-specific prompts widen the random pool for every A1 unit.
+ const additionalA1Exercises = [
   [
-    "Личные местоимения и I am",
-    "I am + существительное или прилагательное",
-    "I — я. Am употребляется только с I. Перед профессией в единственном числе обычно нужен a/an. I'm — сокращение I am.",
-    "I is ready → I am ready.",
-    "I am ready|Я готов;I am a student|Я студент;I am happy|Я счастлив;I am a doctor|Я врач;I am tired|Я устал;I am at home|Я дома",
-    "ready — готовый;student — студент;doctor — врач"
+   {id:'en_a1_u1_pronoun',type:'choice',skill:'grammar',prompt:'___ is our new English teacher.',options:['She','Her','Hers','They'],answer:'She',explanation:'Перед сказуемым в роли подлежащего используем личное местоимение she.',hint:'Кто выполняет действие или кем является человек?',hint2:'Нужна форма именительного падежа.'},
+   {id:'en_a1_u1_plural_be',type:'fill',skill:'grammar',prompt:'My friends ___ from Canada.',answer:'are',explanation:'С подлежащим во множественном числе my friends используется are.',hint:'My friends — это несколько человек.',hint2:'Выбери форму be для they.'}
   ],
   [
-    "To be: you, we, they",
-    "you/we/they + are",
-    "Are связывает подлежащее с описанием. You означает ты или вы, we — мы, they — они.",
-    "They is here → They are here.",
-    "You are right|Ты прав;We are friends|Мы друзья;They are teachers|Они учителя;You are at home|Ты дома;We are ready|Мы готовы;They are busy|Они заняты",
-    "right — правый/прав;friend — друг;busy — занятый"
+   {id:'en_a1_u2_italian',type:'choice',skill:'vocabulary',prompt:'Luca is from Italy. He is ___.',options:['Italian','Italy','Italish','an Italy'],answer:'Italian',explanation:'Italian — национальность человека из Italy.',hint:'Нужно название национальности, а не страны.',hint2:'Слово начинается так же, как Italy.'},
+   {id:'en_a1_u2_from',type:'fill',skill:'grammar',prompt:'Are you ___ Brazil?',answer:'from',explanation:'From показывает происхождение: be from a country.',hint:'Вопрос о том, откуда человек родом.',hint2:'Используй предлог происхождения.'}
   ],
   [
-    "To be: he, she, it",
-    "he/she/it + is",
-    "Is используется с he, she, it и существительным в единственном числе. It's — it is. Для погоды и времени обычно требуется it.",
-    "She are happy → She is happy.",
-    "He is a doctor|Он врач;She is happy|Она счастлива;It is cold|Холодно;He is at work|Он на работе;She is a student|Она студентка;It is late|Поздно",
-    "cold — холодный;late — поздний;work — работа"
+   {id:'en_a1_u3_his',type:'choice',skill:'grammar',prompt:'This is my brother. ___ name is Leo.',options:['His','He','Him','Her'],answer:'His',explanation:'His — притяжательное местоимение перед существительным name.',hint:'Нужно показать, кому принадлежит имя.',hint2:'Речь о брате, поэтому выбери мужскую притяжательную форму.'},
+   {id:'en_a1_u3_cousins',type:'fill',skill:'vocabulary',prompt:'We have got two ___.',answer:'cousins',explanation:'После two требуется существительное во множественном числе.',hint:'Это дети твоих тёти или дяди.',hint2:'Единственное число cousin; добавь окончание множественного числа.'}
   ],
   [
-    "Отрицание to be",
-    "am/is/are + not",
-    "Not следует после формы be. Is not = isn't, are not = aren't, I am not = I'm not.",
-    "I not ready → I am not ready.",
-    "I am not hungry|Я не голоден;He is not ready|Он не готов;We are not late|Мы не опоздали;She is not tired|Она не устала;They are not at home|Они не дома;It is not cold|Не холодно",
-    "hungry — голодный;ready — готовый;tired — уставший"
+   {id:'en_a1_u4_between',type:'choice',skill:'vocabulary',prompt:'The lamp is ___ the sofa and the chair.',options:['between','under','behind','in'],answer:'between',explanation:'Between употребляется, когда предмет находится между двумя объектами.',hint:'В предложении названы два предмета.',hint2:'Выбери предлог со значением «между».'},
+   {id:'en_a1_u4_there_is',type:'fill',skill:'grammar',prompt:'There ___ a bathroom upstairs.',answer:'is',explanation:'С одним предметом в конструкции there is используется is.',hint:'A bathroom — один предмет.',hint2:'Выбери форму be для единственного числа.'}
   ],
   [
-    "Вопросы с to be",
-    "Am/Is/Are + подлежащее + ...?",
-    "В общем вопросе be переносится перед подлежащим. Краткий ответ: Yes, I am. No, I'm not. Do не нужен.",
-    "Do you are ready? → Are you ready?",
-    "Are you ready?|Ты готов?;Is she at home?|Она дома?;Are they busy?|Они заняты?;Is it cold?|Холодно?;Are we late?|Мы опоздали?;Am I right?|Я прав?",
-    "home — дом;busy — занятый;late — опоздавший"
+   {id:'en_a1_u5_usually',type:'choice',skill:'vocabulary',prompt:'I ___ get up early on weekdays.',options:['usually','yesterday','tomorrow','now'],answer:'usually',explanation:'Usually обозначает регулярное действие и подходит для привычки.',hint:'Речь о том, что происходит регулярно.',hint2:'Выбери наречие частотности.'},
+   {id:'en_a1_u5_at',type:'fill',skill:'grammar',prompt:'We have breakfast ___ 7:30.',answer:'at',explanation:'At используется с точным временем.',hint:'После пропуска указано конкретное время на часах.',hint2:'Для точного времени используй at.'}
   ],
   [
-    "Специальные вопросы с be",
-    "What/Where/Who + be + подлежащее?",
-    "What спрашивает что, where — где или откуда с from, who — кто, how — как. Сначала вопросительное слово, затем форма be.",
-    "Where you are? → Where are you?",
-    "Where are you?|Где ты?;What is your name?|Как тебя зовут?;Who is she?|Кто она?;Where are they from?|Откуда они?;How are you?|Как дела?;What is it?|Что это?",
-    "where — где;who — кто;name — имя"
+   {id:'en_a1_u6_water',type:'choice',skill:'vocabulary',prompt:'Could I have a glass of ___?',options:['water','apples','sandwiches','biscuits'],answer:'water',explanation:'Water — неисчисляемое существительное; оно естественно сочетается с a glass of.',hint:'Выбери напиток.',hint2:'После a glass of здесь нужно неисчисляемое существительное.'},
+   {id:'en_a1_u6_much',type:'fill',skill:'grammar',prompt:'How ___ bread do we need?',answer:'much',explanation:'Much используется с неисчисляемыми существительными, включая bread.',hint:'Bread обычно не считают поштучно.',hint2:'Для неисчисляемого существительного в вопросе о количестве используй much.'}
   ],
   [
-    "Артикли a и an",
-    "a/an + исчисляемое существительное в единственном числе",
-    "A перед согласным звуком, an перед гласным: a university, an hour. Артикль не ставится перед my, your или существительным во множественном числе.",
-    "She is engineer → She is an engineer.",
-    "She is an engineer|Она инженер;He is a teacher|Он учитель;It is an apple|Это яблоко;It is a book|Это книга;I am an artist|Я художник;It is an old car|Это старая машина",
-    "engineer — инженер;artist — художник;apple — яблоко"
+   {id:'en_a1_u7_opposite',type:'choice',skill:'vocabulary',prompt:'The pharmacy is ___ the bank. They are across the street.',options:['opposite','inside','between','above'],answer:'opposite',explanation:'Opposite означает «напротив», по другую сторону улицы.',hint:'Обрати внимание на across the street.',hint2:'Нужен предлог со значением «напротив».'},
+   {id:'en_a1_u7_straight',type:'fill',skill:'vocabulary',prompt:'Walk ___ for two blocks.',answer:'straight',explanation:'Go или walk straight означает «идти прямо».',hint:'Это инструкция о направлении движения.',hint2:'Нужно слово со значением «прямо».'}
   ],
   [
-    "Множественное число",
-    "noun + s/es; особые формы",
-    "Обычно добавляем -s, после s, sh, ch, x — -es. Согласная + y меняется на -ies. Child → children, person → people.",
-    "two childs → two children.",
-    "They are students|Они студенты;They are children|Они дети;They are boxes|Это коробки;They are cities|Это города;They are my friends|Они мои друзья;They are buses|Это автобусы",
-    "child — ребёнок;box — коробка;city — город"
+   {id:'en_a1_u8_can',type:'choice',skill:'grammar',prompt:'My colleague ___ speak three languages.',options:['can','cans','is can','can to'],answer:'can',explanation:'После can используется начальная форма глагола без to и без окончания -s.',hint:'Речь о способности говорить на языках.',hint2:'Модальный глагол не меняется после he/she/it.'},
+   {id:'en_a1_u8_in',type:'fill',skill:'grammar',prompt:'She works ___ an office.',answer:'in',explanation:'In an office обозначает место работы внутри офиса.',hint:'Нужно указать место работы.',hint2:'Используй предлог места in.'}
   ],
   [
-    "This, that, these, those",
-    "this/that + singular; these/those + plural",
-    "This и these — близкие предметы, that и those — дальние. С this/that используется is, с these/those — are.",
-    "These is my books → These are my books.",
-    "This is a book|Это книга (рядом);That is a car|То машина (вдалеке);These are my keys|Это мои ключи (рядом);Those are houses|То дома (вдалеке);This is my bag|Это моя сумка (рядом);Those are my friends|То мои друзья (вдалеке)",
-    "key — ключ;house — дом;bag — сумка"
+   {id:'en_a1_u9_enjoy',type:'choice',skill:'grammar',prompt:'He enjoys ___ photos.',options:['taking','take','takes','to taking'],answer:'taking',explanation:'После enjoy используется герундий — форма глагола с окончанием -ing.',hint:'Вспомни, какая форма следует после enjoy.',hint2:'Добавь к take окончание -ing.'},
+   {id:'en_a1_u9_to',type:'fill',skill:'grammar',prompt:'Would you like ___ join us?',answer:'to',explanation:'Would like употребляется с инфинитивом с частицей to.',hint:'Это вежливое приглашение или предложение.',hint2:'После would like перед глаголом нужна частица to.'}
   ],
   [
-    "Притяжательные my, your, his, her",
-    "my/your/his/her/its/our/their + noun",
-    "Эти слова показывают принадлежность и стоят перед существительным. His — его, her — её, their — их. После них артикль не нужен.",
-    "She name is Anna → Her name is Anna.",
-    "My name is Anna|Меня зовут Анна;Your bag is here|Твоя сумка здесь;His car is red|Его машина красная;Her brother is tall|Её брат высокий;Our house is small|Наш дом маленький;Their dog is big|Их собака большая",
-    "brother — брат;small — маленький;tall — высокий"
+   {id:'en_a1_u10_raining',type:'choice',skill:'vocabulary',prompt:'Take an umbrella. It is ___.',options:['raining','sunny','wind','cloud'],answer:'raining',explanation:'Raining описывает дождь, поэтому зонтик здесь уместен.',hint:'Подумай, какая погода требует зонта.',hint2:'Нужна форма глагола rain с окончанием -ing.'},
+   {id:'en_a1_u10_a',type:'fill',skill:'grammar',prompt:'She is wearing ___ coat today.',answer:'a',explanation:'Перед исчисляемым существительным coat в единственном числе нужен артикль a.',hint:'Coat — один предмет одежды.',hint2:'Слово coat начинается с согласного звука.'}
   ],
   [
-    "Объектные местоимения",
-    "verb/preposition + me/you/him/her/it/us/them",
-    "После глагола или предлога вместо I, he, she, we, they нужны me, him, her, us, them. You и it не меняются.",
-    "She helps I → She helps me.",
-    "She helps me|Она помогает мне;I know him|Я знаю его;He likes her|Она ему нравится;They see us|Они видят нас;We call them|Мы звоним им;I need it|Мне это нужно",
-    "help — помогать;call — звонить;know — знать"
+   {id:'en_a1_u11_should',type:'choice',skill:'grammar',prompt:'You should ___ if you have a fever.',options:['rest','rests','resting','to rest'],answer:'rest',explanation:'После should используется начальная форма глагола.',hint:'Should вводит совет.',hint2:'Не добавляй -s, -ing или to после should.'},
+   {id:'en_a1_u11_cough',type:'fill',skill:'vocabulary',prompt:'I have got a bad ___.',answer:'cough',explanation:'Cough — кашель; выражение a bad cough означает сильный кашель.',hint:'Это симптом, связанный с дыханием.',hint2:'Вспомни английское слово для «кашель».'}
   ],
   [
-    "Have и has",
-    "I/you/we/they + have; he/she/it + has",
-    "Have означает иметь. Has используется с третьим лицом единственного числа. В утвердительном предложении do не нужен.",
-    "She have a car → She has a car.",
-    "I have a dog|У меня есть собака;She has a sister|У неё есть сестра;We have two books|У нас есть две книги;He has a bicycle|У него есть велосипед;They have a garden|У них есть сад;You have a nice bag|У тебя красивая сумка",
-    "garden — сад;bicycle — велосипед;sister — сестра"
+   {id:'en_a1_u12_bought',type:'choice',skill:'grammar',prompt:'They ___ a new car last month.',options:['bought','buy','buys','buying'],answer:'bought',explanation:'Last month указывает на Past Simple; buy — bought.',hint:'Действие завершилось в прошлом.',hint2:'Вспомни неправильную форму глагола buy.'},
+   {id:'en_a1_u12_went',type:'fill',skill:'grammar',prompt:'We ___ to the coast last summer.',answer:'went',explanation:'Go — went в Past Simple.',hint:'Last summer указывает на прошедшее время.',hint2:'Используй неправильную форму глагола go.'}
   ],
   [
-    "Притяжательный падеж 's",
-    "person + 's + noun",
-    "Для принадлежности человеку добавляем 's: Anna's book. После обычного множественного числа на -s ставим только апостроф: my parents' house.",
-    "Anna book → Anna's book.",
-    "This is Anna's bag|Это сумка Анны;Tom's car is red|Машина Тома красная;My sister's room is small|Комната моей сестры маленькая;This is John's phone|Это телефон Джона;My brother's bike is new|Велосипед моего брата новый;Emma's dog is here|Собака Эммы здесь",
-    "room — комната;phone — телефон;new — новый"
-  ],
-  [
-    "Present Simple: I, you, we, they",
-    "подлежащее + начальная форма глагола",
-    "Present Simple описывает привычки и факты. После I, you, we, they используем начальную форму без to.",
-    "I works here → I work here.",
-    "I work here|Я работаю здесь;We live in London|Мы живём в Лондоне;They play football|Они играют в футбол;You speak English|Ты говоришь по-английски;I like tea|Я люблю чай;We study every day|Мы учимся каждый день",
-    "live — жить;study — учиться;play — играть"
-  ],
-  [
-    "Present Simple: he, she, it",
-    "he/she/it + verb-s/-es",
-    "В утверждении с he, she, it добавляем -s: works. Go → goes, study → studies, have → has. Окончание не требуется после модальных глаголов.",
-    "She work here → She works here.",
-    "She works here|Она работает здесь;He plays football|Он играет в футбол;She studies English|Она изучает английский;He goes to school|Он ходит в школу;It costs ten pounds|Это стоит десять фунтов;She likes coffee|Она любит кофе",
-    "cost — стоить;school — школа;coffee — кофе"
-  ],
-  [
-    "Present Simple: отрицания",
-    "don't/doesn't + начальная форма",
-    "Do not (don't) — с I/you/we/they. Does not (doesn't) — с he/she/it. После doesn't глагол без -s.",
-    "He doesn't likes tea → He doesn't like tea.",
-    "I do not like tea|Я не люблю чай;He does not work here|Он не работает здесь;We do not speak French|Мы не говорим по-французски;She does not drink coffee|Она не пьёт кофе;They do not live here|Они не живут здесь;It does not work|Это не работает",
-    "drink — пить;French — французский;tea — чай"
-  ],
-  [
-    "Present Simple: вопросы",
-    "Do/Does + subject + base verb?",
-    "Вопрос о привычках начинается с do или does. После does смысловой глагол без окончания -s. С be do не употребляется.",
-    "Does she likes tea? → Does she like tea?",
-    "Do you like tea?|Ты любишь чай?;Does he work here?|Он работает здесь?;Do they speak English?|Они говорят по-английски?;Does she live in London?|Она живёт в Лондоне?;Do we need a ticket?|Нам нужен билет?;Does it work?|Это работает?",
-    "need — нуждаться;ticket — билет;English — английский"
-  ],
-  [
-    "Present Simple: вопросительные слова",
-    "Where/What/When + do/does + subject + verb?",
-    "Вопросительное слово стоит перед вспомогательным do/does. What time — во сколько; how often — как часто.",
-    "Where does he lives? → Where does he live?",
-    "Where do you live?|Где ты живёшь?;What do they eat?|Что они едят?;When does she work?|Когда она работает?;What time do you get up?|Во сколько ты встаёшь?;How often do you read?|Как часто ты читаешь?;Where does he study?|Где он учится?",
-    "eat — есть;get up — вставать;read — читать"
-  ],
-  [
-    "Наречия частотности",
-    "subject + usually/often/never + verb; be + adverb",
-    "Наречия частоты обычно ставятся перед смысловым глаголом, но после be. Never уже содержит отрицательный смысл.",
-    "I am never late (не I never am late).",
-    "I usually walk to work|Я обычно хожу на работу пешком;She often reads|Она часто читает;We never eat meat|Мы никогда не едим мясо;He is always busy|Он всегда занят;They sometimes play tennis|Они иногда играют в теннис;I always get up early|Я всегда рано встаю",
-    "usually — обычно;often — часто;never — никогда"
-  ],
-  [
-    "Предлоги времени",
-    "at + время; on + день; in + месяц/год",
-    "At употребляется с точным временем, on — с днями недели и датами, in — с месяцами, годами и частями дня. Исключения: at night, at the weekend (BrE).",
-    "in Monday → on Monday.",
-    "I get up at seven|Я встаю в семь;We work on Monday|Мы работаем в понедельник;She studies in the evening|Она учится вечером;My birthday is in May|Мой день рождения в мае;He works at night|Он работает ночью;The lesson starts at nine|Урок начинается в девять",
-    "Monday — понедельник;evening — вечер;May — май"
-  ],
-  [
-    "Can: способности и просьбы",
-    "can/cannot + начальная форма",
-    "Can означает могу/умею. Не меняется по лицам. Для вопроса can ставится перед подлежащим. Отрицание cannot или can't.",
-    "He can to swim → He can swim.",
-    "I can swim|Я умею плавать;She can drive|Она умеет водить машину;He cannot cook|Он не умеет готовить;Can you help me?|Ты можешь мне помочь?;We can speak English|Мы умеем говорить по-английски;Can they come?|Они могут прийти?",
-    "swim — плавать;drive — водить;help — помогать"
-  ],
-  [
-    "There is / there are",
-    "there is + singular; there are + plural",
-    "Эти конструкции сообщают о наличии предметов. В вопросе is/are переносится перед there. В отрицании — is not/are not.",
-    "There is two chairs → There are two chairs.",
-    "There is a table in the room|В комнате есть стол;There are two chairs in the kitchen|На кухне есть два стула;Is there a bank here?|Здесь есть банк?;There is no water|Воды нет;Are there two windows?|Есть два окна?;There are three books on the table|На столе три книги",
-    "table — стол;chair — стул;kitchen — кухня"
-  ],
-  [
-    "Предлоги места",
-    "in/on/under/next to + noun",
-    "In — внутри, on — на поверхности, under — под, next to — рядом. Behind — позади, between — между двумя предметами.",
-    "on the room → in the room.",
-    "The book is on the table|Книга на столе;The cat is under the chair|Кот под стулом;The keys are in the bag|Ключи в сумке;The bank is next to the station|Банк рядом с вокзалом;The garden is behind the house|Сад за домом;The lamp is between the chairs|Лампа между стульями",
-    "under — под;behind — за;between — между"
-  ],
-  [
-    "Повелительное наклонение",
-    "base verb; don't + base verb",
-    "Для инструкции или просьбы начальная форма глагола используется без подлежащего. Don't делает запрет; please смягчает просьбу.",
-    "You turn left (как инструкция) → Turn left.",
-    "Open the door|Открой дверь;Turn left|Поверни налево;Please sit down|Пожалуйста, садись;Do not touch it|Не трогай это;Close the window|Закрой окно;Go straight ahead|Иди прямо",
-    "open — открывать;close — закрывать;turn — поворачивать"
-  ],
-  [
-    "Some и any",
-    "some + noun; any в вопросах и отрицаниях",
-    "Some обычно используется в утверждениях и предложениях/просьбах, any — в нейтральных вопросах и отрицаниях. С water или bread не ставим a.",
-    "I don't have some milk → I don't have any milk.",
-    "I have some milk|У меня есть немного молока;Do you have any bread?|У тебя есть хлеб?;We do not have any rice|У нас нет риса;Can I have some water?|Можно мне немного воды?;There are some apples|Есть несколько яблок;Is there any coffee?|Есть кофе?",
-    "milk — молоко;bread — хлеб;rice — рис"
-  ],
-  [
-    "The: определённый артикль",
-    "the + известный/конкретный предмет",
-    "The указывает на предмет, который уже назвали, который понятен собеседникам или единственный в ситуации. A/an вводит один неизвестный предмет.",
-    "A sun → The sun.",
-    "Open the door|Открой дверь (эту);The sun is hot|Солнце горячее;The book is on the table|Книга на столе (известные предметы);Where is the station?|Где вокзал?;The kitchen is small|Кухня маленькая (известная);Close the window|Закрой окно (это)",
-    "sun — солнце;door — дверь;station — вокзал"
-  ],
-  [
-    "How much / how many",
-    "how many + plural; how much + uncountable",
-    "Many используется с тем, что можно посчитать, much — с неисчисляемым. How much также спрашивает цену.",
-    "How much apples? → How many apples?",
-    "How many books do you have?|Сколько у тебя книг?;How much water do you need?|Сколько воды тебе нужно?;How many chairs are there?|Сколько там стульев?;How much is it?|Сколько это стоит?;How many students are here?|Сколько здесь студентов?;How much milk do you need?|Сколько молока тебе нужно?",
-    "water — вода;price — цена;money — деньги"
-  ],
-  [
-    "Present Continuous: утверждения",
-    "am/is/are + verb-ing",
-    "Описывает происходящее сейчас. Обе части обязательны: be и -ing. Make → making, run → running. Не все глаголы состояния используются в Continuous.",
-    "She reading → She is reading.",
-    "I am reading|Я сейчас читаю;She is cooking|Она сейчас готовит;They are playing football|Они сейчас играют в футбол;He is running|Он сейчас бежит;We are making dinner|Мы сейчас готовим ужин;It is raining|Идёт дождь",
-    "cook — готовить;run — бегать;rain — идти (о дожде)"
-  ],
-  [
-    "Like, love и enjoy",
-    "like/love/enjoy + verb-ing",
-    "Для занятий, которые нравятся, можно употреблять -ing. Like и love также допускают to + глагол; после enjoy — только -ing.",
-    "I enjoy to read → I enjoy reading.",
-    "I enjoy reading|Мне нравится читать;She likes swimming|Ей нравится плавать;We love cooking|Мы любим готовить;He enjoys playing tennis|Ему нравится играть в теннис;They like watching films|Им нравится смотреть фильмы;I enjoy learning English|Мне нравится изучать английский",
-    "enjoy — получать удовольствие;swimming — плавание;film — фильм"
-  ],
-  [
-    "Present Continuous: вопросы и отрицания",
-    "be + not + -ing; be + subject + -ing?",
-    "Для отрицания добавь not после be. Для вопроса перенеси be перед подлежащим. Do/does не используется.",
-    "Do you are working? → Are you working?",
-    "Are you working now?|Ты сейчас работаешь?;He is not sleeping|Он сейчас не спит;What are they doing?|Что они сейчас делают?;She is not listening|Она сейчас не слушает;Is it raining?|Идёт дождь?;We are not watching TV|Мы сейчас не смотрим телевизор",
-    "sleep — спать;listen — слушать;watch — смотреть"
-  ],
-  [
-    "Вежливые просьбы: would like",
-    "would like + noun/to + verb",
-    "Would like — вежливое «хотел бы». После существительного частица to не нужна; перед глаголом — нужна. I'd like = I would like.",
-    "I would like drink → I would like to drink.",
-    "I would like a coffee|Я бы хотел чашку кофе;She would like some water|Она бы хотела немного воды;Would you like some tea?|Хотите чаю?;I would like to go home|Я бы хотел пойти домой;We would like a table|Мы бы хотели столик;Would you like to come?|Ты хотел бы прийти?",
-    "coffee — кофе;table — столик;come — приходить"
-  ],
-  [
-    "Present Simple или Continuous",
-    "every day → Simple; now → Continuous",
-    "Simple описывает обычное действие, Continuous — происходящее сейчас. Know, like, want обычно употребляются в Simple.",
-    "I am knowing → I know.",
-    "I work every day|Я работаю каждый день;I am working now|Я сейчас работаю;She usually walks to school|Она обычно ходит в школу пешком;She is walking now|Она сейчас идёт пешком;They play tennis on Sundays|Они играют в теннис по воскресеньям;They are playing tennis now|Они сейчас играют в теннис",
-    "now — сейчас;every day — каждый день;usually — обычно"
-  ],
-  [
-    "Сравнительная степень",
-    "adjective-er + than; more + long adjective",
-    "Короткие прилагательные обычно получают -er, длинные — more. Good → better, bad → worse. После сравнения с другим объектом используется than.",
-    "more taller → taller.",
-    "He is taller than me|Он выше меня;This bag is cheaper|Эта сумка дешевле;My car is older than yours|Моя машина старше твоей;This book is more interesting|Эта книга интереснее;She is younger than him|Она младше него;This hotel is better|Этот отель лучше",
-    "cheap — дешёвый;old — старый;interesting — интересный"
-  ],
-  [
-    "Past Simple: was и were",
-    "I/he/she/it + was; you/we/they + were",
-    "Это прошедшие формы be. Вопрос строится перестановкой; отрицание — wasn't/weren't. Did не используется.",
-    "They was at home → They were at home.",
-    "I was at home yesterday|Я был дома вчера;She was tired|Она была уставшей;We were late|Мы опоздали;Were you at work?|Ты был на работе?;He was not ready|Он не был готов;They were happy|Они были счастливы",
-    "yesterday — вчера;last night — вчера вечером;happy — счастливый"
-  ],
-  [
-    "Past Simple: правильные глаголы",
-    "subject + verb-ed",
-    "Для завершённого действия в прошлом у правильных глаголов добавляется -ed: work → worked, live → lived, study → studied.",
-    "I work yesterday → I worked yesterday.",
-    "I worked yesterday|Я работал вчера;She visited her friend|Она навестила подругу;We watched a film|Мы посмотрели фильм;He studied English|Он изучал английский;They played football|Они играли в футбол;I cleaned my room|Я убрал свою комнату",
-    "visit — навещать;clean — убирать;film — фильм"
-  ],
-  [
-    "Past Simple: неправильные глаголы",
-    "subject + irregular past form",
-    "Некоторые глаголы имеют особую форму: go/went, see/saw, buy/bought, eat/ate, take/took, come/came. В утверждении используем вторую форму.",
-    "I goed home → I went home.",
-    "I went home yesterday|Я вчера пошёл домой;She bought a book|Она купила книгу;We saw a dog|Мы увидели собаку;He ate an apple|Он съел яблоко;They came home late|Они пришли домой поздно;I took a taxi|Я взял такси",
-    "go/went — идти;see/saw — видеть;buy/bought — покупать"
-  ],
-  [
-    "Past Simple: вопросы и отрицания",
-    "did/didn't + base verb",
-    "Did и didn't уже обозначают прошлое, поэтому смысловой глагол возвращается в начальную форму. Was/were работают без did.",
-    "Did you went? → Did you go?",
-    "Did you work yesterday?|Ты работал вчера?;I did not see him|Я его не видел;Where did she go?|Куда она пошла?;They did not buy a car|Они не купили машину;Did he eat breakfast?|Он завтракал?;We did not watch TV|Мы не смотрели телевизор",
-    "did — вспомогательный глагол;see — видеть;buy — покупать"
-  ],
-  [
-    "Be going to: планы",
-    "am/is/are + going to + base verb",
-    "Going to обозначает намерение или план. Форма be согласуется с подлежащим; в вопросе переносится перед ним.",
-    "She going to study → She is going to study.",
-    "I am going to study tomorrow|Я собираюсь заниматься завтра;She is going to travel|Она собирается путешествовать;We are going to cook dinner|Мы собираемся готовить ужин;Are you going to work tomorrow?|Ты собираешься работать завтра?;He is not going to drive|Он не собирается водить машину;They are going to visit us|Они собираются навестить нас",
-    "tomorrow — завтра;travel — путешествовать;visit — навещать"
-  ],
-  [
-    "Советы: should и shouldn't",
-    "should/shouldn't + base verb",
-    "Should выражает совет, а не строгий приказ. После него используется начальная форма глагола без to. Вопрос: Should I...?",
-    "You should to rest → You should rest.",
-    "You should rest|Тебе следует отдохнуть;He should drink water|Ему следует пить воду;You should not worry|Тебе не стоит волноваться;Should I call her?|Мне следует ей позвонить?;We should leave now|Нам следует уйти сейчас;She should see a doctor|Ей следует обратиться к врачу",
-    "rest — отдыхать;worry — волноваться;leave — уходить"
-  ],
-  [
-    "Will: решения и обещания",
-    "will/won't + base verb",
-    "Will используется для обещаний, прогнозов и решений, принятых в момент речи. Won't = will not. После will глагол без to и -s.",
-    "She will goes → She will go.",
-    "I will help you|Я помогу тебе;She will call tomorrow|Она позвонит завтра;We will not be late|Мы не опоздаем;Will you come?|Ты придёшь?;It will rain tomorrow|Завтра будет дождь;I will open the door|Я открою дверь",
-    "tomorrow — завтра;rain — дождь;promise — обещать"
+   {id:'en_a1_u13_visit',type:'choice',skill:'grammar',prompt:'I am going to ___ my grandparents tomorrow.',options:['visit','visits','visiting','visited'],answer:'visit',explanation:'После be going to используется начальная форма смыслового глагола.',hint:'Конструкция описывает план на будущее.',hint2:'После going to не ставь окончание времени или числа.'},
+   {id:'en_a1_u13_next',type:'fill',skill:'vocabulary',prompt:'She is going to travel ___ week.',answer:'next',explanation:'Next week означает «на следующей неделе».',hint:'Речь о будущем периоде времени.',hint2:'Поставь слово перед week, которое означает «следующая».'}
   ]
-];
-const contractions=[[/\bI am\b/gi,"I'm"],[/\byou are\b/gi,"you're"],[/\bwe are\b/gi,"we're"],[/\bthey are\b/gi,"they're"],[/\bhe is\b/gi,"he's"],[/\bshe is\b/gi,"she's"],[/\bit is\b/gi,"it's"],[/\bis not\b/gi,"isn't"],[/\bare not\b/gi,"aren't"],[/\bdo not\b/gi,"don't"],[/\bdoes not\b/gi,"doesn't"],[/\bdid not\b/gi,"didn't"],[/\bcannot\b/gi,"can't"],[/\bwas not\b/gi,"wasn't"],[/\bwere not\b/gi,"weren't"]];
-function variants(answer){const set=new Set([answer]); for(const [re,to] of contractions){for(const v of [...set])set.add(v.replace(re,to));}return [...set];}
-catalog.en.A1=source.map(([title,formula,theory,mistake,raw,words],index)=>{
- const pairs=raw.split(';').map(x=>x.split('|'));const vocab=words.split(';');const id='en_mastery_v2_a1_'+String(index+1).padStart(2,'0');
- const examples=pairs.slice(0,3).map(([en,ru])=>en+' — '+ru);
- const exercises=pairs.flatMap(([answer,ru],i)=>{
- const other=pairs.filter((_,j)=>j!==i).slice(0,3);
- const explanation=answer+' — '+ru+'. '+theory;
- return [
- {id:id+'_write_'+i,type:'translate',skill:'grammar',prompt:'Переведи на английский: '+ru,answer,accept:variants(answer),explanation,hint:formula},
- {id:id+'_order_'+i,type:'word_order',skill:'grammar',prompt:'Составь предложение: '+ru,words:answer.replace(/[.?!]$/,'').split(' '),answer,accept:variants(answer),explanation,hint:formula},
- {id:id+'_listen_'+i,type:'listening',skill:'listening',prompt:'Прослушай фразу '+(i+1)+' и выбери перевод.',audioText:answer,options:[ru,...other.map(p=>p[1])],answer:ru,explanation:answer+' — '+ru},
- {id:id+'_recognize_'+i,type:'choice',skill:'grammar',prompt:'Выбери английский вариант: '+ru,options:[answer,...other.map(p=>p[0])],answer,explanation,hint:formula}
- ];});
- return {id,title,level:'A1',unitIndex:index,theory,vocab,canDo:'Применять правило «'+title+'» без готовых вариантов.',lessonGuide:{goal:'Научись самостоятельно строить предложения: '+title+'.',sections:[{title:'Правило',body:theory,formula,examples}],mistakes:[mistake]},exercises};
-});
-catalog.getLesson=function(language,level,unitIndex){return catalog[String(language||'').toLowerCase()]?.[String(level||'').toUpperCase()]?.[unitIndex]||null;};
+ ];
+ // Expand every A1 lesson with distinct interaction formats. Existing authored tasks remain unchanged.
+ const enrichA1Exercises=(unit,index)=>{
+   const base=unit.exercises.map((exercise,i)=>({...exercise,id:'en_a1_u'+(index+1)+'_e'+(i+1)}));
+   const extras=[];
+   const pairs=(unit.vocab||[]).map(item=>{
+     const parts=String(item).split(/\\s+[—–-]\\s+/);
+     return parts.length>1?{left:parts[0].trim(),right:parts.slice(1).join(' — ').trim()}:null;
+   }).filter(pair=>pair&&pair.left&&pair.right).slice(0,4);
+   if(pairs.length>=3) extras.push({
+     id:'en_a1_u'+(index+1)+'_matching',type:'matching',skill:'vocabulary',
+     prompt:'Соедини английские слова с правильными переводами.',
+     pairs,explanation:'Связывай слово с его значением, а не только узнавай его в списке.'
+   });
+   const translation=base.find(item=>item.type==='translate'&&item.answer);
+   if(translation){
+     const answer=String(translation.answer);
+     extras.push({
+       id:'en_a1_u'+(index+1)+'_speaking',type:'speaking',skill:'speaking',
+       prompt:'Произнеси фразу вслух: '+answer,
+       answer,accept:translation.accept||[answer],
+       explanation:'Произнеси фразу целиком, сохраняя порядок слов и окончания.'
+     });
+   }
+   return base.concat(extras,additionalA1Exercises[index]||[]);
+ };
+ EDU.authoredCurriculum.en.A1=units.map((unit,index)=>({...unit,lessonGuide:lessonGuides[index],id:'en_a1_unit_'+(index+1),level:'A1',unitIndex:index,exercises:enrichA1Exercises(unit,index)}));
+ EDU.authoredCurriculum.getLesson=function(language,level,unitIndex){return EDU.authoredCurriculum[String(language||'').toLowerCase()]?.[String(level||'').toUpperCase()]?.[unitIndex]||null;};
 })();
+
 
 /* Additional authored language courses and level expansions. */
 /* EDU Academy — multilingual A1 authoring pack.
@@ -761,7 +506,7 @@ catalog.getLesson=function(language,level,unitIndex){return catalog[String(langu
   };
 
   // Expand the English A1 material with contextual language and richer vocabulary.
-  const english = (catalog.en?.A1 || []).filter(unit=>!String(unit?.id||'').startsWith('en_mastery_v2_'));
+  const english = catalog.en?.A1 || [];
   const englishVocab = [
     ['surname — фамилия','city — город','age — возраст','address — адрес','introduce — представлять'],
     ['language — язык','passport — паспорт','culture — культура','continent — континент','foreign — иностранный','capital — столица'],
@@ -2494,4 +2239,1044 @@ catalog.getLesson=function(language,level,unitIndex){return catalog[String(langu
   });
 })();
 
+const masteryRoot = globalThis as typeof globalThis & { EDU: any };
+export const legacyEnglish = {...masteryRoot.EDU.authoredCurriculum.en};
+const window = masteryRoot;
+/* EDU Academy: original English A1 mastery curriculum v2. */
+(function(){'use strict';
+const EDU=window.EDU=window.EDU||{};
+const catalog=EDU.authoredCurriculum=EDU.authoredCurriculum||{};
+catalog.en=catalog.en||{};
+const source=[
+  [
+    "Личные местоимения и I am",
+    "I am + существительное или прилагательное",
+    "I — я. Am употребляется только с I. Перед профессией в единственном числе обычно нужен a/an. I'm — сокращение I am.",
+    "I is ready → I am ready.",
+    "I am ready|Я готов;I am a student|Я студент;I am happy|Я счастлив;I am a doctor|Я врач;I am tired|Я устал;I am at home|Я дома",
+    "ready — готовый;student — студент;doctor — врач"
+  ],
+  [
+    "To be: you, we, they",
+    "you/we/they + are",
+    "Are связывает подлежащее с описанием. You означает ты или вы, we — мы, they — они.",
+    "They is here → They are here.",
+    "You are right|Ты прав;We are friends|Мы друзья;They are teachers|Они учителя;You are at home|Ты дома;We are ready|Мы готовы;They are busy|Они заняты",
+    "right — правый/прав;friend — друг;busy — занятый"
+  ],
+  [
+    "To be: he, she, it",
+    "he/she/it + is",
+    "Is используется с he, she, it и существительным в единственном числе. It's — it is. Для погоды и времени обычно требуется it.",
+    "She are happy → She is happy.",
+    "He is a doctor|Он врач;She is happy|Она счастлива;It is cold|Холодно;He is at work|Он на работе;She is a student|Она студентка;It is late|Поздно",
+    "cold — холодный;late — поздний;work — работа"
+  ],
+  [
+    "Отрицание to be",
+    "am/is/are + not",
+    "Not следует после формы be. Is not = isn't, are not = aren't, I am not = I'm not.",
+    "I not ready → I am not ready.",
+    "I am not hungry|Я не голоден;He is not ready|Он не готов;We are not late|Мы не опоздали;She is not tired|Она не устала;They are not at home|Они не дома;It is not cold|Не холодно",
+    "hungry — голодный;ready — готовый;tired — уставший"
+  ],
+  [
+    "Вопросы с to be",
+    "Am/Is/Are + подлежащее + ...?",
+    "В общем вопросе be переносится перед подлежащим. Краткий ответ: Yes, I am. No, I'm not. Do не нужен.",
+    "Do you are ready? → Are you ready?",
+    "Are you ready?|Ты готов?;Is she at home?|Она дома?;Are they busy?|Они заняты?;Is it cold?|Холодно?;Are we late?|Мы опоздали?;Am I right?|Я прав?",
+    "home — дом;busy — занятый;late — опоздавший"
+  ],
+  [
+    "Специальные вопросы с be",
+    "What/Where/Who + be + подлежащее?",
+    "What спрашивает что, where — где или откуда с from, who — кто, how — как. Сначала вопросительное слово, затем форма be.",
+    "Where you are? → Where are you?",
+    "Where are you?|Где ты?;What is your name?|Как тебя зовут?;Who is she?|Кто она?;Where are they from?|Откуда они?;How are you?|Как дела?;What is it?|Что это?",
+    "where — где;who — кто;name — имя"
+  ],
+  [
+    "Артикли a и an",
+    "a/an + исчисляемое существительное в единственном числе",
+    "A перед согласным звуком, an перед гласным: a university, an hour. Артикль не ставится перед my, your или существительным во множественном числе.",
+    "She is engineer → She is an engineer.",
+    "She is an engineer|Она инженер;He is a teacher|Он учитель;It is an apple|Это яблоко;It is a book|Это книга;I am an artist|Я художник;It is an old car|Это старая машина",
+    "engineer — инженер;artist — художник;apple — яблоко"
+  ],
+  [
+    "Множественное число",
+    "noun + s/es; особые формы",
+    "Обычно добавляем -s, после s, sh, ch, x — -es. Согласная + y меняется на -ies. Child → children, person → people.",
+    "two childs → two children.",
+    "They are students|Они студенты;They are children|Они дети;They are boxes|Это коробки;They are cities|Это города;They are my friends|Они мои друзья;They are buses|Это автобусы",
+    "child — ребёнок;box — коробка;city — город"
+  ],
+  [
+    "This, that, these, those",
+    "this/that + singular; these/those + plural",
+    "This и these — близкие предметы, that и those — дальние. С this/that используется is, с these/those — are.",
+    "These is my books → These are my books.",
+    "This is a book|Это книга (рядом);That is a car|То машина (вдалеке);These are my keys|Это мои ключи (рядом);Those are houses|То дома (вдалеке);This is my bag|Это моя сумка (рядом);Those are my friends|То мои друзья (вдалеке)",
+    "key — ключ;house — дом;bag — сумка"
+  ],
+  [
+    "Притяжательные my, your, his, her",
+    "my/your/his/her/its/our/their + noun",
+    "Эти слова показывают принадлежность и стоят перед существительным. His — его, her — её, their — их. После них артикль не нужен.",
+    "She name is Anna → Her name is Anna.",
+    "My name is Anna|Меня зовут Анна;Your bag is here|Твоя сумка здесь;His car is red|Его машина красная;Her brother is tall|Её брат высокий;Our house is small|Наш дом маленький;Their dog is big|Их собака большая",
+    "brother — брат;small — маленький;tall — высокий"
+  ],
+  [
+    "Объектные местоимения",
+    "verb/preposition + me/you/him/her/it/us/them",
+    "После глагола или предлога вместо I, he, she, we, they нужны me, him, her, us, them. You и it не меняются.",
+    "She helps I → She helps me.",
+    "She helps me|Она помогает мне;I know him|Я знаю его;He likes her|Она ему нравится;They see us|Они видят нас;We call them|Мы звоним им;I need it|Мне это нужно",
+    "help — помогать;call — звонить;know — знать"
+  ],
+  [
+    "Have и has",
+    "I/you/we/they + have; he/she/it + has",
+    "Have означает иметь. Has используется с третьим лицом единственного числа. В утвердительном предложении do не нужен.",
+    "She have a car → She has a car.",
+    "I have a dog|У меня есть собака;She has a sister|У неё есть сестра;We have two books|У нас есть две книги;He has a bicycle|У него есть велосипед;They have a garden|У них есть сад;You have a nice bag|У тебя красивая сумка",
+    "garden — сад;bicycle — велосипед;sister — сестра"
+  ],
+  [
+    "Притяжательный падеж 's",
+    "person + 's + noun",
+    "Для принадлежности человеку добавляем 's: Anna's book. После обычного множественного числа на -s ставим только апостроф: my parents' house.",
+    "Anna book → Anna's book.",
+    "This is Anna's bag|Это сумка Анны;Tom's car is red|Машина Тома красная;My sister's room is small|Комната моей сестры маленькая;This is John's phone|Это телефон Джона;My brother's bike is new|Велосипед моего брата новый;Emma's dog is here|Собака Эммы здесь",
+    "room — комната;phone — телефон;new — новый"
+  ],
+  [
+    "Present Simple: I, you, we, they",
+    "подлежащее + начальная форма глагола",
+    "Present Simple описывает привычки и факты. После I, you, we, they используем начальную форму без to.",
+    "I works here → I work here.",
+    "I work here|Я работаю здесь;We live in London|Мы живём в Лондоне;They play football|Они играют в футбол;You speak English|Ты говоришь по-английски;I like tea|Я люблю чай;We study every day|Мы учимся каждый день",
+    "live — жить;study — учиться;play — играть"
+  ],
+  [
+    "Present Simple: he, she, it",
+    "he/she/it + verb-s/-es",
+    "В утверждении с he, she, it добавляем -s: works. Go → goes, study → studies, have → has. Окончание не требуется после модальных глаголов.",
+    "She work here → She works here.",
+    "She works here|Она работает здесь;He plays football|Он играет в футбол;She studies English|Она изучает английский;He goes to school|Он ходит в школу;It costs ten pounds|Это стоит десять фунтов;She likes coffee|Она любит кофе",
+    "cost — стоить;school — школа;coffee — кофе"
+  ],
+  [
+    "Present Simple: отрицания",
+    "don't/doesn't + начальная форма",
+    "Do not (don't) — с I/you/we/they. Does not (doesn't) — с he/she/it. После doesn't глагол без -s.",
+    "He doesn't likes tea → He doesn't like tea.",
+    "I do not like tea|Я не люблю чай;He does not work here|Он не работает здесь;We do not speak French|Мы не говорим по-французски;She does not drink coffee|Она не пьёт кофе;They do not live here|Они не живут здесь;It does not work|Это не работает",
+    "drink — пить;French — французский;tea — чай"
+  ],
+  [
+    "Present Simple: вопросы",
+    "Do/Does + subject + base verb?",
+    "Вопрос о привычках начинается с do или does. После does смысловой глагол без окончания -s. С be do не употребляется.",
+    "Does she likes tea? → Does she like tea?",
+    "Do you like tea?|Ты любишь чай?;Does he work here?|Он работает здесь?;Do they speak English?|Они говорят по-английски?;Does she live in London?|Она живёт в Лондоне?;Do we need a ticket?|Нам нужен билет?;Does it work?|Это работает?",
+    "need — нуждаться;ticket — билет;English — английский"
+  ],
+  [
+    "Present Simple: вопросительные слова",
+    "Where/What/When + do/does + subject + verb?",
+    "Вопросительное слово стоит перед вспомогательным do/does. What time — во сколько; how often — как часто.",
+    "Where does he lives? → Where does he live?",
+    "Where do you live?|Где ты живёшь?;What do they eat?|Что они едят?;When does she work?|Когда она работает?;What time do you get up?|Во сколько ты встаёшь?;How often do you read?|Как часто ты читаешь?;Where does he study?|Где он учится?",
+    "eat — есть;get up — вставать;read — читать"
+  ],
+  [
+    "Наречия частотности",
+    "subject + usually/often/never + verb; be + adverb",
+    "Наречия частоты обычно ставятся перед смысловым глаголом, но после be. Never уже содержит отрицательный смысл.",
+    "I am never late (не I never am late).",
+    "I usually walk to work|Я обычно хожу на работу пешком;She often reads|Она часто читает;We never eat meat|Мы никогда не едим мясо;He is always busy|Он всегда занят;They sometimes play tennis|Они иногда играют в теннис;I always get up early|Я всегда рано встаю",
+    "usually — обычно;often — часто;never — никогда"
+  ],
+  [
+    "Предлоги времени",
+    "at + время; on + день; in + месяц/год",
+    "At употребляется с точным временем, on — с днями недели и датами, in — с месяцами, годами и частями дня. Исключения: at night, at the weekend (BrE).",
+    "in Monday → on Monday.",
+    "I get up at seven|Я встаю в семь;We work on Monday|Мы работаем в понедельник;She studies in the evening|Она учится вечером;My birthday is in May|Мой день рождения в мае;He works at night|Он работает ночью;The lesson starts at nine|Урок начинается в девять",
+    "Monday — понедельник;evening — вечер;May — май"
+  ],
+  [
+    "Can: способности и просьбы",
+    "can/cannot + начальная форма",
+    "Can означает могу/умею. Не меняется по лицам. Для вопроса can ставится перед подлежащим. Отрицание cannot или can't.",
+    "He can to swim → He can swim.",
+    "I can swim|Я умею плавать;She can drive|Она умеет водить машину;He cannot cook|Он не умеет готовить;Can you help me?|Ты можешь мне помочь?;We can speak English|Мы умеем говорить по-английски;Can they come?|Они могут прийти?",
+    "swim — плавать;drive — водить;help — помогать"
+  ],
+  [
+    "There is / there are",
+    "there is + singular; there are + plural",
+    "Эти конструкции сообщают о наличии предметов. В вопросе is/are переносится перед there. В отрицании — is not/are not.",
+    "There is two chairs → There are two chairs.",
+    "There is a table in the room|В комнате есть стол;There are two chairs in the kitchen|На кухне есть два стула;Is there a bank here?|Здесь есть банк?;There is no water|Воды нет;Are there two windows?|Есть два окна?;There are three books on the table|На столе три книги",
+    "table — стол;chair — стул;kitchen — кухня"
+  ],
+  [
+    "Предлоги места",
+    "in/on/under/next to + noun",
+    "In — внутри, on — на поверхности, under — под, next to — рядом. Behind — позади, between — между двумя предметами.",
+    "on the room → in the room.",
+    "The book is on the table|Книга на столе;The cat is under the chair|Кот под стулом;The keys are in the bag|Ключи в сумке;The bank is next to the station|Банк рядом с вокзалом;The garden is behind the house|Сад за домом;The lamp is between the chairs|Лампа между стульями",
+    "under — под;behind — за;between — между"
+  ],
+  [
+    "Повелительное наклонение",
+    "base verb; don't + base verb",
+    "Для инструкции или просьбы начальная форма глагола используется без подлежащего. Don't делает запрет; please смягчает просьбу.",
+    "You turn left (как инструкция) → Turn left.",
+    "Open the door|Открой дверь;Turn left|Поверни налево;Please sit down|Пожалуйста, садись;Do not touch it|Не трогай это;Close the window|Закрой окно;Go straight ahead|Иди прямо",
+    "open — открывать;close — закрывать;turn — поворачивать"
+  ],
+  [
+    "Some и any",
+    "some + noun; any в вопросах и отрицаниях",
+    "Some обычно используется в утверждениях и предложениях/просьбах, any — в нейтральных вопросах и отрицаниях. С water или bread не ставим a.",
+    "I don't have some milk → I don't have any milk.",
+    "I have some milk|У меня есть немного молока;Do you have any bread?|У тебя есть хлеб?;We do not have any rice|У нас нет риса;Can I have some water?|Можно мне немного воды?;There are some apples|Есть несколько яблок;Is there any coffee?|Есть кофе?",
+    "milk — молоко;bread — хлеб;rice — рис"
+  ],
+  [
+    "The: определённый артикль",
+    "the + известный/конкретный предмет",
+    "The указывает на предмет, который уже назвали, который понятен собеседникам или единственный в ситуации. A/an вводит один неизвестный предмет.",
+    "A sun → The sun.",
+    "Open the door|Открой дверь (эту);The sun is hot|Солнце горячее;The book is on the table|Книга на столе (известные предметы);Where is the station?|Где вокзал?;The kitchen is small|Кухня маленькая (известная);Close the window|Закрой окно (это)",
+    "sun — солнце;door — дверь;station — вокзал"
+  ],
+  [
+    "How much / how many",
+    "how many + plural; how much + uncountable",
+    "Many используется с тем, что можно посчитать, much — с неисчисляемым. How much также спрашивает цену.",
+    "How much apples? → How many apples?",
+    "How many books do you have?|Сколько у тебя книг?;How much water do you need?|Сколько воды тебе нужно?;How many chairs are there?|Сколько там стульев?;How much is it?|Сколько это стоит?;How many students are here?|Сколько здесь студентов?;How much milk do you need?|Сколько молока тебе нужно?",
+    "water — вода;price — цена;money — деньги"
+  ],
+  [
+    "Present Continuous: утверждения",
+    "am/is/are + verb-ing",
+    "Описывает происходящее сейчас. Обе части обязательны: be и -ing. Make → making, run → running. Не все глаголы состояния используются в Continuous.",
+    "She reading → She is reading.",
+    "I am reading|Я сейчас читаю;She is cooking|Она сейчас готовит;They are playing football|Они сейчас играют в футбол;He is running|Он сейчас бежит;We are making dinner|Мы сейчас готовим ужин;It is raining|Идёт дождь",
+    "cook — готовить;run — бегать;rain — идти (о дожде)"
+  ],
+  [
+    "Like, love и enjoy",
+    "like/love/enjoy + verb-ing",
+    "Для занятий, которые нравятся, можно употреблять -ing. Like и love также допускают to + глагол; после enjoy — только -ing.",
+    "I enjoy to read → I enjoy reading.",
+    "I enjoy reading|Мне нравится читать;She likes swimming|Ей нравится плавать;We love cooking|Мы любим готовить;He enjoys playing tennis|Ему нравится играть в теннис;They like watching films|Им нравится смотреть фильмы;I enjoy learning English|Мне нравится изучать английский",
+    "enjoy — получать удовольствие;swimming — плавание;film — фильм"
+  ],
+  [
+    "Present Continuous: вопросы и отрицания",
+    "be + not + -ing; be + subject + -ing?",
+    "Для отрицания добавь not после be. Для вопроса перенеси be перед подлежащим. Do/does не используется.",
+    "Do you are working? → Are you working?",
+    "Are you working now?|Ты сейчас работаешь?;He is not sleeping|Он сейчас не спит;What are they doing?|Что они сейчас делают?;She is not listening|Она сейчас не слушает;Is it raining?|Идёт дождь?;We are not watching TV|Мы сейчас не смотрим телевизор",
+    "sleep — спать;listen — слушать;watch — смотреть"
+  ],
+  [
+    "Вежливые просьбы: would like",
+    "would like + noun/to + verb",
+    "Would like — вежливое «хотел бы». После существительного частица to не нужна; перед глаголом — нужна. I'd like = I would like.",
+    "I would like drink → I would like to drink.",
+    "I would like a coffee|Я бы хотел чашку кофе;She would like some water|Она бы хотела немного воды;Would you like some tea?|Хотите чаю?;I would like to go home|Я бы хотел пойти домой;We would like a table|Мы бы хотели столик;Would you like to come?|Ты хотел бы прийти?",
+    "coffee — кофе;table — столик;come — приходить"
+  ],
+  [
+    "Present Simple или Continuous",
+    "every day → Simple; now → Continuous",
+    "Simple описывает обычное действие, Continuous — происходящее сейчас. Know, like, want обычно употребляются в Simple.",
+    "I am knowing → I know.",
+    "I work every day|Я работаю каждый день;I am working now|Я сейчас работаю;She usually walks to school|Она обычно ходит в школу пешком;She is walking now|Она сейчас идёт пешком;They play tennis on Sundays|Они играют в теннис по воскресеньям;They are playing tennis now|Они сейчас играют в теннис",
+    "now — сейчас;every day — каждый день;usually — обычно"
+  ],
+  [
+    "Сравнительная степень",
+    "adjective-er + than; more + long adjective",
+    "Короткие прилагательные обычно получают -er, длинные — more. Good → better, bad → worse. После сравнения с другим объектом используется than.",
+    "more taller → taller.",
+    "He is taller than me|Он выше меня;This bag is cheaper|Эта сумка дешевле;My car is older than yours|Моя машина старше твоей;This book is more interesting|Эта книга интереснее;She is younger than him|Она младше него;This hotel is better|Этот отель лучше",
+    "cheap — дешёвый;old — старый;interesting — интересный"
+  ],
+  [
+    "Past Simple: was и were",
+    "I/he/she/it + was; you/we/they + were",
+    "Это прошедшие формы be. Вопрос строится перестановкой; отрицание — wasn't/weren't. Did не используется.",
+    "They was at home → They were at home.",
+    "I was at home yesterday|Я был дома вчера;She was tired|Она была уставшей;We were late|Мы опоздали;Were you at work?|Ты был на работе?;He was not ready|Он не был готов;They were happy|Они были счастливы",
+    "yesterday — вчера;last night — вчера вечером;happy — счастливый"
+  ],
+  [
+    "Past Simple: правильные глаголы",
+    "subject + verb-ed",
+    "Для завершённого действия в прошлом у правильных глаголов добавляется -ed: work → worked, live → lived, study → studied.",
+    "I work yesterday → I worked yesterday.",
+    "I worked yesterday|Я работал вчера;She visited her friend|Она навестила подругу;We watched a film|Мы посмотрели фильм;He studied English|Он изучал английский;They played football|Они играли в футбол;I cleaned my room|Я убрал свою комнату",
+    "visit — навещать;clean — убирать;film — фильм"
+  ],
+  [
+    "Past Simple: неправильные глаголы",
+    "subject + irregular past form",
+    "Некоторые глаголы имеют особую форму: go/went, see/saw, buy/bought, eat/ate, take/took, come/came. В утверждении используем вторую форму.",
+    "I goed home → I went home.",
+    "I went home yesterday|Я вчера пошёл домой;She bought a book|Она купила книгу;We saw a dog|Мы увидели собаку;He ate an apple|Он съел яблоко;They came home late|Они пришли домой поздно;I took a taxi|Я взял такси",
+    "go/went — идти;see/saw — видеть;buy/bought — покупать"
+  ],
+  [
+    "Past Simple: вопросы и отрицания",
+    "did/didn't + base verb",
+    "Did и didn't уже обозначают прошлое, поэтому смысловой глагол возвращается в начальную форму. Was/were работают без did.",
+    "Did you went? → Did you go?",
+    "Did you work yesterday?|Ты работал вчера?;I did not see him|Я его не видел;Where did she go?|Куда она пошла?;They did not buy a car|Они не купили машину;Did he eat breakfast?|Он завтракал?;We did not watch TV|Мы не смотрели телевизор",
+    "did — вспомогательный глагол;see — видеть;buy — покупать"
+  ],
+  [
+    "Be going to: планы",
+    "am/is/are + going to + base verb",
+    "Going to обозначает намерение или план. Форма be согласуется с подлежащим; в вопросе переносится перед ним.",
+    "She going to study → She is going to study.",
+    "I am going to study tomorrow|Я собираюсь заниматься завтра;She is going to travel|Она собирается путешествовать;We are going to cook dinner|Мы собираемся готовить ужин;Are you going to work tomorrow?|Ты собираешься работать завтра?;He is not going to drive|Он не собирается водить машину;They are going to visit us|Они собираются навестить нас",
+    "tomorrow — завтра;travel — путешествовать;visit — навещать"
+  ],
+  [
+    "Советы: should и shouldn't",
+    "should/shouldn't + base verb",
+    "Should выражает совет, а не строгий приказ. После него используется начальная форма глагола без to. Вопрос: Should I...?",
+    "You should to rest → You should rest.",
+    "You should rest|Тебе следует отдохнуть;He should drink water|Ему следует пить воду;You should not worry|Тебе не стоит волноваться;Should I call her?|Мне следует ей позвонить?;We should leave now|Нам следует уйти сейчас;She should see a doctor|Ей следует обратиться к врачу",
+    "rest — отдыхать;worry — волноваться;leave — уходить"
+  ],
+  [
+    "Will: решения и обещания",
+    "will/won't + base verb",
+    "Will используется для обещаний, прогнозов и решений, принятых в момент речи. Won't = will not. После will глагол без to и -s.",
+    "She will goes → She will go.",
+    "I will help you|Я помогу тебе;She will call tomorrow|Она позвонит завтра;We will not be late|Мы не опоздаем;Will you come?|Ты придёшь?;It will rain tomorrow|Завтра будет дождь;I will open the door|Я открою дверь",
+    "tomorrow — завтра;rain — дождь;promise — обещать"
+  ]
+];
+const contexts=[["I am Sam. I am a student. I am at home.","Who is Sam?","A student","A doctor","A teacher","Представься: напиши своё имя и две фразы с I am."],["We are Anna and Tom. We are friends. You are our new classmate.","Who are Anna and Tom?","Friends","Doctors","Teachers","Напиши три предложения о себе и своих друзьях с we/they/you + are."],["Lena is at work. She is a doctor. It is cold today.","What is Lena's job?","A doctor","A teacher","A student","Опиши двух людей и погоду, используя he/she/it + is."],["I am not hungry. My brother is not tired. We are not at home.","Are they at home?","No","Yes","The text does not say","Напиши три отрицательных предложения о себе и знакомых с not."],["A: Are you ready? B: Yes, I am. A: Is your sister ready? B: No, she isn't.","Is the sister ready?","No","Yes","We don't know","Задай собеседнику три вопроса с am/is/are."],["A: Where are you from? B: I'm from Italy. A: What's your name? B: Marco.","Where is Marco from?","Italy","Spain","France","Напиши короткий диалог знакомства с двумя разными вопросительными словами."],["I am an artist. My friend is a teacher. This is an old photo.","Which job does the speaker have?","An artist","A teacher","A doctor","Назови две профессии и два предмета с a/an."],["There are two children in the photo. They are students. The other people are teachers.","How many children are in the photo?","Two","Three","Four","Опиши три группы предметов или людей во множественном числе."],["This is my phone. These are my keys. That is your bag over there.","Which objects are near the speaker?","The phone and keys","The bag only","The bag and keys","Опиши четыре предмета рядом и вдалеке с this/that/these/those."],["My name is Ben. My sister is Mia. Her bag is blue. Our house is small.","Whose bag is blue?","Mia's","Ben's","Their father's","Напиши четыре фразы о семье или вещах с my, his, her, our."],["I know Mia. She helps me. I often call her. My friends know us.","Who helps the speaker?","Mia","His friends","Nobody","Напиши три предложения о людях с me/him/her/us/them."],["Ben has a bicycle. His sister has a dog. They have a garden.","What does Ben have?","A bicycle","A cat","A dog","Напиши, какие вещи есть у тебя и твоих знакомых."],["This is Anna's room. Tom's room is next to it. Their parents' room is upstairs.","Whose room is upstairs?","Their parents'","Anna's","Tom's","Опиши три предмета, которые принадлежат разным людям, используя 's."],["I live in Bristol. I work in a shop. We study English every evening.","When do they study English?","Every evening","Every morning","On Sundays only","Расскажи о своих обычных занятиях в трёх предложениях."],["Lily works in an office. She studies English at home. Her brother plays football.","What does Lily study?","English","French","Spanish","Опиши обычный день другого человека с глаголами на -s."],["I don't drink coffee. My sister doesn't eat meat. We don't work on Sundays.","What doesn't the sister eat?","Meat","Bread","Rice","Напиши три предложения о том, чего ты или другой человек обычно не делает."],["A: Do you work here? B: Yes, I do. A: Does your brother work here too? B: No, he doesn't.","Does the brother work here?","No","Yes","We don't know","Составь четыре вопроса о привычках: два с do и два с does."],["A: Where does Ben work? B: In a bank. A: When does he start? B: At nine.","What time does Ben start?","At nine","At eight","At ten","Задай вопросы о месте, времени и регулярности действия."],["Maya always walks to work. She sometimes takes a bus when it rains. She is never late.","What does Maya sometimes do?","Takes a bus","Drives a car","Rides a bicycle","Расскажи о своих привычках с always, usually, sometimes и never."],["The shop opens at nine. It closes at six. It is closed on Sunday.","When is the shop closed?","On Sunday","On Monday","On Saturday","Опиши своё расписание с at, on и in."],["Tom can swim, but he can't drive. His sister can drive and she can cook.","Who can drive?","Tom's sister","Tom","Both","Напиши, что умеешь и не умеешь делать, и задай вопрос с can."],["There is a table in the room. There are four chairs. There isn't a TV.","What is not in the room?","A TV","A table","A chair","Опиши комнату с there is, there are и отрицанием."],["The keys are in the bag. The bag is under the table. The lamp is next to the window.","Where is the bag?","Under the table","On the table","Next to the window","Опиши местоположение четырёх предметов в комнате."],["The sign says: Turn left at the bank. Go straight ahead. Don't cross the road here.","Where should you turn?","At the bank","At the station","At the shop","Напиши три инструкции и один запрет для человека, который ищет дорогу."],["We have some rice and apples. We don't have any milk. Can I have some water?","What is missing?","Milk","Rice","Apples","Напиши, какие продукты есть дома, чего нет, и сделай просьбу с some."],["I bought a book. The book is on the table. The table is near the window.","Where is the book?","On the table","Under the table","In a bag","Придумай две пары предложений: сначала a/an, затем the для того же предмета."],["A: How many eggs do we need? B: Four. A: How much milk? B: A litre.","How many eggs do they need?","Four","Two","Six","Составь четыре вопроса о количестве продуктов с how much и how many."],["It is raining. Ben is reading a book. His sister is cooking dinner.","What is Ben doing?","Reading a book","Cooking dinner","Watching TV","Опиши, что происходит вокруг тебя сейчас, используя am/is/are + -ing."],["Anna enjoys reading. Her brother loves swimming. They both like watching films.","What do both people like?","Watching films","Swimming","Reading","Расскажи о трёх любимых занятиях с like/love/enjoy."],["A: Are you working now? B: No, I'm not. I'm cooking. A: Is Tom sleeping? B: Yes, he is.","What is the speaker doing?","Cooking","Working","Sleeping","Напиши два вопроса и два отрицания в Present Continuous."],["A: Would you like some tea? B: Yes, please. I'd like a sandwich too.","What else would the guest like?","A sandwich","A salad","A cake","Напиши короткий диалог в кафе с двумя вежливыми просьбами."],["Nina usually works in an office. Today she is working at home. Her brother normally walks to school, but today he is taking a bus.","Where is Nina working today?","At home","In an office","At school","Сравни три обычных действия с тем, что происходит сегодня."],["The blue bag costs ten pounds. The red bag costs fifteen. The blue bag is cheaper, but the red bag is bigger.","Which bag is cheaper?","The blue bag","The red bag","They cost the same","Сравни три пары предметов или мест с -er/more и than."],["I was at home yesterday. My friends were at the cinema. The film was good.","Where were the friends?","At the cinema","At home","At work","Напиши четыре фразы о вчерашнем дне с was/were."],["Yesterday I visited my aunt. We cooked dinner and watched a film.","What did they watch?","A film","A football match","A concert","Расскажи о трёх завершённых действиях вчера с правильными глаголами."],["On Saturday, Max went to town. He bought a book and ate lunch in a café.","What did Max buy?","A book","A phone","A bag","Расскажи о вчерашнем дне, используя три разных неправильных глагола."],["A: Did you see Anna yesterday? B: No, I didn't. I called her, but she didn't answer.","Did the speaker see Anna?","No","Yes","We don't know","Напиши три вопроса о прошлом и два отрицания с did/didn't."],["Next week we are going to visit York. We are going to travel by train and stay for two days.","How are they going to travel?","By train","By car","By bus","Напиши три собственных плана с be going to."],["Mia has a headache. Her friend says: You should rest and drink some water. You shouldn't work tonight.","What should Mia do?","Rest and drink water","Work tonight","Go running","Дай человеку три совета и один совет не делать что-либо."],["A: I've forgotten my phone. B: I'll call you a taxi. A: Thank you. I'll pay you back tomorrow.","What will B do?","Call a taxi","Buy a phone","Pay tomorrow","Придумай три обещания или решения с will и won't."]];
+const contractions=[[/\bI am\b/gi,"I'm"],[/\byou are\b/gi,"you're"],[/\bwe are\b/gi,"we're"],[/\bthey are\b/gi,"they're"],[/\bhe is\b/gi,"he's"],[/\bshe is\b/gi,"she's"],[/\bit is\b/gi,"it's"],[/\bis not\b/gi,"isn't"],[/\bare not\b/gi,"aren't"],[/\bdo not\b/gi,"don't"],[/\bdoes not\b/gi,"doesn't"],[/\bdid not\b/gi,"didn't"],[/\bcannot\b/gi,"can't"],[/\bwas not\b/gi,"wasn't"],[/\bwere not\b/gi,"weren't"]];
+function variants(answer){const set=new Set([answer]); for(const [re,to] of contractions){for(const v of [...set])set.add(v.replace(re,to));}return [...set];}
+catalog.en.A1=source.map(([title,formula,theory,mistake,raw,words],index)=>{
+ const pairs=raw.split(';').map(x=>x.split('|'));const vocab=words.split(';');const id='en_mastery_v2_a1_'+String(index+1).padStart(2,'0');
+ const [reading,question,correct,wrong1,wrong2,instruction]=contexts[index];
+ const examples=pairs.slice(0,3).map(([en,ru])=>en+' — '+ru);
+ const exercises=pairs.flatMap(([answer,ru],i)=>{
+ const other=pairs.filter((_,j)=>j!==i).slice(0,3);
+ const explanation=answer+' — '+ru+'. '+theory;
+ return [
+ {id:id+'_write_'+i,type:'translate',skill:'grammar',prompt:'Переведи на английский: '+ru,answer,accept:variants(answer),explanation,hint:formula},
+ {id:id+'_order_'+i,type:'word_order',skill:'grammar',prompt:'Составь предложение: '+ru,words:answer.replace(/[.?!]$/,'').split(' '),answer,accept:variants(answer),explanation,hint:formula},
+ {id:id+'_listen_'+i,type:'listening',skill:'listening',prompt:'Прослушай фразу '+(i+1)+' и выбери перевод.',audioText:answer,options:[ru,...other.map(p=>p[1])],answer:ru,explanation:answer+' — '+ru},
+ {id:id+'_recognize_'+i,type:'choice',skill:'grammar',prompt:'Выбери английский вариант: '+ru,options:[answer,...other.map(p=>p[0])],answer,explanation,hint:formula}
+ ];});
+ exercises.push({id:id+'_read',type:'choice',skill:'reading',prompt:reading+'\n\n'+question,options:[correct,wrong1,wrong2],answer:correct,explanation:'Прочитай текст ещё раз. Правильный ответ: '+correct});
+ const [speakEn,speakRu]=pairs[5];exercises.push({id:id+'_speak',type:'speaking',skill:'speaking',prompt:'Произнеси по-английски: '+speakRu,answer:speakEn,accept:variants(speakEn),explanation:speakEn+' — '+speakRu});
+ const writingTask={title:'Самостоятельная практика',instruction,targetWords:12,focus:formula,modelAnswer:pairs.slice(0,3).map(p=>p[0].replace(/[.?!]?$/,'.')).join(' '),checklist:['Я использовал конструкцию урока.','Я написал собственные предложения.','Я проверил порядок слов и окончания.']};
+ return {id,title,level:'A1',unitIndex:index,theory,vocab,reading,writingTask,canDo:'Применять правило «'+title+'» без готовых вариантов.',lessonGuide:{goal:'Научись самостоятельно строить предложения: '+title+'.',sections:[{title:'Правило',body:theory,formula,examples}],mistakes:[mistake]},exercises};
+});
+catalog.getLesson=function(language,level,unitIndex){return catalog[String(language||'').toLowerCase()]?.[String(level||'').toUpperCase()]?.[unitIndex]||null;};
+})();
+
+/* Original EDU Academy focused grammar and communication syllabus. */
+(function(){'use strict';const EDU=window.EDU=window.EDU||{};EDU.englishMasterySource=EDU.englishMasterySource||{};Object.assign(EDU.englishMasterySource,{
+  "A2": [
+    [
+      "Present Perfect: опыт",
+      "have/has + past participle",
+      "Описываем опыт без конкретного законченного времени. Ever — когда-либо, never — никогда. С yesterday нужен Past Simple.",
+      "I have went → I have gone.",
+      "abroad — за границей;experience — опыт;ride — ездить верхом",
+      "I have never ___ abroad.~been~went~be§___ you ever tried sushi?~Have~Did~Has§She has ___ three countries.~visited~visit~visiting§He has never ___ a horse.~ridden~rode~ride§They ___ seen this film before.~have~has~did",
+      "Maya has visited Italy and Spain. She has never been to Japan.",
+      "Which country hasn't Maya visited?",
+      "Japan~Spain~Italy",
+      "Расскажи о трёх приобретённых впечатлениях и двух вещах, которые ещё не пробовал."
+    ],
+    [
+      "Present Perfect: already, just, yet",
+      "have/has + participle",
+      "Already — уже, just — только что, yet обычно в конце вопросов и отрицаний. Используй третью форму глагола.",
+      "I have just send it → I have just sent it.",
+      "send — отправлять;reply — отвечать;pack — собирать вещи",
+      "I have just ___ the email.~sent~send~sending§She hasn't replied ___.~yet~already~ago§Have you finished ___?~yet~never~ago§He has already ___ the tickets.~bought~buy~buying§They have just ___ home.~arrived~arrive~arriving",
+      "Emma has already packed her bag, but she hasn't printed her ticket yet.",
+      "What must Emma still do?",
+      "Print her ticket~Pack her bag~Buy a bag",
+      "Напиши другу сообщение о подготовке к поездке."
+    ],
+    [
+      "Past Continuous",
+      "was/were + verb-ing",
+      "Действие в процессе в определённый момент прошлого. Past Simple может обозначать короткое событие, которое его прервало.",
+      "I was cook → I was cooking.",
+      "while — пока;interrupt — прерывать;arrive — прибывать",
+      "I ___ dinner when you called.~was cooking~were cooking~am cooking§While they ___, the rain started.~were walking~was walking~walked now§At eight yesterday, she ___.~was working~is working~were working§What ___ you doing then?~were~was~did§He wasn't ___ attention.~paying~pay~paid",
+      "Leo was driving home when his phone rang. He stopped the car before answering.",
+      "What was Leo doing when the phone rang?",
+      "Driving~Answering~Waiting at home",
+      "Расскажи о событии: что происходило в тот момент и что случилось."
+    ],
+    [
+      "Сравнения",
+      "comparative + than / the superlative",
+      "Сравниваем два объекта с than, выделяем один из группы с the. Good → better → best, bad → worse → worst.",
+      "more cheaper → cheaper.",
+      "comfortable — удобный;crowded — переполненный;journey — поездка",
+      "The train is ___ than the bus.~faster~fastest~more fast§This is ___ hotel in town.~the cheapest~cheaper~most cheap§Today is ___ than yesterday.~worse~worst~badder§This seat is ___ comfortable than that one.~more~most~muchest§Which route is ___?~the safest~safest than~more safe than",
+      "The bus costs £5 and takes an hour. The train costs £12 and takes twenty minutes. Anna is late, so she chooses the train.",
+      "Why does Anna choose the train?",
+      "It is faster~It is cheaper~It is more crowded",
+      "Сравни три способа добраться до работы."
+    ],
+    [
+      "Обязанность и запрет",
+      "must / have to / don't have to / mustn't",
+      "Mustn't — запрет, don't have to — отсутствие необходимости. Have to меняется по лицам и временам.",
+      "You mustn't come (если это необязательно) → You don't have to come.",
+      "required — обязательный;permission — разрешение;rule — правило",
+      "You ___ wear a helmet here; it is required.~must~mustn't~don't have to§You ___ smoke in the library.~mustn't~don't have to~should to§She ___ work on Saturdays; it's her job.~has to~have to~must to§You ___ bring food; lunch is provided.~don't have to~mustn't~haven't to§Did you ___ pay yesterday?~have to~must~had to",
+      "Visitors must show a ticket. They don't have to print it. They mustn't bring large bags inside.",
+      "Which action is forbidden?",
+      "Bringing large bags~Showing a ticket~Using a digital ticket",
+      "Составь правила для музея."
+    ],
+    [
+      "First Conditional",
+      "if + Present Simple, will + base verb",
+      "Реальное возможное условие в будущем. В обычной части if используется Present Simple.",
+      "If it will rain → If it rains.",
+      "unless — если не;delay — задержка;weather — погода",
+      "If it ___, we'll stay home.~rains~will rain~rained§If you hurry, you ___ the bus.~will catch~caught~would caught§We will call you if we ___ late.~are~will be~were§If she studies, she ___ pass.~will~would~has§Unless you ___, we'll miss the train.~leave now~will leave now~left now",
+      "Leo will go cycling if the weather is fine. If it rains, he will visit a museum instead.",
+      "What will Leo do if it rains?",
+      "Visit a museum~Go cycling~Stay at work",
+      "Составь три плана с условиями и последствиями."
+    ],
+    [
+      "Gerund и infinitive",
+      "enjoy/avoid + -ing; decide/want + to",
+      "После enjoy и avoid ставится -ing, после decide, want, hope — инфинитив с to.",
+      "She decided going → She decided to go.",
+      "avoid — избегать;decide — решать;hope — надеяться",
+      "I enjoy ___ books.~reading~to read~read§We decided ___ early.~to leave~leaving~leave§She avoids ___ late.~arriving~to arrive~arrive§They hope ___ you soon.~to see~seeing~see§He wants ___ a new language.~to learn~learning~learn",
+      "Emma enjoys cooking but avoids washing dishes. She has decided to take a weekend cooking class.",
+      "What has Emma decided to do?",
+      "Take a cooking class~Stop cooking~Buy a dishwasher",
+      "Расскажи о предпочтениях и планах с пятью глаголами."
+    ],
+    [
+      "Относительные предложения",
+      "who / which / that / where",
+      "Who — о людях, which — о предметах, where — о месте. That может заменять who/which в определительном придаточном.",
+      "A person which works here → a person who works here.",
+      "relative — относительный;repair — чинить;shop — магазин",
+      "A doctor is someone ___ helps sick people.~who~which~where§This is the café ___ we met.~where~who~whose§I bought a phone ___ has a good camera.~which~where~who§The man ___ lives next door is friendly.~who~which~where§This is the shop ___ sells books.~that~who~where",
+      "The shop that sells second-hand books is beside the café where we meet. A woman who used to teach English runs the shop.",
+      "Who runs the shop?",
+      "A former teacher~The café owner~A student",
+      "Опиши три места или предмета так, чтобы собеседник мог их угадать."
+    ],
+    [
+      "Вежливые просьбы",
+      "Could you…? / Would you mind + -ing?",
+      "Could you — вежливая просьба, would you mind + -ing — более мягкий вариант. No, not at all — согласие помочь.",
+      "Would you mind to open → Would you mind opening?",
+      "mind — возражать;borrow — брать взаймы;lend — давать взаймы",
+      "Could you ___ me your pen?~lend~to lend~lending§Would you mind ___ the window?~opening~to open~open§___ I borrow your charger?~Could~Would to~Do could§Shall we ___ a taxi?~take~to take~taking§Would you like ___ for a walk?~to go~going~go",
+      "A: Would you mind turning the music down? B: Not at all. Sorry, I didn't realise it was loud.",
+      "How does B respond?",
+      "Agrees to lower the volume~Refuses to help~Asks for louder music",
+      "Напиши диалог в отеле с тремя вежливыми просьбами."
+    ],
+    [
+      "Пассивный залог",
+      "be + past participle",
+      "Внимание на действии и объекте, а не исполнителе. Время определяется формой be.",
+      "The room cleaned every day → The room is cleaned every day.",
+      "deliver — доставлять;produce — производить;build — строить",
+      "The rooms ___ cleaned every day.~are~is~do§This bridge was ___ in 1990.~built~build~building§English is ___ in many countries.~spoken~spoke~speak§The letters ___ delivered yesterday.~were~are~did§The cake is ___ with fresh fruit.~made~make~making",
+      "The museum was built in 1890. Its rooms are cleaned every morning.",
+      "When was the museum built?",
+      "In 1890~Every morning~Last year",
+      "Опиши процесс производства или обслуживания с пассивом."
+    ]
+  ],
+  "B1": [
+    [
+      "Past Perfect",
+      "had + past participle",
+      "Действие до другого момента в прошлом. Когда порядок очевиден, Past Simple тоже бывает возможен.",
+      "He had went → He had gone.",
+      "by the time — к тому времени;realise — осознавать;leave — уходить",
+      "By the time I arrived, the train had ___.~left~leave~leaving§She realised she had ___ her keys.~lost~lose~losing§They ___ already eaten when we called.~had~have~were§After he had ___ the report, he went home.~finished~finish~finishing§I had never ___ snow before that trip.~seen~saw~see",
+      "When Mia reached the station, the last train had left. She had forgotten to check the timetable, so she booked a hotel.",
+      "Why did Mia book a hotel?",
+      "She missed the last train~She wanted a holiday~The station was closed",
+      "Расскажи историю с двумя событиями, произошедшими до другого события."
+    ],
+    [
+      "Present Perfect Continuous",
+      "have/has been + -ing",
+      "Длительная или продолжающаяся деятельность. Since — точка начала, for — период. Глаголы состояния обычно в Simple.",
+      "I've been knowing her → I've known her.",
+      "since — с момента;for — в течение;recently — недавно",
+      "I have been ___ for two hours.~waiting~waited~wait§She has been working here ___ March.~since~for~during§They have been studying ___ three months.~for~since~from§How long ___ you been learning English?~have~did~are§It has been ___ all morning.~raining~rained~rain",
+      "Sam has been repairing his bike since breakfast. He has fixed the brakes but hasn't finished the wheels yet.",
+      "What remains unfinished?",
+      "The wheels~The brakes~Breakfast",
+      "Опиши длительную деятельность и её текущий результат."
+    ],
+    [
+      "Second Conditional",
+      "if + Past Simple, would + verb",
+      "Воображаемая ситуация в настоящем или будущем. В части if обычно не употребляется would.",
+      "If I would have time → If I had time.",
+      "hypothetical — воображаемый;afford — позволить себе;opportunity — возможность",
+      "If I ___ more time, I'd travel.~had~have~would have§If I were you, I ___ apologise.~would~will~am§She would move if she ___ afford it.~could~can~will§If we lived closer, we ___ more often.~would meet~will meet~meet yesterday§What would you do if you ___ your phone?~lost~lose~would lose",
+      "Nina would move abroad if she received a good job offer. At the moment, she has no offer.",
+      "Is the move definite?",
+      "No, it's hypothetical~Yes, she has tickets~Yes, she has an offer",
+      "Опиши воображаемую ситуацию и пять решений."
+    ],
+    [
+      "Third Conditional",
+      "if + had + participle, would have + participle",
+      "Воображаемое изменение прошлого и альтернативный результат.",
+      "If I would have known → If I had known.",
+      "regret — сожалеть;miss — пропустить;prevent — предотвращать",
+      "If I had known, I ___ helped.~would have~will have~would to§If we had left earlier, we wouldn't have ___ the train.~missed~miss~missing§She ___ have called if she'd had your number.~would~will~was§If he had studied, he would have ___.~passed~pass~passing§They would have arrived if the taxi had ___.~come~came~coming",
+      "Tom forgot to set his alarm and missed his interview. If he had checked it, he would have arrived on time.",
+      "Why did Tom miss the interview?",
+      "He overslept~It was cancelled~The taxi was early",
+      "Расскажи о неудачной ситуации и альтернативных результатах."
+    ],
+    [
+      "Reported Speech",
+      "said (that) / told + person + clause",
+      "При пересказе после прошедшего said времена часто сдвигаются. Told требует адресата. Сдвиг может не требоваться для актуального факта.",
+      "She told that… → She said that… / She told me that…",
+      "report — сообщать;mention — упоминать;promise — обещать",
+      "He told ___ he was tired.~me~that me~to me§She said she ___ busy the previous day.~had been~is yesterday~has been yesterday§They said they ___ come the next day.~would~will yesterday~are§Tom told us he ___ lost his wallet.~had~has yesterday~was§She said that she ___ at home at that moment.~was~were~be",
+      "At noon, Lily said she would call later. At six, she told Max that she had lost her phone.",
+      "Why hadn't Lily called?",
+      "She had lost her phone~She was angry~She had already called",
+      "Перескажи пять реплик собеседника."
+    ],
+    [
+      "Косвенные вопросы",
+      "question word + subject + verb",
+      "Внутри косвенного вопроса порядок слов как в утверждении. Для общих вопросов — if/whether.",
+      "Do you know where is it? → Do you know where it is?",
+      "whether — ли;information — информация;direction — направление",
+      "Could you tell me where the station ___?~is~does~be§Do you know ___ she lives?~where~where does~where is§I wonder ___ he is coming.~whether~does~is§Could you tell me what time the shop ___?~opens~does open~open§Do you know ___ the meeting starts?~when~when does~when is",
+      "A visitor asks where the library is. The receptionist explains that it is on the second floor.",
+      "Where is the library?",
+      "Second floor~Ground floor~Outside",
+      "Составь пять вежливых косвенных вопросов для поездки."
+    ],
+    [
+      "Модальные выводы",
+      "must/might/can't + base verb",
+      "Must — сильный положительный вывод, can't — сильный отрицательный, might/could — возможность.",
+      "He must to be tired → He must be tired.",
+      "evidence — свидетельство;likely — вероятный;assume — предполагать",
+      "Her coat is wet. It ___ be raining.~might~mustn't~has to rain§He just called from Berlin. He ___ be in London now.~can't~must~has to§She worked all night. She ___ be tired.~must~mustn't~can't§I'm not sure, but this ___ be the right address.~could~must to~can't to§They ___ be at work; I don't know.~might~must to~are to be",
+      "The office is dark, but a computer is running. Max thinks someone might be inside, although he is not certain.",
+      "How certain is Max?",
+      "He thinks it is possible~He knows someone is inside~He knows nobody is inside",
+      "Сделай выводы по трём ситуациям с разной степенью уверенности."
+    ],
+    [
+      "Used to / be used to",
+      "used to + verb; be/get used to + -ing",
+      "Used to — прошлая привычка, которой теперь нет. Be used to — быть привыкшим, get used to — привыкать.",
+      "I'm used to wake up early → I'm used to waking up early.",
+      "habit — привычка;adjust — приспосабливаться;routine — распорядок",
+      "I used to ___ coffee every morning.~drink~drinking~drank§I'm used to ___ early now.~getting up~get up~got up§She is getting used to ___ alone.~living~live~lived§Did you use to ___ here?~work~working~worked§He wasn't used to ___ in winter.~driving~drive~drove",
+      "Maya used to live in a village. She has moved to the city and is getting used to the noise.",
+      "What is changing?",
+      "She is adapting to city life~She is returning to her village~She is learning to drive",
+      "Расскажи о старой привычке, новой привычке и адаптации."
+    ],
+    [
+      "Причина и контраст",
+      "because / because of; although / despite",
+      "Because/although вводят предложение. Because of/despite — существительное или -ing. Despite не требует of.",
+      "Despite of the rain → Despite the rain.",
+      "although — хотя;despite — несмотря на;therefore — поэтому",
+      "We stayed home ___ the heavy rain.~because of~because~although§___ it was cold, we went out.~Although~Despite~Because of§She passed ___ being tired.~despite~although~despite of§The road was closed, ___ we took another route.~so~although~because§He left early ___ he was ill.~because~because of~despite",
+      "Although the weather was terrible, the concert continued. Some people left because of the rain, but most stayed until the end.",
+      "What happened despite the rain?",
+      "The concert continued~It was cancelled~Everyone left",
+      "Напиши абзац с причиной, противопоставлением и результатом."
+    ],
+    [
+      "Пассив: разные времена",
+      "be в нужном времени + participle",
+      "Perfect Passive: has/have been done. Future Passive: will be done. Continuous Passive: is/are being done.",
+      "The report has been wrote → The report has been written.",
+      "approve — утверждать;publish — публиковать;repair — ремонтировать",
+      "The report has been ___.~written~wrote~writing§The road is ___ repaired now.~being~been~be§The results will be ___ tomorrow.~published~publish~publishing§The packages have been ___.~delivered~deliver~delivering§The room was being ___ when we arrived.~cleaned~cleaning~clean",
+      "The old bridge is being repaired. The work has been delayed twice, but the new opening date will be announced tomorrow.",
+      "What will happen tomorrow?",
+      "The date will be announced~The bridge will definitely open~The repair will start",
+      "Напиши короткую новость с тремя формами пассива."
+    ]
+  ],
+  "B2": [
+    [
+      "Mixed Conditionals",
+      "if + had + participle, would + verb; if + Past Simple, would have + participle",
+      "Прошлая причина с настоящим результатом либо нынешняя характеристика с прошлым следствием.",
+      "If I had studied, I would be qualified now.",
+      "consequence — последствие;qualification — квалификация;regret — сожаление",
+      "If I'd accepted the job, I ___ in Rome now.~would live~would have lived yesterday~will live§If she were more organised, she ___ the deadline yesterday.~wouldn't have missed~wouldn't miss yesterday~won't miss§If we had saved more, we ___ a house now.~could buy~could have bought yesterday~can buy yesterday§If he spoke French, he ___ the interview last week.~would have passed~will pass~would pass last week§If I hadn't moved, I ___ here today.~wouldn't be~won't be~wouldn't have been yesterday",
+      "Sam turned down an overseas job five years ago. He thinks he would have a different career now.",
+      "What is the present consequence?",
+      "His current career~The original offer~The date of the decision",
+      "Проанализируй одно прошлое решение и его нынешние последствия."
+    ],
+    [
+      "Модальные выводы о прошлом",
+      "must/might/can't have + participle",
+      "Must have — сильный вывод, might have — возможность, can't have — практически исключённое событие. Should have — сожаление или совет о прошлом.",
+      "He must have went → He must have gone.",
+      "deduction — вывод;overlook — упускать;certainty — уверенность",
+      "Someone might have ___ the door open.~left~leave~leaving§She can't have ___ the meeting in Paris.~attended~attend~attending§He must have ___ hard.~studied~study~studying§We should have ___ earlier.~booked~book~booking§They may have ___ the message.~missed~miss~missing",
+      "A package disappeared from reception. The delivery record proves it arrived, but nobody knows who took it.",
+      "What is certain?",
+      "The package arrived~A visitor stole it~The receptionist took it",
+      "Предложи объяснения неизвестному событию с разной степенью уверенности."
+    ],
+    [
+      "Future Perfect / Continuous",
+      "will have + participle; will be + -ing",
+      "Future Perfect — завершение к сроку, Future Continuous — процесс в момент будущего.",
+      "By Friday I'll have finished; at noon I'll be working.",
+      "deadline — крайний срок;completion — завершение;ongoing — продолжающийся",
+      "By Friday, we'll have ___ the work.~finished~finish~finishing§At noon tomorrow, I'll be ___ to Berlin.~flying~flown~fly§By next year, she will have ___ her degree.~completed~complete~completing§This time next week, we will be ___ on the beach.~relaxing~relaxed~relax§By the time you arrive, they'll have ___.~left~leave~leaving",
+      "The team will be testing the app tomorrow morning. By Friday, they expect to have fixed the major bugs.",
+      "What should be finished by Friday?",
+      "Fixing major bugs~Starting tests~Creating a company",
+      "Составь план проекта с процессами и сроками."
+    ],
+    [
+      "Causative",
+      "have/get + object + participle",
+      "Организовать выполнение действия другим человеком: have the car repaired. Также пережитое событие: have a wallet stolen.",
+      "I had my phone repair → I had my phone repaired.",
+      "service — услуга;arrange — организовать;maintenance — обслуживание",
+      "I had my hair ___ yesterday.~cut~cutting~to cut§She is getting her car ___ tomorrow.~serviced~service~servicing§We need to have the roof ___.~repaired~repair~repairing§He had his wallet ___ on the train.~stolen~stole~steal§They got the documents ___ last week.~translated~translate~translating",
+      "Maya hired a decorator and had the walls painted before moving in.",
+      "Who painted the walls?",
+      "A decorator~Maya~The previous tenant",
+      "Опиши пять услуг, которые ты заказал бы при переезде."
+    ],
+    [
+      "Participle clauses",
+      "-ing / past participle / having + participle",
+      "Оборот сжимает информацию при совпадении логического субъекта. -ing обычно активное значение, participle — пассивное, having done — предшествующее действие.",
+      "Walking home, the rain started → Walking home, I felt the rain.",
+      "precede — предшествовать;compress — сокращать;subject — подлежащее",
+      "___ the report, she sent it to her manager.~Having checked~Had checked~Having check§___ in 1920, the building is now a museum.~Built~Building~Having build§___ the noise, he closed the window.~Hearing~Heard by~Having hear§Not ___ the answer, I asked for help.~knowing~known~know§___ by the news, they called their family.~Shocked~Shocking by~Shock",
+      "Having reviewed the figures, the manager postponed the launch. Concerned about the budget, she requested a revised plan.",
+      "Why was the launch postponed?",
+      "Budget concerns~Figures were never reviewed~The manager resigned",
+      "Перепиши три пары предложений с причастными оборотами."
+    ],
+    [
+      "Non-defining relative clauses",
+      "noun, who/which/whose…, + clause",
+      "Добавочная информация выделяется запятыми и не допускает that. Whose — принадлежность. Which может относиться ко всему высказыванию.",
+      "My sister, that lives in Leeds → My sister, who lives in Leeds.",
+      "additional — дополнительный;refer — относиться;clause — придаточное",
+      "My sister, ___ lives in Leeds, is a nurse.~who~that~where§The laptop, ___ I bought last year, is broken.~which~that~who§His boss, ___ name I forgot, called today.~whose~which~where§The flight was cancelled, ___ caused problems.~which~that~who§Paris, ___ we stayed for a week, was lovely.~where~that~who",
+      "The library, which reopened last month, has extended its opening hours.",
+      "What extra fact is given about the library?",
+      "It reopened last month~Demand is low~It is closed",
+      "Опиши события с добавочной информацией."
+    ],
+    [
+      "Инверсия",
+      "negative expression + auxiliary + subject",
+      "В формальном стиле начальный отрицательный или ограничительный элемент вызывает инверсию. При отсутствии вспомогательного используется do/does/did.",
+      "Never I have seen → Never have I seen.",
+      "rarely — редко;circumstances — обстоятельства;emphasis — акцент",
+      "Never ___ I seen such a result.~have~had have~I have§Rarely ___ she arrive late.~does~she does~is does§Not until midnight ___ we hear the news.~did~we did~were did§Under no circumstances ___ you share the password.~should~you should~do should§Only then ___ he understand the problem.~did~he did~has did",
+      "Under no circumstances were visitors allowed to enter the laboratory without supervision.",
+      "What was prohibited?",
+      "Entering without supervision~Entering with a supervisor~Reading the rules",
+      "Перепиши пять правил или наблюдений с инверсией."
+    ],
+    [
+      "Wish и if only",
+      "wish + Past Simple / Past Perfect / would",
+      "Желание изменить настоящее — Past Simple; сожаление о прошлом — Past Perfect; wish + would — желание изменения поведения или ситуации.",
+      "I wish I had went → I wish I had gone.",
+      "regret — сожаление;frustration — раздражение;circumstance — обстоятельство",
+      "I wish I ___ more free time.~had~have~will have§If only we had ___ earlier.~left~leave~leaving§I wish it ___ stop raining.~would~will~can to§She wishes she ___ speak German.~could~can~will§He wishes he hadn't ___ the offer.~refused~refuse~refusing",
+      "Mia wishes she had accepted the scholarship. She cannot change her decision now, but hopes to apply again.",
+      "What is Mia regretting?",
+      "A past decision~The next application~Her current scholarship",
+      "Опиши два желания о настоящем и два сожаления о прошлом."
+    ],
+    [
+      "Collocations",
+      "make / do / take / get",
+      "Устойчивые сочетания выбираются по узусу, а не прямому переводу: make a decision, do research, take responsibility.",
+      "do a decision → make a decision.",
+      "decision — решение;responsibility — ответственность;progress — прогресс",
+      "We need to ___ a decision.~make~do~take§She is ___ research on education.~doing~making~taking§He refused to ___ responsibility.~take~make~do§Could you ___ me a favour?~do~make~take§The team has ___ significant progress.~made~done~taken",
+      "The researchers made progress. Their manager took responsibility for the final decision.",
+      "Who took responsibility?",
+      "The manager~The researchers as a group~The participants",
+      "Напиши деловой отчёт с пятью устойчивыми сочетаниями."
+    ],
+    [
+      "Аргументация и осторожные выводы",
+      "although / whereas / nevertheless / suggest",
+      "Although вводит уступку внутри предложения, nevertheless связывает предложения. Suggest, may и tend to смягчают вывод при ограниченных данных.",
+      "The small survey proves X → The small survey suggests X.",
+      "trade-off — компромисс;drawback — недостаток;tentative — предварительный",
+      "___ the plan was costly, it succeeded.~Although~Despite of~Nevertheless of§The old model is cheap, ___ the new one is more reliable.~whereas~despite~nevertheless of§The evidence was limited. ___, the team continued.~Nevertheless~Although of~Whereas of§The findings ___ that the policy may help.~suggest~proves~guarantees§People tend ___ remember recent events.~to~for~that to",
+      "A small survey suggests flexible hours may improve satisfaction. The sample is too small to establish causation.",
+      "What limitation is acknowledged?",
+      "The sample is too small for causal conclusions~The survey proves causation~There were no participants",
+      "Напиши аргументированный абзац с уступкой, контраргументом и осторожным выводом."
+    ]
+  ]
+});})();
+
+/* Original EDU Academy advanced English syllabus: C1–C2. */
+(function(){'use strict';const EDU=window.EDU=window.EDU||{};EDU.englishMasterySource=EDU.englishMasterySource||{};Object.assign(EDU.englishMasterySource,{
+  "C1": [
+    [
+      "Cleft sentences: фокус высказывания",
+      "It is/was X that…; What… is…",
+      "Расщеплённое предложение выделяет конкретную часть сообщения. It was Maya who called подчёркивает исполнителя; What we need is time выделяет необходимое.",
+      "What we need are to wait → What we need is to wait.",
+      "emphasis — акцент;clarify — уточнять;priority — приоритет",
+      "It was the delay ___ caused the problem.~that~what~where§___ I find surprising is the lack of evidence.~What~That what~Which of§It was not until Friday ___ we heard the news.~that~when that~what§What the team needs ___ a clear deadline.~is~are to~be§It was Maya ___ took the final decision.~who~which~what",
+      "The issue was not that the proposal lacked ambition. What concerned the panel was the absence of a credible funding plan.",
+      "What is being emphasised?",
+      "The absence of credible funding~The lack of ambition~The panel's existence",
+      "Переформулируй пять утверждений, меняя фокус на причину, исполнителя и время."
+    ],
+    [
+      "Номинализация",
+      "verb/adjective → noun phrase",
+      "Номинализация позволяет сделать аналитический текст компактнее: prices increased → an increase in prices. Не перегружай текст существительными, если важен исполнитель.",
+      "The improve of services → The improvement of services.",
+      "allocation — распределение;implementation — внедрение;decline — снижение",
+      "The ___ of the new system took six months.~implementation~implement~implementing of§A sharp ___ in demand affected sales.~decline~declining of~declined§The ___ of resources requires planning.~allocation~allocate~allocated§Their ___ to cooperate delayed the project.~reluctance~reluctant~reluctantly§The ___ of the findings remains uncertain.~interpretation~interpret~interpreted",
+      "The expansion of the network reduced travel times. However, the allocation of maintenance funds remained uneven.",
+      "Which process was still uneven?",
+      "Allocation of funds~Expansion of the network~Reduction in travel times",
+      "Перепиши абзац отчёта, используя номинализацию там, где она повышает ясность."
+    ],
+    [
+      "Subjunctive и рекомендации",
+      "recommend/insist/essential + that + base verb",
+      "В формальном американском и международном английском mandative subjunctive использует начальную форму даже с he/she. В британском возможен should + verb. Отличай insist о требовании от insist о факте.",
+      "They demanded that he apologises (mandative) → They demanded that he apologise.",
+      "requirement — требование;mandatory — обязательный;compliance — соответствие",
+      "The board recommends that she ___ appointed.~be~is being~was to§It is essential that every applicant ___ the form.~complete~completes yesterday~completed yesterday§They demanded that the payment ___ made immediately.~be~was~being§The committee proposed that the rule ___ revised.~be~has been~revises§We suggest that he ___ the evidence first.~review~reviewing~reviewed yesterday",
+      "The panel recommended that the draft be revised before publication. This was a requirement, not a prediction that revision had already occurred.",
+      "What is the panel expressing?",
+      "A recommendation for future action~A report of completed revision~A prediction of failure",
+      "Напиши пять рекомендаций комиссии, используя формальный mandative subjunctive."
+    ],
+    [
+      "Уступка и сложные связки",
+      "albeit / notwithstanding / even if / provided that",
+      "Albeit вводит сокращённую уступку, notwithstanding означает несмотря на, provided that — строгое условие. Even if не утверждает, что условие действительно выполнено.",
+      "Provided that the data are verified, we can proceed.",
+      "constraint — ограничение;provision — условие;feasible — осуществимый",
+      "The proposal is feasible, ___ expensive.~albeit~although of~despite of§We can proceed ___ the data are verified.~provided that~notwithstanding of~despite that§___ these concerns, the decision stands.~Notwithstanding~Although of~Provided that of§Even ___ costs rise, the service will continue.~if~despite~provided of§The plan was approved, ___ with reservations.~albeit~even despite of~although of",
+      "The scheme is promising, albeit costly. It will proceed provided that independent reviewers confirm its safety; notwithstanding public pressure, the review cannot be skipped.",
+      "Is implementation unconditional?",
+      "No, safety must be confirmed~Yes, costs are irrelevant~Yes, pressure overrides review",
+      "Напиши формальный абзац с уступкой, ограничением и условием."
+    ],
+    [
+      "Hedging и степень достоверности",
+      "appears to / is consistent with / cannot rule out",
+      "Различай наблюдение и причинный вывод. Consistent with не доказывает гипотезу, cannot rule out оставляет альтернативу открытой. Формулируй уверенность соразмерно данным.",
+      "The correlation establishes causation → The correlation is consistent with the hypothesis.",
+      "plausible — правдоподобный;causal — причинный;preliminary — предварительный",
+      "The observations are consistent ___ the hypothesis.~with~to~for§We cannot rule ___ an alternative explanation.~out~off~away§The findings appear ___ support the claim.~to~for~that to§The evidence is ___ conclusive.~far from~far to~far away of§It would be premature ___ draw a firm conclusion.~to~for~that to",
+      "The pilot showed improved retention, but participants selected themselves. The authors therefore cannot rule out selection bias and recommend a controlled follow-up.",
+      "Which conclusion is warranted?",
+      "The pilot suggests improvement but not causation~The intervention certainly caused improvement~Selection bias has been disproved",
+      "Напиши осторожную интерпретацию результатов исследования с двумя альтернативными объяснениями."
+    ],
+    [
+      "Reporting verbs: точность намерения",
+      "deny/admit + -ing; claim + to; accuse + of; warn + against",
+      "Глаголы пересказа передают позицию и намерение. Deny отрицает обвинение, admit признаёт факт, claim заявляет без подтверждения, accuse of указывает на обвинение.",
+      "He denied to take it → He denied taking it.",
+      "allege — утверждать без доказательств;acknowledge — признавать;misconduct — проступок",
+      "She denied ___ the documents.~altering~to alter~alter§He claimed ___ witnessed the event.~to have~having to~that to§They accused him ___ misleading investors.~of~for to~with§The manager warned us ___ sharing the file.~against~to against~from to§She admitted ___ a mistake.~making~to make~make",
+      "The employee acknowledged sending the email but denied disclosing confidential data. The company alleged misconduct; no finding has yet been made.",
+      "What has actually been admitted?",
+      "Sending the email~Disclosing confidential data~All alleged misconduct",
+      "Перескажи пять заявлений участников конфликта, точно сохраняя их намерения."
+    ],
+    [
+      "Ellipsis и substitution",
+      "do so / so do I / neither do I / one(s)",
+      "Опускай повторяемые элементы, когда смысл однозначен. Do so заменяет действие; one/ones — исчисляемый предмет; so/neither + auxiliary + subject выражают согласие.",
+      "I like it. So I do (для согласия с другим человеком) → So do I.",
+      "substitute — заменять;redundant — избыточный;referent — референт",
+      "Mia has finished the report and Ben has ___ too.~done so~done it so~made so§I don't agree, and neither ___ my colleague.~does~is~has§The blue notebooks are cheaper than the red ___.~ones~one~those ones of§She can speak French, and so ___ he.~can~does~is§If you need to cancel, please do ___ by Friday.~so~it so~that so",
+      "Some departments have adopted the policy; others have promised to do so next year. The latter have not yet implemented it.",
+      "What does do so refer to?",
+      "Adopting the policy~Promising next year~Closing departments",
+      "Сократи повторения в пяти предложениях, сохранив однозначность отсылок."
+    ],
+    [
+      "Formal register: запрос и отказ",
+      "I would appreciate… / regret to inform… / subject to…",
+      "Профессиональный регистр сочетает вежливость с ясностью. Regret to inform — сообщение неприятной новости; subject to — при условии. Не прячь отказ за бессмысленными эвфемизмами.",
+      "I look forward to hear → I look forward to hearing.",
+      "clarification — уточнение;availability — наличие;exception — исключение",
+      "I would appreciate ___ if you could reply today.~it~that it~of it§We regret ___ inform you that the deadline has passed.~to~for~that to§The offer is subject ___ availability.~to~for~with§I look forward to ___ from you.~hearing~hear~heard§Could you clarify ___ the fee includes?~what~what does~which does",
+      "A supplier cannot meet the requested delivery date. A professional response acknowledges the inconvenience, gives a realistic alternative and avoids promising what cannot be delivered.",
+      "Which response best preserves trust?",
+      "Acknowledge the problem and offer a realistic date~Promise any date without checking~Ignore the inconvenience",
+      "Напиши формальное письмо с ясным отказом и конструктивной альтернативой."
+    ],
+    [
+      "Лексическая точность: dependent prepositions",
+      "account for / attribute to / rely on / susceptible to",
+      "Предлог часто задаётся конкретным словом. Account for — объяснять или составлять долю, attribute X to Y — приписывать X причине Y, susceptible to — подверженный.",
+      "depend of → depend on.",
+      "account for — объяснять;attribute — приписывать;reliance — зависимость",
+      "The increase can be attributed ___ higher demand.~to~with~for§Small firms account ___ half of the total.~for~to~with§The system relies ___ accurate input.~on~of~to§The material is susceptible ___ moisture.~to~for~with§We need to distinguish evidence ___ speculation.~from~of~with",
+      "Analysts attributed the rise to seasonal demand, which accounted for most of the additional sales. They cautioned against assuming the pattern would continue.",
+      "What was considered the main explanation?",
+      "Seasonal demand~A permanent increase in productivity~Speculation alone",
+      "Напиши аналитический абзац с пятью точными сочетаниями."
+    ],
+    [
+      "Синтез аргументов",
+      "while / by contrast / taken together / in light of",
+      "Синтез сопоставляет источники по общему вопросу, а не пересказывает их по очереди. Указывай различия, ограничения и обоснованный общий вывод.",
+      "Both sources prove different things → The sources offer complementary but limited evidence.",
+      "complementary — взаимодополняющий;limitation — ограничение;implication — следствие",
+      "Taken ___, the findings support further investigation.~together~along of~apart from of§In light ___ the new evidence, we revised the estimate.~of~for~with§___ the first study focused on costs, the second examined access.~While~Despite of~Nevertheless of§The results should be interpreted ___ caution.~with~for~at§The two accounts differ ___ their assumptions.~in~of~to",
+      "One report found lower operating costs after automation. Another documented higher training expenses during transition. Neither examined long-term customer satisfaction.",
+      "What synthesis is warranted?",
+      "Costs changed in different ways; customer impact remains unknown~Automation certainly improves satisfaction~The two reports contradict every claim",
+      "Напиши синтез двух источников, отделив общий вывод от нерешённых вопросов."
+    ]
+  ],
+  "C2": [
+    [
+      "Риторика: параллелизм и антитеза",
+      "parallel grammatical forms / balanced contrast",
+      "Параллелизм создаёт структурный ритм, антитеза — контраст смыслов. Сопоставляй грамматически равные элементы; риторический эффект не должен подменять доказательство.",
+      "The aim is to inform, persuading and entertainment → to inform, to persuade and to entertain.",
+      "antithesis — антитеза;parallelism — параллелизм;cadence — ритм",
+      "The policy aims to inform, to persuade and to ___.~educate~education~educating of§Not because it is easy, ___ because it is necessary.~but~and of~despite of§The sentence contrasts short-term gain with long-term ___.~loss~lose~losing of§Repetition at the start of successive clauses is called ___.~anaphora~metonymy~euphemism§The phrase 'less noise, more substance' uses ___.~antithesis~onomatopoeia~literal definition",
+      "The campaign declares: 'We need less spectacle and more scrutiny; fewer slogans and better evidence.' Its symmetry makes the contrast memorable without establishing that the proposed reforms will work.",
+      "What is the passage's main rhetorical technique?",
+      "Balanced contrast~Statistical proof~Chronological narration",
+      "Составь короткую убедительную речь с параллелизмом и антитезой, не подменяя аргументы эффектными фразами."
+    ],
+    [
+      "Прагматика: импликатура и ирония",
+      "literal meaning versus context-dependent implication",
+      "Смысл реплики может отличаться от буквального. 'Some' может намекать на 'not all', но это не логическое следствие. Иронию определяют контекст, интонация и общие знания.",
+      "Some students passed не доказывает, что не все сдали.",
+      "implicature — импликатура;literal — буквальный;understatement — преуменьшение",
+      "An implication inferred from context rather than explicitly stated is an ___.~implicature~entailment~inflection§'Some of the guests arrived' does not logically entail that ___ arrived.~not all~some~at least one§Calling a disastrous trip 'rather eventful' may be an ___.~understatement~exact measurement~apostrophe§In 'Could you close the door?', the usual function is a ___.~request~test of physical strength~historical claim§The remark 'Brilliant timing!' after a long delay may be ___.~ironic~a literal compliment necessarily~a numerical comparison",
+      "A colleague arrives forty minutes late and says, 'Well, at least I'm here.' The host answers, 'A triumph of punctuality.' The surrounding facts strongly support a critical, rather than congratulatory, reading.",
+      "What does the host most likely imply?",
+      "The colleague was not punctual~The colleague was unusually early~Punctuality is irrelevant",
+      "Проанализируй три неоднозначные реплики, объясни буквальный смысл и вероятную импликатуру."
+    ],
+    [
+      "Семантическая точность: близкие слова",
+      "denotation / connotation / context",
+      "Близкие слова могут различаться оценкой и оттенком. Economical — экономный, economic — экономический; credible — заслуживающий доверия, credulous — легковерный; disinterested — беспристрастный.",
+      "A credulous witness is not necessarily a credible witness.",
+      "connotation — коннотация;credible — достоверный;disinterested — беспристрастный",
+      "The report analyses the ___ impact of the reform.~economic~economical~economised§The new engine is more ___ to run.~economical~economic in theory~economics§A judge must be ___.~impartial~indifferent to evidence~credulous§The witness gave a ___ account supported by records.~credible~credulous~creditable of§Someone too ready to believe unsupported claims is ___.~credulous~credible~credibly",
+      "The article calls the reviewer disinterested, then clarifies that she examined every submission carefully and had no personal stake in the outcome.",
+      "What does disinterested mean here?",
+      "Impartial~Bored~Uninformed",
+      "Перепиши пять предложений, заменяя приблизительные слова точными и объясняя изменение оттенка."
+    ],
+    [
+      "Epistemic stance: доказательность",
+      "corroborate / substantiate / entail / refute / be compatible with",
+      "Corroborate — независимо подкреплять, substantiate — обосновывать, entail — логически влечь, refute — опровергать, be compatible with — не противоречить. Не смешивай силу утверждений.",
+      "Evidence compatible with a theory does not necessarily establish it.",
+      "corroboration — подтверждение;entailment — логическое следствие;refutation — опровержение",
+      "Independent records ___ the witness's account.~corroborate~contradict of~entail to§A claim requires evidence to ___ it.~substantiate~speculate~assume of§The premises do not logically ___ the conclusion.~entail~enquire~emphasise to§The new data are compatible ___ both explanations.~with~to~for§A decisive counterexample may ___ a universal claim.~refute~corroborate~summarise",
+      "Two models predict the same observed outcome. A new measurement matches both. The research team argues that the observation is informative but cannot discriminate between the models.",
+      "What is justified?",
+      "The observation is compatible with both models~One model has been disproved~Both models have been proven true",
+      "Напиши оценку аргумента, точно различая совместимость, подтверждение и доказательство."
+    ],
+    [
+      "Дискурс: когезия и отсылки",
+      "reference / substitution / lexical chains",
+      "Когезия связывает текст через местоимения, замены и повтор ключевых понятий. Когерентность требует логического единства, а не только связок. Следи за однозначным antecedent.",
+      "When Anna told Mia she was late — уточни, кто опоздал.",
+      "antecedent — антецедент;coherence — связность;cohesion — сцепление",
+      "A noun phrase to which a pronoun refers is its ___.~antecedent~predicate~suffix§The text's logical unity is its ___.~coherence~punctuation~alliteration§The repeated reference to one topic forms a lexical ___.~chain~tense~article§Using 'the former' requires an unambiguous ___.~referent~rhyme~comparative§A paragraph can be cohesive but still lack logical ___.~coherence~capitalisation~pronunciation",
+      "The report states that the contractor contacted the supplier after it missed the deadline. Both organisations could plausibly have missed it. Later conclusions depend on which organisation was responsible.",
+      "What is the main defect?",
+      "Ambiguous pronoun reference~An incorrect verb tense~Lack of a rhetorical question",
+      "Отредактируй неоднозначный абзац так, чтобы отсылки и логическая последовательность были ясны."
+    ],
+    [
+      "Register и стилистическая экономия",
+      "plain language / appropriate register / concision",
+      "Высокий уровень проявляется в точном выборе регистра, а не искусственной сложности. In order to часто сокращается до to; notwithstanding уместно в формальном тексте, despite — нейтральнее.",
+      "Due to the fact that → Because (если не меняется смысл).",
+      "concise — лаконичный;redundancy — избыточность;accessible — доступный",
+      "A concise replacement for 'at this point in time' is ___.~now~in the current moment of time~temporally speaking§'Due to the fact that' can often be replaced by ___.~because~despite~nevertheless§A message to a friend usually calls for a more ___ register.~informal~legalistic~bureaucratic§The phrase 'repeat again' contains ___.~redundancy~ambiguity necessarily~alliteration§A precise alternative to 'a thing that measures temperature' is ___.~thermometer~measurement~temperature",
+      "The memo requests that all team members 'undertake the initiation of the process of checking the figures.' The revision reads: 'Please start checking the figures.' Both convey the action, but the revision removes needless abstraction.",
+      "What is the revision's advantage?",
+      "Greater clarity without loss of meaning~More technical terminology~A different instruction",
+      "Перепиши один текст в трёх регистрах: официальный, нейтральный и разговорный."
+    ],
+    [
+      "Сложные контрфактуальные конструкции",
+      "Had/Were/Should + subject; but for; otherwise",
+      "Формальная условная инверсия заменяет if: Had I known; Were it not for; Should you require. But for вводит условие, отсутствие которого изменило бы результат. Otherwise указывает альтернативное последствие.",
+      "Had I knew → Had I known.",
+      "counterfactual — контрфактуальный;contingency — непредвиденное условие;intervention — вмешательство",
+      "Had we ___ earlier, the result might have differed.~acted~act~acting§Were it not ___ her support, we would struggle.~for~of~with§Should you ___ further information, contact us.~require~required~requiring§But ___ the timely intervention, the plan would have failed.~for~to~with§The backup worked; ___, we would have lost the data.~otherwise~therefore~similarly",
+      "Had the archive not been digitised, the flood might have destroyed its only copies. The digital records survived, but the damage to the originals remains irreparable.",
+      "What is counterfactual?",
+      "The possible loss without digitisation~The actual flood~The actual survival of digital records",
+      "Составь анализ альтернативных исходов, используя инверсию и but for."
+    ],
+    [
+      "Идиоматические сочетания в контексте",
+      "idiomatic collocation / figurative meaning",
+      "Идиомы требуют контекста и правильного регистра: draw a distinction — провести различие, strike a balance — найти баланс, take issue with — возразить. Не используй буквальный перевод.",
+      "Make a balance between X and Y → Strike a balance between X and Y.",
+      "scrutiny — тщательная проверка;distinction — различие;compromise — компромисс",
+      "We need to ___ a distinction between the two claims.~draw~paint~build§The policy must ___ a balance between speed and accuracy.~strike~hit to~make to§Several reviewers took issue ___ the conclusion.~with~to~for§The proposal came under close ___.~scrutiny~scrutinise~scrutinised§The new evidence sheds light ___ the problem.~on~for~at",
+      "The committee sought to strike a balance between confidentiality and public accountability. Several members took issue with the proposed exemptions, arguing that they were too broad.",
+      "What did some members do?",
+      "Objected to the exemptions~Accepted every exemption~Ended the debate without comment",
+      "Напиши абзац переговоров с пятью естественными сочетаниями, соблюдая регистр."
+    ],
+    [
+      "Аргументативные уловки и логика",
+      "concession / qualified claim / alternative explanation",
+      "Отличай обоснованный вывод от ложной дилеммы, подмены тезиса и поспешного обобщения. Контраргумент должен отвечать на реальную позицию, а не её карикатуру.",
+      "A few examples do not establish that every case behaves identically.",
+      "fallacy — логическая ошибка;premise — посылка;generalisation — обобщение",
+      "Presenting only two options when others exist is a false ___.~dilemma~analogy necessarily~syllable§Misrepresenting an opponent's argument to attack it is a straw ___ argument.~man~poll~hat§Inferring a universal rule from too few examples is a hasty ___.~generalisation~definition~translation§A premise is a statement offered in support of a ___.~conclusion~syllable~punctuation mark§A counterexample may challenge a ___ claim.~universal~purely personal preference necessarily~grammatical inflection",
+      "The editorial claims that either the city funds every proposed project or it abandons public transport altogether. It dismisses a critic who proposed phased funding as someone opposed to buses.",
+      "Which weakness is evident?",
+      "False dilemma and misrepresentation~A properly controlled experiment~A comprehensive cost comparison",
+      "Напиши корректный контраргумент, признавая сильную часть исходной позиции."
+    ],
+    [
+      "Синтез сложных текстов и критическая оценка",
+      "source attribution / synthesis / evaluation",
+      "Синтез высокого уровня сопоставляет предпосылки, методы и ограничения. Цитируй позицию автора отдельно от своего вывода; оцени применимость доказательств, не выдумывая фактов.",
+      "Both reports agree on everything → They converge on X but differ in their assessment of Y.",
+      "convergence — сближение;generalisability — обобщаемость;methodological — методологический",
+      "The reports converge ___ the central finding.~on~to~for§The sample limits the ___ of the results.~generalisability~generalise~generalising of§The conclusion is contingent ___ several assumptions.~on~with~of§The second study calls the earlier interpretation ___ question.~into~for~at§The evidence should be assessed ___ its methodological context.~in~to~of",
+      "A longitudinal study associates stable employment with better wellbeing. A smaller interview study suggests that flexibility matters more to some workers than stability. The first cannot establish every causal mechanism; the second cannot estimate population-wide effects.",
+      "What synthesis best reflects both sources?",
+      "Stability and flexibility may matter; their effects need further study~Flexibility always matters more than stability~Stable employment definitively causes wellbeing for everyone",
+      "Напиши критический синтез двух источников на 180–220 слов с атрибуцией и ограничениями."
+    ]
+  ]
+});})();
+
+/* EDU Academy English Mastery v2 — independent course assembly, browser and server share this file. */
+(function(){
+'use strict';
+const EDU=window.EDU=window.EDU||{};
+const catalog=EDU.authoredCurriculum;
+if(!catalog||!catalog.en||!Array.isArray(catalog.en.A1))throw new Error('English A1 curriculum missing');
+const sources=EDU.englishMasterySource||{};
+const text=v=>String(v||'').trim();
+const unique=items=>Array.from(new Set(items.map(text).filter(Boolean)));
+const phases={
+ learn:{title:'Теория и первые упражнения',description:'Изучи правило, примеры и ключевые слова.'},
+ practice:{title:'Письменная тренировка',description:'Восстанови конструкцию самостоятельно и разбери ошибки.'},
+ challenge:{title:'Контроль знаний',description:'Примени конструкцию в чтении, аудировании и самостоятельных ответах.'}
+};
+function addMatching(unit){
+ if(unit.exercises.some(e=>e.type==='matching'))return;
+ const pairs=unit.vocab.map(v=>v.split(' — ')).filter(a=>a.length===2&&a[0]&&a[1]).map(([left,right])=>({left,right}));
+ if(pairs.length>=3&&new Set(pairs.map(p=>p.left)).size===pairs.length&&new Set(pairs.map(p=>p.right)).size===pairs.length){
+  unit.exercises.push({id:unit.id+'_match',type:'matching',skill:'vocabulary',prompt:'Соедини слова с их значениями.',pairs,answer:Object.fromEntries(pairs.map(p=>[p.left,p.right])),explanation:'Повтори значения слов и их употребление.',masteryStages:['learn']});
+ }
+}
+function finalize(unit){
+ unit.masteryVersion=2;
+ unit.grammar=unit.grammar||unit.lessonGuide.sections[0].formula;
+ addMatching(unit);
+ for(const e of unit.exercises){
+  if(!e.masteryStages){
+   e.masteryStages=e.type==='matching'?['learn']:e.skill==='reading'||e.type==='listening'||e.type==='speaking'?['challenge']:e.type==='word_order'?['learn','practice']:e.type==='translate'||e.type==='fill'?['practice','challenge']:['learn'];
+  }
+  e.learningPurpose=e.learningPurpose||({listening:'Узнай конструкцию в звучащей речи.',reading:'Найди смысл в контексте.',speaking:'Попрактикуйся произносить фразу вслух.',vocabulary:'Закрепи значение выражения.',grammar:'Отработай правило до уверенного применения.'}[e.skill]||'Примени материал урока.');
+ }
+ const sequence=Object.entries(phases).map(([id,p],i)=>({id,order:i+1,...p,itemCount:unit.exercises.filter(e=>e.masteryStages.includes(id)).length}));
+ unit.learningStructure={framework:'EDU English Mastery v2',objective:unit.lessonGuide.goal,why:unit.theory,outcome:unit.lessonGuide.goal,sequence,lessonPath:sequence,review:{title:'Работа над ошибками',description:'Повторение трудных конструкций в следующих попытках.',itemCount:unit.exercises.length},coverage:['vocabulary','grammar','reading','listening','speaking','writing'],successCriteria:['Понимаю значение и форму конструкции.','Могу правильно восстановить фразу.','Могу применить правило самостоятельно.']};
+ return unit;
+}
+const oldA1=catalog.en.A1;
+catalog.en.A1=oldA1.map(finalize);
+for(const level of ['A2','B1','B2','C1','C2']){
+ const rows=sources[level];
+ if(!Array.isArray(rows)||!rows.length)throw new Error('Missing mastery level '+level);
+ catalog.en[level]=rows.map(([title,formula,theory,mistake,vocab,raw,reading,question,rawOptions,instruction],i)=>{
+  const id='en_mastery_v2_'+level.toLowerCase()+'_'+String(i+1).padStart(2,'0');
+  const tasks=raw.split('§').map(s=>s.split('~'));
+  const exercises=[];const examples=[];
+  tasks.forEach(([gap,answer,wrong1,wrong2],j)=>{
+   const full=gap.replace('___',answer);const options=unique([answer,wrong1,wrong2]);const explanation=full+' '+theory;
+   examples.push(full);
+   exercises.push(
+    {id:id+'_choose_'+j,type:'choice',skill:'grammar',prompt:gap,options,answer,explanation,hint:formula,masteryStages:['learn']},
+    {id:id+'_fill_'+j,type:'fill',skill:'grammar',prompt:'Впиши подходящий вариант: '+gap+'\nВарианты: '+options.slice().sort().join(' / '),answer,accept:[answer],explanation,hint:formula,masteryStages:['practice']},
+    {id:id+'_listen_'+j,type:'listening',skill:'listening',prompt:'Прослушай предложение и восстанови пропуск: '+gap,audioText:full,options,answer,explanation,masteryStages:['challenge']}
+   );
+  });
+  const ordered=examples[0].replace(/[.?!]$/,'').split(/\s+/);
+  exercises.push({id:id+'_order',type:'word_order',skill:'grammar',prompt:'Восстанови порядок слов. Тема: '+title,words:ordered,answer:examples[0],accept:[examples[0]],explanation:examples[0]+' '+theory,hint:formula,masteryStages:['practice']});
+  const options=rawOptions.split('~');
+  exercises.push({id:id+'_read',type:'choice',skill:'reading',prompt:reading+'\n\n'+question,options,answer:options[0],explanation:'Правильный ответ: '+options[0]+'. Найди подтверждение в тексте.',masteryStages:['challenge']});
+  const speak=examples[examples.length-1];
+  exercises.push({id:id+'_speak',type:'speaking',skill:'speaking',prompt:'Произнеси вслух, не торопясь: '+speak,answer:speak,accept:[speak],explanation:'Сравни распознанную фразу с образцом: '+speak,masteryStages:['challenge']});
+  const targetWords=({A2:40,B1:60,B2:90,C1:130,C2:180})[level];
+  return finalize({id,title,level,unitIndex:i,theory,grammar:formula,vocab:vocab.split(';'),reading,canDo:'Уверенно применять тему: '+title,lessonGuide:{goal:'Научись применять тему «'+title+'» в контексте.',sections:[{title:'Правило и примеры',body:theory,formula,examples:examples.slice(0,3)}],mistakes:[mistake]},writingTask:{title:'Самостоятельная письменная работа',instruction,targetWords,focus:formula,modelAnswer:reading,checklist:['Выполни коммуникативную задачу.','Используй подходящую конструкцию.','Проверь точность смысла, связность и грамматику.']},exercises});
+ });
+}
+catalog.getCourse=function(language,level){const code=String(language||'').toLowerCase(),normalized=String(level||'').toUpperCase();if(code==='zh'&&normalized==='HSK 1')return catalog.zh?.A1||null;return catalog[code]?.[normalized]||null;};
+catalog.hasCourse=(language,level)=>Boolean(catalog.getCourse(language,level)?.length);
+EDU.masteryCourseKey=function(key){const match=String(key||'').match(/^en:(A1|A2|B1|B2|C1|C2)$/i);return match&&catalog.en[match[1].toUpperCase()]?.[0]?.masteryVersion===2?'en:'+match[1].toUpperCase()+'@v2':key;};
+catalog.getLesson=(language,level,index)=>catalog.getCourse(language,level)?.[index]||null;
+})();
 export const authoredCurriculum = (globalThis as typeof globalThis & { EDU: any }).EDU.authoredCurriculum;
