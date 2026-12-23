@@ -209,7 +209,7 @@ const source=[
     "the + известный/конкретный предмет",
     "The указывает на предмет, который уже назвали, который понятен собеседникам или единственный в ситуации. A/an вводит один неизвестный предмет.",
     "A sun → The sun.",
-    "Open the door|Открой дверь (эту);The sun is hot|Солнце горячее;The book is on the table|Книга на столе (известные предметы);Where is the station?|Где вокзал?;The kitchen is small|Кухня маленькая (известная);Close the window|Закрой окно (это)",
+    "The door is red|Дверь красная (известная);The sun is hot|Солнце горячее;The book is on the desk|Книга на письменном столе (известные предметы);Where is the station?|Где вокзал?;The kitchen is small|Кухня маленькая (известная);The window is open|Окно открыто (известное)",
     "sun — солнце;door — дверь;station — вокзал"
   ],
   [

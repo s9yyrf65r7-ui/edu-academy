@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { authoredCurriculum, legacyEnglish } from "./curriculum.ts";
+import { authoredCurriculum, legacyEnglish, answers } from "./curriculum.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -53,14 +53,6 @@ async function verifyTelegram(initData: string, botToken: string, maxAgeSeconds 
   } catch {
     return null;
   }
-}
-
-function normalize(value: unknown) {
-  const text = Array.isArray(value) ? value.join(" ") : String(value ?? "");
-  return text.toLowerCase().trim()
-    .replace(/[’‘]/g, "'")
-    .replace(/[.,!?;:()[\]"]/g, "")
-    .replace(/\s+/g, " ");
 }
 
 function validateTimezone(value: unknown) {
@@ -452,16 +444,7 @@ Deno.serve(async (req) => {
 
     const results = expected.map((exercise: any, index: number) => {
       const response = body.answers[index];
-      const accepted = Array.isArray(exercise.accept) && exercise.accept.length
-        ? exercise.accept : [exercise.answer];
-      const correct = exercise.type === "matching"
-        ? Array.isArray(exercise.pairs) && exercise.pairs.length > 0
-          && response !== null && typeof response === "object" && !Array.isArray(response)
-          && Object.keys(response).length === exercise.pairs.length
-          && exercise.pairs.every((pair: any) =>
-            Object.prototype.hasOwnProperty.call(response, String(pair.left))
-            && normalize(response[String(pair.left)]) === normalize(pair.right))
-        : accepted.some((answer: string) => normalize(answer) === normalize(response));
+      const correct = answers.matches(exercise, response);
       return { index, exerciseId: exercise.id, response, correct };
     });
     const correctCount = results.filter((item: any) => item.correct).length;

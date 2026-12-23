@@ -2,10 +2,12 @@
 
 Telegram Mini App for structured language learning and practice with friends.
 
+[Учебная программа, принципы проверки и порядок выпуска](docs/learning-plan.md)
+
 ## Product scope
 
 - Languages: English, German, Spanish, French, and Chinese.
-- Levels: CEFR A1–C2 for European languages; HSK 1–6 for Chinese.
+- Levels: English A0 foundations, CEFR A1–C2 for European languages, and HSK 1–6 for Chinese.
 - Lessons: authored explanations, vocabulary, dialogues, reading, choice, fill-in, translation, word-order, speaking, and listening tasks.
 - Learning loop: short lessons, three stages per topic, progress tracking, and spaced review.
 - Server validation: all authored language levels are checked against the server-side curriculum; passed stages award XP and update study streaks on the server, not on app opens.
@@ -19,7 +21,7 @@ OGE/EGE exam preparation is outside the product scope and its legacy course cata
 
 - `index.html`: Telegram Mini App UI and client-side navigation.
 - `multilingual-curriculum.js`: authored language curriculum.
-- `english-a1-curriculum.js`: expanded English A1 source.
+- `english-a1-curriculum.js`: legacy English A1 source for compatibility.
 - `education-engine.js`: lesson stages, progress, speech, review, and gamification.
 - `supabase/functions/friends/`: Telegram initData verification, friend graph, and server-authoritative battles.
 - `supabase/functions/ai-tutor/`: AI tutor and audio transcription.
@@ -33,10 +35,12 @@ Battle question data is bundled server-side in `supabase/functions/friends/battl
 Run:
 
 ```bash
+node scripts/build-learning.mjs
 node scripts/check-syntax.mjs
+node scripts/check-curriculum.mjs
 ```
 
-The validator checks JavaScript syntax, authored course coverage and exercise structure across all 30 language-level courses, and verifies that every course has at least 10 usable server-side battle questions.
+The validator checks JavaScript syntax, authored course coverage and exercise structure across 31 language-level courses, graded sessions for all 714 stages, and the 30 existing battle banks.
 
 ## Security notes
 

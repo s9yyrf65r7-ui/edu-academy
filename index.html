@@ -6431,12 +6431,19 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
  <script src="english-a1-curriculum.js?v=20261223-mastery-v2"></script>
  <script src="multilingual-curriculum.js?v=20261223-mastery-v2"></script>
  <script src="english-mastery-a0.js?v=20261223-a0-1"></script>
- <script src="english-mastery-a1.js?v=20261223-mastery-v2"></script>
+ <script src="english-mastery-a1.js?v=20261224-lessons"></script>
  <script src="english-mastery-intermediate.js?v=20261223-mastery-v2"></script>
  <script src="english-mastery-advanced.js?v=20261223-mastery-v2"></script>
  <script src="english-mastery-engine.js?v=20261223-a0-1"></script>
- <script src="education-engine.js?v=20261223-a0-1"></script>
- <script src="edu-quality-system.js?v=20261211-learning-quality-9"></script>
+ <script src="english-transfer.js?v=20261224-lessons"></script>
+ <script src="english-seminars.js?v=20261224-lessons"></script>
+ <script src="multilingual-transfer.js?v=20261224-lessons"></script>
+ <script src="learning-notes.js?v=20261224-lessons"></script>
+ <script src="learning-scenarios.js?v=20261224-lessons"></script>
+ <script src="learning-answers.js?v=20261224-lessons"></script>
+ <script src="learning-plan.js?v=20261224-lessons"></script>
+ <script src="education-engine.js?v=20261224-lessons"></script>
+ <script src="edu-quality-system.js?v=20261224-lessons"></script>
  <script src="edu-speaking-and-skills.js?v=20261209-adaptive-review-4"></script>
 <style id="edu-daily-quests-page-style">
 #dailyTasks .daily-quest-overview{padding:16px;margin:12px 0 18px;background:linear-gradient(145deg,#241b3d,#19152c);border-color:#514078}
@@ -7149,7 +7156,30 @@ body #home .ea-course-card{border-radius:18px!important;box-shadow:none!importan
 </style>
 
 <style>
-/* English mastery lesson only; application-wide design remains intact. */
+#languageLessonContent .edu-textbook-examples{list-style:none;padding-inline-start:0}
+#languageLessonContent .edu-textbook-examples li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
+#languageLessonContent .edu-textbook-examples li+li{border-top:1px solid #ffffff12}
+#languageLessonContent .edu-textbook-examples .edu-sample{color:#d9ceff;min-width:42px;width:42px;height:42px;flex-shrink:0;background:#342e53;border:1px solid #564c81;border-radius:50%;font-size:14px;cursor:pointer}
+#languageLessonContent .edu-sample:active{transform:scale(.94)}
+/* Shared mobile lesson layout. Keep the legacy navigation only on legacy lessons. */
+#languageLesson:has([data-engine-back]) > button.back,
+#languageLessonContent.edu-mastery-lesson::before{display:none!important}
+#languageLessonContent.edu-mastery-lesson{padding-bottom:86px;overflow-wrap:anywhere}
+.edu-mastery-lesson .edu-goal{border-left:3px solid #a491ff;padding:2px 0 2px 14px;margin:12px 0 20px}
+.edu-mastery-lesson .edu-goal b{color:#c6bbff;font-size:13px;font-weight:650}
+#languageLessonContent .edu-goal p{font-size:16px;line-height:1.55;margin:5px 0 8px;color:#eeeafc}
+.edu-mastery-lesson .edu-goal small{font-size:13px;line-height:1.5;color:#bab5d2}
+.edu-mastery-lesson .edu-extension{margin:16px 0;background:#1a192c;border:1px solid #403a5b;border-radius:16px;padding:14px}
+.edu-mastery-lesson .edu-extension summary{color:#dfd7ff;font-weight:650;cursor:pointer}
+.edu-mastery-lesson .edu-note{padding:12px 14px;border-radius:12px;background:#28213e;color:#efeaff;line-height:1.55}
+.edu-mastery-lesson :is(.edu-lesson-theory,.edu-lesson-question,.edu-reading-passage){white-space:pre-line;line-height:1.65}
+.edu-mastery-lesson .edu-lesson-theory{font-size:16px}
+.edu-mastery-lesson :is(.edu-stage-button,.edu-primary-button){margin-block:7px;min-height:44px}
+.edu-mastery-lesson :is(#eduEngineStageExercise,[data-repair],.edu-extension){scroll-margin-top:14px}
+.edu-mastery-lesson [data-repair] .edu-lesson-card{border:0!important;padding:0!important}
+.edu-mastery-lesson .edu-matching-row{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+.edu-mastery-lesson .edu-matching-row select{min-width:0;width:100%}
+
 #languageLessonContent.edu-mastery-lesson .edu-mastery-phase{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:12px 0 18px;font-size:12px;color:var(--muted,#aaa7bd)}
 #languageLessonContent.edu-mastery-lesson .edu-mastery-phase span{padding:9px 5px;text-align:center;border:1px solid var(--line,#35334a);border-radius:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #languageLessonContent.edu-mastery-lesson .edu-mastery-phase span.active{background:#302749;color:#d4caff;border-color:#8573c7;font-weight:650}

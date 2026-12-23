@@ -11,6 +11,7 @@ const deterministicMath = Object.create(Math);
 // Simulate the worst case: Fisher-Yates returns the original order every time.
 deterministicMath.random = () => 0.999999;
 const sandbox = { window: {}, Math: deterministicMath, console };
+vm.runInNewContext(fs.readFileSync('learning-answers.js','utf8'),sandbox);
 vm.runInNewContext(engineSource, sandbox, { filename: 'education-engine.js:lesson-engine' });
 
 const engine = sandbox.window.EDU?.lessonEngine;
