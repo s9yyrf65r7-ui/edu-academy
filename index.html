@@ -5539,6 +5539,7 @@ function requireEduPremiumForLearning(){
  showPremiumExpiredModal();return false;
 }
 async function requireEduLearningAccess(courseKey){
+ courseKey=window.EDU?.masteryCourseKey?.(courseKey)||courseKey;
  try{
   const status=await eduLearningSync('free_lesson_status');
   window.EDU=window.EDU||{};
@@ -6428,6 +6429,10 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
 </script>
  <script src="english-a1-curriculum.js?v=20261223-mastery-v2"></script>
  <script src="multilingual-curriculum.js?v=20261223-mastery-v2"></script>
+ <script src="english-mastery-a1.js?v=20261223-mastery-v2"></script>
+ <script src="english-mastery-intermediate.js?v=20261223-mastery-v2"></script>
+ <script src="english-mastery-advanced.js?v=20261223-mastery-v2"></script>
+ <script src="english-mastery-engine.js?v=20261223-mastery-v2"></script>
  <script src="education-engine.js?v=20261223-adaptive-quality-2"></script>
  <script src="edu-quality-system.js?v=20261211-learning-quality-9"></script>
  <script src="edu-speaking-and-skills.js?v=20261209-adaptive-review-4"></script>
