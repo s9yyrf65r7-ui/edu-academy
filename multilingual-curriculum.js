@@ -412,7 +412,7 @@
   };
 
   // Expand the English A1 material with contextual language and richer vocabulary.
-  const english = (catalog.en?.A1 || []).filter(unit=>!String(unit?.id||'').startsWith('en_mastery_v2_'));
+  const english = catalog.en?.A1 || [];
   const englishVocab = [
     ['surname — фамилия','city — город','age — возраст','address — адрес','introduce — представлять'],
     ['language — язык','passport — паспорт','culture — культура','continent — континент','foreign — иностранный','capital — столица'],
