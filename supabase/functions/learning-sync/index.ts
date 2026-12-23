@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { authoredCurriculum } from "./curriculum.ts";
+import { authoredCurriculum, legacyEnglish } from "./curriculum.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -153,18 +153,21 @@ function getStageExercises(courseKey: string, unitIndex: number, stageId: string
   const match = String(courseKey || "").match(/^(en|de|es|fr|zh):(.+)$/);
   if (!match) return null;
   const language = match[1];
-  const level = match[2];
-  const units = authoredCurriculum.getCourse(language, level);
+  const rawLevel = match[2];
+  const versioned = language === "en" && /^(A1|A2|B1|B2|C1|C2)@v2$/.test(rawLevel);
+  const level = versioned ? rawLevel.slice(0,-3) : rawLevel;
+  const units = language === "en" && !versioned ? legacyEnglish[level] : authoredCurriculum.getCourse(language, level);
   if (!Array.isArray(units) || !Number.isInteger(unitIndex) || unitIndex < 0 || unitIndex >= units.length) return null;
   const unit = units[unitIndex];
   if (!STAGES.includes(stageId) || !Array.isArray(unit?.exercises) || !unit.exercises.length) return null;
-  const exerciseCount = Math.min(5, Math.max(1, unit.exercises.length));
+  if (versioned && unit.masteryVersion !== 2) return null;
+  const exerciseCount = Math.min(versioned ? 6 : 5, Math.max(1, unit.exercises.length));
   const exerciseIds = Array.isArray(requestedIds) ? requestedIds.map(id => String(id || "")) : [];
   if (exerciseIds.length !== exerciseCount || exerciseIds.some(id => !id)
     || new Set(exerciseIds).size !== exerciseIds.length) return null;
   const exerciseById = new Map(unit.exercises.map((exercise: any) => [String(exercise.id || ""), exercise]));
   const exercises = exerciseIds.map(id => exerciseById.get(id)).filter(Boolean);
-  if (exercises.length !== exerciseCount) return null;
+  if (exercises.length !== exerciseCount || (versioned && exercises.some((e: any) => !e.masteryStages?.includes(stageId)))) return null;
   return { language, level, unitCount: units.length, exercises };
 }
 
