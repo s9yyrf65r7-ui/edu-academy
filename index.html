@@ -6433,7 +6433,7 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
  <script src="english-mastery-intermediate.js?v=20261223-mastery-v2"></script>
  <script src="english-mastery-advanced.js?v=20261223-mastery-v2"></script>
  <script src="english-mastery-engine.js?v=20261223-mastery-v2"></script>
- <script src="education-engine.js?v=20261223-adaptive-quality-2"></script>
+ <script src="education-engine.js?v=20261223-english-mastery-2"></script>
  <script src="edu-quality-system.js?v=20261211-learning-quality-9"></script>
  <script src="edu-speaking-and-skills.js?v=20261209-adaptive-review-4"></script>
 <style id="edu-daily-quests-page-style">
@@ -7144,4 +7144,15 @@ body .page .card,body .page .edu-lesson-card{border-radius:16px!important}
 body #home .ea-streak-card,body #home .ea-level-card,body #home .ea-daily-card,body #home .ea-cinema-home-card,body #home .ea-leaderboard-link{border-radius:16px!important}
 body #home .ea-course-card{border-radius:18px!important;box-shadow:none!important}
 
+</style>
+
+<style>
+/* English mastery lesson only; application-wide design remains intact. */
+#languageLessonContent.edu-mastery-lesson .edu-mastery-phase{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:12px 0 18px;font-size:12px;color:var(--muted,#aaa7bd)}
+#languageLessonContent.edu-mastery-lesson .edu-mastery-phase span{padding:9px 5px;text-align:center;border:1px solid var(--line,#35334a);border-radius:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#languageLessonContent.edu-mastery-lesson .edu-mastery-phase span.active{background:#302749;color:#d4caff;border-color:#8573c7;font-weight:650}
+#languageLessonContent.edu-mastery-lesson .edu-textbook-formula{padding:12px;border-left:3px solid #a795ff;background:#211e30;font-size:16px;line-height:1.55;border-radius:8px;margin:10px 0}
+#languageLessonContent.edu-mastery-lesson .edu-textbook-examples{line-height:1.8;font-size:15px}
+#languageLessonContent.edu-mastery-lesson .edu-lesson-card{border:1px solid #35334a;border-radius:16px;padding:18px;background:#1b1b29}
+#languageLessonContent.edu-mastery-lesson .edu-answer-input{font-size:17px;min-height:48px}
 </style>
