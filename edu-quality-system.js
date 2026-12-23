@@ -35,7 +35,7 @@
     return String(value || activeLevel || 'EN_A1').toUpperCase().replace('-', '_');
   }
   function contextFor(level) {
-    const match = normalizeLevel(level).match(/^([A-Z]{2})_(A1|A2|B1|B2|C1|C2|HSK[1-6])$/);
+    const match = normalizeLevel(level).match(/^([A-Z]{2})_(A0|A1|A2|B1|B2|C1|C2|HSK[1-6])$/);
     if (!match) return { language: 'en', level: 'A1', locale: 'en-US' };
     return {
       language: match[1].toLowerCase(),
@@ -55,6 +55,13 @@
     if (type === 'matching' || type === 'vocabulary') return 'vocabulary';
     return 'grammar';
   }
+  function questionKey(exercise) {
+    const prompt = String(exercise?.prompt || '').slice(0,400).toLowerCase().replace(/\s+/g,' ').trim();
+    if (exercise?.type==='listening' || exercise?.type==='matching' || exercise?.skill==='reading') {
+      return prompt+'|'+(exercise.id || exercise.audioText || '');
+    }
+    return prompt;
+  }
   function record(level, lesson, exercise, result, response) {
     const state = read();
     const key = normalizeLevel(level);
@@ -70,7 +77,7 @@
     course.attemptHistory = Array.isArray(course.attemptHistory) ? course.attemptHistory : [];
     const prompt = String(exercise && exercise.prompt || '').slice(0, 400);
     const topic = String(exercise && exercise.topic || lesson && (lesson.title || lesson.topic) || 'Текущая тема');
-    const promptKey = prompt.toLowerCase().replace(/\s+/g, ' ').trim();
+    const promptKey = questionKey(exercise);
     course.attemptHistory.unshift({
       id: String(exercise && exercise.id || Date.now()),
       skill, topic, promptKey, correct: isCorrect, at: Date.now()
@@ -78,6 +85,11 @@
     course.attemptHistory = course.attemptHistory.slice(0, 160);
 
     if (!isCorrect) {
+      const describe = value => {
+        if (Array.isArray(value)) return value.map(item=>item?.left ? item.left+' — '+item.right : item).join(' ');
+        if (value && typeof value==='object') return Object.entries(value).map(([k,v])=>k+' — '+v).join(', ');
+        return String(value ?? '');
+      };
       course.mistakes = Array.isArray(course.mistakes) ? course.mistakes : [];
       const existing = course.mistakes.find(item => item.promptKey === promptKey && item.skill === skill);
       const mistake = existing || {
@@ -86,8 +98,8 @@
         topic, prompt, promptKey, occurrences: 0, firstAt: Date.now()
       };
       mistake.occurrences = (Number(mistake.occurrences) || 0) + 1;
-      mistake.response = String(Array.isArray(response) ? response.join(' ') : response || '').slice(0, 300);
-      mistake.expected = String(result && result.expected != null ? result.expected : exercise && exercise.answer || '').slice(0, 300);
+      mistake.response = describe(response).slice(0, 300);
+      mistake.expected = describe(result.expected ?? exercise?.answer).slice(0, 300);
       mistake.explanation = String(result && result.explanation || exercise && exercise.explanation || '').slice(0, 500);
       mistake.at = Date.now();
       mistake.repetitions = 0;
@@ -160,7 +172,8 @@
         const exercise = typeof session.current === 'function' ? session.current() : null;
         const result = originalSubmit.apply(this, arguments);
         if (!result || result.error) return result;
-        record(activeLevel, lesson, exercise || {}, result, response);
+        if (lesson.correction) lastMistake=null;
+        else record(activeLevel, lesson, exercise || {}, result, response);
         return result;
       };
       return session;
@@ -177,14 +190,13 @@
     const seen = new Set();
     units.forEach(unit => {
       const lesson = EDU.authoredCurriculum.getLesson(ctx.language, ctx.level, unit.unitIndex);
-      (lesson && Array.isArray(lesson.exercises) ? lesson.exercises : []).forEach((exercise, index) => {
+      (lesson && Array.isArray(lesson.exercises) ? lesson.exercises : []).forEach(exercise => {
         if (!exercise || !exercise.prompt || !exercise.answer) return;
-        const identity = String(exercise.type) + '|' + String(exercise.prompt).toLowerCase().trim() + (exercise.type === 'listening' ? '|' + String(exercise.audioText || '').toLowerCase().trim() : '') + (exercise.skill === 'reading' ? '|' + String(exercise.theory || '').toLowerCase().trim() : '');
+        const identity = String(exercise.type) + '|' + questionKey(exercise);
         if (seen.has(identity)) return;
         seen.add(identity);
         pool.push({
           ...exercise,
-          id: 'quality_exam_' + normalizeLevel(level) + '_' + unit.unitIndex + '_' + index,
           topic: String(unit.title || lesson.title || 'Тема')
         });
       });
@@ -268,11 +280,11 @@
     const recentMistakes = data.mistakes.slice(0, 20);
     const mistakePrompts = new Set(recentMistakes.map(item => item.promptKey || String(item.prompt || '').toLowerCase().trim()));
     let candidates = pool.filter(item =>
-      mistakePrompts.has(String(item.prompt || '').toLowerCase().replace(/\s+/g, ' ').trim())
+      mistakePrompts.has(questionKey(item))
       || weakSkills.includes(skillFor(item))
     );
     if (candidates.length < 5) candidates = pool;
-    const mistakePriority = item => mistakePrompts.has(String(item.prompt || '').toLowerCase().replace(/\s+/g, ' ').trim()) ? 1 : 0;
+    const mistakePriority = item => mistakePrompts.has(questionKey(item)) ? 1 : 0;
     candidates = candidates.slice().sort((a,b) => mistakePriority(b) - mistakePriority(a));
     const priority = candidates.filter(item => mistakePriority(item));
     const others = candidates.filter(item => !mistakePriority(item));
@@ -312,7 +324,7 @@
     const prompts = new Set(data.dueMistakes.slice(0, 30)
       .map(item => item.promptKey || String(item.prompt || '').toLowerCase().trim()));
     const questions = shuffle(pool.filter(item =>
-      prompts.has(String(item.prompt || '').toLowerCase().replace(/\s+/g, ' ').trim())
+      prompts.has(questionKey(item))
     )).slice(0, 10);
     if (!questions.length) {
       const message = container.querySelector('[data-edu-quality-message]');

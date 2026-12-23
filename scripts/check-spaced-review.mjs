@@ -46,6 +46,7 @@ const document = {
 };
 const window = { EDU: { courseUI: { renderOverview() {} } } };
 const context = { window, localStorage, document, console, Date };
+vm.runInNewContext(fs.readFileSync('learning-answers.js','utf8'),context);
 vm.runInNewContext(source.slice(start, end), context, { filename: 'education-engine.js:spaced-review' });
 
 const review = window.EDU.reviewPractice;
@@ -100,3 +101,9 @@ assert.equal(cards[1].lapses, 2, 'Repeated wrong matches and Again must both cou
 assert.ok(cards[1].dueAt > Date.now() && cards[1].dueAt <= Date.now() + 11 * 60 * 1000);
 
 console.log('Spaced review OK: only missed matching pairs are queued, old bulk-seeded words are removed, typed answers and retry schedule work, and language isolation is preserved.');
+
+review.captureMistakes({id:'zh-recall',type:'matching',pairs:[{left:'你好 (nǐ hǎo)',right:'привет'}]}, {}, {courseKey:'zh:HSK 1'});
+review.open(container,'ZH_HSK1');
+inputValue='你好';
+handlers.check();
+assert.match(container.innerHTML,/Верно!/, 'Hanzi without a pinyin annotation must be accepted');

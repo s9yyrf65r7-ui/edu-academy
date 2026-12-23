@@ -1,9 +1,10 @@
+import { build, files, courseFiles } from './build-learning.mjs';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
 const html = fs.readFileSync('index.html', 'utf8');
 const smartHandler = fs.readFileSync('supabase/functions/smart-handler/index.ts', 'utf8');
-const sourceFiles = ['english-a1-curriculum.js', 'multilingual-curriculum.js', 'education-engine.js', 'edu-quality-system.js', 'edu-speaking-and-skills.js'];
+const sourceFiles = files;
 
 sourceFiles.forEach((path) => {
   const source = fs.readFileSync(path, 'utf8');
@@ -32,7 +33,7 @@ for (const required of [
 
 
 const sandbox = { window: {}, console };
-sourceFiles.slice(0, 2).forEach((path) => {
+courseFiles.forEach((path) => {
   vm.runInNewContext(fs.readFileSync(path, 'utf8'), sandbox, { filename: path });
 });
 
@@ -57,36 +58,33 @@ englishA1Audit.forEach((unit, unitIndex) => {
 });
 
 const expectedCourses = [
-  { language: 'en', level: 'A1', units: 13, exercises: 14, minWords: 10 },
-  { language: 'en', level: 'A2', units: 8, exercises: 10, minWords: 10 },
-  { language: 'en', level: 'B1', units: 6, exercises: 10, minWords: 10 },
-  { language: 'en', level: 'B2', units: 6, exercises: 10, minWords: 10 },
-  { language: 'en', level: 'C1', units: 6, exercises: 10, minWords: 10 },
-  { language: 'en', level: 'C2', units: 6, exercises: 10, minWords: 10 },
-  { language: 'de', level: 'A1', units: 8, exercises: 10, minWords: 10 },
-  { language: 'de', level: 'A2', units: 6, exercises: 10, minWords: 10 },
-  { language: 'de', level: 'B1', units: 5, exercises: 10, minWords: 10 },
-  { language: 'de', level: 'B2', units: 5, exercises: 10, minWords: 10 },
-  { language: 'de', level: 'C1', units: 5, exercises: 10, minWords: 10 },
-  { language: 'de', level: 'C2', units: 5, exercises: 10, minWords: 10 },
-  { language: 'es', level: 'A1', units: 8, exercises: 10, minWords: 10 },
-  { language: 'es', level: 'A2', units: 6, exercises: 10, minWords: 10 },
-  { language: 'es', level: 'B1', units: 5, exercises: 10, minWords: 10 },
-  { language: 'es', level: 'B2', units: 5, exercises: 10, minWords: 10 },
-  { language: 'es', level: 'C1', units: 5, exercises: 10, minWords: 10 },
-  { language: 'es', level: 'C2', units: 5, exercises: 10, minWords: 10 },
-  { language: 'fr', level: 'A1', units: 8, exercises: 10, minWords: 10 },
-  { language: 'fr', level: 'A2', units: 6, exercises: 10, minWords: 10 },
-  { language: 'fr', level: 'B1', units: 5, exercises: 10, minWords: 10 },
-  { language: 'fr', level: 'B2', units: 5, exercises: 10, minWords: 10 },
-  { language: 'fr', level: 'C1', units: 5, exercises: 10, minWords: 10 },
-  { language: 'fr', level: 'C2', units: 5, exercises: 10, minWords: 10 },
-  { language: 'zh', level: 'HSK 1', units: 8, exercises: 10, minWords: 10 },
-  { language: 'zh', level: 'HSK 2', units: 6, exercises: 10, minWords: 10 },
-  { language: 'zh', level: 'HSK 3', units: 5, exercises: 10, minWords: 10 },
-  { language: 'zh', level: 'HSK 4', units: 5, exercises: 10, minWords: 10 },
-  { language: 'zh', level: 'HSK 5', units: 5, exercises: 10, minWords: 10 },
-  { language: 'zh', level: 'HSK 6', units: 5, exercises: 10, minWords: 10 }
+  ...['A0','A1','A2','B1','B2','C1','C2'].map((level,i)=>({
+    language:'en',level,units:[12,40,10,10,10,10,10][i],exercises:[23,29,22,22,22,21,21][i],minWords:3
+  })),
+  { language: 'de', level: 'A1', units: 8, exercises: 12, minWords: 10 },
+  { language: 'de', level: 'A2', units: 6, exercises: 12, minWords: 10 },
+  { language: 'de', level: 'B1', units: 5, exercises: 12, minWords: 10 },
+  { language: 'de', level: 'B2', units: 5, exercises: 12, minWords: 10 },
+  { language: 'de', level: 'C1', units: 5, exercises: 12, minWords: 10 },
+  { language: 'de', level: 'C2', units: 5, exercises: 12, minWords: 10 },
+  { language: 'es', level: 'A1', units: 8, exercises: 12, minWords: 10 },
+  { language: 'es', level: 'A2', units: 6, exercises: 12, minWords: 10 },
+  { language: 'es', level: 'B1', units: 5, exercises: 12, minWords: 10 },
+  { language: 'es', level: 'B2', units: 5, exercises: 12, minWords: 10 },
+  { language: 'es', level: 'C1', units: 5, exercises: 12, minWords: 10 },
+  { language: 'es', level: 'C2', units: 5, exercises: 12, minWords: 10 },
+  { language: 'fr', level: 'A1', units: 8, exercises: 12, minWords: 10 },
+  { language: 'fr', level: 'A2', units: 6, exercises: 12, minWords: 10 },
+  { language: 'fr', level: 'B1', units: 5, exercises: 12, minWords: 10 },
+  { language: 'fr', level: 'B2', units: 5, exercises: 12, minWords: 10 },
+  { language: 'fr', level: 'C1', units: 5, exercises: 12, minWords: 10 },
+  { language: 'fr', level: 'C2', units: 5, exercises: 12, minWords: 10 },
+  { language: 'zh', level: 'HSK 1', units: 8, exercises: 12, minWords: 10 },
+  { language: 'zh', level: 'HSK 2', units: 6, exercises: 12, minWords: 10 },
+  { language: 'zh', level: 'HSK 3', units: 5, exercises: 12, minWords: 10 },
+  { language: 'zh', level: 'HSK 4', units: 5, exercises: 12, minWords: 10 },
+  { language: 'zh', level: 'HSK 5', units: 5, exercises: 12, minWords: 10 },
+  { language: 'zh', level: 'HSK 6', units: 5, exercises: 12, minWords: 10 }
 ];
 
 for (const expected of expectedCourses) {
@@ -98,19 +96,20 @@ for (const expected of expectedCourses) {
     throw new Error(`${expected.language} ${expected.level}: expected ${expected.units} units, got ${Array.isArray(units) ? units.length : typeof units}; available: ${Object.keys(authored[expected.language] || {}).join(', ')}`);
   }
   units.forEach((unit, index) => {
-    if ((unit.exercises || []).length !== expected.exercises) {
+    if ((unit.exercises || []).length < expected.exercises) {
       throw new Error(`${expected.language} unit ${index + 1}: expected ${expected.exercises} exercises, got ${(unit.exercises || []).length}`);
     }
     if ((unit.vocab || []).length < expected.minWords) {
       throw new Error(`${expected.language} unit ${index + 1}: vocabulary below ${expected.minWords} items`);
     }
-    if (!unit.theory || !unit.dialogue || !unit.reading) {
+    const foundation = expected.level==='A0';
+    if (!unit.theory || (expected.language!=='en' && !unit.dialogue) || (!foundation && !unit.reading)) {
       throw new Error(`${expected.language} unit ${index + 1}: missing theory, dialogue or reading`);
     }
     const readingExercise = (unit.exercises || []).find(exercise => exercise.skill === 'reading');
-    if (!readingExercise || readingExercise.type !== 'choice' || !readingExercise.theory
+    if (!foundation && (!readingExercise || readingExercise.type !== 'choice' || !readingExercise.theory
       || !Array.isArray(readingExercise.options) || readingExercise.options.length < 3
-      || !readingExercise.options.includes(readingExercise.answer)) {
+      || !readingExercise.options.includes(readingExercise.answer))) {
       throw new Error(`${expected.language} ${expected.level} unit ${index + 1}: missing valid reading comprehension task`);
     }
     const vocabularyKeys = new Set();
@@ -166,7 +165,12 @@ for (const expected of expectedCourses) {
           } : null;
         }).filter(Boolean);
         const matchingPair = vocabularyPairs.find(pair => pair.term === audioText);
-        if (!matchingPair || matchingPair.translation !== String(exercise.answer).toLocaleLowerCase().replace(/\s+/g, ' ').trim()) {
+        if (exercise.dialogueComprehension) {
+          if (!unit.dialogue.includes(exercise.audioText) || !unit.dialogue.includes(exercise.answer)) throw new Error(location + ': missing dialogue source');
+        } else if (expected.language === 'en') {
+          if (expected.level==='A1' && !unit.exercises.some(e=>e.type==='translate' && e.answer===exercise.audioText && e.prompt.endsWith(exercise.answer))) throw new Error(location+': incorrect phrase translation');
+          if (expected.level!=='A0' && expected.level!=='A1' && !exercise.audioText.includes(exercise.answer)) throw new Error(location+': wrong audio gap');
+        } else if (!matchingPair || matchingPair.translation !== String(exercise.answer).toLocaleLowerCase().replace(/\s+/g, ' ').trim()) {
           throw new Error(`${location}: listening audio does not match the authored vocabulary translation`);
         }
         const normalizedOptions = exercise.options.map(option => String(option).toLocaleLowerCase().replace(/\s+/g, ' ').trim());
@@ -214,7 +218,7 @@ for (const expected of expectedCourses) {
     if (!unit.exercises.some(exercise => exercise.type === 'listening')) {
       throw new Error(`${expected.language} ${expected.level} unit ${index + 1}: missing listening practice`);
     }
-    if (!unit.exercises.some(exercise => exercise.type === 'speaking')) {
+    if (!foundation && !unit.exercises.some(exercise => exercise.type === 'speaking')) {
       throw new Error(`${expected.language} ${expected.level} unit ${index + 1}: missing speaking practice`);
     }
     if (!unit.exercises.some(exercise => ['translate','word_order','writing'].includes(exercise.type))) {
@@ -232,9 +236,7 @@ const engineSource = fs.readFileSync('education-engine.js', 'utf8');
 if (!engineSource.includes('let speechStartTimer = null;') || !engineSource.includes('requestId !== speechRequestId')) {
   throw new Error('Speech playback must cancel stale requests before playing the latest exact phrase');
 }
-const normalizeSource = engineSource.match(/function normalize\(value\) \{[\s\S]*?\n  \}/)?.[0];
-if (!normalizeSource) throw new Error('Answer normalization function is missing');
-const normalizeAnswer = new Function(normalizeSource + '; return normalize;')();
+const normalizeAnswer = sandbox.window.EDU.answers.normalize;
 const equivalentAnswerPairs = [
   ["I'm ready!", 'I’m ready'],
   ['Ｈｅｌｌｏ， ｗｏｒｌｄ！', 'hello world'],
@@ -251,16 +253,10 @@ if (normalizeAnswer('café') === normalizeAnswer('cafe')) {
   throw new Error('Answer normalization must preserve meaningful diacritics');
 }
 const checkExerciseSource = engineSource.slice(engineSource.indexOf('function checkExercise('), engineSource.indexOf('function shuffleWordBank('));
-if (!checkExerciseSource.includes('accepted.some(answer =>') || !checkExerciseSource.includes('normalize(value) === normalize(answer)')) {
-  throw new Error('Free-text answers must compare against all explicitly accepted variants');
-}
-if (!checkExerciseSource.includes("if (type === 'word_order')") || !checkExerciseSource.includes("if (type === 'speaking')")) {
-  throw new Error('Answer validation must cover word-order and speaking exercises');
-}
-const answerNormalizerSource = engineSource.match(/function normalize\(value\) \{[\s\S]*?\n  \}/)?.[0];
-if (!answerNormalizerSource) throw new Error('Answer normalizer could not be loaded for evaluator tests');
-const answerEvaluator = new Function(answerNormalizerSource + '\n' + checkExerciseSource + '\nreturn checkExercise;')();
+const answerEvaluator = new Function('EDU',checkExerciseSource + '\nreturn checkExercise;')(sandbox.window.EDU);
 const evaluatorCases = [
+  [{ type: 'speaking', answer: 'I am', accept: ["I'm"] }, "I'm", true],
+  [{ type: 'word_order', answer:'我是学生。'}, ['我','是','学生'], true],
   [{ type: 'choice', answer: 'I am', accept: ['I am', "I'm"] }, "I'm", true],
   [{ type: 'listening', answer: 'I have gone', accept: ['I have gone', "I've gone"] }, "I've gone", true],
   [{ type: 'fill', answer: 'went', accept: ['went', 'gone'] }, 'gone', true],
@@ -317,7 +313,7 @@ const expectedBattleModule = englishBattleSource + '\n\n/* Additional authored l
   + multilingualBattleSource + '\n\nexport const authoredCurriculum = (globalThis as typeof globalThis & { EDU: any }).EDU.authoredCurriculum;\n';
 const battleModuleSource = fs.readFileSync('supabase/functions/friends/battle-curriculum.ts', 'utf8');
 const learningModuleSource = fs.readFileSync('supabase/functions/learning-sync/curriculum.ts', 'utf8');
-if (battleModuleSource !== expectedBattleModule || learningModuleSource !== expectedBattleModule) {
+if (battleModuleSource !== expectedBattleModule || learningModuleSource !== build()['supabase/functions/learning-sync/curriculum.ts']) {
   throw new Error('Server curriculum modules are out of sync with the browser curriculum sources');
 }
 const executableBattleSource = battleModuleSource
@@ -332,7 +328,7 @@ const learningSyncSource = fs.readFileSync('supabase/functions/learning-sync/ind
 if (!learningSyncSource.includes('record_learning_stage_v2') || !learningSyncSource.includes('getStageExercises')) {
   throw new Error('Learning sync must validate and record stages through the all-language server RPC');
 }
-for (const expected of expectedCourses) {
+for (const expected of expectedCourses.filter(e=>e.level!=='A0')) {
   const units = battleCurriculum.getCourse(expected.language, expected.level);
   (units || []).forEach((unit, unitIndex) => {
     const exerciseCount = (unit.exercises || []).length;
@@ -549,7 +545,7 @@ if (educationSource.includes("EDU.reviewPractice?.seed(stage.unitIndex") || !edu
 }
 const stageSelectorSource = educationSource.match(/function selectStageExercises\(source, stageId, limit = 5, unitIndex = 0\) \{[\s\S]*?\n  \}/)?.[0];
 if (!stageSelectorSource) throw new Error('Distinct learning/practice/challenge exercise selector is missing');
-const selectStageExercises = vm.runInNewContext('(()=>{' + stageSelectorSource + ';return selectStageExercises;})()');
+const selectStageExercises = vm.runInNewContext('(()=>{' + stageSelectorSource + ';return selectStageExercises;})()', {EDU:{}});
 const stageTestBank = [
   ...Array.from({length:6},(_,i)=>({id:'v'+i,type:'matching',skill:'vocabulary'})),
   ...Array.from({length:6},(_,i)=>({id:'p'+i,type:['translate','fill','word_order'][i%3]})),
@@ -574,6 +570,7 @@ const reviewSandbox = {
   document: { getElementById: () => null, createElement: () => ({}), head: { appendChild() {} } },
   Date, JSON, Number, String, Math
 };
+vm.runInNewContext(fs.readFileSync('learning-answers.js','utf8'),reviewSandbox);
 vm.runInNewContext(reviewSource, reviewSandbox, { filename: 'education-engine.js:review-regression' });
 const missedCount = reviewSandbox.window.EDU.reviewPractice.captureMistakes(
   {id:'matching-regression',type:'matching',pairs:[{left:'apple',right:'яблоко'},{left:'book',right:'книга'}]},

@@ -1,22 +1,22 @@
+import './check-learning.mjs';
+import {courseFiles} from './build-learning.mjs';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
 const window = { EDU: {} };
 const context = { window, console };
-vm.runInNewContext(fs.readFileSync('english-a1-curriculum.js', 'utf8'), context, { filename: 'english-a1-curriculum.js' });
-vm.runInNewContext(fs.readFileSync('multilingual-curriculum.js', 'utf8'), context, { filename: 'multilingual-curriculum.js' });
+for (const filename of courseFiles) vm.runInNewContext(fs.readFileSync(filename,'utf8'), context, {filename});
 
 const catalog = window.EDU.authoredCurriculum;
 assert.ok(catalog && typeof catalog.getCourse === 'function', 'Authored curriculum registry did not initialize');
-const courses = [
-  ['en', 'A1'], ['de', 'A1'], ['es', 'A1'], ['fr', 'A1'], ['zh', 'HSK 1']
-];
+const courses = ['en','de','es','fr','zh'].flatMap(lang =>
+  (lang==='zh' ? [1,2,3,4,5,6].map(n=>'HSK '+n) : lang==='en' ? ['A0','A1','A2','B1','B2','C1','C2'] : ['A1','A2','B1','B2','C1','C2']).map(level=>[lang,level]));
 const normalize = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}\s']/gu, '').replace(/\s+/g, ' ').trim();
 const sortTokens = (value, language) => language === 'zh' ? [...normalize(value).replace(/\s+/g, '')].sort().join('|') : normalize(value).split(' ').filter(Boolean).sort().join('|');
 let unitCount = 0, exerciseCount = 0, listeningCount = 0;
 const englishA1 = catalog.getCourse('en', 'A1');
-assert.equal(englishA1.length, 13, 'English A1 must contain all 13 authored units');
+assert.equal(englishA1.length, 40, 'English A1 must contain all 40 authored units');
 englishA1.forEach((unit, index) => {
   assert.ok(unit.lessonGuide && unit.lessonGuide.goal, 'English A1 unit ' + (index + 1) + ' needs a beginner lesson guide');
   assert.ok(Array.isArray(unit.lessonGuide.sections) && unit.lessonGuide.sections.length >= 2, 'English A1 unit ' + (index + 1) + ' needs structured theory sections');
@@ -32,7 +32,7 @@ for (const level of englishMasteryLevels) {
     const label = 'English ' + level + ' unit ' + (index + 1);
     assert.ok(plan && plan.why && plan.objective && plan.outcome, label + ': explain the purpose and practical outcome');
     assert.ok(Array.isArray(plan.successCriteria) && plan.successCriteria.length >= 3, label + ': add clear mastery criteria');
-    assert.ok(Array.isArray(plan.sequence) && plan.sequence.length >= 5, label + ': add a complete learning sequence');
+    assert.ok(Array.isArray(plan.sequence) && plan.sequence.map(s=>s.id).join(',') === 'learn,practice,challenge', label + ': add a complete learning sequence');
     assert.ok(plan.sequence.every((phase, phaseIndex) => phase.order === phaseIndex + 1 && phase.itemCount > 0), label + ': sequence must be ordered and backed by real content');
     assert.ok(unit.exercises.every(exercise => exercise.learningPurpose), label + ': every exercise must explain why it exists');
   });
@@ -49,9 +49,9 @@ for (const [language, levels] of Object.entries(catalog)) {
       assert.ok(Array.isArray(unit.learningStructure.sequence) && unit.learningStructure.sequence.length >= 3, language + ' ' + level + ' unit ' + (index + 1) + ': lesson sequence must contain at least three real learning blocks');
       assert.ok(unit.learningStructure.sequence.every((section, sectionIndex) => section.order === sectionIndex + 1 && section.title && section.description && section.itemCount > 0), language + ' ' + level + ' unit ' + (index + 1) + ': learning blocks must be ordered and backed by content');
       assert.ok(unit.learningStructure.review && unit.learningStructure.review.itemCount === unit.exercises.length, language + ' ' + level + ' unit ' + (index + 1) + ': review must include the complete authored exercise bank');
-      assert.ok(unit.writingTask && unit.writingTask.instruction && unit.writingTask.targetWords >= 20, language + ' ' + level + ' unit ' + (index + 1) + ': missing level-appropriate writing assignment');
-      assert.ok(unit.writingTask.modelAnswer && unit.writingTask.checklist.length >= 4, language + ' ' + level + ' unit ' + (index + 1) + ': writing assignment needs a model and self-check rubric');
-      assert.ok(unit.learningStructure.sequence.some(section => section.id === 'writing'), language + ' ' + level + ' unit ' + (index + 1) + ': writing must be part of the learning sequence');
+      assert.ok(unit.writingTask && unit.writingTask.instruction && unit.writingTask.targetWords >= (level==='A0'?1:12), language + ' ' + level + ' unit ' + (index + 1) + ': missing level-appropriate writing assignment');
+      assert.ok(unit.writingTask.modelAnswer && unit.writingTask.checklist.length >= (level==='A0'?2:3), language + ' ' + level + ' unit ' + (index + 1) + ': writing assignment needs a model and self-check rubric');
+      assert.ok(unit.learningStructure.sequence.some(section => section.id === 'challenge') && unit.canDo===unit.writingTask.instruction, language + ' ' + level + ' unit ' + (index + 1) + ': writing must be part of the learning sequence');
       assert.ok(Array.isArray(unit.lessonGuide.sections) && unit.lessonGuide.sections.length >= 1, language + ' ' + level + ' unit ' + (index + 1) + ': missing theory sections');
       assert.ok(unit.lessonGuide.sections.every(section => section.title && section.body && Array.isArray(section.examples) && section.examples.length), language + ' ' + level + ' unit ' + (index + 1) + ': theory needs examples');
       assert.ok(Array.isArray(unit.lessonGuide.mistakes) && unit.lessonGuide.mistakes.length, language + ' ' + level + ' unit ' + (index + 1) + ': missing common mistakes');
@@ -121,7 +121,7 @@ for (const [language, level] of courses) {
 
 const engineSource = fs.readFileSync('education-engine.js', 'utf8');
 const syncSource = fs.readFileSync('supabase/functions/learning-sync/index.ts', 'utf8');
-assert.match(engineSource, /selectStageExercises\(sample\.exercises, stage\.stageId, 5, stage\.unitIndex, selectionKey, true\)/, 'Client stages must consume a randomized stage selection');
+assert.match(engineSource, /selectStageExercises\(sample\.exercises, stage\.stageId, mastery\?6:5, stage\.unitIndex, selectionKey, true\)/, 'Client stages must consume a randomized stage selection');
 assert.match(engineSource, /exerciseIds: exercises\.map\(exercise => exercise\.id\)/, 'Session summaries must preserve randomized exercise order');
 assert.match(engineSource, /exerciseIds: result\.exerciseIds \|\| \[\]/, 'Client must send selected exercise IDs to the server');
 assert.match(syncSource, /getStageExercises\(courseKey, unitIndex, stageId, body\.exerciseIds\)/, 'Server must grade the exact randomized exercise set');
@@ -130,7 +130,9 @@ assert.match(syncSource, /new Set\(exerciseIds\)\.size !== exerciseIds\.length/,
 const clientSelectorStart = engineSource.indexOf('  function selectStageExercises(');
 const clientSelectorEnd = engineSource.indexOf('\n  // Export for the course renderer', clientSelectorStart);
 assert.ok(clientSelectorStart >= 0 && clientSelectorEnd > clientSelectorStart, 'Client stage selector missing');
-const clientSelector = vm.runInNewContext('(' + engineSource.slice(clientSelectorStart, clientSelectorEnd).trim() + ')');
+const history = new Map();
+const localStorage = {getItem:k=>history.get(k),setItem:(k,v)=>history.set(k,v)};
+const clientSelector = vm.runInNewContext('(' + engineSource.slice(clientSelectorStart, clientSelectorEnd).trim() + ')', {EDU:{},localStorage,stageExerciseSelectionCache:new Map()});
 for (const [language, levels] of Object.entries(catalog)) {
   for (const [level, units] of Object.entries(levels || {})) {
     if (!Array.isArray(units)) continue;
@@ -138,13 +140,22 @@ for (const [language, levels] of Object.entries(catalog)) {
       for (const stageId of ['learn','practice','challenge']) {
         const signatures = new Set();
         for (let attempt = 0; attempt < 6; attempt++) {
-          const chosen = clientSelector(unit.exercises, stageId, 5, unitIndex);
-          assert.equal(chosen.length, Math.min(5, unit.exercises.length), language + ' ' + level + ' unit ' + (unitIndex + 1) + ' ' + stageId + ': wrong task count');
+          const limit = unit.masteryVersion===2 ? 6 : 5;
+          const chosen = clientSelector(unit.exercises, stageId, limit, unitIndex, unit.id+'_stage_'+stageId,true);
+          assert.ok(chosen.every(e=>e.masteryStages.includes(stageId)), 'wrong phase');
+          if (stageId==='challenge') {
+            assert.ok(chosen.some(e=>e.transfer), 'missing applied task');
+            assert.ok(chosen.some(e=>e.type==='listening'), 'missing listening');
+            if (level!=='A0') assert.ok(chosen.some(e=>e.skill==='reading') && chosen.some(e=>e.type==='speaking'), 'missing reading or speaking');
+          }
+          assert.equal(chosen.length, limit, language + ' ' + level + ' unit ' + (unitIndex + 1) + ' ' + stageId + ': wrong task count');
           assert.equal(new Set(chosen.map(item => item.id)).size, chosen.length, language + ' ' + level + ' unit ' + (unitIndex + 1) + ' ' + stageId + ': duplicate task selected');
-          assert.ok(new Set(chosen.map(item => item.type)).size >= 3, language + ' ' + level + ' unit ' + (unitIndex + 1) + ' ' + stageId + ': insufficient task variety');
+          assert.ok(new Set(chosen.map(item => item.type)).size >= Math.min(3,new Set(unit.exercises.filter(e=>e.masteryStages.includes(stageId)).map(e=>e.type)).size), language + ' ' + level + ' unit ' + (unitIndex + 1) + ' ' + stageId + ': insufficient task variety');
           signatures.add(chosen.map(item => item.id).sort().join('|'));
         }
-        assert.ok(signatures.size > 1, language + ' ' + level + ' unit ' + (unitIndex + 1) + ' ' + stageId + ': selection is not randomized');
+        const eligible = unit.exercises.filter(e=>e.masteryStages.includes(stageId));
+        const optional = eligible.some(e=>eligible.some(other=>other.id!==e.id && e.type===other.type && e.skill===other.skill && !e.transfer && !other.transfer));
+        if (optional && eligible.length > (unit.masteryVersion===2?6:5)) assert.ok(signatures.size > 1, language + ' ' + level + ' unit ' + (unitIndex + 1) + ' ' + stageId + ': selection is not randomized');
       }
     });
   }

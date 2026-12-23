@@ -343,17 +343,7 @@ EDU.getCurriculum = getCurriculum;
 
   const REVIEW_KEY = 'edu_spaced_review_v2';
 
-  function normalize(value) {
-    return String(value ?? '')
-      .normalize('NFKC')
-      .toLocaleLowerCase()
-      .trim()
-      .replace(/[’‘ʼ＇]/g, "'")
-      .replace(/'/g, '')
-      .replace(/\p{P}/gu, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-  }
+  const normalize = EDU.answers.normalize;
 
   function shuffle(items) {
     const result = [...items];
@@ -466,46 +456,8 @@ EDU.getCurriculum = getCurriculum;
   }
 
   function checkExercise(exercise, response) {
-    const type = exercise.type;
-    let correct = false;
-    let expected = exercise.answer;
-    const accepted = [exercise.answer, ...(Array.isArray(exercise.accept) ? exercise.accept : [])].filter(value => value != null && String(value).trim() !== '');
-    const matchesAccepted = value => accepted.some(answer =>
-      normalize(value) === normalize(answer)
-    );
-
-    if (type === 'choice' || type === 'listening') {
-      correct = matchesAccepted(response);
-      expected = accepted[0];
-    }
-
-    if (['translate','fill','writing','reading','comprehension','vocabulary'].includes(type)) {
-      correct = matchesAccepted(response);
-      expected = accepted[0];
-    }
-
-    if (type === 'word_order') {
-      const actual = Array.isArray(response) ? response.join(' ') : response;
-      correct = matchesAccepted(actual);
-      expected = accepted[0];
-    }
-
-    if (type === 'matching') {
-      const expectedPairs = exercise.pairs || [];
-      const actualPairs = response && typeof response === 'object' ? response : {};
-      const expectedKeys = expectedPairs.map(pair => String(pair.left));
-      const actualKeys = Object.keys(actualPairs);
-      correct = expectedPairs.length > 0
-        && actualKeys.length === expectedKeys.length
-        && expectedKeys.every(key => Object.prototype.hasOwnProperty.call(actualPairs, key))
-        && expectedPairs.every(pair => normalize(actualPairs[pair.left]) === normalize(pair.right));
-      expected = expectedPairs.map(pair => ({ left: pair.left, right: pair.right }));
-    }
-
-    if (type === 'speaking') {
-      correct = matchesAccepted(response);
-      expected = accepted[0];
-    }
+    const correct = EDU.answers.matches(exercise, response);
+    const expected = exercise.type === 'matching' ? exercise.pairs : exercise.answer;
 
     return {
       correct,
@@ -537,7 +489,7 @@ EDU.getCurriculum = getCurriculum;
     }
 
     // A fresh attempt gets a new exercise order; resumed attempts keep their saved order.
-    const sessionSource = Array.isArray(lesson.resumeAnswers) && lesson.resumeAnswers.length
+    const sessionSource = lesson.guidedOrder || (Array.isArray(lesson.resumeAnswers) && lesson.resumeAnswers.length)
       ? lesson.exercises.slice()
       : shuffle(lesson.exercises);
     const exercises = sessionSource.map((exercise, index) => ({
@@ -623,18 +575,20 @@ EDU.getCurriculum = getCurriculum;
 
       if (result.correct) {
         correctCount++;
-        updateReview(exercise.id, true);
+        if (!lesson.correction) updateReview(exercise.id, true);
 
         if (!lesson.serverAuthoritative && !lesson.deferXP && typeof EDU.addXP === 'function') {
           EDU.addXP(exercise.xp || 5);
         }
       } else {
         mistakeCount++;
-        addToReview(exercise, result.expected, result.explanation);
-        EDU.reviewPractice?.captureMistakes?.(exercise, response, {
-          courseKey: lesson.courseKey || 'en:A1',
-          unitIndex: lesson.unitIndex
-        });
+        if (!lesson.correction) {
+          addToReview(exercise, result.expected, result.explanation);
+          EDU.reviewPractice?.captureMistakes?.(exercise, response, {
+            courseKey: lesson.courseKey || 'en:A1',
+            unitIndex: lesson.unitIndex
+          });
+        }
       }
 
       return {
@@ -1277,7 +1231,7 @@ EDU.getCurriculum = getCurriculum;
   // The earlier bridge was overwritten by the assignment above.
   const legacyCatalog = EDU.courseCatalog;
   const parseAuthoredCourseKey = value => {
-    const key = String(value || '').toUpperCase().replace(/\\s+/g, '');
+    const key = String(value || '').toUpperCase().replace(/\s+/g, '');
     const match = key.match(/^([A-Z]{2})_(A0|A1|A2|B1|B2|C1|C2|HSK[1-9])$/);
     if (!match) return null;
     return {
@@ -1397,7 +1351,7 @@ EDU.getCurriculum = getCurriculum;
   }
 
   function getAuthoredCourse(level) {
-    const match = String(level || '').toUpperCase().replace(/\\s+/g, '').match(/^([A-Z]{2})_(A0|A1|A2|B1|B2|C1|C2|HSK[1-9])$/);
+    const match = String(level || '').toUpperCase().replace(/\s+/g, '').match(/^([A-Z]{2})_(A0|A1|A2|B1|B2|C1|C2|HSK[1-9])$/);
     if (!match || !EDU.authoredCurriculum?.getCourse) return null;
     const language = match[1].toLowerCase();
     const courseLevel = match[2].startsWith('HSK') ? 'HSK ' + match[2].slice(3) : match[2];
@@ -2599,7 +2553,7 @@ EDU.getCurriculum = getCurriculum;
               <span class="edu-hint-icon">?</span> Подсказка <span data-hint-level>1/2</span>
             </button>
 
-            <div data-feedback></div>
+            <div data-feedback aria-live="polite"></div>
 
             <button class="edu-primary-button" data-submit>
               Проверить
@@ -2642,7 +2596,7 @@ EDU.getCurriculum = getCurriculum;
           button.disabled = true;
 
           container.querySelector('.edu-selected-words').textContent =
-            selectedWords.map(i => exercise.words[i]).join(' ');
+            selectedWords.map(i => exercise.words[i]).join(lang==='zh-CN'?'':' ');
         });
       });
 
@@ -2656,6 +2610,7 @@ EDU.getCurriculum = getCurriculum;
       let hintLevel = 0;
       const hintButton = container.querySelector('[data-hint]');
       hintButton?.addEventListener('click', () => {
+        if (answered) return;
         hintLevel = Math.min(2, hintLevel + 1);
         const firstHint = exercise.hint || ({
           choice: 'Сравни варианты и найди тот, который грамматически подходит к словам в вопросе.',
@@ -2724,12 +2679,13 @@ EDU.getCurriculum = getCurriculum;
           response === null ||
           response === undefined ||
           response === '' ||
-          (Array.isArray(response) && !response.length) ||
+          (typeof response === 'string' && !response.trim()) ||
+          (Array.isArray(response) && response.length !== exercise.words.length) ||
           (exercise.type === 'matching' && Object.values(response).some(value => !value))
         ) {
           feedback.innerHTML = `
             <div class="edu-feedback incorrect">
-              Сначала выберите или введите ответ.
+              ${exercise.type==='word_order'?'Используй все слова.':'Сначала выбери или введи ответ.'}
             </div>
           `;
           return;
@@ -2743,6 +2699,7 @@ EDU.getCurriculum = getCurriculum;
         }
 
         answered = true;
+        container.querySelectorAll('input,select,[data-speak],[data-clear-words],[data-hint]').forEach(el=>el.disabled=true);
         if (typeof options.onProgress === 'function') {
           options.onProgress(session.snapshot());
         }
@@ -2751,7 +2708,7 @@ EDU.getCurriculum = getCurriculum;
           <div class="edu-feedback ${result.correct ? 'correct' : 'incorrect'}">
             <strong>${result.correct ? 'Правильно!' : 'Неверно.'}</strong>
             ${result.correct ? '' : `
-              <p>Правильный ответ: ${escapeHTML(
+              <p>Сверь ответ с образцом. ${escapeHTML(
                 Array.isArray(result.expected)
                   ? result.expected.map(item => item && typeof item === 'object' && 'left' in item ? item.left + ' — ' + item.right : item).join(', ')
                   : result.expected
@@ -2766,8 +2723,22 @@ EDU.getCurriculum = getCurriculum;
           </div>
         `;
 
+        if (!result.correct) {
+          const cue = document.createElement('p');
+          if (exercise.type==='matching') {
+            const wrong = exercise.pairs.filter(p=>EDU.answers.normalize(response[p.left])!==EDU.answers.normalize(p.right));
+            cue.textContent = 'Повтори эти пары. '+wrong.map(p=>p.left+' — '+p.right).join(' · ');
+          } else if (exercise.caseSensitive && EDU.answers.normalize(response)===EDU.answers.normalize(exercise.answer)) {
+            cue.textContent = 'Буквы выбраны верно. Проверь, что они строчные.';
+          } else {
+            const given = Array.isArray(response)?response.join(lang==='zh-CN'?'':' '):response;
+            cue.textContent = 'Твой вариант — '+given+'.';
+          }
+          feedback.querySelector('strong').after(cue);
+        }
         submitButton.textContent = 'Продолжить';
         submitButton.onclick = () => {
+          EDU.lessonEngine.stopSpeaking();
           const next = session.next();
 
           if (next.finished) {
@@ -2775,6 +2746,7 @@ EDU.getCurriculum = getCurriculum;
           } else {
             renderExercise(next.exercise, session, container, options);
           }
+          container.scrollIntoView({block:'start'});
         };
       });
     }
@@ -2784,6 +2756,14 @@ EDU.getCurriculum = getCurriculum;
 
   function renderResult(container, result, options = {}) {
     const passed = result.passed;
+    if (options.onPracticeEnd) {
+      options.onPracticeEnd(result);
+      return;
+    }
+    const missed = (options.stageExercises || []).filter(exercise => {
+      const index = result.exerciseIds.indexOf(exercise.id);
+      return index >= 0 && !EDU.answers.matches(exercise, result.answers[index]);
+    });
 
     container.innerHTML = `
       <section class="edu-learning">
@@ -2795,6 +2775,7 @@ EDU.getCurriculum = getCurriculum;
             <div style="width:${result.percent}%"></div>
           </div>
           <h3>${result.percent}%</h3>
+          <div data-repair></div>
           <button class="edu-primary-button" data-result-action>
             ${passed ? 'Вернуться к курсу' : 'Повторить урок'}
           </button>
@@ -2802,6 +2783,34 @@ EDU.getCurriculum = getCurriculum;
       </section>
     `;
 
+    if (missed.length) {
+      const area = container.querySelector('[data-repair]');
+      area.innerHTML = '<p>Вернись к трудным местам без подсказки. Оценка первой попытки сохранится.</p>'+
+        '<button class="edu-stage-button" data-correct>Разобрать ошибки · '+missed.length+'</button>';
+      area.querySelector('[data-correct]').addEventListener('click', () => {
+        const practice = EDU.lessonEngine.createSession({
+          id:'correction', title:'Разбор ошибок', exercises:missed, correction:true, deferXP:true
+        });
+        renderExercise(practice.current(), practice, area, {
+          language:options.language,
+          onPracticeEnd:summary=>{
+            area.innerHTML = '<p class="edu-note">При повторении верно '+summary.correctCount+' из '+summary.total+
+              '. '+(summary.mistakeCount ? 'Перед следующей попыткой открой разбор и проговори правило своими словами.' :
+                'Теперь повтори это по памяти позже. Задания вернутся через 10 минут.')+'</p>';
+          }
+        });
+        area.scrollIntoView({block:'start'});
+      });
+    }
+    if (options.stageExercises && container.parentElement.querySelector('.edu-extension')) {
+      const extra = container.parentElement.querySelector('.edu-extension');
+      extra.open = true;
+      const link = document.createElement('button');
+      link.className='edu-stage-button';
+      link.textContent='Применить в своей работе ↓';
+      link.addEventListener('click',()=>{ extra.open=true; extra.scrollIntoView({block:'start'}); });
+      container.querySelector('[data-result-action]').before(link);
+    }
     container.querySelector('[data-result-action]').addEventListener('click', async event => {
       const button=event.currentTarget;if(button.disabled)return;
       button.disabled=true;
@@ -5002,7 +5011,7 @@ EDU.getCurriculum = getCurriculum;
   function selectStageExercises(source, stageId, limit = 5, unitIndex = 0) {
     const selectionKey = String(arguments[4] || '');
     const consumeCached = arguments[5] === true;
-    const fingerprint = item => String(item.type || '') + ':' + String(item.prompt || item.id || '').normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ');
+    const fingerprint = item => String(item.type || '') + ':' + String(item.type === 'listening' ? item.audioText || item.id : item.prompt || item.id || '').normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ');
     const unique = new Map();
     (Array.isArray(source) ? source : []).filter(Boolean).forEach(item => {
       const key = fingerprint(item);
@@ -5026,32 +5035,29 @@ EDU.getCurriculum = getCurriculum;
     if (items.some(item=>Array.isArray(item.masteryStages))) {
       const eligible=items.filter(item=>item.masteryStages?.includes(stageId));
       const keyOf=fingerprint, conceptOf=item=>String(item.id||'').replace(/_(write|order|listen|recognize|choose|fill)_(\d+)$/,'_concept_$2');
-      const score=item=>history.indexOf(keyOf(item));
-      const ordered=eligible.map(item=>({item,r:Math.random()})).sort((a,b)=>score(a.item)-score(b.item)||a.r-b.r).map(x=>x.item);
-      const selected=[],seen=new Set(),concepts=new Set();
-      const take=(item,allowRepeat=false)=>{
-        if(!item||selected.length>=limit||seen.has(item.id)||(!allowRepeat&&concepts.has(conceptOf(item))))return false;
-        selected.push(item);seen.add(item.id);concepts.add(conceptOf(item));return true;
+      const due = new Set((EDU.lessonEngine?.getReviewQueue?.(500) || []).map(x=>String(x.id)));
+      const score = item => due.has(item.id) ? -2 : history.indexOf(keyOf(item));
+      const ordered = eligible.map(item=>({item,r:Math.random()}))
+        .sort((a,b)=>score(a.item)-score(b.item)||a.r-b.r).map(x=>x.item);
+      const selected=[], seen=new Set(), concepts=new Set();
+      const take = (item,allowRepeat=false) => {
+        if (!item || selected.length>=limit || seen.has(item.id) || (!allowRepeat && concepts.has(conceptOf(item)))) return;
+        selected.push(item);
+        seen.add(item.id);
+        concepts.add(conceptOf(item));
       };
-      if(stageId!=='learn'){
-        const dueIds=new Set((EDU.lessonEngine?.getReviewQueue?.(500)||[]).map(x=>String(x.id)));
-        for(const item of ordered.filter(e=>dueIds.has(String(e.id)))){if(selected.length>=2)break;take(item);}
-      }
-      const groups=stageId==='learn'
-        ? [e=>e.type==='matching',e=>e.type==='choice',e=>e.type==='word_order']
+      const choose = test => take(ordered.find(e=>test(e) && !seen.has(e.id) && !concepts.has(conceptOf(e))));
+      const groups = stageId==='learn'
+        ? [e=>e.type==='matching', e=>e.type==='choice', e=>e.type==='word_order', e=>e.type==='listening']
         : stageId==='practice'
-          ? [e=>e.type==='translate'||e.type==='fill',e=>e.type==='word_order']
-          : [e=>e.skill==='reading',e=>e.type==='speaking',e=>e.type==='listening',e=>e.type==='translate'||e.type==='fill'];
-      for(let round=0;round<limit&&selected.length<limit;round++){
-        let before=selected.length;
-        for(const test of groups){
-          const item=ordered.find(e=>test(e)&&!seen.has(e.id)&&!concepts.has(conceptOf(e)));
-          if(item)take(item);
-        }
-        if(selected.length===before)break;
-      }
-      for(const item of ordered)take(item);
-      for(const item of ordered)take(item,true);
+          ? [e=>e.type==='word_order', e=>e.transfer && e.type==='fill', e=>e.type==='translate',
+             e=>e.type==='listening', e=>e.type==='choice'&&!selected.some(x=>x.type==='listening')]
+          : [e=>e.transfer, e=>e.skill==='reading'&&!selected.some(x=>x.skill==='reading'),
+             e=>e.type==='speaking', e=>e.type==='listening'&&!selected.some(x=>x.type==='listening'),
+             e=>e.type==='translate', e=>e.type==='fill' && !selected.some(x=>x.type==='fill')];
+      groups.forEach(choose);
+      for (const item of ordered) take(item);
+      for (const item of ordered) take(item,true);
       if(selectionKey&&!consumeCached)stageExerciseSelectionCache.set(selectionKey,selected.slice());
       if(consumeCached)remember(selected);
       return selected;
@@ -5169,24 +5175,22 @@ EDU.getCurriculum = getCurriculum;
     // Each stage has a distinct pedagogical focus; practice/challenge revisit due mistakes.
     const mastery = sample.masteryVersion===2;
     const selectionKey = courseKey + (mastery?'@V2':'') + '_unit_' + stage.unitIndex + '_stage_' + stage.stageId;
-    const adaptive = {
-      exercises: selectStageExercises(sample.exercises, stage.stageId, mastery?6:5, stage.unitIndex, selectionKey, true),
-      reviewCount: 0
-    };
+    const stageSelection = selectStageExercises(sample.exercises, stage.stageId, mastery?6:5, stage.unitIndex, selectionKey, true);
     // Stable IDs must refer to the authored exercise, not its random position in this attempt.
     // This keeps spaced repetition accurate when a different random subset is selected next time.
-    const exercises = adaptive.exercises.map(exercise => ({
+    const exercises = stageSelection.map(exercise => ({
       ...exercise,
       id: exercise.id || sample.id + '_unit' + stage.unitIndex + '_exercise' + (sample.exercises.indexOf(exercise) + 1)
     }));
     const lesson = {
       ...sample,
+      guidedOrder: true,
       courseKey: EDU.masteryCourseKey?.(language + ':' + courseLevel) || language + ':' + courseLevel,
       unitIndex: stage.unitIndex,
       serverAuthoritative,
       deferXP: !serverAuthoritative,
       id: sample.id + '_unit' + stage.unitIndex + '_' + stage.stageId,
-      title: sample.title + ' — ' + (stage.stageId === 'learn' ? 'Изучение' : stage.stageId === 'practice' ? 'Практика' : 'Закрепление'),
+      title: sample.title,
       exercises
     };
     const page = document.getElementById('languageLesson');
@@ -5196,41 +5200,47 @@ EDU.getCurriculum = getCurriculum;
     const vocabularyHTML = stage.stageId === 'learn' && Array.isArray(sample.vocab)
       ? '<h3>Новые слова</h3><ul>' + sample.vocab.map(item => '<li>' + escapeLessonText(item) + '</li>').join('') + '</ul>'
       : '';
-    container.classList.toggle('edu-mastery-lesson',mastery);
+    container.classList.add('edu-mastery-lesson');
+    const speechLocale = ({en:'en-US',de:'de-DE',es:'es-ES',fr:'fr-FR',zh:'zh-CN'})[language] || 'en-US';
+    const renderExample = example => {
+      const phrase = String(example).split(/\s*—\s*/)[0].replace(/^[AB]:\s*/,'').trim();
+      const spoken = language==='zh' ? phrase.replace(/\s*\([^)]*\)/g,'') :
+        courseLevel==='A0' && stage.unitIndex<4 ? 'Letter '+phrase : phrase;
+      const text = '<span>'+escapeLessonText(example)+'</span>';
+      const audio = spoken && !/[А-Яа-яЁё]|___|→/.test(spoken) ?
+        '<button class="edu-sample" type="button" aria-label="Прослушать пример '+escapeLessonText(spoken)+'" data-sample="'+escapeLessonText(spoken)+'">▶</button>' : '';
+      return '<li>'+text+audio+'</li>';
+    };
     const guide = sample.lessonGuide;
     const lessonGuideHTML = guide
-      ? '<details class="card lesson-body edu-textbook edu-lesson-fold"'+(mastery&&stage.stageId==='learn'?' open':'')+'><summary>📘 Теория: объясняем с нуля</summary><div class="edu-lesson-fold-content"><p>' + escapeLessonText(guide.goal) + '</p>' +
+      ? '<details class="card lesson-body edu-textbook edu-lesson-fold"'+(stage.stageId==='learn'?' open':'')+'><summary>Разбор и примеры</summary><div class="edu-lesson-fold-content">' +
         guide.sections.map((section, index) => '<div class="edu-textbook-section"><h4>' + (index + 1) + '. ' + escapeLessonText(section.title) + '</h4><p>' + escapeLessonText(section.body) + '</p>' +
           (section.formula ? '<div class="edu-textbook-formula"><b>Схема:</b> ' + escapeLessonText(section.formula) + '</div>' : '') +
-          (Array.isArray(section.examples) ? '<ul class="edu-textbook-examples">' + section.examples.map(example => '<li>' + escapeLessonText(example) + '</li>').join('') + '</ul>' : '') +
+          (Array.isArray(section.examples) ? '<ul class="edu-textbook-examples">' + section.examples.map(renderExample).join('') + '</ul>' : '') +
         '</div>').join('') +
-        (Array.isArray(guide.mistakes) ? '<div class="edu-textbook-mistakes"><b>Частые ошибки</b><ul>' + guide.mistakes.map(item => '<li>' + escapeLessonText(item) + '</li>').join('') + '</ul></div>' : '') +
+        (Array.isArray(guide.mistakes) ? '<div class="edu-textbook-mistakes"><b>Частые ошибки и как их избежать</b><ul>' + guide.mistakes.map(item => '<li>' + escapeLessonText(item) + '</li>').join('') + '</ul></div>' : '') +
         '</div></details>'
       : '';
-    const glossaryEntries = getLessonGrammarGlossary(sample);
+    const glossaryEntries = language === 'en' ? getLessonGrammarGlossary(sample) : [];
     const glossaryHTML = glossaryEntries.length
       ? '<details class="card lesson-body edu-grammar-glossary edu-lesson-fold"><summary>🧠 Разберём правила простыми словами</summary><div class="edu-lesson-fold-content"><p>Если ты впервые видишь эти термины — всё нормально. Вот что они означают и как работают:</p>' +
         glossaryEntries.map(entry => '<div class="edu-grammar-note"><strong>' + escapeLessonText(entry.title) + '</strong><p>' + escapeLessonText(entry.body) + '</p><p class="edu-grammar-example"><b>Пример:</b> ' + escapeLessonText(entry.example) + '</p></div>').join('') +
         '</div></details>'
       : '';
-    const dialogueHTML = sample.dialogue && stage.stageId !== 'practice'
+    const dialogueHTML = sample.dialogue
       ? '<details class="card lesson-body edu-lesson-fold"><summary>💬 Живой диалог</summary><div class="edu-lesson-fold-content"><p style="white-space:pre-line">' + escapeLessonText(sample.dialogue) + '</p></div></details>'
       : '';
     const readingHTML = sample.reading && stage.stageId === 'challenge'
-      ? '<section class="edu-reading-task"><h3>📖 Чтение с проверкой понимания</h3><p class="edu-reading-passage">' + escapeLessonText(sample.reading) + '</p><p><b>Задание:</b> перескажи прочитанное на изучаемом языке в 1–3 предложениях. Назови минимум два факта из текста и не копируй его целиком.</p><textarea data-reading-response placeholder="Напиши краткий пересказ своими словами…"></textarea><div class="edu-reading-tools"><button type="button" class="edu-reading-review" data-reading-review>Проверить понимание с ИИ</button></div><div data-reading-feedback aria-live="polite"></div></section>'
+      ? '<section class="edu-reading-task"><h3>📖 Чтение с проверкой понимания</h3><p class="edu-reading-passage">' + escapeLessonText(sample.reading) + '</p>' +
+        (sample.translation ? '<details><summary>Посмотреть перевод после попытки</summary><p>'+escapeLessonText(sample.translation)+'</p></details>' : '')+
+        '<p><b>Задание:</b> перескажи прочитанное на изучаемом языке в 1–3 предложениях. Назови минимум два факта из текста и не копируй его целиком.</p><textarea data-reading-response placeholder="Напиши краткий пересказ своими словами…"></textarea><div class="edu-reading-tools"><button type="button" class="edu-reading-review" data-reading-review>Проверить понимание с ИИ</button></div><div data-reading-feedback aria-live="polite"></div></section>'
       : '';
-    const structure = sample.learningStructure;
-    const structureHTML = mastery
-      ? '<div class="edu-mastery-phase" aria-label="Этап урока">'+['Теория','Практика','Контроль'].map((name,i)=>'<span class="'+(i===stageIndex?'active':'')+'">'+(i+1)+'. '+name+'</span>').join('')+'</div>'
-      : structure
-      ? '<section class="edu-lesson-structure"><div class="edu-lesson-structure-head"><span>ТВОЯ ЦЕЛЬ НА ЭТОМ УРОКЕ</span><strong>' + escapeLessonText(structure.objective) + '</strong></div>' +
-        (structure.why ? '<div class="edu-lesson-why"><b>Зачем это нужно</b><p>' + escapeLessonText(structure.why) + '</p></div>' : '') +
-        '<div class="edu-lesson-structure-steps">' +
-        structure.sequence.map((item,index)=>'<div class="edu-lesson-structure-step"><span class="edu-lesson-structure-number">' + (index+1) + '</span><div><b>' + escapeLessonText(item.title) + '</b><small>' + escapeLessonText(item.description) + '</small></div></div>').join('') +
-        '<div class="edu-lesson-structure-step edu-lesson-structure-review"><span class="edu-lesson-structure-number">✓</span><div><b>Повторение и проверка</b><small>' + escapeLessonText(structure.review.description) + '</small></div></div>' +
-        (Array.isArray(structure.successCriteria) ? '<div class="edu-lesson-success"><b>К концу урока ты сможешь</b><ul>' + structure.successCriteria.map(item=>'<li>' + escapeLessonText(item) + '</li>').join('') + '</ul></div>' : '') +
-        '</div></section>'
-      : '';
+    const phase = sample.learningStructure.sequence[stageIndex];
+    const structureHTML = '<div class="edu-mastery-phase" aria-label="Этап урока">'+
+      ['Разбор','Тренировка','Проверка'].map((name,i)=>'<span class="'+(i===stageIndex?'active':'')+'">'+
+        (i+1)+'. '+name+'</span>').join('')+'</div>'+
+      '<div class="edu-goal"><b>Задача темы</b><p>'+escapeLessonText(sample.canDo)+'</p>'+
+      '<small>'+escapeLessonText(phase.description)+' Здесь '+exercises.length+' заданий. Для зачёта нужно '+Math.ceil(exercises.length*.7)+' верных ответов.</small></div>';
     const writingTask = stage.stageId === 'challenge' ? sample.writingTask : null;
     const writingKey = 'edu_writing_drafts_v1';
     let savedWritingDraft = '';
@@ -5238,34 +5248,43 @@ EDU.getCurriculum = getCurriculum;
       const drafts = JSON.parse(localStorage.getItem(writingKey) || '{}');
       savedWritingDraft = String(drafts[sample.id + '_writing'] || '');
     } catch (_) {}
+    const letters = courseLevel==='A0' && stage.unitIndex<4;
+    const countWriting = text => letters ? (text.match(/[A-Za-z]/g)||[]).length : EDU.answers.countText(text,language);
+    const countLabel = letters ? 'букв' : language==='zh' ? 'иероглифов' : 'слов';
     const writingHTML = writingTask
-      ? '<section class="edu-writing-task"><h3>✍️ Письменная практика</h3><p>' + escapeLessonText(writingTask.instruction) + '</p><p><b>Фокус:</b> ' + escapeLessonText(writingTask.focus) + '</p><p>Ориентир: ' + writingTask.targetWords + ' слов. Сначала напиши самостоятельно, затем получи разбор.</p><textarea data-writing-draft placeholder="Начни писать здесь…">' + escapeLessonText(savedWritingDraft) + '</textarea><div class="edu-writing-tools"><span data-writing-count>0 слов</span><button type="button" class="edu-writing-save" data-writing-save>Сохранить черновик</button><button type="button" class="edu-writing-review" data-writing-review>Проверить с ИИ</button></div><ul class="edu-writing-checklist">' + writingTask.checklist.map(item=>'<li>' + escapeLessonText(item) + '</li>').join('') + '</ul><details class="edu-writing-example"><summary>Посмотреть пример текста</summary><p>' + escapeLessonText(writingTask.modelAnswer) + '</p></details><div data-writing-feedback aria-live="polite"></div><p data-writing-status aria-live="polite"></p></section>'
+      ? '<section class="edu-writing-task"><h3>✍️ Письменная практика</h3><p>' + escapeLessonText(writingTask.instruction) + '</p><p><b>Фокус:</b> ' + escapeLessonText(writingTask.focus) + '</p><p>Ориентир: ' + writingTask.targetWords + ' '+countLabel+'. Сначала напиши самостоятельно, затем получи разбор.</p><textarea data-writing-draft placeholder="Начни писать здесь…">' + escapeLessonText(savedWritingDraft) + '</textarea><div class="edu-writing-tools"><span data-writing-count>0 слов</span><button type="button" class="edu-writing-save" data-writing-save>Сохранить черновик</button><button type="button" class="edu-writing-review" data-writing-review>Проверить с ИИ</button></div><ul class="edu-writing-checklist">' + writingTask.checklist.map(item=>'<li>' + escapeLessonText(item) + '</li>').join('') + '</ul><details class="edu-writing-example"><summary>Свериться с материалом урока</summary><p>' + escapeLessonText(writingTask.modelAnswer) + '</p></details><div data-writing-feedback aria-live="polite"></div><p data-writing-status aria-live="polite"></p></section>'
       : '';
     const languageNames = {en:'АНГЛИЙСКИЙ',de:'НЕМЕЦКИЙ',es:'ИСПАНСКИЙ',fr:'ФРАНЦУЗСКИЙ',zh:'КИТАЙСКИЙ'};
-    const stageDescriptions = {
-      learn: 'Сначала разберись в новой теме: слова, правило и примеры.',
-      practice: 'Теперь примени правило в упражнениях: от коротких ответов перейди к самостоятельным фразам.',
-      challenge: 'Проверь, можешь ли ты использовать язык самостоятельно: понимание, речь и письмо.'
-    };
+    const independentHTML = writingTask
+      ? '<details class="edu-extension edu-lesson-fold"><summary>Самостоятельная работа · без баллов</summary>'+
+        '<p>После проверки попробуй выполнить задачу темы своими словами. Сверься с критериями. Разбор ИИ доступен по подписке.</p>'+
+        readingHTML+writingHTML+'</details>' : '';
     container.innerHTML =
       '<button class="back" type="button" data-engine-back>← К учебному маршруту</button>' +
       '<div class="eyebrow">' + languageNames[language] + ' · ' + escapeLessonText(courseLevel) + ' · ТЕМА ' + (stage.unitIndex + 1) + '</div>' +
       '<h1>' + escapeLessonText(lesson.title) + '</h1>' +
-      '<p class="edu-stage-purpose">' + escapeLessonText(stageDescriptions[stage.stageId] || '') + '</p>' +
       structureHTML +
-      (lessonGuideHTML || '<details class="card lesson-body edu-lesson-fold"><summary>📘 Объяснение темы</summary><div class="edu-lesson-fold-content"><p>' + escapeLessonText(sample.theory) + '</p></div></details>') + glossaryHTML + (vocabularyHTML ? '<details class="card lesson-body edu-lesson-fold"><summary>🗂 Новые слова</summary><div class="edu-lesson-fold-content">' + vocabularyHTML + '</div></details>' : '') + dialogueHTML + readingHTML + writingHTML +
-      (adaptive.reviewCount ? '<div class="notice edu-adaptive-note">Персональная практика: сначала повторим ' + adaptive.reviewCount + ' заданий, в которых раньше были ошибки.</div>' : '') +
-      '<div id="eduEngineStageExercise"></div>';
+      (lessonGuideHTML || '<details class="card lesson-body edu-lesson-fold"><summary>📘 Объяснение темы</summary><div class="edu-lesson-fold-content"><p>' + escapeLessonText(sample.theory) + '</p></div></details>') + glossaryHTML + (vocabularyHTML ? '<details class="card lesson-body edu-lesson-fold"><summary>🗂 Новые слова</summary><div class="edu-lesson-fold-content">' + vocabularyHTML + '</div></details>' : '') + dialogueHTML +
+      '<div data-warmup></div><div id="eduEngineStageExercise"></div>' + independentHTML;
     container.querySelector('[data-engine-back]')?.addEventListener('click', () => {
+      EDU.lessonEngine.stopSpeaking();
       renderEngineCourseMap(language, courseLevel);
       showPage('languageLevel');
+    });
+    container.querySelectorAll('[data-sample]').forEach(button=>{
+      button.addEventListener('click',()=>{
+        if (!EDU.lessonEngine.speak(button.dataset.sample, speechLocale)) {
+          button.closest('li').querySelector('span').append(' · Озвучивание недоступно');
+          button.disabled=true;
+        }
+      });
     });
     const writingInput = container.querySelector('[data-writing-draft]');
     const writingCount = container.querySelector('[data-writing-count]');
     const updateWritingCount = () => {
       if (!writingInput || !writingCount) return;
-      const count = writingInput.value.trim().split(/\s+/).filter(Boolean).length;
-      writingCount.textContent = count + ' слов из ' + (writingTask?.targetWords || 0);
+      const count = countWriting(writingInput.value);
+      writingCount.textContent = countLabel + ' · ' + count + ' / ' + (writingTask?.targetWords || 0);
     };
     updateWritingCount();
     writingInput?.addEventListener('input', updateWritingCount);
@@ -5273,7 +5292,11 @@ EDU.getCurriculum = getCurriculum;
       const button = event.currentTarget;
       const response = String(container.querySelector('[data-reading-response]')?.value || '').trim();
       const feedback = container.querySelector('[data-reading-feedback]');
-      if (!response || response.split(/\\s+/).filter(Boolean).length < 3) {
+      if (response.length>4000) {
+        if (feedback) feedback.textContent = 'Сократи пересказ до 4 000 символов.';
+        return;
+      }
+      if (!response || EDU.answers.countText(response,language) < 3) {
         if (feedback) feedback.textContent = 'Напиши хотя бы короткий пересказ, чтобы проверить понимание.';
         return;
       }
@@ -5295,7 +5318,7 @@ EDU.getCurriculum = getCurriculum;
         'Отвечай по-русски. Оцени отдельно: точность понимания (0–100), насколько полно переданы факты, и качество языка для указанного уровня.',
         'Укажи, какие факты переданы верно, что пропущено или искажено. Исправь только реальные языковые ошибки, покажи естественный вариант пересказа и задай один вопрос по содержанию текста.',
         'Не требуй дословного перевода. Принимай корректные перефразирования и не выдумывай факты, которых нет в исходном тексте.'
-      ].join('\\n');
+      ].join('\n');
       try {
         const result = await supabaseClient.functions.invoke('ai-tutor', {
           body:{initData:window.Telegram?.WebApp?.initData || '',message:prompt,history:[],context:{language,level:courseLevel,lessonTitle:sample.title,mode:'reading_comprehension'}}
@@ -5329,9 +5352,9 @@ EDU.getCurriculum = getCurriculum;
       const draft = String(writingInput?.value || '').trim();
       const feedback = container.querySelector('[data-writing-feedback]');
       const status = container.querySelector('[data-writing-status]');
-      const words = draft.split(/\\s+/).filter(Boolean).length;
-      if (!draft || words < 5) {
-        if (status) status.textContent = 'Напиши хотя бы пять слов, чтобы получить содержательную проверку.';
+      const words = countWriting(draft);
+      if (!draft || words < Math.min(5,writingTask.targetWords)) {
+        if (status) status.textContent = 'Добавь деталей, чтобы получить содержательный разбор.';
         return;
       }
       if (draft.length > 5000) {
@@ -5352,16 +5375,17 @@ EDU.getCurriculum = getCurriculum;
         'Язык: ' + (languageNames[language] || language) + '. Уровень: ' + courseLevel + '. Тема урока: ' + sample.title + '.',
         'Цель и грамматический фокус: ' + String(writingTask.focus || sample.grammar || 'материал урока') + '.',
         'Задание: ' + String(writingTask.instruction || ''),
+        ...(sample.reading && ['C1','C2'].includes(courseLevel) ? ['Исходный текст для анализа:',sample.reading] : []),
         'Текст ученика:',
         draft,
         'Отвечай по-русски, сохрани исходный смысл. Структура ответа:',
         '1. Итоговая оценка 0–100 и краткое объяснение.',
-        '2. Исправленный вариант целиком.',
-        '3. Таблица ошибок: фрагмент ученика → исправление → объяснение простыми словами.',
+        '2. Исправь два самых важных фрагмента и объясни выбор.',
+        '3. Проверь выполнение задания и логику текста. Если ошибок нет, предложи более естественный вариант.',
         '4. Что уже хорошо получилось (конкретно, без пустой похвалы).',
         '5. Одно короткое упражнение на самую важную повторяющуюся ошибку.',
         'Не считай допустимые разговорные варианты ошибками. Не выдумывай ошибки и не завышай оценку. Если уровень текста выше или ниже указанного, скажи об этом.'
-      ].join('\\n');
+      ].join('\n');
       try {
         const result = await supabaseClient.functions.invoke('ai-tutor', {
           body: {
@@ -5404,7 +5428,33 @@ EDU.getCurriculum = getCurriculum;
     lesson.resumeAnswers = resumeAnswers;
 
     const session = EDU.lessonEngine.createSession(lesson);
-    const speechLocale = ({en:'en-US',de:'de-DE',es:'es-ES',fr:'fr-FR',zh:'zh-CN'})[language] || 'en-US';
+
+    // Only completed topics in this course are eligible. No checkpoint, XP or graded answers are touched.
+    if (!resumeAnswers.length && stage.stageId==='learn' && stage.unitIndex>0) {
+      const completed = EDU.learningProgress.getFullCourseOverview(stage.level).units
+        .filter(u=>u.completed && u.unitIndex<stage.unitIndex);
+      const pool = completed.flatMap(u=>EDU.authoredCurriculum.getLesson(language,courseLevel,u.unitIndex).exercises);
+      const byId = new Map(pool.map(e=>[e.id,e]));
+      const due = EDU.lessonEngine.getReviewQueue(500).map(q=>byId.get(q.id)).filter(Boolean);
+      const recall = pool.filter(e=>['translate','fill'].includes(e.type));
+      const prior = due[0] || recall[Math.floor(Math.random()*recall.length)];
+      if (prior) {
+        const warmup = container.querySelector('[data-warmup]');
+        warmup.innerHTML = '<button type="button" class="edu-stage-button" data-recall>'+
+          (due.length ? 'Вспомнить прошлую ошибку' : 'Разминка по прошлой теме')+' · без баллов</button>';
+        warmup.querySelector('[data-recall]').onclick=()=>{
+          const review = EDU.lessonEngine.createSession({title:'Разминка',courseKey:lesson.courseKey,
+            exercises:[prior],deferXP:true});
+          EDU.courseUI.renderExercise(review.current(),review,warmup,{
+            language:speechLocale,
+            onPracticeEnd:summary=>{
+              warmup.innerHTML='<p class="edu-note">'+(summary.passed?'Вспомнил верно. Переходи к новой теме.':
+                'Вернёмся к заданию позже. Сейчас переходи к новой теме.')+'</p>';
+            }
+          });
+        };
+      }
+    }
     const finishStage = async result => {
       if (result) {
         const serverResult = serverAuthoritative ? await syncLearningStage(stage, result) : {success:true,passed:result.passed,score:result.percent};
@@ -5412,7 +5462,11 @@ EDU.getCurriculum = getCurriculum;
           window.alert(serverResult.error || 'Не удалось сохранить результат.');
           return;
         }
-        localStorage.removeItem(checkpointKey);
+        try { localStorage.removeItem(checkpointKey); } catch (_) {}
+        if (!serverResult.passed) {
+          openEngineStage(stage);
+          return;
+        }
         if (result.passed && serverResult.passed) {
           const saved = EDU.learningProgress.completeStage(stage.level, stage.unitIndex, stage.stageId, serverResult.score);
           if (saved.success) {
@@ -5436,6 +5490,7 @@ EDU.getCurriculum = getCurriculum;
     };
     const exerciseOptions = {
       language: speechLocale,
+      stageExercises:lesson.exercises,
       onProgress: checkpoint => {
         try {
           localStorage.setItem(checkpointKey, JSON.stringify(checkpoint));
@@ -5570,18 +5625,13 @@ EDU.getCurriculum = getCurriculum;
       dueWords: dueCards().length
     };
   }
-  function normalizeAnswer(value) {
-    return String(value ?? '')
-      .normalize('NFKD')
-      .toLocaleLowerCase()
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[’‘ʼ＇]/g, "'")
-      .replace(/[^\p{L}\p{N}' ]/gu, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-  }
+  const normalizeAnswer = value => EDU.answers.normalize(value);
   function acceptedAnswers(value) {
-    return String(value || '').split(/\s*(?:;|\/|\|)\s*/).map(normalizeAnswer).filter(Boolean);
+    const alternatives = String(value || '').split(/\s*(?:;|\/|\|)\s*/);
+    // Pinyin is a pronunciation aid. Typing just the Hanzi is a valid recall.
+    return alternatives.flatMap(item=>[
+      item, item.replace(/^([\p{Script=Han}]+)\s*\([^)]*\)$/u,'$1')
+    ]).map(normalizeAnswer).filter(Boolean);
   }
   function open(container, level, onBack) {
     if (!container) return;
@@ -5598,7 +5648,7 @@ EDU.getCurriculum = getCurriculum;
     function draw() {
       const card = queue[index];
       if (!card) {
-        const remaining = read().filter(item => item.dueAt > Date.now()).length;
+        const remaining = read().filter(item => (item.courseKey || 'en:A1') === courseKey && item.dueAt > Date.now()).length;
         container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-review-back>← К маршруту</button><div class="edu-review-empty"><div class="edu-review-star">✦</div><h2>' + (queue.length ? 'Отличная работа!' : 'Пока нечего повторять') + '</h2><p>' + (queue.length ? 'Карточки на сегодня закончились. Следующий повтор появится по расписанию.' : 'Сюда попадают только слова, в которых ты ошибся при выполнении заданий. Продолжай практику — сложные слова появятся здесь.') + '</p><small>Карточек ожидают следующего повтора: ' + remaining + '</small></div></section>';
         container.querySelector('[data-review-back]')?.addEventListener('click', backToCaller);
         return;
