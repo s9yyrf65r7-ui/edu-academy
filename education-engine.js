@@ -4997,10 +4997,24 @@ EDU.getCurriculum = getCurriculum;
     const consumeCached = arguments[5] === true;
     if (selectionKey && stageExerciseSelectionCache.has(selectionKey)) {
       const cached = stageExerciseSelectionCache.get(selectionKey);
-      if (consumeCached) stageExerciseSelectionCache.delete(selectionKey);
-      return cached.slice();
+      if (!consumeCached) return cached.slice();
+      stageExerciseSelectionCache.delete(selectionKey);
     }
-    const items = (Array.isArray(source) ? source : []).filter(Boolean);
+    const fingerprint = item => String(item.type || '') + ':' + String(item.prompt || item.id || '').normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ');
+    const unique = new Map();
+    (Array.isArray(source) ? source : []).filter(Boolean).forEach(item => {
+      const key = fingerprint(item);
+      if (!unique.has(key)) unique.set(key, item);
+    });
+    const items = Array.from(unique.values());
+    const historyKey = selectionKey ? 'edu_exercise_history_v2:' + selectionKey.replace(/_stage_[^_]+$/, '') : '';
+    let history = [];
+    try { if (historyKey) { const saved = JSON.parse(localStorage.getItem(historyKey) || '[]'); if (Array.isArray(saved)) history = saved; } } catch (_) {}
+    const remember = result => {
+      if (!historyKey) return;
+      const keys = result.map(fingerprint);
+      try { localStorage.setItem(historyKey, JSON.stringify(history.filter(key => !keys.includes(key)).concat(keys).slice(-Math.max(5, items.length)))); } catch (_) {}
+    };
     const typeOf = item => String(item.type || '').toLowerCase();
     const skillOf = item => String(item.skill || '').toLowerCase();
     const isChallenge = item => {
@@ -5023,17 +5037,21 @@ EDU.getCurriculum = getCurriculum;
       }
       return result;
     };
+    const freshItems = items.filter(item => !history.includes(fingerprint(item)));
+    const pool = freshItems.length >= limit ? freshItems : items;
     const priority = stageId === 'learn'
-      ? [items.filter(item => isVocabulary(item)), items.filter(item => isFoundation(item) && !isChallenge(item)), items.filter(item => isGuided(item) && !isChallenge(item)), items.filter(item => isChallenge(item))]
+      ? [pool.filter(item => isVocabulary(item)), pool.filter(item => isFoundation(item) && !isChallenge(item)), pool.filter(item => isGuided(item) && !isChallenge(item)), pool.filter(item => isChallenge(item))]
       : stageId === 'practice'
-        ? [items.filter(item => isGuided(item) && !isChallenge(item)), items.filter(item => isFoundation(item) && !isVocabulary(item) && !isChallenge(item)), items.filter(item => isVocabulary(item)), items.filter(item => isChallenge(item))]
+        ? [pool.filter(item => isGuided(item) && !isChallenge(item)), pool.filter(item => isFoundation(item) && !isVocabulary(item) && !isChallenge(item)), pool.filter(item => isVocabulary(item)), pool.filter(item => isChallenge(item))]
         : stageId === 'challenge'
-          ? [items.filter(item => isChallenge(item)), items.filter(item => isGuided(item) && !isChallenge(item)), items.filter(item => isFoundation(item)), items.filter(item => isVocabulary(item))]
+          ? [pool.filter(item => isChallenge(item)), pool.filter(item => isGuided(item) && !isChallenge(item)), pool.filter(item => isFoundation(item)), pool.filter(item => isVocabulary(item))]
           : [];
     const selected = [];
     const seen = new Set();
     const typeCounts = new Map();
-    const keyOf = exercise => String(exercise.id || exercise.prompt || '');
+    const keyOf = fingerprint;
+    const freshness = exercise => history.indexOf(keyOf(exercise));
+    const ordered = list => shuffle(list).sort((a,b) => freshness(a) - freshness(b));
     const take = exercise => {
       const key = keyOf(exercise);
       if (selected.length >= limit || seen.has(key)) return false;
@@ -5045,13 +5063,13 @@ EDU.getCurriculum = getCurriculum;
     };
     // First draw from each pedagogical priority group, preferring a new interaction type.
     priority.forEach(group => {
-      const candidates = shuffle(group).filter(exercise => !seen.has(keyOf(exercise)));
+      const candidates = ordered(group).filter(exercise => !seen.has(keyOf(exercise)));
       const diverse = candidates.find(exercise => (typeCounts.get(typeOf(exercise)) || 0) === 0);
       if (diverse) take(diverse);
       else if (candidates.length) take(candidates[0]);
     });
     // Fill the remaining places from the whole lesson bank, not a fixed rotation.
-    const remaining = shuffle(items.filter(exercise => !seen.has(keyOf(exercise))));
+    const remaining = ordered(pool.filter(exercise => !seen.has(keyOf(exercise))));
     remaining.forEach(exercise => {
       if (selected.length < limit && (typeCounts.get(typeOf(exercise)) || 0) < 2) take(exercise);
     });
@@ -5059,6 +5077,7 @@ EDU.getCurriculum = getCurriculum;
     // Shuffle the final set too: the same exercise types should not always appear in the same order.
     const result = shuffle(selected).slice(0, limit);
     if (selectionKey && !consumeCached) stageExerciseSelectionCache.set(selectionKey, result.slice());
+    if (consumeCached) remember(result);
     return result;
   }
   // Export for the course renderer, which is declared in a separate IIFE.
