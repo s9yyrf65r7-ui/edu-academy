@@ -63,5 +63,6 @@ for(const level of ['A2','B1','B2','C1','C2']){
 }
 catalog.getCourse=function(language,level){const code=String(language||'').toLowerCase(),normalized=String(level||'').toUpperCase();if(code==='zh'&&normalized==='HSK 1')return catalog.zh?.A1||null;return catalog[code]?.[normalized]||null;};
 catalog.hasCourse=(language,level)=>Boolean(catalog.getCourse(language,level)?.length);
+EDU.masteryCourseKey=function(key){const match=String(key||'').match(/^en:(A1|A2|B1|B2|C1|C2)$/i);return match&&catalog.en[match[1].toUpperCase()]?.[0]?.masteryVersion===2?'en:'+match[1].toUpperCase()+'@v2':key;};
 catalog.getLesson=(language,level,index)=>catalog.getCourse(language,level)?.[index]||null;
 })();
