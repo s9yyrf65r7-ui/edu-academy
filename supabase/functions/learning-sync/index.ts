@@ -154,7 +154,7 @@ function getStageExercises(courseKey: string, unitIndex: number, stageId: string
   if (!match) return null;
   const language = match[1];
   const rawLevel = match[2];
-  const versioned = language === "en" && /^(A1|A2|B1|B2|C1|C2)@v2$/.test(rawLevel);
+  const versioned = language === "en" && /^(A0|A1|A2|B1|B2|C1|C2)@v2$/.test(rawLevel);
   const level = versioned ? rawLevel.slice(0,-3) : rawLevel;
   const units = language === "en" && !versioned ? legacyEnglish[level] : authoredCurriculum.getCourse(language, level);
   if (!Array.isArray(units) || !Number.isInteger(unitIndex) || unitIndex < 0 || unitIndex >= units.length) return null;
