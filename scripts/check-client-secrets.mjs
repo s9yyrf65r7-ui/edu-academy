@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 
 const clientFiles = [
   'index.html',
+  'case-studies.js',
+  'study-model.js',
+  'study.js',
   'education-engine.js',
   'edu-quality-system.js',
   'edu-speaking-and-skills.js',

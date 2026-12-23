@@ -1,3 +1,4 @@
+import './check-study.mjs';
 import './check-learning.mjs';
 import {courseFiles} from './build-learning.mjs';
 import fs from 'node:fs';

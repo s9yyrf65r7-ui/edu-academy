@@ -89,5 +89,6 @@ assert.equal(answers.countText('我在家。','zh'),3);
 assert.equal(answers.countText('She’s   at\nhome.','en'),3);
 assert.equal(answers.countText('  !!! ','fr'),0);
 assert.ok(getStageExercises('en:A1',0,'learn',vm.runInNewContext('legacyEnglish.A1[0].exercises.slice(0,5).map(e=>e.id)',runtime)));
-assert.equal(stages,714);
+assert.equal(topics,338);
+assert.equal(stages,1014);
 console.log('Client/server parity OK', {courses:courses.length, topics, exercises:ids.size, accepted, stages});
