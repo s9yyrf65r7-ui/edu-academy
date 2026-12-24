@@ -4706,7 +4706,6 @@ EDU.getCurriculum = getCurriculum;
     const root = document.getElementById('eduProgressHub');
     if (!root || !EDU.gamification) return;
 
-    const stats = EDU.gamification.getStats();
     const goal = EDU.gamification.getDailyGoal();
     const tasks = EDU.gamification.getTaskProgress() || [];
     const achievements = EDU.achievements ? EDU.achievements.getAchievements() : [];
@@ -4744,14 +4743,9 @@ EDU.getCurriculum = getCurriculum;
       '<div class="edu-profile-summary">' +
         '<div class="edu-profile-goal"><strong>Цель на сегодня</strong><span>' + Number(goal.earned || 0) + ' / ' + Number(goal.goal || 0) + ' XP</span></div>' +
         '<div class="progress"><i style="width:' + percent(goal.percent) + '%"></i></div>' +
-        '<div class="edu-profile-stats">' +
-          '<div class="edu-profile-stat"><strong>' + Number(stats.xp || 0) + '</strong><span>Всего XP</span></div>' +
-          '<div class="edu-profile-stat"><strong>' + Number(stats.totalLessons || 0) + '</strong><span>Уроков</span></div>' +
-          '<div class="edu-profile-stat"><strong>' + statCount + '</strong><span>Достижений</span></div>' +
-        '</div>' +
       '</div>' +
-      '<details class="edu-profile-section"><summary><span>Задания</span><span class="section-meta">' + (pending ? pending + ' наград' : allTasks.length + ' всего') + '</span></summary><div class="edu-profile-content">' + taskMarkup + '</div></details>' +
-      '<details class="edu-profile-section"><summary><span>Достижения</span><span class="section-meta">' + statCount + ' из ' + achievements.length + '</span></summary><div class="edu-profile-content">' + achievementMarkup + '</div></details>';
+      '<details class="edu-profile-section"><summary><span>Задания за XP</span><span class="section-meta">' + (pending ? 'Можно забрать · ' + pending : allTasks.length + ' всего') + '</span></summary><div class="edu-profile-content">' + taskMarkup + '</div></details>' +
+      '<details class="edu-profile-section"><summary><span>Учебные значки</span><span class="section-meta">' + statCount + ' из ' + achievements.length + '</span></summary><div class="edu-profile-content">' + achievementMarkup + '</div></details>';
   }
 
   function renderHomeActivity() {
