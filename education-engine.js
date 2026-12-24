@@ -369,29 +369,29 @@ EDU.getCurriculum = getCurriculum;
     try { localStorage.setItem(REVIEW_KEY, JSON.stringify(items)); } catch (error) { console.warn('EDU review storage unavailable', error); }
   }
 
-  function addToReview(question, answer, explanation) {
+  // One clock for graded mistakes, practice, and the skills dashboard.
+  // An immediate repeat after seeing the key is not a delayed recall.
+  function nextReview(previous, correct, assisted = false, now = Date.now()) {
+    const retry = now + 10 * 60 * 1000;
+    if (!correct) return {due:retry, interval:0, repetitions:0, updatedAt:now};
+    if (previous?.due > now) return previous;
+    if (assisted) return {due:retry, interval:0, repetitions:0, updatedAt:now};
+    const repetitions = (Number(previous?.repetitions) || 0) + 1;
+    const intervals = [1,3,7,14,30];
+    const interval = intervals[Math.min(repetitions,intervals.length)-1];
+    return {due:now + interval*86400000, interval, repetitions, updatedAt:now};
+  }
+
+  function addToReview(question, answer) {
     const items = readReview();
     const id = question.id || normalize(question.prompt || answer);
-
-    const existing = items.find(item => item.id === id);
-
-    if (existing) {
-      existing.interval = 1;
-      existing.due = Date.now() + 10 * 60 * 1000;
-      existing.mistakes = (existing.mistakes || 0) + 1;
-    } else {
-      items.push({
-        id,
-        question,
-        answer,
-        explanation: explanation || '',
-        interval: 1,
-        mistakes: 1,
-        due: Date.now() + 10 * 60 * 1000
-      });
-    }
-
+    const index = items.findIndex(item => item.id === id);
+    const record = {id, mistakes:(Number(items[index]?.mistakes)||0)+1, ...nextReview(null,false)};
+    // The full exercise, solution and explanation already exist in the course.
+    if (index < 0) items.push(record);
+    else items[index]=record;
     saveReview(items);
+    return record;
   }
 
   function getReviewQueue(limit = 10) {
@@ -436,23 +436,17 @@ EDU.getCurriculum = getCurriculum;
     return { exercises: selected, reviewCount: Math.min(due.length, selected.length) };
   }
 
-  function updateReview(id, correct) {
+  function updateReview(id, correct, assisted = false) {
     const items = readReview();
-    const item = items.find(entry => entry.id === id);
-
+    const index = items.findIndex(entry => entry.id === id);
+    const item = items[index];
     if (!item) return;
-
-    if (correct) {
-      item.interval = Math.min((item.interval || 1) * 2, 30);
-      item.due = Date.now() + item.interval * 24 * 60 * 60 * 1000;
-      item.mistakes = Math.max(0, (item.mistakes || 0) - 1);
-    } else {
-      item.interval = 1;
-      item.due = Date.now() + 10 * 60 * 1000;
-      item.mistakes = (item.mistakes || 0) + 1;
-    }
-
+    const next = nextReview(item,correct,assisted);
+    if (next === item) return item;
+    const mistakes = Math.max(0,(Number(item.mistakes)||0)+(correct ? assisted ? 0 : -1 : 1));
+    items[index] = {id,mistakes,...next};
     saveReview(items);
+    return items[index];
   }
 
   function checkExercise(exercise, response) {
@@ -558,7 +552,7 @@ EDU.getCurriculum = getCurriculum;
       };
     }
 
-    function submit(response) {
+    function submit(response, assisted = false) {
       if (finished || answered) {
         return { error: 'На это задание уже ответили.' };
       }
@@ -575,7 +569,7 @@ EDU.getCurriculum = getCurriculum;
 
       if (result.correct) {
         correctCount++;
-        if (!lesson.correction) updateReview(exercise.id, true);
+        if (!lesson.correction) result.review = updateReview(exercise.id, true, assisted);
 
         if (!lesson.serverAuthoritative && !lesson.deferXP && typeof EDU.addXP === 'function') {
           EDU.addXP(exercise.xp || 5);
@@ -583,7 +577,7 @@ EDU.getCurriculum = getCurriculum;
       } else {
         mistakeCount++;
         if (!lesson.correction) {
-          addToReview(exercise, result.expected, result.explanation);
+          result.review = addToReview(exercise, result.expected);
           EDU.reviewPractice?.captureMistakes?.(exercise, response, {
             courseKey: lesson.courseKey || 'en:A1',
             unitIndex: exercise.unitIndex ?? lesson.unitIndex
@@ -593,6 +587,7 @@ EDU.getCurriculum = getCurriculum;
 
       return {
         ...result,
+        assisted,
         progress: progress(),
         correctCount,
         mistakeCount
@@ -813,6 +808,8 @@ EDU.getCurriculum = getCurriculum;
     buildWordOrderExercise,
     buildFillExercise,
     addToReview,
+    nextReview,
+    getReviewSchedule: readReview,
     getReviewQueue,
     selectAdaptiveExercises,
     updateReview,
@@ -2450,6 +2447,11 @@ EDU.getCurriculum = getCurriculum;
 
     function draw() {
       const progress = session.progress();
+      if (options.completedBefore) {
+        progress.current += options.completedBefore;
+        progress.total += options.completedBefore;
+        progress.percent = Math.round((progress.current-1)*100/progress.total);
+      }
 
       let inputHTML = '';
 
@@ -2689,7 +2691,7 @@ EDU.getCurriculum = getCurriculum;
           return;
         }
 
-        const result = session.submit(response);
+        const result = session.submit(response, hintLevel > 0);
 
         if (result.error) {
           feedback.textContent = result.error;
@@ -2699,10 +2701,10 @@ EDU.getCurriculum = getCurriculum;
         answered = true;
         container.querySelectorAll('input,select,[data-speak],[data-clear-words],[data-hint]').forEach(el=>el.disabled=true);
         if (!session.lesson.correction && session.lesson.courseKey) {
-          EDU.studyModel?.noteRecall(session.lesson.courseKey,exercise,result.correct,hintLevel);
+          EDU.studyModel?.noteRecall(session.lesson.courseKey,exercise,result.correct,hintLevel,new Date(),result.review);
         }
         if (typeof options.onProgress === 'function') {
-          options.onProgress(session.snapshot());
+          options.onProgress(session.snapshot(), result.correct, hintLevel > 0);
         }
 
         if (options.exam) {

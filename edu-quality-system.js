@@ -55,6 +55,11 @@
     if (type === 'matching' || type === 'vocabulary') return 'vocabulary';
     return 'grammar';
   }
+  function courseCode(level) {
+    const ctx = contextFor(level);
+    const key = ctx.language + ':' + ctx.level;
+    return EDU.masteryCourseKey?.(key) || key;
+  }
   function questionKey(exercise) {
     const prompt = String(exercise?.prompt || '').slice(0,400).toLowerCase().replace(/\s+/g,' ').trim();
     if (exercise?.type==='listening' || exercise?.type==='matching' || exercise?.skill==='reading') {
@@ -78,9 +83,11 @@
     const prompt = String(exercise && exercise.prompt || '').slice(0, 400);
     const topic = String(exercise && exercise.topic || lesson && (lesson.title || lesson.topic) || 'Текущая тема');
     const promptKey = questionKey(exercise);
+    const sameExercise = item => item.id && exercise.id ? item.id === exercise.id :
+      item.promptKey === promptKey && item.skill === skill;
     course.attemptHistory.unshift({
       id: String(exercise && exercise.id || Date.now()),
-      skill, topic, promptKey, correct: isCorrect, at: Date.now()
+      skill, topic, promptKey, correct: isCorrect, assisted: !!result.assisted, at: Date.now()
     });
     course.attemptHistory = course.attemptHistory.slice(0, 160);
 
@@ -91,7 +98,7 @@
         return String(value ?? '');
       };
       course.mistakes = Array.isArray(course.mistakes) ? course.mistakes : [];
-      const existing = course.mistakes.find(item => item.promptKey === promptKey && item.skill === skill);
+      const existing = course.mistakes.find(sameExercise);
       const mistake = existing || {
         id: String(exercise && exercise.id || Date.now()),
         skill, type: String(exercise && exercise.type || ''),
@@ -105,7 +112,7 @@
       mistake.repetitions = 0;
       mistake.intervalDays = 0;
       mistake.mastered = false;
-      mistake.dueAt = Date.now() + 10 * 60 * 1000;
+      mistake.dueAt = result.review.due;
       mistake.lastCorrectAt = null;
       mistake.lapses = (Number(mistake.lapses) || 0) + 1;
       if (!existing) course.mistakes.unshift(mistake);
@@ -115,14 +122,17 @@
         response: mistake.response, expected: mistake.expected, explanation: mistake.explanation
       };
     } else {
-      const resolved = (course.mistakes || []).find(item => item.promptKey === promptKey && item.skill === skill);
+      const resolved = (course.mistakes || []).find(sameExercise);
       if (resolved) {
-        const now = Date.now();
-        resolved.repetitions = (Number(resolved.repetitions) || 0) + 1;
-        const intervals = [1, 3, 7, 14, 30];
-        resolved.intervalDays = intervals[Math.min(resolved.repetitions - 1, intervals.length - 1)];
-        resolved.lastCorrectAt = now;
-        resolved.dueAt = now + resolved.intervalDays * 24 * 60 * 60 * 1000;
+        const next = result.review || EDU.lessonEngine.nextReview({
+          due:resolved.dueAt, repetitions:resolved.repetitions, interval:resolved.intervalDays
+        },true,result.assisted);
+        if (!result.assisted && next.repetitions > (Number(resolved.repetitions)||0)) {
+          resolved.lastCorrectAt = next.updatedAt;
+        }
+        resolved.repetitions = Number(next.repetitions)||0;
+        resolved.intervalDays = next.interval;
+        resolved.dueAt = next.due;
         resolved.mastered = resolved.repetitions >= 3;
       }
     }
@@ -139,6 +149,8 @@
       const events = history.filter(event => event.skill === skill).slice(0, 20);
       const recentAttempts = events.length;
       const recentCorrect = events.filter(event => event.correct).length;
+      const independent = events.filter(event => event.correct && !event.assisted).length;
+      const independentAccuracy = recentAttempts ? Math.round(independent / recentAttempts * 100) : null;
       const recentAccuracy = recentAttempts ? Math.round(recentCorrect / recentAttempts * 100) : null;
       const totalAccuracy = attempts ? Math.round(correct / attempts * 100) : 0;
       const accuracy = recentAccuracy === null
@@ -147,16 +159,21 @@
       return {
         id: skill, label: LABELS[skill], attempts, correct,
         wrong: Number(item.wrong) || 0, accuracy, totalAccuracy,
-        recentAccuracy, recentAttempts
+        recentAccuracy, recentAttempts, independentAccuracy
       };
     });
     const weak = skills.filter(item => {
       if (item.attempts < 3) return false;
-      return item.accuracy < 75 || (item.recentAttempts >= 3 && item.recentAccuracy < 70);
-    }).sort((a,b) => a.accuracy - b.accuracy);
+      return item.accuracy < 75 || (item.recentAttempts >= 3 && item.independentAccuracy < 70);
+    }).sort((a,b) => (a.independentAccuracy ?? a.accuracy) - (b.independentAccuracy ?? b.accuracy));
     const mistakes = Array.isArray(course.mistakes) ? course.mistakes.slice().sort((a,b) => (b.at || 0) - (a.at || 0)) : [];
+    // Older versions kept two separate deadlines. Use the same one as the lesson queue.
+    if (mistakes.length) {
+      const schedule = new Map(EDU.lessonEngine.getReviewSchedule().map(item => [item.id,item.due]));
+      for (const item of mistakes) item.dueAt = schedule.get(item.id) ?? item.dueAt;
+    }
     return {
-      skills, weak, mistakes,
+      skills, weak, mistakes, recentIds:history.slice(0,20).map(item=>item.id),
       dueMistakes: mistakes.filter(item => Number(item.dueAt || 0) <= Date.now()),
       exams: Array.isArray(course.exams) ? course.exams : []
     };
@@ -192,16 +209,22 @@
       const lesson = EDU.authoredCurriculum.getLesson(ctx.language, ctx.level, unit.unitIndex);
       (lesson && Array.isArray(lesson.exercises) ? lesson.exercises : []).forEach(exercise => {
         if (!exercise || !exercise.prompt || !exercise.answer) return;
-        const identity = String(exercise.type) + '|' + questionKey(exercise);
+        const identity = exercise.id || String(exercise.type) + '|' + questionKey(exercise);
         if (seen.has(identity)) return;
         seen.add(identity);
         pool.push({
           ...exercise,
+          unitIndex: unit.unitIndex,
           topic: String(unit.title || lesson.title || 'Тема')
         });
       });
     });
     return pool;
+  }
+  function mistakeFilter(mistakes) {
+    const ids = new Set(mistakes.filter(item => item.id).map(item => item.id));
+    const prompts = new Set(mistakes.filter(item => !item.id).map(item => item.promptKey || questionKey(item)));
+    return item => ids.has(item.id) || prompts.has(questionKey(item));
   }
   function shuffle(items) {
     const result = items.slice();
@@ -231,6 +254,7 @@
     const questions = shuffle(selected).slice(0, Math.min(10, pool.length));
     const lesson = {
       id: 'quality_check_' + normalizeLevel(level) + '_' + Date.now(),
+      courseKey: courseCode(level),
       title: 'Контрольная работа',
       exercises: questions,
       passPercent: 80,
@@ -277,20 +301,13 @@
     }
     const data = report(level);
     const weakSkills = data.weak.map(item => item.id);
-    const recentMistakes = data.mistakes.slice(0, 20);
-    const mistakePrompts = new Set(recentMistakes.map(item => item.promptKey || String(item.prompt || '').toLowerCase().trim()));
-    let candidates = pool.filter(item =>
-      mistakePrompts.has(questionKey(item))
-      || weakSkills.includes(skillFor(item))
-    );
-    if (candidates.length < 5) candidates = pool;
-    const mistakePriority = item => mistakePrompts.has(questionKey(item)) ? 1 : 0;
-    candidates = candidates.slice().sort((a,b) => mistakePriority(b) - mistakePriority(a));
-    const priority = candidates.filter(item => mistakePriority(item));
-    const others = candidates.filter(item => !mistakePriority(item));
-    const questions = shuffle(priority).concat(shuffle(others)).slice(0, Math.min(5, candidates.length));
+    const due = mistakeFilter(data.dueMistakes);
+    const waiting = mistakeFilter(data.mistakes);
+    const rank = item => due(item) ? 0 : waiting(item) ? 3 : weakSkills.includes(skillFor(item)) ? 1 : 2;
+    const questions = shuffle(pool).sort((a,b) => rank(a) - rank(b)).slice(0,5);
     const lesson = {
       id: 'quality_targeted_' + normalizeLevel(level) + '_' + Date.now(),
+      courseKey: courseCode(level),
       title: 'Персональная тренировка',
       exercises: questions,
       passPercent: 80,
@@ -321,11 +338,7 @@
   function startMistakeReview(container, level) {
     const pool = collectQuestions(level);
     const data = report(level);
-    const prompts = new Set(data.dueMistakes.slice(0, 30)
-      .map(item => item.promptKey || String(item.prompt || '').toLowerCase().trim()));
-    const questions = shuffle(pool.filter(item =>
-      prompts.has(questionKey(item))
-    )).slice(0, 10);
+    const questions = shuffle(pool.filter(mistakeFilter(data.dueMistakes))).slice(0,10);
     if (!questions.length) {
       const message = container.querySelector('[data-edu-quality-message]');
       if (message) message.textContent = 'Ошибок для повторения пока нет. Продолжай занятия — EDU будет собирать сложные задания здесь.';
@@ -334,6 +347,7 @@
     activeLevel = normalizeLevel(level);
     const lesson = {
       id: 'quality_mistakes_' + activeLevel + '_' + Date.now(),
+      courseKey: courseCode(level),
       title: 'Повторение сложных заданий',
       exercises: questions,
       passPercent: 80,
@@ -555,6 +569,7 @@
 
   EDU.quality = {
     setContext,
+    skillFor,
     report,
     startKnowledgeCheck,
     startTargetedPractice,

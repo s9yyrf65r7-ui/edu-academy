@@ -611,28 +611,10 @@ if (achievementMetrics.lessons !== 12 || achievementMetrics.xp !== 850 || achiev
 
 // Adaptive learning regression: a missed item must return quickly, then expand intervals after recall.
 const qualityStorage = new Map();
+let reviewTime=Date.now();
 const qualitySandbox = {
-  window: {
-    EDU: {
-      lessonEngine: {
-        createSession(lesson) {
-          let answered = false;
-          return {
-            current: () => lesson.exercises[0],
-            submit(response) {
-              if (answered) return { error: 'already answered' };
-              answered = true;
-              return {
-                correct: response === 'correct',
-                expected: 'correct',
-                explanation: 'Use the correct grammatical form in this sentence.'
-              };
-            }
-          };
-        }
-      }
-    }
-  },
+  window: { EDU:{} },
+  Date:class extends Date {static now(){return reviewTime;}},
   localStorage: {
     getItem: key => qualityStorage.has(key) ? qualityStorage.get(key) : null,
     setItem: (key, value) => qualityStorage.set(key, String(value))
@@ -645,6 +627,10 @@ const qualitySandbox = {
   },
   console
 };
+const reviewMarker=educationSource.indexOf("const REVIEW_KEY = 'edu_spaced_review_v2'");
+vm.runInNewContext(fs.readFileSync('learning-answers.js','utf8'),qualitySandbox);
+vm.runInNewContext(educationSource.slice(educationSource.lastIndexOf('(function () {',reviewMarker),
+  educationSource.indexOf('})();',reviewMarker)+5),qualitySandbox);
 vm.runInNewContext(fs.readFileSync('edu-quality-system.js', 'utf8'), qualitySandbox, { filename: 'edu-quality-system.js:regression' });
 const qualityExercise = { id: 'srs-regression-1', type: 'choice', prompt: 'Choose the correct form: She ___ ready.', answer: 'is', explanation: 'Use is with she.' };
 const wrongSession = qualitySandbox.window.EDU.lessonEngine.createSession({ id: 'srs-regression', exercises: [qualityExercise] });
@@ -654,12 +640,28 @@ let trackedMistake = qualityReport.mistakes[0];
 if (!trackedMistake || trackedMistake.dueAt <= Date.now() || trackedMistake.dueAt > Date.now() + 11 * 60 * 1000) {
   throw new Error('A new mistake must be scheduled for a short retry interval');
 }
-for (const expectedInterval of [1, 3, 7]) {
+const qualityEngine=qualitySandbox.window.EDU.lessonEngine;
+const tryRecall=hint=>qualityEngine.createSession({deferXP:true,exercises:[qualityExercise]}).submit('is',hint);
+tryRecall(false);
+if(qualityEngine.getReviewQueue().length || qualityEngine.getReviewSchedule()[0].repetitions!==0)
+  throw new Error('Immediate retries must not count as delayed recall');
+reviewTime=trackedMistake.dueAt;
+tryRecall(true);
+if(qualityEngine.getReviewSchedule()[0].repetitions!==0 || qualityEngine.getReviewQueue().length)
+  throw new Error('A hint should prompt a later retry, without advancing mastery');
+const recallIntervals=[1,3,7,14,30,30];
+for (const [index,expectedInterval] of recallIntervals.entries()) {
+  reviewTime=qualityEngine.getReviewSchedule()[0].due;
+  if(qualityEngine.getReviewQueue().length!==1 || qualitySandbox.window.EDU.quality.report('EN_A1').dueMistakes.length!==1)
+    throw new Error('Lesson and skills queues must show the same due mistake');
   const correctSession = qualitySandbox.window.EDU.lessonEngine.createSession({ id: 'srs-regression', exercises: [qualityExercise] });
-  correctSession.submit('correct');
+  correctSession.submit('is');
   qualityReport = qualitySandbox.window.EDU.quality.report('EN_A1');
   trackedMistake = qualityReport.mistakes[0];
-  if (trackedMistake.intervalDays !== expectedInterval || trackedMistake.repetitions !== [1,3,7].indexOf(expectedInterval) + 1) {
+  if (trackedMistake.dueAt !== qualityEngine.getReviewSchedule()[0].due ||
+      trackedMistake.dueAt !== reviewTime+expectedInterval*86400000)throw new Error('Conflicting review times');
+  if (trackedMistake.intervalDays !== expectedInterval || trackedMistake.repetitions !== index+1 ||
+      trackedMistake.mastered !== (index>=2)) {
     throw new Error('Spaced repetition interval did not advance to ' + expectedInterval + ' day(s)');
   }
 }
@@ -670,9 +672,27 @@ const lapseSession = qualitySandbox.window.EDU.lessonEngine.createSession({ id: 
 lapseSession.submit('wrong');
 qualityReport = qualitySandbox.window.EDU.quality.report('EN_A1');
 trackedMistake = qualityReport.mistakes[0];
-if (trackedMistake.mastered || trackedMistake.repetitions !== 0 || trackedMistake.dueAt > Date.now() + 11 * 60 * 1000) {
+if (trackedMistake.mastered || trackedMistake.repetitions !== 0 || trackedMistake.dueAt > reviewTime + 11 * 60 * 1000) {
   throw new Error('A new mistake must revoke mastery and restart short-interval review');
 }
+// A second unit can reuse the same instruction. Only the exact missed question is due.
+const skillEDU=qualitySandbox.window.EDU;
+const similar={...qualityExercise,id:'srs-regression-2'};
+reviewTime=trackedMistake.dueAt;
+qualityEngine.createSession({deferXP:true,exercises:[similar]}).submit('wrong');
+skillEDU.learningProgress={getFullCourseOverview:()=>({units:[{unlocked:true,unitIndex:0}]})};
+skillEDU.authoredCurriculum={getLesson:()=>({exercises:[similar,qualityExercise]})};
+let dueLesson;
+skillEDU.courseUI={renderExercise:(_,session)=>{dueLesson=session.lesson;}};
+skillEDU.quality.startMistakeReview({},'EN_A1');
+if(dueLesson?.exercises.length!==1 || dueLesson.exercises[0].id!==qualityExercise.id ||
+    skillEDU.quality.report('EN_A1').mistakes.length!==2)
+  throw new Error('Two exercises with identical prompts must have separate review times');
+skillEDU.quality.setContext('FR_A1');
+for(let i=0;i<3;i++)qualityEngine.createSession({deferXP:true,exercises:[{...similar,id:'fr-1'}]}).submit('is',true);
+const assistedSkill=skillEDU.quality.report('FR_A1').weak[0];
+if(assistedSkill?.accuracy!==100 || assistedSkill.independentAccuracy!==0)
+  throw new Error('Hints must inform recommendations without reducing correct answer counts');
 console.log(`JavaScript syntax OK: ${sourceFiles.join(', ')} + ${inlineScripts.length} inline script(s); curriculum content OK for ${expectedCourses.length} courses with varied, typed exercises`);
 
 if (html.includes('id="eduStreakFreezeCard"') || !html.includes('Бесплатная подписка закончилась')
