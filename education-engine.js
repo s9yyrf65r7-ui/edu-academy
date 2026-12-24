@@ -2819,15 +2819,28 @@ EDU.getCurriculum = getCurriculum;
       extra.open = true;
       const link = document.createElement('button');
       link.className='edu-stage-button';
-      link.textContent='Применить в своей работе ↓';
+      link.textContent='Чтение и письмо ↓';
       link.addEventListener('click',()=>{ extra.open=true; extra.scrollIntoView({block:'start'}); });
       container.querySelector('[data-result-action]').before(link);
     }
-    container.querySelector('[data-result-action]').addEventListener('click', async event => {
-      const button=event.currentTarget;if(button.disabled)return;
-      button.disabled=true;
-      try{if(typeof options.onFinish==='function')await options.onFinish(result);}
-      finally{button.disabled=false;}
+    const main=container.querySelector('[data-result-action]');
+    const actions=[main];
+    if(passed && options.offerSituation){
+      const apply=document.createElement('button');
+      apply.type='button';
+      apply.className='edu-primary-button';
+      apply.dataset.situation='';
+      apply.textContent='Сохранить и перейти к ситуации';
+      main.className='edu-stage-button';
+      main.before(apply);
+      actions.push(apply);
+    }
+    for(const action of actions)action.addEventListener('click',async()=>{
+      if(action.disabled)return;
+      actions.forEach(button=>button.disabled=true);
+      try{
+        if(typeof options.onFinish==='function')await options.onFinish(result,action!==main);
+      }finally{actions.forEach(button=>button.disabled=false);}
     });
   }
 
@@ -5476,7 +5489,7 @@ EDU.getCurriculum = getCurriculum;
         };
       }
     }
-    const finishStage = async result => {
+    const finishStage = async (result,openSituation=false) => {
       if (result) {
         const serverResult = serverAuthoritative ? await syncLearningStage(stage, result) : {success:true,passed:result.passed,score:result.percent};
         if (!serverResult.success) {
@@ -5501,6 +5514,9 @@ EDU.getCurriculum = getCurriculum;
             } else {
               trackLesson('engine_' + (mastery?'EN_'+courseLevel+'@V2':stage.level) + '_unit' + stage.unitIndex + '_' + stage.stageId, serverResult.score);
             }
+            if(openSituation && stage.stageId==='challenge' && exerciseContainer.isConnected &&
+                document.getElementById('languageLesson')?.classList.contains('active') &&
+                EDU.study?.openSituation(language,courseLevel,stage.unitIndex))return;
           } else {
             window.alert(saved.error || 'Не удалось сохранить прогресс.');
           }
@@ -5511,6 +5527,7 @@ EDU.getCurriculum = getCurriculum;
     };
     const exerciseOptions = {
       language: speechLocale,
+      offerSituation: stage.stageId==='challenge' && !!EDU.situations?.pair(sample.id),
       stageExercises:lesson.exercises,
       onProgress: checkpoint => {
         try {

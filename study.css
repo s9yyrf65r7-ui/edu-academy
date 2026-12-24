@@ -125,3 +125,37 @@ body #home .ea-shortcuts { margin:0 0 12px!important }
   body #home .ea-top-actions { gap:6px }
 }
 #studyRoom.page.active.study {display:block!important} .study-bubbles {float:right;margin:4px 0 12px 14px}
+
+/* Independent responses and follow-up checks */
+.study-icon.situation { background:#173736; color:#89eaca }
+.study .study-row:has(.study-icon.situation) {
+  padding:13px 10px; border:1px solid #3c5261; border-radius:17px; margin:12px 0;
+  background:linear-gradient(112deg,#183036,#1b1a31 85%);
+}
+.study-situation {
+  margin:16px 0; padding:16px 17px; border-radius:18px; border:1px solid #534976;
+  background:linear-gradient(118deg,#2c254b,#1d1b32);
+}
+.study-situation ol { list-style:none; padding:0; margin:12px 0 0; counter-reset:goal }
+.study-situation li { display:flex; align-items:flex-start; gap:11px; color:#f0edff; counter-increment:goal; margin:12px 0 0 }
+.study-situation li:before {
+  content:counter(goal); flex:none; width:24px; height:24px; border-radius:50%; text-align:center;
+  font-size:14px; line-height:24px; color:#d5c6ff; font-weight:700; background:#473b70;
+}
+.study-situation p { margin:6px 0 }
+.study .study-analysis b { color:#b6ecd9 }
+.study .study-line progress { display:block; width:100%; margin:12px 0 }
+.study [data-note]:empty,.study [data-notice]:empty { display:none }
+.study [data-note], .study [data-notice] { font-size:14px; color:#e7d8ac }
+.study button:disabled { cursor:default; opacity:.72 }
+#studyRoom.page.active.study-life:not(#home):not(#ai) { gap:0!important }
+#studyRoom.study-life>.study-kicker { margin-top:5px }
+#studyRoom.study-life .study-situation { margin:2px 0 0 }
+#studyRoom.study-life .study-situation small { margin-top:10px }
+#studyRoom.study-life:not(#home):not(#ai)>h2 { margin:17px 0 10px!important }
+#studyRoom.study-life .study-review-actions button { margin:0 0 9px }
+#studyRoom.study-life [data-go="voice"] { margin:10px 0 18px; min-height:44px; padding:9px }
+#studyRoom.study-life [data-go="finish"] { margin:14px 0 0 }
+#studyRoom.study-life [data-go="list"] { align-self:center }
+#studyRoom.study-life .study-line small { margin-top:9px }
+#studyRoom.study-life .study-chat .mine { margin-top:0 }

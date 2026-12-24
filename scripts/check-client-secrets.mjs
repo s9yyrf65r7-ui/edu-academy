@@ -5,6 +5,7 @@ const clientFiles = [
   'index.html',
   'case-studies.js',
   'study-model.js',
+  'situations.js',
   'study.js',
   'education-engine.js',
   'edu-quality-system.js',
