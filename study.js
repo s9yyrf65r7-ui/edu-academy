@@ -2,7 +2,9 @@
 (function () {
   'use strict';
   const EDU=window.EDU, m=EDU.studyModel, engine=EDU.lessonEngine;
-  const situations=EDU.situations;
+  const situations=EDU.situations, sync=EDU.practiceSync;
+  const syncControl=c=>sync.connected()?`<button class="study-sync" type="button" data-go="sync"><span data-practice-sync>${esc(sync.label(c))}</span> ↻</button>`:
+    '<small>Дополнительная практика хранится на этом устройстве.</small>';
   const room=document.getElementById('studyRoom');
   const esc=value=>String(value??'').replace(/[<>"'&]/g,ch=>({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[ch]));
   const button=(action,label,cls='study-main')=>`<button type="button" class="${cls}" data-go="${action}">${label}</button>`;
@@ -13,6 +15,7 @@
     exam:'M6 4h12v17H6zM9 3h6v3H9zM9 13l2 2 4-5',
     drill:'M20 9a8 8 0 1 0 0 6M20 4v5h-5M12 8v5l3 2',
     talk:'M4 4h16v13H9l-5 4zm4 5h8m-8 4h5',
+    knowledge:'M4 3h16v18H4zM8 9l2 2 5-5M8 16h8',
     situation:'M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0zm-4 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
     done:'M5 12l5 5 9-10'
   };
@@ -74,6 +77,7 @@
       bind(root,{primary:()=>showPage('languages')});
       return;
     }
+    sync.watch(c);
     const {rows,items,size}=m.plan(c), done=items.filter(t=>t.done).length;
     const next=c.next, b=next?.saved?null:c.pending;
     const task=b?'Экзамен · блок '+(b.i+1):next?.title|| (c.completed===c.units.length?'Уровень пройден':'Твой маршрут');
@@ -90,12 +94,17 @@
       <div class="study-caption">${items.length===done?'План выполнен · ':''}${done} из ${items.length}${meter(done,items.length)}</div>
       <div class="study-rows">${items.map(t=>row(t.kind,t.kind,t.title,t.detail,t.done)).join('')}</div>
       ${situationRow(c)}
+      ${!items.some(t=>t.kind==='knowledge')&&c.checks[0]?.state==='due'?row('knowledge','knowledge','Пора проверить по памяти',c.checks[0].unit.title):''}
       <div class="study-between"><h2>За 7 дней</h2>${button('week','Подробнее →','study-link')}</div>
       <section class="study-week"><b>Новые темы · ${topics.length}</b><span>Зачтённые этапы · ${count}</span>${strip(rows)}
       <small>${topics.length?'Последняя тема — '+esc(c.units[topics.at(-1)].title):'Здесь появятся темы, когда ты завершишь все три этапа.'}</small></section>
+      ${c.checks.length?row('checks','knowledge','Карта знаний','Проверено тем · '+c.checks.filter(t=>t.last).length+' из '+c.checks.length):''}
+      ${syncControl(c)}
       ${!items.some(t=>t.kind==='drill') && c.results.length?row('drill','drill','Продолжить практику','Выполнено '+c.results.length+' из '+c.drills.length):''}
       ${items.some(t=>t.kind==='talk')?'':row('talk','talk','Разговор по ролям','Сценарии для практики')}`;
     const actions={
+      sync:()=>sync.sync(c),checks:()=>knowledgeMap(c),
+      knowledge:()=>{const t=m.course(c.key).checks[0];if(rows.at(-1).checks?.length||!t)return knowledgeMap(c);knowledge(c,t.index);},
       courses:()=>showPage('languages'),map:()=>openLanguageLevel(c.language,c.level),stage:()=>start(c),
       drill:()=>practice(c),talk:()=>scenes(c),week:()=>report(c),situation:()=>nextSituation(c),
       exam:()=>intro(c,c.pending||c.sections[rows.at(-1).exam?.block])
@@ -106,7 +115,7 @@
 
   function strip(rows){
     return `<div class="study-days">${rows.map(r=>{
-      const active=r.stages.length||r.drill||r.talk||r.exam||r.situations?.length;
+      const active=r.stages.length||r.drill||r.talk||r.exam||r.situations?.length||r.checks?.length;
       return `<span class="${active?'active':''}" aria-label="${r.d.toLocaleDateString('ru-RU')} ${active?'занятие':'нет занятий'}">
       ${['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][r.d.getDay()]}<i>${active?'✓':r.d.getDate()}</i></span>`;
     }).join('')}</div>`;
@@ -115,11 +124,11 @@
     const rows=m.week(c), topics=rows.flatMap(r=>r.topics);
     const stages=rows.flatMap(r=>r.stages), tests=stages.filter(s=>s.id==='challenge');
     const average=tests.length?Math.round(tests.reduce((sum,s)=>sum+(s.score||0),0)/tests.length)+'%':'—';
-    const activity=rows.filter(r=>r.talk||r.exam||r.drill||r.situations?.length);
+    const activity=rows.filter(r=>r.talk||r.exam||r.drill||r.situations?.length||r.checks?.length);
     const weak=c.weak?.label;
     const evidence=m.evidence(c,rows);
     const proof=evidence.length?`<h2>Вспомнил без подсказки · ${evidence.length}</h2>
-      <p class="study-note">Ответы с клавиатуры на этом устройстве. Учитывается первая попытка за день при последней встрече с заданием.</p>
+      <p class="study-note">Для каждого задания учитывается первый ответ с клавиатуры за последний день, когда ты его выполнял.</p>
       ${evidence.slice(0,5).map(({q,title,again})=>`<article class="study-line"><small>${esc(title)}${again?' · повтор в другой день':''}</small>
         <p>${esc(q.prompt)}</p><b>${esc(q.answer)}</b></article>`).join('')}`:'';
 
@@ -130,12 +139,13 @@
         '<p>Заверши разбор, тренировку и проверку одной темы. Её цель появится здесь.</p>'}
       ${activity.length?'<h2>Практика по дням</h2>':''}
       ${activity.map(r=>`<article class="study-line"><b>${r.d.toLocaleDateString('ru-RU')}</b>
+        ${(r.checks||[]).map(t=>`<p>Проверка · ${esc(t.title)}<small>Без подсказок · ${3-t.missed.length} из 3</small></p>`).join('')}
         ${(r.situations||[]).map(s=>`<p>${s.follow?'Через неделю':'Своими словами'} · ${esc(s.title)}<small>Самооценка · ${s.met} из 2${s.ai?' · разбор EDU AI':''}</small></p>`).join('')}
         ${r.exam?`<p>Экзамен · блок ${Number(r.exam.block)+1} · ${Number(r.exam.score)}%</p>`:''}
         ${r.drill?`<p>Повторение · верно ${Number(r.drill.correct)} из ${Number(r.drill.total)}</p>`:''}
         ${r.talk?`<p>Диалог · ${esc(r.talk.title)} · ${r.talk.voice?'с микрофоном':'текстом'}</p>`:''}</article>`).join('')}
-      <p class="study-note">Учитываем последний зачёт каждого этапа и первый зачёт темы. Для дополнительной практики показана последняя попытка за день на этом устройстве.</p>
-      <h2>Что повторить</h2><p>${c.results.length?'Закончи начатую тренировку.':c.due?'Начни с прошлых ошибок.':c.recall?'Проверь, можешь ли ты вспомнить прошлые ответы без подсказки.':weak?'По истории ответов стоит потренировать навык «'+esc(weak)+'».':'Закрепи материал своего курса.'}</p>
+      <p class="study-note">Учитываем последний зачёт каждого этапа и первый зачёт темы. В короткой практике показана последняя попытка за день. Проверки знаний и самооценки показаны отдельно.</p>
+      <h2>Что повторить</h2><p>${c.results.length?'Закончи начатую тренировку.':c.target?'Закрепи ошибки по теме «'+esc(c.target)+'».':c.due?'Начни с прошлых ошибок.':c.recall?'Проверь, можешь ли ты вспомнить прошлые ответы без подсказки.':weak?'По истории ответов стоит потренировать навык «'+esc(weak)+'».':'Закрепи материал своего курса.'}</p>
       ${button('drill','Перейти к практике')}`,{drill:()=>practice(c)});
   }
 
@@ -175,6 +185,7 @@
     };
     if(!remaining.length)return finish();
     const reasons={
+      check:'Это задание вызвало трудность на проверке. Попробуй решить его без помощи.',
       mistake:'Раньше здесь была ошибка. Попробуй ответить без подсказки.',
       recall:'Пора повторить по памяти. Попробуй вспомнить ответ самостоятельно.',
       weak:'Этому навыку стоит уделить больше внимания.'
@@ -198,6 +209,7 @@
   function decorateRoute(container,key){
     const c=m.course(key);
     if(!c)return;
+    sync.watch(c);
     const list=container.querySelector('.edu-unit-list');
     const cards=Array.from(list.querySelectorAll('.edu-unit-card'));
     const controls=document.createElement('section');
@@ -206,9 +218,10 @@
     controls.innerHTML=`<div class="study-caption">Темы · ${c.completed} из ${c.units.length}${meter(c.completed,c.units.length)}</div>
       ${c.pending?button('exam','Экзамен · блок '+(c.pending.i+1)):n?button('next',(n.saved?'Продолжить':'К заданию')+' · '+m.phases[n.stageId]+' →'):''}
       ${situationRow(c,true)}
+      ${c.checks.length?row('checks','knowledge','Проверка знаний','Без подсказок · 3 задания по теме'):''}
       ${row('talk','talk','Разговор по ролям','Слушай и отвечай голосом или текстом')}`;
     container.prepend(controls);
-    bind(controls,{exam:()=>intro(c,c.pending),next:()=>container.querySelector(`[data-unit="${n.unitIndex}"][data-stage="${n.stageId}"]`)?.click(),talk:()=>scenes(c),situation:()=>situationList(c)});
+    bind(controls,{checks:()=>knowledgeMap(c),exam:()=>intro(c,c.pending),next:()=>container.querySelector(`[data-unit="${n.unitIndex}"][data-stage="${n.stageId}"]`)?.click(),talk:()=>scenes(c),situation:()=>situationList(c)});
     for(const b of c.sections){
       const section=document.createElement('details');
       section.className='study-block';
@@ -306,7 +319,7 @@
         const self=box.querySelectorAll('input:checked').length;
         const result=m.finishExam(c,b,tasks,answers);
         m.save(key+':prior',tasks.map(e=>e.id));
-        localStorage.removeItem(key);
+        m.remove(key);
         const refreshed=m.course(c.key);
         const missed=result.marked.filter(q=>!q.correct);
         const feedback=missed.map(q=>{
@@ -363,7 +376,7 @@
     const list=EDU.cases[c.language].filter(s=>s.level===c.level).concat(basic);
     const events={};
     const cards=list.map((s,i)=>{
-      events[i]=()=>dialogue(c,s);
+      events[i]=()=>dialogue(c,{...s,scene:i});
       return row(i,'talk',s.title,s.level||'Базовый диалог');
     });
     page(c,'Разговор по ролям','<img class="study-bubbles" src="bubbles.svg" alt="" width="90" height="90"><p>Послушай собеседника и ответь. Сравни свой вариант с примером, затем попробуй ещё раз.</p>'+cards.join(''),events);
@@ -392,7 +405,7 @@
         note.textContent='';
         if(free){
           voice||=!!field.dataset.voice;
-          m.record(c,'talk',{title:s.title,voice});
+          m.record(c,'talk',{title:s.title,scene:s.scene,voice});
           page(c,'Разговор завершён',`<p>${esc(s.title)} · ${voice?'с микрофоном':'текстом'}</p>
           <div class="study-chat">${[...history,answer].map((line,n)=>`<p class="${n%2||n===4?'mine':''}">${esc(line)}</p>`).join('')}</div>
           <p>Проверь, понятна ли твоя просьба или позиция без перевода. Свободный ответ и произношение автоматически не оцениваются.</p>
@@ -419,6 +432,96 @@
   // Free responses live only on the current screen. Persist a self-assessment
   // once per scene, so a rewrite after feedback cannot move the review date.
   const dueLabel=at=>new Date(at).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  function knowledgeMap(c){
+    c=m.course(c.key);
+    sync.watch(c);
+    const tasks=c.checks;
+    const handlers={};
+    const cards=tasks.map(t=>{
+      handlers[t.index]=()=>knowledge(c,t.index);
+      const detail=t.state==='new'?'Первая проверка · 3 задания':
+        (3-t.last.missed.length)+' из 3 · '+(t.state==='due'?'пора повторить':dueLabel(t.due));
+      return row(t.index,'knowledge',t.unit.title,detail,t.state==='waiting'&&!t.last.missed.length);
+    });
+    page(c,'Проверка знаний',`
+      <p>Три задания по пройденной теме. Ответы сверяются с ключом курса. Через семь дней задания сменятся.</p>
+      ${c.target?button('drill','Закрепить ошибки','study-soft'):''}
+      ${cards.join('')||'<p>Сначала заверши все три этапа одной темы.</p>'}
+      <p class="study-note">Свободную речь оценивай отдельно в ситуациях из жизни. Самооценка и XP не влияют на результат проверки.</p>
+      ${syncControl(c)}`,{...handlers,drill:()=>practice(c),sync:async()=>{await sync.sync(c);
+        if(room.classList.contains('active')&&room.querySelector('[data-practice-sync]'))knowledgeMap(c);}});
+  }
+  function knowledge(c,index){
+    c=m.course(c.key);
+    const task=c.checks.find(t=>t.index===index);
+    const back=()=>knowledgeMap(c);
+    if(!task)return back();
+    if(task.state==='waiting')return knowledgeResult(c,task,task.last);
+    const title=task.round?'Проверка по памяти':'Проверка знаний';
+    const exercises=EDU.practiceCore.questions(task.unit,task.round).map(q=>({...q,learningPurpose:''}));
+    page(c,title,`<section class="study-situation" data-life><div class="study-kicker">Тема ${index+1} · 3 задания</div>
+      <h2>${esc(task.unit.title)}</h2>
+      <p>Ответь без подсказок. Все исправления появятся в конце. Результат первой попытки сохранится до следующей проверки.</p></section>
+      <p class="study-note">${sync.connected()?'Проверку выполнит сервер. Для отправки ответов понадобится интернет.':'Результат останется на этом устройстве.'} Проверка не расходует дневной урок и не даёт XP.</p>
+      ${button('begin','Начать проверку')}`,{begin:()=>{
+      const session=engine.createSession({title,courseKey:c.code,guidedOrder:true,exercises,correction:true,deferXP:true});
+      page(c,title,'<div data-session></div>',{},back);
+      const target=room.querySelector('[data-session]');
+      async function finish(result){
+        target.innerHTML='<p role="status">Проверяю ответы…</p>';
+        try{
+          const {mark,confirmed,duplicate}=await sync.submit(c,index,task.round,result.answers);
+          if(target.isConnected&&room.classList.contains('active'))knowledgeResult(c,task,mark,duplicate?null:result.answers,confirmed);
+        }catch(error){
+          if(!target.isConnected)return;
+          target.innerHTML='<p role="alert">'+esc(error.message)+'</p>'+button('retry','Повторить отправку')+button('list','К списку тем','study-link');
+          bind(target,{retry:()=>finish(result),list:back});
+        }
+      }
+      EDU.courseUI.renderExercise(session.current(),session,target,{language:c.locale,exam:true,onPracticeEnd:finish});
+    }},back);
+  }
+  function knowledgeResult(c,task,mark,responses=null,confirmed=sync.connected()){
+    const wrong=mark.missed.length;
+    const due=EDU.practiceCore.due(mark);
+    const items=EDU.practiceCore.questions(task.unit,mark.round);
+    const feedback=items.map((q,i)=>{
+      const missed=mark.missed.includes(q.id);
+      const response=responses?.[i];
+      const given=Array.isArray(response)?response.join(c.language==='zh'?'':' '):response;
+      return `<details class="study-line" ${missed?'open':''}>
+        <summary><b class="${missed?'study-fix':'study-ok'}">${missed?'Разобрать':'Верно'} · ${i+1}</b> ${esc(q.prompt)}</summary>
+        ${given!=null?'<p>Твой ответ — '+esc(given)+'</p>':''}
+        <p>Вариант из курса — <b>${esc(q.answer)}</b></p>
+        ${q.explanation?'<p>'+esc(q.explanation)+'</p>':''}</details>`;
+    }).join('');
+    const previous=task.marks.find(t=>t.round===mark.round-1);
+    page(c,wrong?'Что закрепить':'Все три ответа верны',`
+      <section class="study-situation" data-life><div class="study-kicker">${confirmed?'Проверено сервером':'Проверено на устройстве'}</div>
+        <strong class="study-score">${3-wrong} из 3</strong>
+        <p>${esc(task.unit.title)}</p>
+        ${previous?'<small>Предыдущая проверка · '+(3-previous.missed.length)+' из 3</small>':''}
+        <small>Следующая проверка · ${dueLabel(due)}</small></section>
+      ${wrong?'<p>Разбери ошибки и попробуй снова без подсказок. Тренировка не изменит результат этой проверки.</p>':''}
+      ${wrong?button('drill','Потренировать ошибки'):''}
+      ${feedback}
+      <p class="study-note">Для перевода и ввода слов учитываются варианты из курса. Возможны и другие естественные формулировки.</p>
+      ${button('home','К плану на сегодня')+button('all','Все пройденные темы','study-link')}`,{
+        home:()=>showPage('home'),all:()=>knowledgeMap(c),
+        drill:()=>{
+          const missed=items.filter(q=>mark.missed.includes(q.id));
+          const retry=engine.createSession({title:'Работа над ошибками',courseKey:c.code,exercises:missed,correction:true,deferXP:true,guidedOrder:true});
+          page(c,'Работа над ошибками','<div data-session></div>',{},()=>knowledgeMap(c));
+          EDU.courseUI.renderExercise(retry.current(),retry,room.querySelector('[data-session]'),{
+            language:c.locale,onProgress:(_,correct,hint)=>{
+              if(correct&&!hint)m.resolve(c,retry.current().id);
+            },onPracticeEnd:summary=>page(c,'Практика завершена',`
+              <p>Верно ${summary.correctCount} из ${summary.total}. Следующая проверка · ${dueLabel(due)}</p>
+              ${button('home','К плану на сегодня')}`,{home:()=>showPage('home')})
+          });
+        }
+      },()=>knowledgeMap(c));
+  }
   function situationRow(c,all=false){
     const tasks=situations?.list(c)||[];
     if(!tasks.length)return '';
@@ -450,7 +553,7 @@
       return row(t.index,'situation',t.unit.title,detail[t.state],t.state==='done');
     });
     page(c,'Ситуации из жизни',`<p>После каждой темы ответь своими словами. Через семь дней попробуй применить тот же навык в новой ситуации.</p>
-      ${cards.join('')}<p class="study-note">Расписание и самооценка хранятся на этом устройстве.</p>`,handlers);
+      ${cards.join('')}<p class="study-note">В Telegram расписание и самооценка синхронизируются с аккаунтом.</p>`,handlers);
   }
   function situation(c,task,previous=null){
     const follow=task.state==='due'||task.state==='done';
@@ -539,6 +642,7 @@
   }
   function situationResult(c,task){
     const again=task.second;
+    const check=m.course(c.key).checks.find(t=>t.index===task.index);
     const mark=(attempt,label)=>`<article class="study-line"><b>${label}</b>
       <p>${attempt.met} из 2 пунктов · самооценка</p>${meter(attempt.met,2)}
       <small>${dueLabel(attempt.at)} · ${attempt.voice?'диктовка':'текст'}${attempt.ai?' · EDU AI':''}</small></article>`;
@@ -547,9 +651,10 @@
       ${mark(task.first,esc(situations.pair(task.unit.id)[0][0]))}
       ${again?mark(again,esc(task.title)):`<section class="study-situation" data-life><b>Проверка через неделю</b>
         <p>${dueLabel(task.due)}</p><small>На главной появится новая ситуация по этой теме. Попробуй ответить без образца.</small></section>`}
-      <p class="study-note">На этом устройстве остаются дата и отметки о попытке. Текст ответа и запись голоса в отчёт не попадают.</p>
+      ${check && check.state!=='waiting'?'<p>Теперь проверь знания без подсказок. Самооценка не меняет этот результат.</p>'+button('knowledge','Проверить знания · 3 задания'):''}
+      <p class="study-note">В отчёт попадают дата и отметки о попытке. Текст ответа и запись голоса туда не входят.</p>
       ${button('again','Потренироваться ещё','study-soft')+button('home','К плану на сегодня')+button('list','Все ситуации','study-link')}`,
-      {again:()=>situation(c,task),home:()=>showPage('home'),list:()=>situationList(c)});
+      {knowledge:()=>knowledge(c,task.index),again:()=>situation(c,task),home:()=>showPage('home'),list:()=>situationList(c)});
   }
   EDU.study={home,decorateRoute,setActive,openSituation};
   document.addEventListener('DOMContentLoaded',home,{once:true});

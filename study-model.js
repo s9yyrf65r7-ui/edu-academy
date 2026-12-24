@@ -5,12 +5,14 @@
   const phases = {learn:'Разбор', practice:'Тренировка', challenge:'Проверка'};
   const locales = {en:'en-US',fr:'fr-FR',de:'de-DE',es:'es-ES',zh:'zh-CN'};
   const day = (date=new Date()) => [date.getFullYear(),date.getMonth()+1,date.getDate()].join('-');
+  const scoped=key=>EDU.practiceSync?.scoped(key)||key;
   const read = (key,fallback={})=>{
-    try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; }
+    try { return JSON.parse(localStorage.getItem(scoped(key))) || fallback; } catch { return fallback; }
   };
   const save = (key,data)=>{
-    try { localStorage.setItem(key,JSON.stringify(data)); return true; } catch { return false; }
+    try { localStorage.setItem(scoped(key),JSON.stringify(data)); EDU.practiceSync?.changed(key); return true; } catch { return false; }
   };
+  const remove=key=>localStorage.removeItem(scoped(key));
   const shuffle = values=>{
     const a=values.slice();
     for(let i=a.length-1;i>0;i--) {
@@ -31,7 +33,24 @@
   // Keep the queue specific to this language and level. The ordinary pool
   // only includes material from stages the learner has already studied.
   const drillKey=code=>'study.practice:'+code;
-  function selectDrills(info,route,code,report,now=Date.now()){
+  function checkList(c,now=EDU.practiceSync?.now(c)??Date.now()){
+    const history=EDU.practiceSync?.history(c)||{};
+    const checks=[];
+    for(const entry of c.route){
+      if(!entry.completed)continue;
+      const index=entry.unitIndex,unit=c.units[index];
+      const marks=Array.isArray(history[unit.id])?history[unit.id].filter(x=>
+        Number.isSafeInteger(x?.at)&&Number.isSafeInteger(x.round)&&Array.isArray(x.missed)&&x.missed.length<=3):[];
+      const last=marks.at(-1),due=EDU.practiceCore.due(last);
+      const completedAt=entry.stages.find(s=>s.id==='challenge')?.completedAt||0;
+      const state=!last?'new':due<=now?'due':'waiting';
+      checks.push({index,unit,marks,last,due,state,completedAt,round:last?last.round+1:0});
+    }
+    const rank={due:0,new:1,waiting:2};
+    return checks.sort((a,b)=>rank[a.state]-rank[b.state]||
+      (a.state==='new'?b.completedAt-a.completedAt||b.index-a.index:a.due-b.due));
+  }
+  function selectDrills(info,route,code,report,checks,now=Date.now()){
     const weak=report?.weak?.[0];
     const recent=new Set(report?.recentIds||[]);
     const schedule=new Map((EDU.lessonEngine.getReviewSchedule?.()||EDU.lessonEngine.getReviewQueue(500)).map(r=>[r.id,r]));
@@ -40,6 +59,14 @@
       if(!schedule.has(entry.id))schedule.set(entry.id,{due:entry.dueAt,mistakes:entry.occurrences});
     }
     const memory=read('study.memory:'+code);
+    const fixes=read('study.fixes:'+code);
+    const targets=new Set(),focusUnits=new Set();
+    for(const task of checks){
+      for(const id of task.last?.missed||[]){
+        if((fixes[id]||0)>=task.last.at)continue;
+        targets.add(id);focusUnits.add(task.index);
+      }
+    }
     const saved=read(drillKey(code));
     const savedIds=new Set(Array.isArray(saved.ids)?saved.ids:[]);
     const studied=route.some(u=>u.stages.some(s=>s.completed));
@@ -51,12 +78,12 @@
       if(!studied && u===first)completed.push('learn');
       for(const q of info.units[u.unitIndex].exercises){
         const mistake=schedule.get(q.id);
-        const recall=memory[q.id];
+        const recall=memory[q.id]?.removed?null:memory[q.id];
         const resumeFirst=u===first && savedIds.has(q.id) && q.masteryStages.includes('learn');
         if(!resumeFirst && !mistake && !recall && !completed.some(stage=>q.masteryStages.includes(stage)))continue;
         const due=mistake?.due??recall?.due;
         const skill=EDU.quality?.skillFor?.(q)||q.skill;
-        const reason=mistake && (due||0)<=now?'mistake':due<=now?'recall':
+        const reason=targets.has(q.id)?'check':mistake && (due||0)<=now?'mistake':due<=now?'recall':
           weak && skill===weak.id?'weak':'mix';
         pool.push({...q,unitIndex:u.unitIndex,topic:u.title,practiceReason:reason,
           reviewAt:due||0,priorityMistakes:mistake?.mistakes||0,practiceSkill:skill});
@@ -73,10 +100,11 @@
       const candidates=shuffle(pool);
       const usedTypes=new Set(),usedUnits=new Set();
       function weight(q){
+        if(q.practiceReason==='check')return 1300;
         if(q.practiceReason==='mistake')return 1000+Math.min(50,q.priorityMistakes);
         if(q.practiceReason==='recall')return 500;
         const focus=q.practiceReason==='weak' && !drills.some(x=>x.practiceReason==='weak');
-        return (q.reviewAt>now?-200:0)+(recent.has(q.id)?-50:0)+(focus?30:0)+
+        return (q.reviewAt>now?-200:0)+(recent.has(q.id)?-50:0)+(focus?30:0)+(focusUnits.has(q.unitIndex)?18:0)+
           (usedTypes.has(q.type)?0:12)+(usedUnits.has(q.unitIndex)?0:5)+(q.transfer?1:0);
       }
       while(candidates.length && drills.length<5){
@@ -91,17 +119,29 @@
       }
     }
     const remaining=drills.slice(results.length);
-    return {drills,results,weak,due:remaining.filter(q=>q.practiceReason==='mistake').length,
+    return {drills,results,weak,started:valid?saved.started:null,
+      target:remaining.find(q=>q.practiceReason==='check')?.topic,
+      due:remaining.filter(q=>q.practiceReason==='mistake').length,
       recall:remaining.filter(q=>q.practiceReason==='recall').length};
   }
+  function resolve(c,id){
+    const key='study.fixes:'+c.code;
+    save(key,{...read(key),[id]:EDU.practiceSync?.now(c)??Date.now()});
+  }
   function saveDrill(c,results){
-    return save(drillKey(c.code),{ids:c.drills.map(q=>q.id),results});
+    const at=Date.now();
+    c.started||=at;
+    const q=c.drills[results.length-1];
+    if(q?.practiceReason==='check' && results.at(-1)===1){
+      resolve(c,q.id);
+    }
+    return save(drillKey(c.code),{ids:c.drills.map(q=>q.id),results,started:c.started,at});
   }
   function finishDrill(c,results){
     const value={correct:results.filter(x=>x>=0).length,total:results.length,
       assisted:results.filter(x=>x===0).length};
     const saved=record(c,'drill',value);
-    if(saved)localStorage.removeItem(drillKey(c.code));
+    if(saved)save(drillKey(c.code),{done:true,started:c.started||Date.now(),at:Date.now()});
     return {...value,saved};
   }
   function course(key) {
@@ -122,16 +162,24 @@
         if(!next || (saved && candidate.at>next.at)) next=candidate;
       }
     }
-    const practice=selectDrills(info,route,code,EDU.quality?.report(key));
-    return {...info,key,code,route,sections,pending,next,...practice,locale:locales[info.language],
+    const checks=checkList({...info,code,route});
+    const practice=selectDrills(info,route,code,EDU.quality?.report(key),checks);
+    return {...info,key,code,route,sections,pending,next,checks,...practice,locale:locales[info.language],
       completed:route.filter(u=>u.completed).length};
   }
 
   // Local calendar days, including today. A retake never creates a second topic.
-  function week(c, now=new Date()) {
+  function week(c, now=new Date(EDU.practiceSync?.now(c)??Date.now())) {
     const days=Array.from({length:7},(_,i)=>new Date(now.getFullYear(),now.getMonth(),now.getDate()-6+i));
     const log=read('study.week:'+c.key);
     const rows=days.map(d=>({d,date:day(d),stages:[],topics:[],...log[day(d)]}));
+    for(const task of c.checks||[]){
+      for(const mark of task.marks){
+        if(mark.at>now.getTime())continue;
+        const row=rows.find(r=>r.date===day(new Date(mark.at)));
+        if(row)(row.checks||=[]).push({...mark,title:task.unit.title});
+      }
+    }
     for(const task of EDU.situations?.list(c,now.getTime())||[]){
       for(const mark of [task.first,task.second]){
         if(!mark||mark.at>now.getTime())continue;
@@ -159,7 +207,7 @@
     // Retain only seven local summaries, never a learner's text or audio.
     const log=read('study.week:'+c.key);
     const row=log[day()]||{};
-    row[kind]=value;
+    row[kind]={...value,at:Date.now()};
     log[day()]=row;
     return save('study.week:'+c.key,Object.fromEntries(recent.map(r=>[r.date,log[r.date]])));
   }
@@ -171,7 +219,7 @@
     // answers, schedule a later check even when the first response was right.
     const memoryKey='study.memory:'+code;
     const memory=read(memoryKey);
-    if(!correct || review)delete memory[exercise.id];
+    if(!correct || review)memory[exercise.id]={updatedAt:now.getTime(),removed:true};
     else memory[exercise.id]=EDU.lessonEngine.nextReview(memory[exercise.id],true,!!hints,now.getTime());
     save(memoryKey,memory);
     const key='study.recall:'+code;
@@ -199,7 +247,7 @@
     }
     return [...remembered.values()].sort((a,b)=>Number(b.again)-Number(a.again));
   }
-  function plan(c,now=new Date()) {
+  function plan(c,now=new Date(EDU.practiceSync?.now(c)??Date.now())) {
     const rows=week(c,now), today=rows.at(-1);
     const goal=Number(localStorage.getItem('edu_study_goal_v1'));
     const size=[1,2,3].includes(goal)?goal:3;
@@ -208,23 +256,30 @@
     if(last || c.next || c.pending || today.exam) {
       const exam=!!c.pending || !!today.exam;
       items.push({kind:exam?'exam':'stage',done:exam?!!today.exam:!!last,
-        title:exam?'Экзамен по блоку':last?phases[last.id]:phases[c.next.stageId],
+        title:exam?'Экзамен по блоку':last?.id==='challenge'?'Тема пройдена':last?phases[last.id]:phases[c.next.stageId],
         detail:exam?(today.exam?'Результат · '+today.exam.score+'%':'10 заданий и свой ответ'):
           last?c.units[last.i].title:c.next.title});
     }
     if(c.drills.length){
       const paused=c.results.length>0;
-      const title=paused?'Продолжить практику':today.drill?'Короткая практика':
+      const title=paused?'Продолжить практику':c.target?'Закрепить после проверки':today.drill?'Короткая практика':
         c.due?'Повторить ошибки':c.recall?'Вспомнить по памяти':'Короткая практика';
       const focus=c.drills.find(q=>q.practiceReason==='weak');
       const detail=paused?`Выполнено ${c.results.length} из ${c.drills.length}`:
-        today.drill?`Верно ${today.drill.correct} из ${today.drill.total}`:
+        c.target?c.target:today.drill?`Верно ${today.drill.correct} из ${today.drill.total}`:
         c.due?`Прошлые ошибки · ${c.due} из ${c.drills.length}`:
         c.recall?'Проверим, что запомнилось':(focus?c.weak.label:'По темам курса')+' · '+c.drills.length+' заданий';
-      const step={kind:'drill',done:!!today.drill,title,detail};
-      if(!last && !today.exam && (today.drill || ((paused || c.due || c.recall) && !c.next?.saved)))
+      const step={kind:'drill',done:!!today.drill&&!c.target&&!paused,title,detail};
+      if(c.target || !last && !today.exam && (today.drill || ((paused || c.due || c.recall) && !c.next?.saved)))
         items.unshift(step);
       else items.push(step);
+    }
+    const check=c.checks[0], done=today.checks?.length>0;
+    if(check && (done||check.state==='due'||(check.state==='new'&&!c.pending&&!today.talk))){
+      const step={kind:'knowledge',done,title:done?'Проверка знаний':check.state==='due'?'Проверить по памяти':'Проверить знания',
+        detail:done?'Проверено тем · '+today.checks.length:check.unit.title+' · 3 задания'};
+      if(!c.target&&((done&&!last&&!today.drill&&!today.exam&&!today.talk)||(check.state==='due'&&!done&&!c.results.length&&!c.next?.saved)))items.unshift(step);
+      else if(!today.talk)items.push(step);
     }
     items.push({kind:'talk',done:!!today.talk,title:'Разговор по ролям',detail:today.talk?.title||'Две реплики и свой ответ'});
     return {rows,items:items.slice(0,size),size};
@@ -261,5 +316,5 @@
     record(c,'exam',{score,block:b.i});
     return {marked,score,saved};
   }
-  EDU.studyModel={read,save,day,blocks,course,week,record,plan,saveDrill,finishDrill,noteRecall,evidence,examTasks,finishExam,phases,locales};
+  EDU.studyModel={read,save,remove,day,blocks,course,checkList,week,record,plan,resolve,saveDrill,finishDrill,noteRecall,evidence,examTasks,finishExam,phases,locales};
 })();

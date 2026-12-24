@@ -2237,6 +2237,15 @@ Object.assign(EDU_I18N.en,{
  'Продолжить практику':'Resume practice','Повторить ошибки':'Review mistakes','Вспомнить по памяти':'Memory check',
  'Практика завершена':'Practice complete','Ещё одна попытка':'Try again','Что закрепить':'What to practise',
  'Сохранить и перейти к ситуации':'Save and try a scenario','Чтение и письмо ↓':'Reading and writing ↓',
+ 'Карта знаний':'Knowledge map','Проверка знаний':'Knowledge check','Проверить знания':'Check your knowledge',
+ 'Проверить по памяти':'Check your recall','Проверка по памяти':'Recall check','Тема пройдена':'Topic complete',
+ 'Закрепить после проверки':'Practise missed questions','Пора проверить по памяти':'Time for a recall check',
+ 'Начать проверку':'Start check','Повторить отправку':'Retry submission','К списку тем':'Back to topics',
+ 'Проверено сервером':'Checked by the server','Проверено на устройстве':'Checked on this device',
+ 'Все три ответа верны':'All three answers are correct','Потренировать ошибки':'Review mistakes',
+ 'Работа над ошибками':'Mistake review','Все пройденные темы':'All completed topics','Закрепить ошибки':'Review mistakes',
+ 'Синхронизация практики…':'Syncing practice…','Нет синхронизации · повторить':'Sync failed · retry',
+ 'Открой Telegram заново':'Reopen Telegram','Дополнительная практика хранится на этом устройстве.':'Extra practice is saved on this device.',
  'Ситуации из жизни':'Real-life situations','Ответь своими словами':'In your own words','Все ситуации':'All situations',
  'Проверка через неделю':'One-week follow-up','Ситуация из жизни · 1 из 2':'Real-life situation · 1 of 2',
  'Через неделю · 2 из 2':'One week later · 2 of 2','Что удалось до разбора?':'What did you do before the review?',
@@ -6433,12 +6442,14 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
  <script src="learning-answers.js?v=20261224-lessons"></script>
  <script src="learning-plan.js?v=20261224-lessons"></script>
  <script src="case-studies.js?v=20261225-case1"></script>
+ <script src="practice-core.js?v=20261227-check1"></script>
  <script src="education-engine.js?v=20261226-life1"></script>
  <script src="edu-quality-system.js?v=20261225-memory1"></script>
  <script src="edu-speaking-and-skills.js?v=20261209-adaptive-review-4"></script>
- <script src="study-model.js?v=20261226-life1"></script>
+ <script src="study-model.js?v=20261227-check1"></script>
  <script src="situations.js?v=20261226-life1"></script>
- <script src="study.js?v=20261226-life1"></script>
+ <script src="practice-sync.js?v=20261227-check1"></script>
+ <script src="study.js?v=20261227-check1"></script>
 <style id="edu-daily-quests-page-style">
 #dailyTasks .daily-quest-overview{padding:16px;margin:12px 0 18px;background:linear-gradient(145deg,#241b3d,#19152c);border-color:#514078}
 .daily-quest-overview-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -7098,4 +7109,4 @@ body #home .ea-course-card{border-radius:18px!important;box-shadow:none!importan
 #languageLessonContent.edu-mastery-lesson .edu-answer-input{font-size:17px;min-height:48px}
 </style>
 
-<link rel="stylesheet" href="study.css?v=20261226-life1">
+<link rel="stylesheet" href="study.css?v=20261227-check1">
