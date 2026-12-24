@@ -9,6 +9,7 @@ const clientFiles = [
   'practice-sync.js',
   'situations.js',
   'study.js',
+  'tutor.js',
   'education-engine.js',
   'edu-quality-system.js',
   'edu-speaking-and-skills.js',
