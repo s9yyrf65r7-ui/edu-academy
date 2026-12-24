@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="0 0 260 260">
+ <defs>
+  <clipPath id="disc"><circle cx="130" cy="130" r="127"/></clipPath>
+  <linearGradient id="sky" x2=".28" y2="1">
+   <stop stop-color="#f8f6ff"/><stop offset=".31" stop-color="#dedcff"/><stop offset=".65" stop-color="#9078ff"/><stop offset="1" stop-color="#4728cc"/>
+  </linearGradient>
+  <linearGradient id="lavender" x1="0" x2="1" y2=".35">
+   <stop stop-color="#91d8ff"/><stop offset=".27" stop-color="#c5a6ff"/><stop offset=".6" stop-color="#9852fa"/><stop offset="1" stop-color="#ffb5f6"/>
+  </linearGradient>
+  <linearGradient id="blue" x1=".2" y1="0" x2=".5" y2="1">
+   <stop stop-color="#7258ff"/><stop offset=".46" stop-color="#472ce3"/><stop offset="1" stop-color="#9dbaff"/>
+  </linearGradient>
+  <linearGradient id="shine" x1="0" y1="0" x2="1" y2=".5">
+   <stop stop-color="#eaffff"/><stop offset=".4" stop-color="#eeeaff"/><stop offset=".7" stop-color="#edd6ff"/><stop offset="1" stop-color="#fff5ff"/>
+  </linearGradient>
+  <radialGradient id="edge">
+   <stop offset=".78" stop-color="#f3edff" stop-opacity="0"/>
+   <stop offset=".975" stop-color="#e1daff" stop-opacity=".22"/>
+   <stop offset="1" stop-color="#e3ffff" stop-opacity=".7"/>
+  </radialGradient>
+  <filter id="soft" x="-60%" y="-90%" width="220%" height="280%"><feGaussianBlur stdDeviation="11"/></filter>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4.5"/></filter>
+ </defs>
+ <g clip-path="url(#disc)">
+  <path fill="url(#sky)" d="M0 0h260v260H0z"/>
+  <g filter="url(#soft)">
+   <path fill="#8ad9ff" d="M-20 142C45 138 54 28 161 18Q31 75 4 216Z"/>
+   <path fill="url(#lavender)" d="M-20 198C60 147 115 190 183 84Q219 24 294 26V246H-20Z"/>
+   <path fill="#efb2ff" d="M10 222C126 178 165 205 216 55L270 20V168Z"/>
+   <path fill="#5237fb" d="M-35 145C67 38 183 243 298 60V273H-20Z"/>
+   <path fill="#ad83ff" d="M-20 112C56 108 114 206 290 68V272H-40Z"/>
+   <path fill="url(#blue)" d="M-20 173C68 218 159 103 278 107V280H-30Z"/>
+  </g>
+  <path fill="url(#shine)" opacity=".8" filter="url(#glow)" d="M-15 119C76 36 97 202 225 65C105 220 54 48-15 141Z"/>
+  <path fill="#d9edff" opacity=".8" filter="url(#glow)" d="M-10 102C67 236 155 108 254 110C142 114 62 263-10 136Z"/>
+  <path fill="none" stroke="#ffe7ff" stroke-width="2.5" opacity=".8" filter="url(#glow)" d="M56 178C152 160 185 70 282 88"/>
+  <path fill="#edb8ff" filter="url(#soft)" d="M95 267Q270 150 280 85L279 280Z"/>
+  <circle cx="130" cy="130" r="127" fill="url(#edge)"/>
+ </g>
+</svg>

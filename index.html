@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d141b">
 <title>EDU Academy</title>
+<link rel="stylesheet" href="tutor.css?v=20261228-chat1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -322,106 +323,6 @@ button:active{filter:brightness(1.12)}
 .edu-practice-lock-note{margin:5px 2px 0;font-size:11px;color:#aab8dc;line-height:1.4}
 @media(max-width:360px){.edu-practice-shortcuts{gap:6px}.edu-practice-shortcuts .edu-review-entry{padding:9px 7px}.edu-practice-shortcuts .edu-review-entry strong{font-size:10px}}
 
-/* EDU AI tutor */
-.ai-shell{display:flex;flex-direction:column;gap:12px}
-.ai-hero{padding:17px;border:1px solid #485b99;border-radius:20px;background:linear-gradient(135deg,#27396b,#1a2a4d);box-shadow:inset 0 1px #ffffff20,0 12px 28px #050b1e66}
-.ai-hero-top{display:flex;align-items:center;gap:12px}
-.ai-orb{width:46px;height:46px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#b3a5ff,#6f68d8);color:#171333;font-size:24px;box-shadow:inset 0 2px #ffffff77,0 5px 0 #45418e}
-.ai-hero h1{font-size:27px;margin:12px 0 6px}
-.ai-hero p{margin:0;color:#d0d9f4;font-size:12px}
-.ai-context{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-.ai-context span{font-size:10px;padding:5px 8px;border-radius:99px;background:#ffffff16;border:1px solid #ffffff20;color:#dce4ff}
-.ai-chat{min-height:290px;max-height:48vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid #344775;border-radius:18px;background:linear-gradient(160deg,#121d37,#10182d)}
-.ai-msg{max-width:90%;padding:11px 13px;border-radius:15px;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-.ai-msg.assistant{align-self:flex-start;background:linear-gradient(145deg,#27385e,#1d2b4a);border:1px solid #455b8d;border-bottom-left-radius:5px;color:#eef1ff}
-.ai-msg.user{align-self:flex-end;background:linear-gradient(145deg,#7568d6,#554db0);border:1px solid #9a8ee9;border-bottom-right-radius:5px;color:white}
-.ai-msg.error{border-color:#a85c76;background:#482b43}
-.ai-msg-meta{font-size:9px;color:#9eadd1;margin-bottom:4px}
-.ai-typing{color:#aebce0;font-size:12px;padding:5px 3px}
-.ai-prompts{display:flex;gap:7px;overflow-x:auto;padding:2px 0 5px}
-.ai-prompt{white-space:nowrap;flex-shrink:0;border:1px solid #435786;border-radius:99px;background:#1a2948;color:#dce5ff;padding:8px 11px;font-size:11px}
-.ai-compose{display:flex;align-items:flex-end;gap:8px;padding:9px;border:1px solid #465b8d;border-radius:17px;background:#172440}
-.ai-compose textarea{flex:1;min-width:0;min-height:43px;max-height:110px;resize:vertical;border:0;outline:0;background:transparent;color:#f4f6ff;padding:10px 7px;font:inherit;font-size:13px}
-.ai-compose textarea::placeholder{color:#8495bd}
-.ai-send{width:44px;height:44px;flex-shrink:0;border:1px solid #c5baff;border-radius:13px;background:linear-gradient(180deg,#c1b4ff,#8b7ae8);color:#171333;font-size:20px;font-weight:900;box-shadow:inset 0 2px #ffffff70,0 4px 0 #51469e}
-.ai-send:disabled{opacity:.5}
-.ai-footnote{font-size:10px;color:#8798bd;text-align:center;margin:0}
-.ai-voice-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 0 8px}
-.ai-voice-toggle{display:flex;align-items:center;gap:7px;color:#c5d0ef;font-size:11px}
-.ai-voice-toggle input{width:16px;height:16px;accent-color:#a99aff}
-.ai-voice-status{font-size:10px;color:#9eadd1;min-height:15px;margin:0 2px 5px}
-.ai-mic{width:44px;height:44px;flex-shrink:0;border:1px solid #6b78b4;border-radius:13px;background:linear-gradient(145deg,#344879,#24345b);color:#e8eaff;font-size:18px;box-shadow:inset 0 1px #ffffff30,0 4px 0 #172443}
-.ai-mic.listening{background:linear-gradient(145deg,#a84f75,#6b315e);border-color:#e49ab5;animation:aiMicPulse 1.2s infinite}
-.ai-speak{border:1px solid #435786;border-radius:99px;background:#1a2948;color:#dce5ff;padding:7px 10px;font-size:10px;margin-top:7px}
-@keyframes aiMicPulse{50%{box-shadow:0 0 0 6px #d66b8b22}}
-
-
-
-/* EDU AI conversational interface */
-#ai{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
-#ai>.back{margin-bottom:8px}
-.ai-shell{width:100%;max-width:780px;margin:0 auto;min-height:calc(100dvh - 190px);display:flex;flex-direction:column;gap:14px}
-.ai-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px 13px;border-bottom:1px solid #ffffff12}
-.ai-topbrand{display:flex;align-items:center;gap:10px;min-width:0}
-.ai-topbrand .ai-orb{width:38px;height:38px;border-radius:50%;font-size:21px;box-shadow:none}
-.ai-topbrand strong{display:block;font-size:15px}.ai-topbrand span{display:block;color:#a8ad9f;font-size:10px;margin-top:2px}
-.ai-topbar .ai-context{margin:0;justify-content:flex-end;gap:5px}
-.ai-topbar .ai-context span{font-size:10px;padding:5px 8px;background:#ffffff0b;border-color:#ffffff14}
-.ai-welcome{text-align:center;padding:25px 10px 4px}
-.ai-welcome-mark{width:42px;height:42px;margin:0 auto 10px;display:grid;place-items:center;border:1px solid #bca77a55;border-radius:15px;background:#bca77a1a;color:#d9c49b;font-size:25px}
-.ai-welcome h1{font-size:clamp(23px,6vw,30px);letter-spacing:-.7px;margin:0 0 7px}
-.ai-welcome p{font-size:12px;color:#b0b3a8;margin:0}
-.ai-live-orb{position:relative;width:116px;height:116px;margin:0 auto 17px;border-radius:50%;display:grid;place-items:center;isolation:isolate;background:radial-gradient(circle at 34% 28%,#f0e9ff 0,#b8a7ff 13%,#7662d6 34%,#30245f 66%,#17132d 100%);box-shadow:0 0 32px #987cff55,0 0 80px #7758dd22,inset 0 0 22px #ffffff38;animation:eduOrbFloat 5s ease-in-out infinite}
-.ai-live-orb::before,.ai-live-orb::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid #ad9aff44;box-shadow:0 0 22px #9a7aff20;z-index:-1}
-.ai-live-orb::after{inset:-17px;border-color:#ad9aff20}
-.ai-live-orb-core{width:53px;height:53px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0,#d8caff 18%,#9279ec 47%,#5542a8 75%);box-shadow:0 0 26px #e4d7ff99,inset -7px -8px 18px #3d2c8a77}
-.ai-live-orb-ring{position:absolute;inset:-4px;border-radius:50%;border:2px solid transparent;border-top-color:#e4d8ff99;transform:rotate(25deg)}
-.ai-live-orb.listening{animation:eduOrbListen 1.15s ease-in-out infinite}
-.ai-live-orb.thinking{animation:eduOrbThink 1.8s ease-in-out infinite}
-.ai-live-orb.speaking{animation:eduOrbSpeak .72s ease-in-out infinite}
-.ai-live-orb.listening .ai-live-orb-ring,.ai-live-orb.speaking .ai-live-orb-ring{border-top-color:#f0eaff;border-right-color:#bcaaff;animation:eduOrbSpin 2s linear infinite}
-.ai-live-orb.thinking .ai-live-orb-ring{border-top-color:#d8ccff;animation:eduOrbSpin 3.2s linear infinite}
-@keyframes eduOrbFloat{50%{transform:translateY(-5px)}}
-@keyframes eduOrbListen{50%{transform:scale(1.07);box-shadow:0 0 42px #bd8cff99,0 0 90px #7758dd55}}
-@keyframes eduOrbThink{50%{transform:scale(.96);filter:hue-rotate(15deg)}}
-@keyframes eduOrbSpeak{50%{transform:scale(1.09);box-shadow:0 0 48px #b69affbb,0 0 100px #7758dd77}}
-@keyframes eduOrbSpin{to{transform:rotate(385deg)}}
-.ai-mic{position:relative;width:50px;height:50px;min-width:50px;padding:0;display:grid;place-items:center;flex:0 0 50px;border:1px solid #9a82ed88;border-radius:50%;background:radial-gradient(circle at 32% 24%,#6556a9 0%,#39306f 42%,#211d49 76%,#17152f 100%);box-shadow:inset 0 2px 5px #ffffff38,inset 0 -5px 12px #08091d99,0 0 0 3px #8d78e51c,0 5px 12px #08091d88;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
-.ai-mic::before{content:"";position:absolute;inset:5px;border-radius:50%;border:1px solid #ffffff25;box-shadow:inset 0 1px 5px #ffffff20;pointer-events:none}
-.ai-mic .ai-mic-icon{position:relative;width:25px;height:25px;border-radius:50%;background:radial-gradient(circle at 32% 24%,#f2edff 0%,#c9b9ff 22%,#987be9 48%,#654cc1 72%,#49348e 100%);box-shadow:inset 0 2px 3px #ffffffa6,0 0 13px #b69aff99,0 2px 5px #09091f99}
-.ai-mic .ai-mic-icon::after{content:"";position:absolute;left:5px;top:4px;width:7px;height:4px;border-radius:50%;background:#ffffffa8;filter:blur(1px);transform:rotate(-35deg)}
-.ai-mic:active{transform:scale(.94)}
-.ai-mic.listening{border-color:#f0a8c8;background:radial-gradient(circle at 32% 24%,#a65d88 0%,#703d78 48%,#3a234f 100%);animation:aiMicPulse 1.2s infinite}
-.ai-mic.listening .ai-mic-icon{background:radial-gradient(circle at 32% 24%,#ffe8f2,#f4a8d1 35%,#d45b9d 72%,#8c376f);box-shadow:0 0 16px #f28cbdcc}
-.ai-voice-status{min-height:14px}
-@media(prefers-reduced-motion:reduce){.ai-live-orb,.ai-live-orb::before,.ai-live-orb::after,.ai-live-orb-ring{animation:none!important}}
-
-.ai-chat{flex:1;min-height:180px;max-height:none;overflow-y:auto;display:flex;flex-direction:column;gap:20px;padding:10px 2px 16px;border:0;border-radius:0;background:transparent;scroll-behavior:smooth}
-.ai-msg{max-width:min(88%,620px);padding:12px 15px;border-radius:19px;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
-.ai-msg.assistant{align-self:flex-start;background:transparent;border:0;border-radius:0;padding:2px 3px;color:#eeeede;max-width:100%}
-.ai-msg.user{align-self:flex-end;background:#30352b;border:1px solid #444b3d;border-radius:19px 19px 5px 19px;color:#f5f4e9}
-.ai-msg.error{background:#482b35;border:1px solid #a85c76;border-radius:14px;padding:11px 13px}
-.ai-msg-meta{font-size:10px;font-weight:700;letter-spacing:.15px;color:#d1b58b;margin-bottom:7px}
-.ai-typing{color:#b0b3a8;font-size:12px;padding:7px 3px}
-.ai-speak{display:inline-flex;align-items:center;border:1px solid #ffffff1b;border-radius:99px;background:#ffffff09;color:#c7cdbf;padding:6px 10px;font-size:10px;margin-top:10px}
-.ai-prompts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 0 2px}
-.ai-prompt{white-space:normal;text-align:left;min-height:48px;border:1px solid #ffffff17;border-radius:14px;background:#ffffff08;color:#e3e3d6;padding:10px 12px;font-size:11px;line-height:1.35}
-.ai-compose-wrap{position:sticky;bottom:calc(67px + env(safe-area-inset-bottom));z-index:5;padding:9px 0 4px;background:linear-gradient(180deg,transparent,#171916 16%)}
-.ai-voice-status{font-size:10px;color:#aeb3a4;min-height:14px;margin:0 4px 7px}
-.ai-compose{display:flex;align-items:flex-end;gap:7px;padding:7px;border:1px solid #ffffff25;border-radius:25px;background:#292e27;box-shadow:0 8px 26px #05091455}
-.ai-compose:focus-within{border-color:#c4ae7b88;box-shadow:0 0 0 3px #c4ae7b1a,0 8px 26px #05091455}
-.ai-compose textarea{flex:1;min-width:0;min-height:42px;max-height:130px;resize:none;outline:0;background:transparent;color:#f4f4e9;padding:11px 10px;font:inherit;font-size:14px;line-height:1.4}
-.ai-compose textarea::placeholder{color:#a1a695}
-.ai-send,.ai-mic{width:42px;height:42px;flex-shrink:0;border:0;border-radius:50%;box-shadow:none;display:grid;place-items:center}
-.ai-send{background:#d1b58b;color:#24251e;font-size:23px;font-weight:800}
-.ai-mic{background:#41483b;color:#f0f0e5;font-size:17px}
-.ai-mic.listening{background:#a84f75;animation:aiMicPulse 1.2s infinite}
-.ai-compose-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 0;color:#969b8d;font-size:10px}
-.ai-voice-toggle{font-size:10px;color:#b0b3a8}.ai-voice-toggle input{accent-color:#c4ae7b}
-.ai-footnote{display:none}
-@media(min-width:700px){.ai-shell{min-height:calc(100vh - 230px)}.ai-chat{padding-left:34px;padding-right:34px}.ai-compose-wrap{bottom:12px}.ai-welcome{padding-top:45px}}
-@media(max-width:390px){.ai-topbar .ai-context{gap:4px}.ai-topbar .ai-context span{font-size:9px;padding:4px 6px}.ai-msg{font-size:13px}.ai-prompts{gap:6px}}
-
 /* Friends */
 .friends-search{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin:12px 0}
 .friends-search input{min-width:0}
@@ -507,7 +408,7 @@ button:active{filter:brightness(1.12)}
 <style id="edu-unified-controls">
 /* EDU unified interface tokens and controls */
 :root{--edu-control:#a99aff;--edu-control-dark:#7566d4;--edu-control-soft:#27305a;--edu-control-border:#625a9e}
-.primary,.friends-search button,.ai-send,.edu-primary-button,.edu-review-reveal,.edu-vocab-add{
+.primary,.friends-search button,.edu-primary-button,.edu-review-reveal,.edu-vocab-add{
  background:linear-gradient(180deg,#bcb2ff,#9182ed)!important;color:#17152d!important;border:1px solid #d2caff!important;
  box-shadow:inset 0 1px 0 #ffffff66,0 3px 0 #6255b5!important
 }
@@ -522,47 +423,11 @@ button.primary:active,button.secondary:active,button.ghost:active,.edu-review-re
  border-color:var(--edu-control-border)!important;outline:2px solid #a99aff22!important;box-shadow:0 0 0 3px #a99aff18!important
 }
 .friends-search input::placeholder,input::placeholder{color:#9299b9!important}
-.ai-send{background:linear-gradient(180deg,#bcb2ff,#9182ed)!important}
-.ai-mic{background:#30365f!important;border-color:#615b9b!important}
-.ai-mic.listening{background:#6e527d!important}
 .edu-answer-button.selected,.edu-listen-options button.selected,.edu-stage-button.is-next{
  background:linear-gradient(180deg,#514a86,#383664)!important;border-color:#b4aaff!important
 }
 .edu-answer-button.correct,.edu-listen-options button.correct{border-color:#83b79e!important}
 .edu-answer-button.wrong,.edu-listen-options button.wrong{border-color:#c98588!important}
-</style>
-<style id="edu-modern-ai-audio">
-/* One consistent EDU palette: midnight navy + soft violet */
-#ai .ai-topbrand span,
-#ai .ai-msg-meta,
-#ai .ai-voice-status,
-#ai .ai-compose-bottom,
-#ai .ai-voice-toggle,
-#ai .ai-compose-bottom>span{color:#aeb8d8!important}
-#ai .ai-welcome-mark{border:1px solid #8277d866!important;background:#8175d51c!important;color:#c5bbff!important;box-shadow:0 6px 20px #080d2455}
-#ai .ai-welcome p{color:#aeb8d8!important}
-#ai .ai-msg.assistant{color:#eef0ff!important}
-#ai .ai-msg.user{background:#242d50!important;border:1px solid #414d7a!important;color:#f0f1ff!important}
-#ai .ai-msg.error{background:#39283f!important;border-color:#80517e!important}
-#ai .ai-prompt{background:#151f3a!important;border:1px solid #303e67!important;color:#e3e7ff!important}
-#ai .ai-prompt:active{background:#252d58!important}
-#ai .ai-compose-wrap{background:linear-gradient(180deg,transparent,#0b1020 18%)!important}
-#ai .ai-compose{background:#151f38!important;border:1px solid #35436d!important;box-shadow:0 8px 26px #03081766!important}
-#ai .ai-compose:focus-within{border-color:#9c8df0!important;box-shadow:0 0 0 3px #a99aff20,0 8px 26px #03081766!important}
-#ai .ai-compose textarea{color:#f4f5ff!important}
-#ai .ai-compose textarea::placeholder{color:#8997bd!important}
-#ai .ai-send{background:#a99aff!important;color:#17152d!important;border:1px solid #c9c0ff!important;box-shadow:none!important}
-#ai .ai-mic{background:#29345b!important;border:1px solid #56669b!important;color:#e9eaff!important;box-shadow:none!important}
-#ai .ai-mic.listening{background:#704d78!important;border-color:#bd8acb!important}
-#ai .ai-voice-toggle input{accent-color:#a99aff!important}
-#ai .ai-speak{background:#20294a!important;border:1px solid #414f7e!important;color:#dce1ff!important}
-#ai .ai-topbar{border-color:#293657!important}
-#ai .ai-context span{color:#cbd2f2!important;background:#20294a!important;border-color:#35436c!important}
-#ai .ai-topbar .ai-context{align-items:center;flex-wrap:wrap}
-#ai .ai-language-picker{display:flex;align-items:center;gap:6px;color:#aeb9d8;font-size:10px;white-space:nowrap}
-#ai .ai-language-picker select{max-width:145px;min-width:0;padding:7px 25px 7px 9px;border:1px solid #35436c;border-radius:10px;background:#20294a;color:#e8ebff;font:inherit;font-size:11px;outline:none}
-#ai .ai-language-picker select:focus{border-color:#a99aff}
-@media(max-width:390px){#ai .ai-topbar{align-items:flex-start}#ai .ai-topbar .ai-context{justify-content:flex-end;max-width:62%}#ai .ai-language-picker select{max-width:126px}}
 </style>
 <style id="edu-battle-live-styles">
 .battle-actions-card h2{margin:8px 0}.battle-setup{display:grid;gap:9px;margin-top:16px;padding-top:15px;border-top:1px solid #303d68}
@@ -816,8 +681,6 @@ header{margin-bottom:13px}
 .store-wallet,.store-exchange-card{padding:14px;border-radius:15px}
 .store-item{padding:10px;border-radius:13px}
 .store-item-preview{height:72px}
-.ai-hero{padding:14px;border-radius:15px}
-.ai-hero h1{font-size:23px}
 @media(max-width:390px){
  .app{padding-left:11px;padding-right:11px}
  .hero.edu-hero{padding:16px 14px}
@@ -848,7 +711,7 @@ p{color:#b4c1d0;line-height:1.65}
 .eyebrow{font-size:10px;letter-spacing:1.45px;font-weight:800;color:#8fb1c9!important}
 .page>.back{color:#a9c5dc;font-weight:650;margin-bottom:20px}
 .card,.stat,.tile,.lesson-item,.exam-btn,.language-card,.test-question,.word-card{background:linear-gradient(145deg,#1d2b3a,#141f2b)!important;border:1px solid #35485d!important;border-radius:18px!important;box-shadow:inset 0 1px #ffffff12,var(--edu-shadow)!important}
-.primary,.friends-search button,.ai-send,.edu-primary-button,.edu-review-reveal,.edu-vocab-add{background:linear-gradient(180deg,#9bb4ce,#6e8eaf)!important;color:#101b27!important;border:1px solid #c0d2e3!important;border-radius:13px!important;box-shadow:inset 0 1px #ffffff77,0 4px 0 #435d78,0 9px 18px #03081188!important;font-weight:800}
+.primary,.friends-search button,.edu-primary-button,.edu-review-reveal,.edu-vocab-add{background:linear-gradient(180deg,#9bb4ce,#6e8eaf)!important;color:#101b27!important;border:1px solid #c0d2e3!important;border-radius:13px!important;box-shadow:inset 0 1px #ffffff77,0 4px 0 #435d78,0 9px 18px #03081188!important;font-weight:800}
 .secondary,.ghost,.edu-stage-button,.edu-answer-button,.edu-listen-options button,.edu-review-ratings button,.edu-hint-button{background:linear-gradient(180deg,#2c4055,#1e2d3e)!important;color:#eaf1f7!important;border:1px solid #526a83!important;border-radius:12px!important;box-shadow:inset 0 1px #ffffff1c,0 3px 0 #101b28!important}
 .primary:active,.secondary:active,.ghost:active{transform:translateY(2px);box-shadow:inset 0 1px #ffffff30,0 1px 0 #101b28!important}
 .tag{background:#2b3b4e!important;color:#d9e5ef!important;border:1px solid #52667b!important;border-radius:7px}
@@ -953,21 +816,6 @@ input:focus,textarea:focus,select:focus{border-color:#83b9c3!important;box-shado
 .edu-profile-content{padding-bottom:14px}
 .edu-achievement-card{border-radius:15px!important;background:linear-gradient(145deg,#202f40,#152332)!important}
 .edu-achievement-card.unlocked{border-color:#78c6a5!important}
-#ai .ai-shell{border:1px solid #34495e!important;border-radius:21px!important;background:linear-gradient(180deg,#152333,#101a26)!important;box-shadow:var(--edu-shadow)!important;overflow:hidden}
-#ai .ai-topbar{background:#172637!important;border-color:#ffffff12!important;padding:13px!important}
-#ai .ai-orb{background:linear-gradient(145deg,#a4d8d1,#4e8790)!important;color:#12242c!important;box-shadow:inset 0 2px 4px #ffffff99,0 7px 14px #03081188!important}
-#ai .ai-welcome-clean{padding:26px 15px 15px!important}
-#ai .ai-welcome-clean h1{font-size:26px!important;color:#f2f6fa!important}
-#ai .ai-welcome-clean p{font-size:13px!important;color:#aab9c9!important}
-#ai .ai-msg.user{background:linear-gradient(145deg,#344a60,#26384b)!important;border-color:#536d85!important}
-#ai .ai-msg.assistant{background:#1b2a39!important;border:1px solid #2d4053;border-radius:15px;padding:12px}
-#ai .ai-prompt{background:#203246!important;border-color:#40586e!important;color:#dce7ef!important}
-#ai .ai-compose{background:#172637!important;border-color:#40566c!important}
-#ai .ai-send{background:linear-gradient(145deg,#9bbbd2,#668aa9)!important}
-#ai .ai-mic{background:linear-gradient(145deg,#3e6870,#244650)!important}
-#ai .ai-voice-screen{background:radial-gradient(ellipse at 50% 42%,#29485a 0%,#142536 48%,#080f18 100%)!important}
-#ai .ai-voice-screen-center .ai-live-orb{background:radial-gradient(circle at 33% 25%,#e1f4ee 0,#8fd3c7 18%,#4c8f99 48%,#243e59 80%)!important;box-shadow:inset -12px -15px 25px #0a1a2c99,inset 7px 7px 16px #ffffff77,0 20px 55px #030811aa!important}
-#ai .ai-voice-stop{background:linear-gradient(145deg,#607d99,#3e5a75)!important;border-color:#9bb6cb88!important}
 #premium .premium-hero{background:linear-gradient(145deg,#25394d,#172635)!important}
 #premium .premium-price{color:#c1d6e8!important}
 #store .store-wallet{background:linear-gradient(145deg,#263e51,#172a3a)!important;border:1px solid #506d82!important;border-radius:18px!important;box-shadow:var(--edu-shadow)!important}
@@ -1006,7 +854,7 @@ input:focus,textarea:focus,select:focus{border-color:#83b9c3!important;box-shado
 body{background:radial-gradient(ellipse at 82% -12%,rgba(119,91,184,.20),transparent 39%),radial-gradient(ellipse at 0% 48%,rgba(91,70,139,.12),transparent 36%),#0b1119!important}
 .brandmark{background:linear-gradient(145deg,#8975ca,#51447e)!important;border-color:#b9a8ff66!important}
 .brand span,.eyebrow,.page>.back{color:#b9a8ff!important}
-.primary,.friends-search button,.ai-send,.edu-primary-button,.edu-review-reveal,.edu-vocab-add{background:linear-gradient(180deg,#b3a2f1,#7965c8)!important;border-color:#cbbfff!important;color:#171326!important;box-shadow:inset 0 1px #ffffff77,0 4px 0 #51418e,0 9px 18px #03081188!important}
+.primary,.friends-search button,.edu-primary-button,.edu-review-reveal,.edu-vocab-add{background:linear-gradient(180deg,#b3a2f1,#7965c8)!important;border-color:#cbbfff!important;color:#171326!important;box-shadow:inset 0 1px #ffffff77,0 4px 0 #51418e,0 9px 18px #03081188!important}
 .secondary,.ghost,.edu-stage-button,.edu-answer-button,.edu-listen-options button,.edu-review-ratings button,.edu-hint-button{background:linear-gradient(180deg,#493e70,#30294d)!important;border-color:#7666a9!important;color:#f2efff!important}
 .progress i{background:linear-gradient(90deg,#8c7ae0,#b8a8ff)!important;box-shadow:0 0 12px #9b88e855!important}
 .nav button.active{color:#c8bcff!important}
@@ -1026,12 +874,6 @@ body{background:radial-gradient(ellipse at 82% -12%,rgba(119,91,184,.20),transpa
 .home-feature-store .home-feature-icon{color:#edce8d!important}
 .level-card.selected{border-color:#a995f0!important;background:linear-gradient(145deg,#3b315c,#26364a)!important;box-shadow:0 0 0 2px #a995f044,0 9px 18px #03081166!important}
 .quiz-option.selected,.test-option.selected{background:#3a3159!important;border-color:#b3a2f1!important}
-#ai .ai-orb{background:linear-gradient(145deg,#c7b9ff,#806bd0)!important;color:#201b36!important;box-shadow:inset 0 2px 4px #ffffff99,0 7px 14px #03081188!important}
-#ai .ai-send{background:linear-gradient(145deg,#b3a2f1,#7965c8)!important}
-#ai .ai-mic{background:linear-gradient(145deg,#526f78,#2b4a55)!important}
-#ai .ai-voice-screen{background:radial-gradient(ellipse at 50% 42%,#40345f 0%,#1b2437 48%,#080f18 100%)!important}
-#ai .ai-voice-screen-center .ai-live-orb{background:radial-gradient(circle at 33% 25%,#eee9ff 0,#b7a3ed 18%,#7565ba 48%,#243e59 80%)!important;box-shadow:inset -12px -15px 25px #0a1a2c99,inset 7px 7px 16px #ffffff77,0 20px 55px #030811aa!important}
-#ai .ai-voice-stop{background:linear-gradient(145deg,#7865b7,#51447e)!important;border-color:#b9a8ff88!important}
 #premium .premium-price{color:#c5b8ff!important}
 #store .store-wallet{background:linear-gradient(145deg,#30294c,#172a3a)!important;border-color:#7666a9!important}
 input:focus,textarea:focus,select:focus{border-color:#a995f0!important;box-shadow:0 0 0 3px #a995f022!important}
@@ -1058,7 +900,7 @@ body{background:radial-gradient(ellipse at 75% -8%,#35245c66,transparent 38%),#0
 .ea-hidden-activity{display:none!important}
 #home .home-intro,#home .home-stats,#home .home-hero,#home .home-section-heading:not(.ea-section-title),#home .home-activity-card,#home .home-feature-grid{display:none!important}
 .card,.stat,.tile,.lesson-item,.exam-btn,.language-card,.test-question,.word-card{background:linear-gradient(145deg,#202036,#171727)!important;border-color:#39364f!important}
-.primary,.friends-search button,.ai-send,.edu-primary-button,.edu-review-reveal,.edu-vocab-add{background:linear-gradient(180deg,#a16aff,#7138dc)!important;color:white!important;border-color:#c3a9ff!important}
+.primary,.friends-search button,.edu-primary-button,.edu-review-reveal,.edu-vocab-add{background:linear-gradient(180deg,#a16aff,#7138dc)!important;color:white!important;border-color:#c3a9ff!important}
 .progress i{background:linear-gradient(90deg,#8545ef,#b18bff)!important}
 .nav{background:rgba(13,14,26,.97)!important;border-color:#35334b!important}.nav button.active{color:#c6a9ff!important}.nav button.active b{color:#a16aff!important;text-shadow:0 0 15px #a16aff99!important}
 @media(max-width:430px){.app{padding-left:13px!important;padding-right:13px!important}.ea-course-card{height:218px}.ea-course-content{width:65%;padding:16px 13px}.ea-course-language strong{font-size:19px}.ea-shortcuts button{min-height:119px}.ea-shortcuts button span{font-size:31px}.ea-shortcuts small{font-size:10px}.ea-ai-card img{width:37%}.ea-section-title h2{font-size:22px}}
@@ -1089,11 +931,11 @@ body{background-color:#0d0e19}
  box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 12px 30px rgba(0,0,0,.22)!important
 }
 .page:not(#home) .card:before,.page:not(#home) .panel:before{border-color:rgba(177,138,255,.12)}
-.page:not(#home) button,.page:not(#home) .btn,.page:not(#home) .primary-btn{
+.page:not(#home,#ai) button,.page:not(#home) .btn,.page:not(#home) .primary-btn{
  border-radius:16px
 }
 .page:not(#home) button.primary,.page:not(#home) .btn-primary,
-.page:not(#home) .primary-btn,.page:not(#home) button[type=submit]{
+.page:not(#home) .primary-btn,.page:not(#home,#ai) button[type=submit]{
  background:linear-gradient(135deg,#a56bff,#7135dc)!important;
  color:white!important;border:1px solid rgba(220,198,255,.28)!important;
  box-shadow:0 7px 22px rgba(119,61,225,.28),inset 0 1px 0 rgba(255,255,255,.22)!important
@@ -1109,11 +951,11 @@ body{background-color:#0d0e19}
  border-color:rgba(185,146,255,.48)!important;color:#fff!important;
  box-shadow:0 0 18px rgba(132,75,231,.16)
 }
-.page:not(#home) input,.page:not(#home) textarea,.page:not(#home) select{
+.page:not(#home) input,.page:not(#home,#ai) textarea,.page:not(#home) select{
  background:#141526!important;color:#f6f2ff!important;
  border:1px solid rgba(178,150,255,.22)!important;border-radius:14px!important
 }
-.page:not(#home) input:focus,.page:not(#home) textarea:focus,.page:not(#home) select:focus{
+.page:not(#home) input:focus,.page:not(#home,#ai) textarea:focus,.page:not(#home) select:focus{
  outline:none!important;border-color:#a477ff!important;box-shadow:0 0 0 3px rgba(145,91,245,.16)!important
 }
 .page:not(#home) .progress,.page:not(#home) .progress-track,
@@ -1134,9 +976,6 @@ body{background-color:#0d0e19}
 }
 #battleList .card,#battleSetup .card,#battleGame .card,#friends .card{
  background:linear-gradient(145deg,#24203e,#171827)!important
-}
-#ai .card,#aiChat .card,#aiVoiceScreen .card{
- background:radial-gradient(ellipse at 85% 5%,rgba(126,73,222,.2),transparent 42%),linear-gradient(145deg,#24203e,#151727)!important
 }
 #store .card,#premium .card{
  background:radial-gradient(ellipse at 90% 0%,rgba(150,90,255,.18),transparent 45%),linear-gradient(145deg,#28203f,#171827)!important
@@ -1160,14 +999,14 @@ html,body{background:#0d0e1a!important;color:#f7f4ff!important}
 body{background:radial-gradient(ellipse at 75% -8%,rgba(104,62,178,.24),transparent 38%),#0d0e1a!important}
 .app{padding-bottom:calc(118px + env(safe-area-inset-bottom))!important}
 header{display:none!important}
-.page:not(#home){width:100%;max-width:760px;margin:0 auto;padding:10px 0 24px!important;color:#f7f4ff!important}
+.page:not(#home,#ai){width:100%;max-width:760px;margin:0 auto;padding:10px 0 24px!important;color:#f7f4ff!important}
 .page:not(#home)>h1{font-size:clamp(27px,6.8vw,34px)!important;line-height:1.12;letter-spacing:-.8px;margin:7px 0 9px!important}
 .page:not(#home)>.eyebrow{font-size:10px!important;letter-spacing:1.6px;color:#b38aff!important;font-weight:800}
 .page:not(#home)>p{font-size:13px!important;line-height:1.55;color:#bcb6d3!important;margin:0 0 17px!important;max-width:620px}
 .page:not(#home) .back{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(183,150,255,.18)!important;background:linear-gradient(145deg,#25223d,#19192c)!important;color:#d9c9ff!important;border-radius:13px!important;padding:9px 13px!important;margin:0 0 17px!important;font-weight:700}
 .page:not(#home) .card,.page:not(#home) .profile-premium,.page:not(#home) .profile-identity,
 .page:not(#home) .profile-avatar-tools,.page:not(#home) .store-wallet,.page:not(#home) .store-rank,
-.page:not(#home) .store-exchange-card,.page:not(#home) .battle-rules,.page:not(#home) .ai-shell,
+.page:not(#home) .store-exchange-card,.page:not(#home) .battle-rules,
 .page:not(#home) .friend-section-title,.page:not(#home) .profile-edit,.page:not(#home) .edu-settings-fold,
 .page:not(#home) .premium-benefit,.page:not(#home) .notice{
  border:1px solid var(--ea-stroke)!important;border-radius:21px!important;
@@ -1176,10 +1015,10 @@ header{display:none!important}
 }
 .page:not(#home) .card{padding:15px!important;margin:12px 0!important}
 .page:not(#home) .muted,.page:not(#home) small,.page:not(#home) .description{color:var(--ea-muted)!important}
-.page:not(#home) button:not(.ghost):not(.text-button):not(.nav button),
+.page:not(#home,#ai) button:not(.ghost):not(.text-button):not(.nav button),
 .page:not(#home) .btn{border-radius:15px}
 .page:not(#home) button.primary,.page:not(#home) .primary,
-.page:not(#home) button[type=submit],.page:not(#home) .premium-buy.primary{
+.page:not(#home,#ai) button[type=submit],.page:not(#home) .premium-buy.primary{
  background:linear-gradient(135deg,#a66cff,#7137df)!important;color:#fff!important;
  border:1px solid rgba(224,205,255,.27)!important;
  box-shadow:0 8px 22px rgba(115,58,218,.27),inset 0 1px 0 rgba(255,255,255,.2)!important
@@ -1189,11 +1028,11 @@ header{display:none!important}
  background:linear-gradient(145deg,#2b2747,#1c1c31)!important;color:#e5dcff!important;
  border:1px solid rgba(183,151,255,.18)!important
 }
-.page:not(#home) input,.page:not(#home) textarea,.page:not(#home) select{
+.page:not(#home) input,.page:not(#home,#ai) textarea,.page:not(#home) select{
  background:#141526!important;color:#f7f3ff!important;border:1px solid rgba(183,151,255,.24)!important;
  border-radius:14px!important;padding:12px!important
 }
-.page:not(#home) input:focus,.page:not(#home) textarea:focus,.page:not(#home) select:focus{
+.page:not(#home) input:focus,.page:not(#home,#ai) textarea:focus,.page:not(#home) select:focus{
  border-color:#a77aff!important;box-shadow:0 0 0 3px rgba(150,91,245,.16)!important;outline:none!important
 }
 .page:not(#home) .tag,.page:not(#home) .eyebrow.gold{
@@ -1205,8 +1044,6 @@ header{display:none!important}
 .page:not(#home) .store-wallet{padding:20px!important;background:radial-gradient(ellipse at 90% 0%,#8c50ed55,transparent 55%),linear-gradient(145deg,#282044,#171727)!important}
 .page:not(#home) .store-exchange-card{padding:16px!important}
 .page:not(#home) .premium-card,.page:not(#home) .premium-hero{background:radial-gradient(ellipse at 90% 0%,#985bfa33,transparent 48%),linear-gradient(145deg,#292143,#171727)!important}
-.page:not(#home) .ai-shell{overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#7041bd44,transparent 48%),linear-gradient(145deg,#201d38,#111321)!important}
-.page:not(#home) .ai-topbrand .ai-orb{background:linear-gradient(145deg,#a86cff,#6331c7)!important;color:#fff!important;box-shadow:0 0 24px #9257f655!important}
 .page:not(#home) .battle-rule>span{background:linear-gradient(145deg,#8550e8,#493080)!important;color:#fff!important}
 .page:not(#home) .edu-achievement-card,.page:not(#home) .achievement-card{border:1px solid var(--ea-stroke)!important;border-radius:17px!important;background:linear-gradient(145deg,#292342,#181829)!important}
 .page:not(#home) .progress-bar,.page:not(#home) .progress-fill,.page:not(#home) [class*=progress] [class*=fill]{background:linear-gradient(90deg,#7135dc,#bd9aff)!important}
@@ -1231,7 +1068,7 @@ header{display:none!important}
  border:2px solid rgba(220,198,255,.45)!important;box-shadow:0 0 0 5px rgba(137,80,245,.12),0 0 26px rgba(137,80,245,.55)!important;
  font-size:29px!important}
 .edu-bottom-nav .navinner button.edu-nav-center span{font-size:9px!important;color:#c9b4ff!important}
-@media(max-width:390px){.page:not(#home){padding-left:0!important;padding-right:0!important}.page:not(#home) .card{padding:13px!important}.edu-bottom-nav .navinner{padding:0 7px!important}.edu-bottom-nav .navinner button{font-size:9px!important}}
+@media(max-width:390px){.page:not(#home,#ai){padding-left:0!important;padding-right:0!important}.page:not(#home) .card{padding:13px!important}.edu-bottom-nav .navinner{padding:0 7px!important}.edu-bottom-nav .navinner button{font-size:9px!important}}
 </style>
 
 
@@ -1274,11 +1111,6 @@ header{display:none!important}
 }
 #premium>.eyebrow:after{
  background-image:linear-gradient(90deg,rgba(16,14,32,.82),rgba(16,14,32,.12)),url('https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=82');
-}
-#ai .ai-topbar:before{
- content:"";display:block;height:86px;width:100%;border-radius:18px;margin:0 0 13px;
- background:linear-gradient(90deg,rgba(16,14,32,.76),rgba(16,14,32,.12)),url('https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1200&q=82') center 45%/cover;
- border:1px solid rgba(192,163,255,.2)
 }
 #languageDetailContent:before,#languageLevelContent:before,#languageLessonContent:before{
  content:"";display:block;height:104px;width:100%;margin:0 0 16px;border-radius:19px;background-size:cover;background-position:center;
@@ -1379,122 +1211,6 @@ body{background:radial-gradient(ellipse at 75% -8%,rgba(104,62,178,.2),transpare
 #languageLesson .progress i,#progress .progress i{
  background:linear-gradient(90deg,#7135dc,#bd9aff)!important
 }
-/* EDU AI: the conversation is the main workspace, not a small panel. */
-#ai{padding:0 0 calc(92px + env(safe-area-inset-bottom))!important;margin:0 auto!important;max-width:900px!important}
-#ai .ai-shell{
- width:100%!important;max-width:900px!important;
- height:calc(100dvh - 116px)!important;min-height:0!important;
- margin:0 auto!important;padding:0!important;gap:0!important;
- display:flex!important;flex-direction:column!important;overflow:hidden!important;
- border:1px solid rgba(184,151,255,.19)!important;border-radius:22px!important;
- background:linear-gradient(180deg,rgba(27,25,48,.98),rgba(15,16,30,.99))!important;
- box-shadow:0 12px 30px rgba(0,0,0,.22)!important
-}
-#ai>.back{display:none!important}
-#ai .ai-topbar{
- flex:0 0 auto!important;min-height:58px!important;padding:9px 12px!important;
- background:rgba(19,18,35,.96)!important;border:0!important;
- border-bottom:1px solid rgba(184,151,255,.16)!important
-}
-#ai .ai-topbrand .ai-orb{
- background:linear-gradient(145deg,#c7b1ff,#7540db)!important;color:#fff!important;
- box-shadow:0 0 18px rgba(146,87,246,.3)!important
-}
-#ai .ai-topbrand strong{color:#faf7ff!important}
-#ai .ai-topbrand span{color:#aaa2c7!important}
-#ai .ai-context{gap:6px!important}
-#ai .ai-language-picker,#ai .ai-level-picker{color:#b8b2d1!important}
-#ai .ai-language-picker select,#ai .ai-level-picker select{
- background:#211d39!important;border:1px solid rgba(184,151,255,.24)!important;
- color:#f4efff!important;border-radius:11px!important
-}
-#ai .ai-welcome,#ai .ai-welcome-clean{
- flex:0 0 auto!important;padding:12px 12px 8px!important;text-align:center!important
-}
-#ai .ai-welcome-clean h1{font-size:clamp(22px,5vw,28px)!important;margin:0 0 4px!important}
-#ai .ai-welcome-clean p{font-size:13px!important;margin:0 auto!important}
-#ai .ai-chat{
- flex:1 1 0!important;min-height:0!important;max-height:none!important;
- width:100%!important;overflow-y:auto!important;overscroll-behavior:contain!important;
- padding:16px clamp(12px,4vw,30px) 20px!important;gap:14px!important;
- border:0!important;border-top:1px solid rgba(184,151,255,.1)!important;
- border-radius:0!important;
- background:radial-gradient(ellipse at 50% 0%,rgba(110,69,183,.11),transparent 55%),rgba(14,15,29,.4)!important;
- scroll-behavior:smooth!important
-}
-#ai .ai-msg{
- max-width:min(90%,690px)!important;padding:13px 16px!important;
- border-radius:18px!important;font-size:16px!important;line-height:1.65!important;
- overflow-wrap:anywhere!important
-}
-#ai .ai-msg.assistant{
- align-self:flex-start!important;max-width:min(94%,730px)!important;
- padding:13px 16px!important;background:linear-gradient(145deg,#24213b,#1b1a2e)!important;
- border:1px solid rgba(184,151,255,.16)!important;
- border-bottom-left-radius:5px!important;color:#f0ecfb!important
-}
-#ai .ai-msg.user{
- align-self:flex-end!important;background:linear-gradient(145deg,#6337b4,#422879)!important;
- border:1px solid rgba(194,161,255,.35)!important;
- border-bottom-right-radius:5px!important;color:#fff!important
-}
-#ai .ai-msg-meta{font-size:11px!important;color:#c5a8ff!important;margin-bottom:5px!important}
-#ai .ai-typing{font-size:14px!important;color:#c4b8df!important}
-#ai .ai-prompts{
- flex:0 0 auto!important;padding:9px 11px 8px!important;gap:7px!important;
- background:rgba(17,17,32,.94)!important;border-top:1px solid rgba(184,151,255,.1)!important
-}
-#ai .ai-prompt{
- min-height:36px!important;padding:8px 12px!important;border-radius:99px!important;
- background:linear-gradient(145deg,#292342,#1c1a30)!important;
- border:1px solid rgba(184,151,255,.2)!important;color:#e5dcfa!important;font-size:12px!important
-}
-#ai .ai-compose-wrap{
- position:relative!important;bottom:auto!important;flex:0 0 auto!important;
- padding:8px 10px calc(7px + env(safe-area-inset-bottom))!important;
- background:linear-gradient(180deg,#151426,#11111f)!important;
- border-top:1px solid rgba(184,151,255,.16)!important
-}
-#ai .ai-voice-status{font-size:11px!important;color:#aaa2c7!important;min-height:0!important;margin:0 5px 5px!important}
-#ai .ai-compose{
- padding:7px!important;gap:8px!important;border-radius:22px!important;
- background:#211e36!important;border:1px solid rgba(184,151,255,.25)!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.04)!important
-}
-#ai .ai-compose textarea{
- min-height:48px!important;max-height:150px!important;padding:12px 10px!important;
- font-size:16px!important;line-height:1.45!important;color:#faf7ff!important
-}
-#ai .ai-compose textarea::placeholder{color:#9389ad!important}
-#ai .ai-send,#ai .ai-mic{width:46px!important;height:46px!important;min-width:46px!important;flex:0 0 46px!important}
-#ai .ai-send{background:linear-gradient(145deg,#b38aff,#793ee1)!important;color:#fff!important}
-#ai .ai-mic{background:linear-gradient(145deg,#3b315d,#29213f)!important;color:#eee7ff!important}
-#ai .ai-compose-bottom{padding:6px 7px 0!important;color:#9189a8!important}
-#ai .ai-voice-toggle{color:#bcb3d3!important}
-#ai:has(#aiChat .ai-msg.user) .ai-welcome{display:none!important}
-#ai:has(#aiChat .ai-msg.user) .ai-prompts{display:none!important}
-@media(min-width:700px){
- #ai .ai-shell{height:calc(100dvh - 112px)!important;min-height:560px!important}
- #ai .ai-chat{padding-left:clamp(35px,8vw,100px)!important;padding-right:clamp(35px,8vw,100px)!important}
- #ai .ai-compose-wrap{padding-left:clamp(18px,5vw,55px)!important;padding-right:clamp(18px,5vw,55px)!important}
-}
-@media(max-width:430px){
- #ai .ai-shell{height:calc(100dvh - 108px)!important;border-radius:18px!important}
- #ai .ai-topbar{padding:8px 8px!important;gap:5px!important}
- #ai .ai-topbrand{gap:7px!important}
- #ai .ai-topbrand .ai-orb{width:32px!important;height:32px!important}
- #ai .ai-topbrand strong{font-size:12px!important}
- #ai .ai-topbrand span{font-size:9px!important}
- #ai .ai-context{gap:4px!important}
- #ai .ai-language-picker,#ai .ai-level-picker{font-size:8px!important}
- #ai .ai-language-picker select,#ai .ai-level-picker select{max-width:91px!important;padding:6px 15px 6px 6px!important;font-size:9px!important}
- #ai .ai-chat{padding:12px 9px 16px!important}
- #ai .ai-msg{font-size:15px!important;padding:12px 13px!important}
- #ai .ai-prompts{padding:7px 8px!important}
- #ai .ai-prompt{font-size:11px!important;min-height:34px!important}
- #ai .ai-compose-wrap{padding-left:7px!important;padding-right:7px!important}
-}
-@media(prefers-reduced-motion:reduce){#ai .ai-chat{scroll-behavior:auto!important}}
 </style>
 
 <style id="edu-reference-icon-balance-and-selective-art-2026">
@@ -1525,7 +1241,6 @@ body{background:radial-gradient(ellipse at 75% -8%,rgba(104,62,178,.2),transpare
 #premium>.eyebrow:after{background-image:linear-gradient(90deg,rgba(16,14,32,.78),rgba(16,14,32,.08)),url('https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=82')!important}
 #languages>.eyebrow:after{background-image:linear-gradient(90deg,rgba(16,14,32,.8),rgba(16,14,32,.08)),url('https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1200&q=82')!important}
 #languageDetailContent:before,#languageLevelContent:before,#languageLessonContent:before{height:100px!important;border-radius:18px!important;margin-bottom:15px!important}
-#ai .ai-topbar:before{display:none!important;content:none!important}
 #learn>.eyebrow:after,#battleGame>.eyebrow:after,#placement>.eyebrow:after,#review>.eyebrow:after,#progress:before{display:none!important;content:none!important}
 </style>
 <style id="edu-spacing-rhythm-all-sections-2026">
@@ -2107,28 +1822,67 @@ body{background:radial-gradient(ellipse at 75% -8%,rgba(104,62,178,.2),transpare
 <div class="notice">Оплата проводится через Telegram Stars. Недельный и годовой тарифы — разовая покупка. Месячный тариф — подписка с автоматическим продлением каждые 30 дней. Автопродление можно отключить в профиле; оплаченный период сохранится.</div><p class="muted" id="premiumMessage">После подтверждения оплаты сервер активирует Premium.</p>
 <div class="card" id="subscriptionManagement" style="display:none"><div class="eyebrow gold">УПРАВЛЕНИЕ ПОДПИСКОЙ</div><h2 style="margin:12px 0">Автопродление</h2><p>Отключение остановит следующее списание. Уже оплаченный Premium останется активным до конца периода.</p><button class="secondary" id="cancelPremiumButton" style="width:100%">Отменить автопродление</button><p class="muted" id="cancelPremiumMessage">Доступно для активной месячной подписки.</p></div></section>
 
-<section id="ai" class="page">
-<button class="back" onclick="showPage('home')">← Главная</button>
-<div class="ai-shell">
- <div class="ai-topbar"><div class="ai-topbrand"><div class="ai-orb">✧</div><div><strong>EDU AI</strong><span>Твой личный помощник</span></div></div><div class="ai-context"><label class="ai-language-picker" for="aiLanguageSelect">Изучаю<select id="aiLanguageSelect" aria-label="Язык для занятий с EDU AI"><option value="en">🇬🇧 Английский</option><option value="de">🇩🇪 Немецкий</option><option value="es">🇪🇸 Испанский</option><option value="fr">🇫🇷 Французский</option><option value="zh">🇨🇳 Китайский</option></select></label><label class="ai-level-picker" for="aiLevelSelect">Уровень<select id="aiLevelSelect" aria-label="Уровень занятий с EDU AI"></select></label></div></div>
- <div class="ai-welcome ai-welcome-clean"><h1>Чем займёмся сегодня?</h1><p>Задай вопрос или потренируй язык с EDU AI.</p></div>
- <div id="aiChat" class="ai-chat" role="log" aria-live="polite"><div class="ai-msg assistant"><div class="ai-msg-meta">EDU AI</div>Привет! Я на связи. Можем просто поговорить, разобрать сложную тему или потренировать язык. С чего начнём?</div></div>
- <div class="ai-prompts" aria-label="Идеи для разговора">
-  <button class="ai-prompt" type="button" data-ai-prompt="Объясни простыми словами тему, которую я сейчас изучаю.">Объяснить тему</button>
-  <button class="ai-prompt" type="button" data-ai-prompt="Давай поговорим на изучаемом языке. Начни простой диалог и поддерживай разговор.">Поговорить</button>
-  <button class="ai-prompt" type="button" data-ai-prompt="Помоги мне запомнить новые слова с примерами из жизни.">Выучить слова</button>
-  <button class="ai-prompt" type="button" data-ai-prompt="Проверь мои знания небольшим заданием и объясни ошибки.">Проверить знания</button>
-  <button class="ai-prompt" type="button" data-ai-prompt="Разбери мои частые ошибки, которые ты запомнил, и дай одно короткое упражнение на самую повторяющуюся.">Мои частые ошибки</button>
+<section id="ai" class="page" aria-label="EDU AI">
+ <div class="tutor" id="aiPanel">
+  <div class="tutor-bar">
+   <button id="aiBack" type="button" class="tutor-icon" aria-label="Назад"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+   <button id="aiSettings" type="button" aria-haspopup="dialog">
+    <strong>EDU AI <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></strong>
+    <span id="aiCourse" data-no-translate></span>
+   </button>
+   <button type="button" class="tutor-icon" id="aiSpeakEnabled" aria-pressed="true" aria-label="Озвучивать ответы" title="Озвучивать ответы">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.3 9.3 0 0 1 0 13"/><path class="sound-off" d="m16 10 5 5m0-5-5 5"/></svg>
+   </button>
+   <button id="aiNew" type="button" class="tutor-icon" aria-label="Новый чат" title="Новый чат"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-5M9 15l.65-3.35 8.6-8.6a2 2 0 0 1 2.8 2.8l-8.6 8.6z"/></svg></button>
+  </div>
+  <div class="tutor-stage">
+   <div id="aiWelcome">
+    <div class="tutor-intro">
+     <div class="tutor-orb" aria-hidden="true"></div>
+     <h1>Чем могу помочь?</h1>
+     <div id="aiIdeas" role="group" aria-label="Идеи для разговора">
+      <button type="button" data-ai-prompt="Объясни простыми словами тему, которую я сейчас изучаю. Приведи короткий пример и задай вопрос для самопроверки."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-3-4-4-4-8a7 7 0 1 1 14 0c0 4-4 5-4 8ZM10 21h4m-2-4v-6m-2-1 2 1 2-1"/></svg>Объяснить тему</button>
+      <button type="button" data-ai-prompt="Давай поговорим на изучаемом языке. Начни простой диалог и поддерживай разговор."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-13.2 8L3 21l1.5-4.9A9 9 0 1 1 21 11.5Z"/><path d="M8 11.6h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.5"/></svg>Поговорить</button>
+      <button type="button" data-ai-prompt="Помоги мне запомнить новые слова с примерами из жизни."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></svg>Новые слова</button>
+      <button type="button" data-ai-prompt="Проверь мои знания небольшим заданием и объясни ошибки."><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8 12 3 3 5-6"/></svg>Мини-тест</button>
+      <button type="button" data-ai-prompt="Разбери мои частые ошибки, которые ты запомнил, и дай одно короткое упражнение на самую повторяющуюся."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1 7M3 5v5h5m4-2v5m0 3h.1"/></svg>Мои частые ошибки</button>
+     </div>
+    </div>
+   </div>
+   <div id="aiChat" role="log" aria-label="Переписка" aria-live="polite" hidden></div>
+   <button id="aiLatest" type="button" aria-label="К последнему сообщению" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button>
+  </div>
+  <div class="tutor-foot">
+   <div id="aiVoiceStatus" role="status"></div>
+   <form id="aiForm">
+    <button id="aiPlus" type="button" class="tutor-icon" aria-label="Быстрые действия" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button>
+    <textarea id="aiInput" rows="1" maxlength="1600" placeholder="Спроси EDU AI" aria-label="Сообщение репетитору"></textarea>
+    <button type="button" id="aiDictate" class="tutor-icon" aria-label="Надиктовать текст" aria-pressed="false" title="Надиктовать текст" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="13" rx="3.5"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3"/></svg></button>
+    <button type="button" id="aiMic" class="tutor-icon" aria-label="Начать голосовой разговор" title="Голосовой разговор"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4.5-9v14M12 3v18m4.5-14v10M21 10v4" stroke-width="2.6"/></svg></button>
+    <button type="submit" id="aiSend" class="tutor-icon" aria-label="Отправить" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7" stroke-width="2.5"/></svg></button>
+   </form>
+   <div class="tutor-note">EDU AI может ошибаться</div>
+  </div>
  </div>
- <div class="ai-compose-wrap"><p class="ai-voice-status" id="aiVoiceStatus" aria-live="polite">Нажми «Начать разговор» — дальше можно общаться без кнопок между репликами.</p>
-  <form id="aiForm" class="ai-compose"><textarea id="aiInput" rows="1" maxlength="1600" placeholder="Спроси EDU AI…" aria-label="Сообщение репетитору"></textarea><button class="ai-mic" id="aiMic" type="button" aria-label="Начать голосовой разговор" title="Голосовой разговор"><span class="ai-mic-icon" aria-hidden="true"></span></button><button class="ai-send" id="aiSend" type="submit" aria-label="Отправить">↑</button></form>
-  <div class="ai-compose-bottom"><label class="ai-voice-toggle"><input id="aiSpeakEnabled" type="checkbox" checked> Озвучивать ответы</label><span>AI может ошибаться</span></div>
- </div>
-</div>
- <div class="ai-voice-screen" id="aiVoiceScreen" aria-hidden="true">
+ <dialog id="aiSheet" aria-labelledby="aiSheetTitle">
+  <div class="tutor-sheet-top"><h2 id="aiSheetTitle"></h2><button class="tutor-icon" id="aiDismiss" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div id="aiActions" hidden></div>
+  <form id="aiPreferences" hidden>
+   <label>Язык<select id="aiLanguageSelect" aria-label="Язык для занятий с EDU AI"></select></label>
+   <label>Уровень<select id="aiLevelSelect" aria-label="Уровень занятий с EDU AI"></select></label>
+   <div class="tutor-warning" id="aiContextNote" hidden>Если изменить язык или уровень, начнётся новый чат. Текущая переписка исчезнет.</div>
+   <button type="submit" class="tutor-apply">Готово</button>
+  </form>
+  <div id="aiReset" hidden>
+   <div class="tutor-warning">Текущая переписка исчезнет. Прогресс по курсу сохранится.</div>
+   <button id="aiConfirmNew" type="button" class="tutor-apply">Начать новый чат</button>
+   <button id="aiCancel" type="button">Отмена</button>
+  </div>
+ </dialog>
+ <div class="ai-voice-screen" id="aiVoiceScreen" role="dialog" aria-modal="true" aria-labelledby="aiVoiceTitle" aria-hidden="true">
   <div class="ai-voice-screen-top"><span>EDU AI · голосовой разговор</span><button type="button" id="aiVoiceClose" aria-label="Закрыть голосовой режим">×</button></div>
-  <div class="ai-voice-screen-center"><div class="ai-live-orb" id="aiVoiceOrb" role="img" aria-label="Голосовой помощник"><div class="ai-live-orb-core"></div><div class="ai-live-orb-ring"></div></div><h2 id="aiVoiceTitle">Я слушаю</h2><p id="aiVoiceCaption">Говори свободно. Я отвечу голосом.</p></div>
-  <div class="ai-voice-screen-bottom"><button type="button" id="aiVoiceStop" class="ai-voice-stop">■ Завершить разговор</button><span>Микрофон включается только во время разговора</span></div>
+  <div class="ai-voice-screen-center"><div class="tutor-orb" id="aiVoiceOrb" aria-hidden="true"></div><h2 id="aiVoiceTitle">Я слушаю</h2><p id="aiVoiceCaption">Говори свободно. Я отвечу голосом.</p></div>
+  <div class="ai-voice-screen-bottom"><button type="button" id="aiVoiceStop" class="ai-voice-stop">Завершить разговор</button><span>Микрофон включается только во время разговора</span></div>
  </div>
  </section>
 </div>
@@ -2237,6 +1991,23 @@ Object.assign(EDU_I18N.en,{
  'Продолжить практику':'Resume practice','Повторить ошибки':'Review mistakes','Вспомнить по памяти':'Memory check',
  'Практика завершена':'Practice complete','Ещё одна попытка':'Try again','Что закрепить':'What to practise',
  'Сохранить и перейти к ситуации':'Save and try a scenario','Чтение и письмо ↓':'Reading and writing ↓',
+ 'Чем могу помочь?':'How can I help?', 'Быстрые действия':'Quick actions','Новые слова':'New words',
+ 'Объяснить тему':'Explain a topic','Мини-тест':'Quick quiz','Мои частые ошибки':'My common mistakes',
+ 'Поговорить':'Conversation','Идеи для разговора':'Conversation starters','Озвучивать ответы':'Read replies aloud',
+ 'Начать голосовой разговор':'Start voice chat','Голосовой разговор':'Voice chat','Надиктовать текст':'Dictate a message',
+ 'Спроси EDU AI':'Ask EDU AI','Сообщение репетитору':'Message your tutor','Переписка':'Chat',
+ 'EDU AI может ошибаться':'EDU AI can make mistakes','EDU AI думает…':'EDU AI is thinking…',
+ 'Новый чат':'New chat','Начать новый чат?':'Start a new chat?','Начать новый чат':'Start new chat',
+ 'Текущая переписка исчезнет. Прогресс по курсу сохранится.':'This conversation will be cleared. Your course progress will be saved.',
+ 'Если изменить язык или уровень, начнётся новый чат. Текущая переписка исчезнет.':'Changing the language or level starts a new chat and clears this conversation.',
+ 'Язык и уровень':'Language and level','Язык':'Language','Уровень':'Level','Готово':'Done','Закрыть':'Close',
+ 'Отмена':'Cancel','Назад':'Back','К последнему сообщению':'Jump to latest','Отправить':'Send',
+ 'Скопировать ответ':'Copy reply','Ответ скопирован':'Reply copied','Прослушать ответ':'Read aloud',
+ 'Озвучивание включено':'Read aloud on','Озвучивание выключено':'Read aloud off',
+ 'Я слушаю':'Listening','Подключаю микрофон…':'Connecting microphone…','Говори свободно. Я отвечу после паузы.':'Speak naturally. I’ll respond when you pause.',
+ 'Отвечаю':'Speaking','Думаю':'Thinking','Готовлю голосовой ответ…':'Preparing voice reply…','Говорю…':'Speaking…',
+ 'Голосовой режим':'Voice mode','Завершить разговор':'End conversation','EDU AI · голосовой разговор':'EDU AI · Voice chat',
+ 'Микрофон включается только во время разговора':'The microphone is on only during voice chat',
  'Карта знаний':'Knowledge map','Проверка знаний':'Knowledge check','Проверить знания':'Check your knowledge',
  'Проверить по памяти':'Check your recall','Проверка по памяти':'Recall check','Тема пройдена':'Topic complete',
  'Закрепить после проверки':'Practise missed questions','Пора проверить по памяти':'Time for a recall check',
@@ -2723,6 +2494,9 @@ function showPage(page){
   checkPremiumStatus().then(active=>{if(active){showPage(page);}else{requireEduPremiumForLearning();}});
   return;
  }
+ const previous=document.querySelector('.page.active')?.id;
+ const fromY=window.scrollY;
+ if(previous==='ai'&&page!=='ai')window.EDU?.tutor?.leave();
  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
  document.getElementById(page)?.classList.add('active');
  let navPage=page;
@@ -2734,7 +2508,7 @@ function showPage(page){
  if(page==='premium')checkPremiumStatus();
  if(page==='dailyTasks')loadEduDailyTasks();
  if(page==='learn'){loadBattles();if(!eduStoreState)loadEduStore();}
- if(page==='ai')initEduAi();
+ if(page==='ai')window.EDU.tutor.open(previous,fromY);
  if(page==='progress')window.initEduSkills?.();
  if(page==='review')openReviewTab();
  if(page==='store')loadEduStore();
@@ -5629,7 +5403,7 @@ let eduAiRecorder=null;
 let eduAiAudioChunks=[];
 let eduAiAudioStream=null;
 let eduAiListening=false;
-let eduAiVoiceEnabled=true;
+let eduAiVoiceEnabled=localStorage.getItem('edu_ai_speak')!=='off';
 let eduAiContinuousSession=false;
 let eduAiSilenceFrame=0;
 let eduAiVoiceAnalyser=null;
@@ -5648,10 +5422,11 @@ function eduAiLocaleForText(text){
  if(cyrillic>=5&&cyrillic>=latin*0.35)return 'ru-RU';
  return eduAiLocale();
 }
-function eduAiVoiceStatus(message){const el=document.getElementById('aiVoiceStatus');if(el)el.textContent=message;}
+function eduAiVoiceStatus(message){window.EDU.tutor.status(message);}
 let eduAiSpeechRequestId=0;
 function eduAiStopSpeaking(){
  eduAiSpeechRequestId++;
+ window.EDU?.tutor?.endPlayback();
  eduAiSpeechPending=false;
  if(eduAiAudioPlayback){eduAiAudioPlayback.pause();eduAiAudioPlayback=null;}
  if(eduAiAudioObjectUrl){URL.revokeObjectURL(eduAiAudioObjectUrl);eduAiAudioObjectUrl=null;}
@@ -5694,7 +5469,7 @@ let eduAiSpeechPending=false;
 let eduAiFallbackSpeaking=false;
 function eduAiSpeak(text){return eduAiSpeakNeural(text);}
 async function eduAiSpeakNeural(text){
- if(!eduAiVoiceEnabled||!text)return;
+ if(!text)return;
  // One neural voice for both casual conversation and teaching.
  // Avoid browser speechSynthesis: its system voices sound robotic.
  const clean=String(text).replace(/\s+/g,' ').replaceAll('**','').replaceAll('#','').replace(/[•▪●]/g,' ').trim().slice(0,1600);
@@ -5702,6 +5477,7 @@ async function eduAiSpeakNeural(text){
  eduAiStopSpeaking();
  const requestId=++eduAiSpeechRequestId;
  eduAiSpeechPending=true;
+ window.EDU.tutor.playing(text);
  eduAiSetVoiceModeState('thinking','Готовлю голосовой ответ…');
  try{
   const result=await supabaseClient.functions.invoke('ai-tutor',{body:{action:'speech',initData:window.Telegram?.WebApp?.initData||'',text:clean}});
@@ -5716,12 +5492,16 @@ async function eduAiSpeakNeural(text){
   eduAiAudioPlayback=new Audio(eduAiAudioObjectUrl);
   eduAiAudioPlayback.onplay=()=>eduAiSetVoiceModeState('speaking');
   eduAiAudioPlayback.onended=()=>{
+   if(requestId!==eduAiSpeechRequestId)return;
+   window.EDU.tutor.endPlayback();
    eduAiAudioPlayback=null;
    if(eduAiAudioObjectUrl){URL.revokeObjectURL(eduAiAudioObjectUrl);eduAiAudioObjectUrl=null;}
    if(eduAiContinuousSession){eduAiSetVoiceModeState('thinking','Готов слушать дальше…');eduAiStartContinuousCapture();}
    else eduAiSetVoiceModeState('idle');
   };
   eduAiAudioPlayback.onerror=()=>{
+   if(requestId!==eduAiSpeechRequestId)return;
+   window.EDU.tutor.endPlayback();
    eduAiAudioPlayback=null;
    if(eduAiAudioObjectUrl){URL.revokeObjectURL(eduAiAudioObjectUrl);eduAiAudioObjectUrl=null;}
    eduAiSetVoiceModeState('idle','Не удалось воспроизвести голосовой ответ. Попробуй ещё раз.');
@@ -5730,19 +5510,24 @@ async function eduAiSpeakNeural(text){
   await eduAiAudioPlayback.play();
  }catch(error){
   if(requestId!==eduAiSpeechRequestId)return;
-  eduAiSpeechPending=false;
+  eduAiStopSpeaking();
   console.warn('EDU neural voice unavailable',error);
-  eduAiSetVoiceModeState('idle','Не удалось подготовить естественный голос. Проверь подключение голосовой модели.');
+  if(!eduAiContinuousSession)eduAiVoiceStatus('Не удалось озвучить ответ. Попробуй ещё раз.');
+  eduAiSetVoiceModeState('idle','Не удалось озвучить ответ. Попробуй ещё раз.');
   if(eduAiContinuousSession)eduAiStartContinuousCapture();
  }
 }
 function eduAiCloseVoiceScreen(){
  const screen=document.getElementById('aiVoiceScreen');
+ document.getElementById('aiPanel').inert=false;
  if(screen){screen.classList.remove('open');screen.setAttribute('aria-hidden','true');}
 }
 function eduAiOpenVoiceScreen(){
  const screen=document.getElementById('aiVoiceScreen');
  if(screen){screen.classList.add('open');screen.setAttribute('aria-hidden','false');}
+ document.getElementById('aiPanel').inert=true;
+ document.getElementById('aiVoiceClose').focus({preventScroll:true});
+ eduAiSetVoiceModeState('thinking','Подключаю микрофон…');
 }
 function eduAiStopContinuousSession(){
  eduAiContinuousSession=false;
@@ -5750,13 +5535,12 @@ function eduAiStopContinuousSession(){
  if(eduAiSilenceFrame)cancelAnimationFrame(eduAiSilenceFrame);
  eduAiSilenceFrame=0;
  if(eduAiRecorder&&eduAiRecorder.state!=='inactive'){try{eduAiRecorder.stop();}catch(_){}}
+ eduAiRecorder=null;
  if(eduAiAudioStream){eduAiAudioStream.getTracks().forEach(track=>track.stop());eduAiAudioStream=null;}
  if(eduAiVoiceAudioContext){try{eduAiVoiceAudioContext.close();}catch(_){}eduAiVoiceAudioContext=null;eduAiVoiceAnalyser=null;}
  eduAiListening=false;eduAiCaptureStarting=false;
  eduAiStopSpeaking();
- eduAiSetVoiceModeState('idle','Разговор завершён. Нажми «Начать разговор», когда захочешь продолжить.');
- const mic=document.getElementById('aiMic');
- if(mic){mic.classList.remove('listening');mic.innerHTML='<span class="ai-mic-icon" aria-hidden="true"></span>';mic.setAttribute('aria-label','Открыть голосовой режим');}
+ eduAiSetVoiceModeState('idle');
 }
 function eduAiReleaseMic(){
  if(eduAiSilenceFrame)cancelAnimationFrame(eduAiSilenceFrame);
@@ -5766,8 +5550,6 @@ function eduAiReleaseMic(){
   if(eduAiAudioStream){eduAiAudioStream.getTracks().forEach(track=>track.stop());eduAiAudioStream=null;}
   if(eduAiVoiceAudioContext){try{eduAiVoiceAudioContext.close();}catch(_){}eduAiVoiceAudioContext=null;eduAiVoiceAnalyser=null;}
  }
- const mic=document.getElementById('aiMic');
- if(mic){mic.classList.toggle('listening',eduAiContinuousSession);mic.innerHTML='<span class="ai-mic-icon" aria-hidden="true"></span>';mic.setAttribute('aria-label',eduAiContinuousSession?'Завершить разговор':'Начать голосовой разговор');}
 }
 function eduAiWatchForSilence(){
  if(!eduAiContinuousSession||!eduAiListening||!eduAiVoiceAnalyser)return;
@@ -5791,8 +5573,11 @@ async function eduAiStartContinuousCapture(){
  eduAiCaptureStarting=true;
  try{
   if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined')throw new Error('Запись аудио недоступна в этом браузере.');
-  if(!eduAiAudioStream)eduAiAudioStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-  if(!eduAiContinuousSession)return;
+  if(!eduAiAudioStream){
+   const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+   if(!eduAiContinuousSession || eduAiAudioStream){stream.getTracks().forEach(track=>track.stop());return;}
+   eduAiAudioStream=stream;
+  }
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
   if(AudioContextClass&&!eduAiVoiceAudioContext){
    eduAiVoiceAudioContext=new AudioContextClass();
@@ -5801,13 +5586,15 @@ async function eduAiStartContinuousCapture(){
    eduAiVoiceAnalyser.fftSize=1024;source.connect(eduAiVoiceAnalyser);
   }
   if(eduAiVoiceAudioContext?.state==='suspended')await eduAiVoiceAudioContext.resume();
+  if(!eduAiContinuousSession)return;
   const candidates=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'];
   const mimeType=candidates.find(type=>MediaRecorder.isTypeSupported?.(type))||'';
   const recorder=new MediaRecorder(eduAiAudioStream,mimeType?{mimeType}:undefined);
   eduAiRecorder=recorder;eduAiAudioChunks=[];eduAiVoiceStartedAt=0;eduAiVoiceLastSound=performance.now();
   recorder.ondataavailable=event=>{if(event.data&&event.data.size)eduAiAudioChunks.push(event.data);};
-  recorder.onerror=()=>{eduAiContinuousSession=false;eduAiReleaseMic();eduAiSetVoiceModeState('idle','Проблема с микрофоном. Нажми «Начать разговор», чтобы попробовать снова.');};
+  recorder.onerror=()=>{eduAiStopContinuousSession();eduAiVoiceStatus('Не удалось записать голос. Проверь доступ к микрофону.');};
   recorder.onstop=async()=>{
+   if(eduAiRecorder!==recorder)return;
    const type=recorder.mimeType||eduAiAudioChunks[0]?.type||'audio/webm';
    const blob=new Blob(eduAiAudioChunks,{type});
    eduAiReleaseMic();
@@ -5819,95 +5606,47 @@ async function eduAiStartContinuousCapture(){
    if(eduAiContinuousSession&&!eduAiBusy&&!eduAiSpeechPending&&!eduAiAudioPlayback)eduAiStartContinuousCapture();
   };
   recorder.start(250);eduAiListening=true;
-  eduAiSetVoiceModeState('listening','Слушаю тебя. Говори свободно — после паузы я отвечу.');
-  const mic=document.getElementById('aiMic');
-  if(mic){mic.classList.add('listening');mic.innerHTML='<span class="ai-mic-icon" aria-hidden="true"></span>';mic.setAttribute('aria-label','Завершить разговор');}
+  eduAiSetVoiceModeState('listening','Говори свободно. Я отвечу после паузы.');
   if(eduAiVoiceAnalyser)eduAiSilenceFrame=requestAnimationFrame(eduAiWatchForSilence);
   else eduAiVoiceStatus('Слушаю тебя. Говори и нажми «Стоп», когда закончишь фразу.');
  }catch(error){
-  eduAiContinuousSession=false;eduAiReleaseMic();
+  eduAiStopContinuousSession();
   eduAiVoiceStatus(error?.name==='NotAllowedError'?'Нет доступа к микрофону. Разреши микрофон для Telegram.':error?.message||'Не удалось включить микрофон. Попробуй ещё раз.');
  }finally{eduAiCaptureStarting=false;}
 }
 async function eduAiToggleMic(){
  if(eduAiContinuousSession){eduAiStopContinuousSession();return;}
+ if(!window.Telegram?.WebApp?.initData){eduAiVoiceStatus('Открой EDU Academy через Telegram, чтобы пользоваться репетитором.');return;}
  eduAiContinuousSession=true;
  eduAiStopSpeaking();
  eduAiOpenVoiceScreen();
  eduAiUnlockPlayback();
- const mic=document.getElementById('aiMic');
- if(mic){mic.classList.add('listening');mic.innerHTML='<span class="ai-mic-icon" aria-hidden="true"></span>';mic.setAttribute('aria-label','Завершить разговор');}
  await eduAiStartContinuousCapture();
 }
 let eduAiBusy=false;
-const EDU_AI_LEVELS={en:['A1','A2','B1','B2','C1','C2'],de:['A1','A2','B1','B2','C1','C2'],es:['A1','A2','B1','B2','C1','C2'],fr:['A1','A2','B1','B2','C1','C2'],zh:['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6']};
+const EDU_AI_LEVELS={en:['A0','A1','A2','B1','B2','C1','C2'],de:['A1','A2','B1','B2','C1','C2'],es:['A1','A2','B1','B2','C1','C2'],fr:['A1','A2','B1','B2','C1','C2'],zh:['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6']};
 const eduAiLevelPreferences=(()=>{try{return JSON.parse(localStorage.getItem('edu_ai_levels')||'{}')}catch(_){return {}}})();
 let eduAiSelectedLevel=String(eduAiLevelPreferences[eduAiSelectedLanguage]||selectedLevels[eduAiSelectedLanguage]||(eduAiSelectedLanguage==='zh'?'HSK 1':'A1'));
-function eduAiRenderLevelOptions(){
- const select=document.getElementById('aiLevelSelect');if(!select)return;
- const levels=EDU_AI_LEVELS[eduAiSelectedLanguage]||EDU_AI_LEVELS.en;
- if(!levels.includes(eduAiSelectedLevel))eduAiSelectedLevel=String(selectedLevels[eduAiSelectedLanguage]||(eduAiSelectedLanguage==='zh'?'HSK 1':'A1'));
- if(!levels.includes(eduAiSelectedLevel))eduAiSelectedLevel=levels[0];
- select.innerHTML=levels.map(level=>'<option value="'+level+'">'+level+'</option>').join('');
- select.value=eduAiSelectedLevel;
-}
-function eduAiChangeLevel(level){
- const levels=EDU_AI_LEVELS[eduAiSelectedLanguage]||EDU_AI_LEVELS.en;
- if(!levels.includes(level))return;
- eduAiSelectedLevel=level;
- eduAiLevelPreferences[eduAiSelectedLanguage]=level;
- try{localStorage.setItem('edu_ai_levels',JSON.stringify(eduAiLevelPreferences));}catch(_){}
- eduAiHistory.length=0;
- const chat=document.getElementById('aiChat');
- if(chat)chat.innerHTML='';
- eduAiAddMessage('assistant','Уровень занятий изменён на '+level+'. Буду подбирать объяснения, примеры и практику под этот уровень.');
-}
 function eduAiContext(){
- const allowed=['en','de','es','fr','zh'];
- const lang=allowed.includes(eduAiSelectedLanguage)?eduAiSelectedLanguage:'en';
- const selector=document.getElementById('aiLanguageSelect');
- if(selector&&selector.value!==lang)selector.value=lang;
- eduAiRenderLevelOptions();
- return {language:lang,level:eduAiSelectedLevel,completedLessons:Array.isArray(completedLessons)?completedLessons.length:0,xp:Number(xp)||0};
-}
-function eduAiChangeLanguage(language){
- const allowed=['en','de','es','fr','zh'];
- if(!allowed.includes(language))return;
- if(language===eduAiSelectedLanguage)return;
- eduAiSelectedLanguage=language;
- localStorage.setItem('edu_ai_language',language);
- eduAiSelectedLevel=String(eduAiLevelPreferences[language]||selectedLevels[language]||(language==='zh'?'HSK 1':'A1'));
- eduAiHistory.length=0;
- const chat=document.getElementById('aiChat');
- if(chat)chat.innerHTML='';
- const context=eduAiContext();
- const names={en:'английский',de:'немецкий',es:'испанский',fr:'французский',zh:'китайский'};
- eduAiAddMessage('assistant','Теперь занимаемся: '+names[language]+'. Мой уровень: '+context.level+'. Можем продолжить с простого диалога, разобрать тему или потренировать слова.');
-}
-function eduAiAddMessage(role,text,isError=false){
- const chat=document.getElementById('aiChat');if(!chat)return;
- const item=document.createElement('div');item.className='ai-msg '+(isError?'error':role);
- const meta=document.createElement('div');meta.className='ai-msg-meta';meta.textContent=role==='user'?'Ты':'EDU AI · репетитор';
- const body=document.createElement('div');body.textContent=text;
- item.append(meta,body);chat.appendChild(item);
-
- chat.scrollTop=chat.scrollHeight;
- return item;
+ return {language:eduAiSelectedLanguage,level:eduAiSelectedLevel,completedLessons:Array.isArray(completedLessons)?completedLessons.length:0,xp:Number(xp)||0};
 }
 async function eduAiSubmit({message='',audioBlob=null}={}){
  if(eduAiBusy)return;
  message=String(message||'').trim();
  if(!audioBlob&&!message)return;
- const input=document.getElementById('aiInput'),send=document.getElementById('aiSend'),chat=document.getElementById('aiChat');
- if(!window.Telegram?.WebApp?.initData){eduAiAddMessage('assistant','Открой EDU Academy через Telegram, чтобы пользоваться репетитором.',true);return;}
- eduAiBusy=true;if(input)input.value='';if(send)send.disabled=true;
+ const tutor=window.EDU.tutor,chat=document.getElementById('aiChat');
+ if(!window.Telegram?.WebApp?.initData){tutor.status('Открой EDU Academy через Telegram, чтобы пользоваться репетитором.');return;}
+ eduAiBusy=true;
+ eduAiStopSpeaking();
+ tutor.status('');
+ tutor.update();
  eduAiSetVoiceModeState('thinking');
- const userMessageItem=audioBlob?eduAiAddMessage('user','🎙 Голосовое сообщение'):eduAiAddMessage('user',message);
+ const userMessageItem=tutor.add('user',audioBlob?'Голосовое сообщение':message);
  if(!audioBlob)eduAiHistory.push({role:'user',content:message});
- const typing=document.createElement('div');typing.className='ai-typing';typing.textContent=audioBlob?'Распознаю речь и готовлю ответ…':'EDU AI думает…';typing.id='aiTyping';chat?.appendChild(typing);if(chat)chat.scrollTop=chat.scrollHeight;
+ const typing=document.createElement('div');typing.className='ai-typing';typing.textContent=audioBlob?'Распознаю речь и готовлю ответ…':'EDU AI думает…';typing.id='aiTyping';chat.appendChild(typing);tutor.bottom();
  try{
   const context=eduAiContext();
-  const payloadHistory=audioBlob?eduAiHistory.slice(-10):eduAiHistory.slice(-10);
+  const payloadHistory=eduAiHistory.slice(-10);
   let result;
   if(audioBlob){
    const form=new FormData();
@@ -5931,17 +5670,22 @@ async function eduAiSubmit({message='',audioBlob=null}={}){
    const transcript=String(data.transcript||'').trim();
    if(!transcript)throw new Error('Не удалось распознать речь. Попробуй говорить чуть медленнее и ближе к микрофону.');
    eduAiHistory.push({role:'user',content:transcript});
-   if(userMessageItem){const body=userMessageItem.querySelector('div:last-child');if(body)body.textContent='🎙 '+transcript;}
-   eduAiVoiceStatus('Распознано: '+transcript.slice(0,180));
+   userMessageItem.textContent=transcript;
   }
   const answer=String(data.reply||'Не получилось сформировать ответ.');
-  eduAiHistory.push({role:'assistant',content:answer});eduAiAddMessage('assistant',answer);if(eduAiVoiceEnabled)eduAiSpeak(answer);
+  eduAiHistory.push({role:'assistant',content:answer});
+  typing.remove();
+  tutor.add('assistant',answer);
+  if(document.getElementById('ai').classList.contains('active') && (audioBlob?eduAiContinuousSession:eduAiVoiceEnabled))eduAiSpeak(answer);
  }catch(error){
   if(!audioBlob)eduAiHistory.pop();
+  if(eduAiContinuousSession)eduAiStopContinuousSession();
   const text=error?.message||'Произошла ошибка. Попробуй ещё раз.';
-  eduAiAddMessage('assistant',text.includes('OPENAI_API_KEY')?'AI-модель ещё не подключена. Нужно добавить ключ OpenAI в защищённые секреты Supabase.':text,true);
+  typing.remove();
+  tutor.add('error',text.includes('OPENAI_API_KEY')?'Репетитор временно недоступен.':text,audioBlob?null:message);
  }finally{
-  document.getElementById('aiTyping')?.remove();eduAiBusy=false;if(send)send.disabled=false;input?.focus();
+  eduAiBusy=false;
+  tutor.update();
   if(!eduAiSpeechPending&&!eduAiAudioPlayback&&!eduAiFallbackSpeaking&&(!('speechSynthesis' in window)||!window.speechSynthesis.speaking)){if(eduAiContinuousSession){eduAiSetVoiceModeState('thinking','Слушаю тебя…');eduAiStartContinuousCapture();}else eduAiSetVoiceModeState('idle');}
  }
 }
@@ -5955,29 +5699,7 @@ function eduAiSetVoiceModeState(state,message){
  if(caption)caption.textContent=message||labels[state]||labels.idle;
  const title=document.getElementById('aiVoiceTitle');
  if(title)title.textContent=state==='speaking'?'Отвечаю':state==='thinking'?'Думаю':state==='listening'?'Я слушаю':'Голосовой режим';
- const mic=document.getElementById('aiMic');
- if(mic){const active=eduAiContinuousSession;mic.classList.toggle('listening',active);mic.innerHTML='<span class="ai-mic-icon" aria-hidden="true"></span>';mic.setAttribute('aria-label',active?'Завершить разговор':'Начать голосовой разговор');}
 }
-function initEduAi(){
- const form=document.getElementById('aiForm');if(!form||form.dataset.ready)return;form.dataset.ready='1';
- eduAiContext();
- const languageSelect=document.getElementById('aiLanguageSelect');
- if(languageSelect){languageSelect.value=eduAiSelectedLanguage;languageSelect.addEventListener('change',()=>eduAiChangeLanguage(languageSelect.value));}
- eduAiRenderLevelOptions();
- const levelSelect=document.getElementById('aiLevelSelect');
- levelSelect?.addEventListener('change',()=>eduAiChangeLevel(levelSelect.value));
- form.addEventListener('submit',event=>{event.preventDefault();eduAiUnlockPlayback();const typed=document.getElementById('aiInput')?.value||'';if(typed.trim()){eduAiSend(typed);return;}if(eduAiListening&&eduAiRecorder?.state!=='inactive'){eduAiRecorder.stop();return;} });
- const composer=document.getElementById('aiInput');
- composer?.addEventListener('input',()=>{composer.style.height='auto';composer.style.height=Math.min(composer.scrollHeight,130)+'px';});
- composer?.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();form.requestSubmit();}});
- const mic=document.getElementById('aiMic');mic?.addEventListener('click',eduAiToggleMic);
- document.getElementById('aiVoiceStop')?.addEventListener('click',eduAiStopContinuousSession);
- document.getElementById('aiVoiceClose')?.addEventListener('click',eduAiStopContinuousSession);
- const speakToggle=document.getElementById('aiSpeakEnabled');if(speakToggle){speakToggle.addEventListener('change',()=>{eduAiVoiceEnabled=speakToggle.checked;if(!eduAiVoiceEnabled)eduAiStopSpeaking();eduAiVoiceStatus(eduAiVoiceEnabled?'Голосовые ответы включены.':'Голосовые ответы выключены.');});}
- if(!('speechSynthesis' in window))eduAiVoiceStatus('Озвучивание ответов не поддерживается этим браузером.');
- document.querySelectorAll('[data-ai-prompt]').forEach(button=>button.addEventListener('click',()=>eduAiSend(button.dataset.aiPrompt)));
-}
-
 function escapeHTML(value){
  return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 }
@@ -6450,6 +6172,7 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
  <script src="situations.js?v=20261226-life1"></script>
  <script src="practice-sync.js?v=20261227-check1"></script>
  <script src="study.js?v=20261227-check1"></script>
+ <script src="tutor.js?v=20261228-chat1"></script>
 <style id="edu-daily-quests-page-style">
 #dailyTasks .daily-quest-overview{padding:16px;margin:12px 0 18px;background:linear-gradient(145deg,#241b3d,#19152c);border-color:#514078}
 .daily-quest-overview-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -6491,162 +6214,6 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
 .home-language-setting-card .edu-language-setting small{font-size:9px}
 .home-language-setting-card .edu-language-setting select{min-width:108px;max-width:130px}
 </style>
-<style id="edu-ai-level-picker-style">
-#ai .ai-context{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-#ai .ai-level-picker{display:flex;align-items:center;gap:5px;color:#c3b9e8;font-size:10px;white-space:nowrap}
-#ai .ai-level-picker select{min-width:76px;max-width:94px;padding:7px 22px 7px 8px;border:1px solid #55477e;border-radius:10px;background:#251d43;color:#f0eaff;font:inherit;font-size:11px;outline:none}
-#ai .ai-level-picker select:focus{border-color:#aa91ff}
-@media(max-width:390px){#ai .ai-topbar{align-items:flex-start}#ai .ai-topbar .ai-context{justify-content:flex-end;max-width:68%}#ai .ai-language-picker select{max-width:112px}#ai .ai-level-picker select{max-width:82px}}
-</style>
-<style id="edu-ai-voice-mode-style">
-.ai-voice-open{border:1px solid #8e7be955;border-radius:99px;background:linear-gradient(135deg,#302657,#211d3c);color:#e9e3ff;padding:9px 12px;font-size:11px;font-weight:650;flex-shrink:0}
-.ai-topbar{flex-wrap:wrap}
-.ai-voice-mode{position:fixed;inset:0;z-index:12000;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(24px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 43%,#35255f 0%,#1c1734 38%,#100f1c 78%);color:#f5f0ff;overflow:hidden}
-.ai-voice-mode[hidden]{display:none}
-.ai-voice-close{position:absolute;top:calc(15px + env(safe-area-inset-top));right:20px;width:42px;height:42px;border:1px solid #ffffff25;border-radius:50%;background:#ffffff0b;color:#f5f0ff;font-size:28px}
-.ai-voice-mode-head{display:flex;flex-direction:column;align-items:center;gap:7px;margin-top:35px;text-align:center}
-.ai-voice-mode-head span{font-size:9px;letter-spacing:2.4px;color:#b9a8f4}
-.ai-voice-mode-head strong{font-size:23px}
-.ai-voice-mode-head small{font-size:13px;color:#c5bbdf;min-height:18px}
-.ai-voice-orb-wrap{width:min(72vw,310px);aspect-ratio:1;display:grid;place-items:center;position:relative}
-.ai-voice-orb-wrap:before,.ai-voice-orb-wrap:after{content:"";position:absolute;inset:7%;border-radius:50%;border:1px solid #b6a0ff20;animation:eduVoiceRing 5s ease-in-out infinite}
-.ai-voice-orb-wrap:after{inset:-3%;border-color:#9c85ed15;animation-delay:-2.5s}
-.ai-voice-orb{width:72%;height:72%;border-radius:50%;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 34% 26%,#e0d4ff 0%,#9f88f0 13%,#7057c8 34%,#44347e 60%,#211b46 78%);box-shadow:inset -18px -24px 42px #0b092c99,inset 12px 12px 30px #ffffff55,0 0 42px #9676ff66,0 0 105px #7c5de955;animation:eduVoiceFloat 4.8s ease-in-out infinite}
-.ai-voice-orb:before{content:"";position:absolute;inset:10%;border-radius:50%;background:radial-gradient(ellipse at 30% 28%,#ffffff66,transparent 42%);filter:blur(8px)}
-.ai-voice-orb-core{width:36%;height:36%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0%,#d5c5ff 18%,#9279e7 56%,#4b398f 100%);box-shadow:0 0 35px #d4c3ff99,0 0 70px #a18aff66;opacity:.82}
-.ai-voice-mode.listening .ai-voice-orb{animation:eduVoiceListen 1.7s ease-in-out infinite}
-.ai-voice-mode.thinking .ai-voice-orb{animation:eduVoiceThink 1.15s ease-in-out infinite}
-.ai-voice-mode.speaking .ai-voice-orb{animation:eduVoiceSpeak 1.05s ease-in-out infinite}
-.ai-voice-mode.listening .ai-voice-orb-wrap:before,.ai-voice-mode.speaking .ai-voice-orb-wrap:before{animation-duration:1.6s;border-color:#c8b6ff55}
-.ai-voice-caption{font-size:13px;color:#d4cbea;text-align:center;min-height:20px;margin:-14px 0 0}
-.ai-voice-controls{display:flex;flex-direction:column;align-items:center;gap:17px;width:100%;margin-bottom:8px}
-.ai-voice-mic{width:76px;height:76px;border:1px solid #ffffff55;border-radius:50%;background:linear-gradient(145deg,#d9ceff,#8e76e5 70%,#6b55bd);color:#241b48;box-shadow:0 9px 35px #0005,inset 0 2px 3px #ffffffaa;display:grid;place-items:center}
-.ai-voice-mic span{font-size:27px}
-.ai-voice-mode.listening .ai-voice-mic{background:linear-gradient(145deg,#f3d9ff,#bb7de8);animation:aiMicPulse 1.2s infinite}
-.ai-voice-mode.listening .ai-voice-mic span{font-size:21px}
-.ai-voice-keyboard{border:0;background:transparent;color:#c6b8eb;font-size:13px;padding:10px 18px}
-.ai-voice-mode-hint{font-size:10px;color:#8e83ac;text-align:center;margin:0}
-@keyframes eduVoiceFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.025)}}
-@keyframes eduVoiceListen{0%,100%{transform:scale(.94)}50%{transform:scale(1.09)}}
-@keyframes eduVoiceThink{0%,100%{transform:scale(.92) rotate(-5deg)}50%{transform:scale(1.06) rotate(5deg)}}
-@keyframes eduVoiceSpeak{0%,100%{transform:scale(.98)}50%{transform:scale(1.1)}}
-@keyframes eduVoiceRing{0%,100%{transform:scale(.96);opacity:.45}50%{transform:scale(1.04);opacity:1}}
-@media(max-height:680px){.ai-voice-mode{padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(15px + env(safe-area-inset-bottom))}.ai-voice-mode-head{margin-top:24px}.ai-voice-orb-wrap{width:min(58vw,230px)}.ai-voice-mic{width:66px;height:66px}}
-@media(prefers-reduced-motion:reduce){.ai-voice-orb,.ai-voice-orb-wrap:before,.ai-voice-orb-wrap:after{animation:none!important}}
-</style>
-
-
-<style id="edu-ai-chatgpt-redesign">
-/* Focused, calm chat layout — preserve the existing voice and message handlers. */
-#ai{padding:0 0 calc(82px + env(safe-area-inset-bottom))!important;margin:0 -7px}
-#ai>.back{display:none}
-#ai .ai-shell{width:100%;max-width:820px;min-height:calc(100dvh - 150px);height:calc(100dvh - 150px);margin:0 auto;gap:0;display:flex;flex-direction:column;overflow:hidden}
-#ai .ai-topbar{position:relative;z-index:3;flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 12px 13px;border:0;border-bottom:1px solid rgba(177,160,255,.13);background:rgba(13,16,34,.72);backdrop-filter:blur(18px)}
-#ai .ai-topbrand{gap:10px}
-#ai .ai-topbrand .ai-orb{width:35px;height:35px;border-radius:12px;background:linear-gradient(145deg,#c7baff,#7763d9 72%,#5140a4);color:#17132d;font-size:20px;box-shadow:inset 0 1px 2px #fff9,0 4px 12px #7661d944}
-#ai .ai-topbrand strong{font-size:14px;letter-spacing:-.2px;color:#f5f2ff}
-#ai .ai-topbrand span{font-size:10px;color:#9995b5}
-#ai .ai-context{margin:0!important;display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
-#ai .ai-language-picker,#ai .ai-level-picker{display:flex;align-items:center;gap:4px;color:#9995b5;font-size:9px;white-space:nowrap}
-#ai .ai-language-picker select,#ai .ai-level-picker select{max-width:112px;min-width:0;padding:7px 21px 7px 8px;border:1px solid #39345d;border-radius:10px;background:#1a1931;color:#e8e4ff;font-size:10px;outline:none}
-#ai .ai-welcome{flex:0 0 auto;padding:clamp(24px,7vh,65px) 14px 17px;text-align:center}
-#ai .ai-live-orb{width:82px;height:82px;margin:0 auto 17px;box-shadow:0 0 28px #8f76ff55,0 0 70px #7758dd22,inset 0 0 18px #ffffff38}
-#ai .ai-live-orb-core{width:38px;height:38px}
-#ai .ai-live-orb::before{inset:-7px}
-#ai .ai-live-orb::after{inset:-13px}
-#ai .ai-welcome h1{font-size:clamp(25px,6vw,32px);font-weight:750;letter-spacing:-1px;margin:0 0 8px;color:#f4f1ff}
-#ai .ai-welcome p{font-size:13px;line-height:1.5;color:#aaa6c5;max-width:310px;margin:0 auto}
-#ai .ai-chat{flex:1 1 auto;min-height:0;max-height:none;width:100%;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:19px;padding:18px 13px 22px;border:0;border-radius:0;background:transparent;scroll-behavior:smooth}
-#ai .ai-msg{max-width:min(88%,650px);padding:12px 15px;border-radius:19px;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
-#ai .ai-msg.assistant{align-self:flex-start;max-width:100%;padding:2px 2px 4px;border:0;border-radius:0;background:transparent;color:#e9e7f4}
-#ai .ai-msg.user{align-self:flex-end;background:linear-gradient(145deg,#39305f,#2b254b);border:1px solid #5b4b91;border-radius:19px 19px 5px 19px;color:#f7f4ff}
-#ai .ai-msg.error{padding:11px 13px;border:1px solid #9a536c;border-radius:14px;background:#3a2337}
-#ai .ai-msg-meta{font-size:10px;font-weight:700;letter-spacing:.2px;color:#b8a8ff;margin-bottom:6px}
-#ai .ai-typing{padding:7px 3px;color:#aaa2cc}
-#ai .ai-prompts{flex:0 0 auto;display:flex;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;padding:7px 12px 10px;scrollbar-width:none}
-#ai .ai-prompts::-webkit-scrollbar{display:none}
-#ai .ai-prompt{flex:0 0 auto;min-height:37px;white-space:nowrap;text-align:center;padding:9px 12px;border:1px solid #39345d;border-radius:99px;background:#1a1931;color:#d9d3f5;font-size:11px;line-height:1.2}
-#ai .ai-prompt:active{background:#29234a;border-color:#8270c7}
-#ai .ai-compose-wrap{position:sticky;bottom:0;z-index:4;flex:0 0 auto;padding:10px 11px calc(7px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(11,14,29,0),#0b0e1d 15%,#0b0e1d 100%)}
-#ai .ai-voice-status{font-size:10px;color:#918baa;min-height:13px;margin:0 5px 6px}
-#ai .ai-compose{display:flex;align-items:flex-end;gap:8px;padding:7px;border:1px solid #403a68;border-radius:25px;background:#19182d;box-shadow:0 8px 28px #05061188,inset 0 1px #ffffff0a}
-#ai .ai-compose:focus-within{border-color:#8977d4;box-shadow:0 0 0 3px #8c78e51b,0 8px 28px #05061188}
-#ai .ai-compose textarea{min-width:0;min-height:43px;max-height:120px;resize:none;padding:11px 10px;color:#f4f1ff;font-size:14px;line-height:1.4}
-#ai .ai-compose textarea::placeholder{color:#85809e}
-#ai .ai-send,#ai .ai-mic{width:42px;height:42px;min-width:42px;flex:0 0 42px;border:0;border-radius:50%;display:grid;place-items:center;box-shadow:none}
-#ai .ai-send{background:linear-gradient(145deg,#c9bdff,#927de9);color:#1b1735;font-size:23px}
-#ai .ai-mic{background:#302b4d;color:#e7e1ff;font-size:17px}
-#ai .ai-mic.listening{background:linear-gradient(145deg,#b65c8a,#743c79);color:#fff;animation:aiMicPulse 1.2s infinite}
-#ai .ai-mic span{line-height:1}
-#ai .ai-mic span:last-child{display:none}
-#ai .ai-compose-bottom{padding:8px 6px 0;color:#77738e;font-size:10px}
-#ai .ai-voice-toggle{color:#aaa4c1;font-size:10px}
-#ai .ai-voice-toggle input{width:14px;height:14px;accent-color:#a997ff}
-#ai:has(#aiChat .ai-msg.user) .ai-welcome{display:none}
-#ai:has(#aiChat .ai-msg.user) .ai-prompts{display:none}
-#ai .ai-speak{border:1px solid #39345d;border-radius:99px;background:#1a1931;color:#c9c1ed}
-@media(min-width:700px){
- #ai{margin:0 auto;max-width:820px}
- #ai .ai-shell{height:calc(100dvh - 145px);min-height:520px}
- #ai .ai-chat{padding-left:clamp(24px,8vw,82px);padding-right:clamp(24px,8vw,82px)}
- #ai .ai-compose-wrap{padding-left:clamp(18px,5vw,55px);padding-right:clamp(18px,5vw,55px)}
- #ai .ai-welcome{padding-top:48px}
-}
-@media(max-width:390px){
- #ai .ai-topbar{padding-left:7px;padding-right:7px;gap:6px}
- #ai .ai-topbrand{gap:7px}
- #ai .ai-topbrand .ai-orb{width:31px;height:31px}
- #ai .ai-topbrand strong{font-size:12px}
- #ai .ai-topbrand span{font-size:9px}
- #ai .ai-context{gap:4px}
- #ai .ai-language-picker,#ai .ai-level-picker{font-size:8px}
- #ai .ai-language-picker select,#ai .ai-level-picker select{max-width:88px;padding:7px 16px 7px 6px;font-size:9px}
- #ai .ai-chat{padding-left:10px;padding-right:10px}
- #ai .ai-msg{font-size:13px}
- #ai .ai-compose-wrap{padding-left:7px;padding-right:7px}
-}
-@media(prefers-reduced-motion:reduce){#ai .ai-live-orb,#ai .ai-live-orb::before,#ai .ai-live-orb::after,#ai .ai-live-orb-ring{animation:none!important}}
-</style>
-
-
-<style id="edu-ai-active-voice-orb-visibility">
-#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.listening) .ai-welcome,
-#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.thinking) .ai-welcome,
-#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.speaking) .ai-welcome{display:block;padding:8px 10px 12px}
-#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.listening) .ai-live-orb,
-#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.thinking) .ai-live-orb,
-#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.speaking) .ai-live-orb{width:58px;height:58px;margin:0 auto 8px}
-#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.listening) .ai-live-orb-core,
-#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.thinking) .ai-live-orb-core,
-#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.speaking) .ai-live-orb-core{width:27px;height:27px}
-#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.listening) .ai-welcome h1,
-#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.thinking) .ai-welcome h1,
-#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.speaking) .ai-welcome h1{font-size:14px;margin:0 0 3px}
-#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.listening) .ai-welcome p,
-#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.thinking) .ai-welcome p,
-#ai:has(#aiChat .ai-msg.user):has(#aiVoiceOrb.speaking) .ai-welcome p{font-size:10px}
-</style>
-
-<style id="edu-ai-voice-screen">
-#ai .ai-welcome-clean{padding:clamp(28px,8vh,70px) 12px 20px}
-#ai .ai-welcome-clean h1{font-size:clamp(25px,6vw,32px);font-weight:750;letter-spacing:-.9px;color:#f5f2ff}
-#ai .ai-welcome-clean p{font-size:13px;color:#aeb8d8}
-#ai .ai-voice-screen{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;justify-content:space-between;padding:calc(18px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 43%,#28224e 0%,#111329 48%,#080b18 100%);opacity:0;visibility:hidden;pointer-events:none;transform:scale(.985);transition:opacity .22s ease,transform .22s ease,visibility .22s}
-#ai .ai-voice-screen.open{opacity:1;visibility:visible;pointer-events:auto;transform:scale(1)}
-#ai .ai-voice-screen-top{display:flex;align-items:center;justify-content:space-between;color:#c7c0e8;font-size:13px;font-weight:650}
-#ai .ai-voice-screen-top button{width:40px;height:40px;border:1px solid #ffffff20;border-radius:50%;background:#ffffff0b;color:#f5f2ff;font-size:26px;line-height:1}
-#ai .ai-voice-screen-center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;flex:1}
-#ai .ai-voice-screen-center .ai-live-orb{width:clamp(150px,43vw,205px);height:clamp(150px,43vw,205px);margin:0 auto 34px;cursor:default}
-#ai .ai-voice-screen-center .ai-live-orb-core{width:48%;height:48%}
-#ai .ai-voice-screen-center h2{margin:0 0 9px;color:#f5f2ff;font-size:24px;letter-spacing:-.5px}
-#ai .ai-voice-screen-center p{max-width:290px;min-height:40px;margin:0;color:#b9b4d2;font-size:14px;line-height:1.55}
-#ai .ai-voice-screen-bottom{display:flex;flex-direction:column;align-items:center;gap:12px}
-#ai .ai-voice-stop{min-height:52px;padding:0 25px;border:1px solid #bd8acb77;border-radius:99px;background:linear-gradient(145deg,#704d78,#4b315e);color:#fff;font-size:14px;font-weight:700;box-shadow:0 8px 26px #05061155}
-#ai .ai-voice-screen-bottom span{color:#77758f;font-size:10px;text-align:center}
-#ai .ai-mic{min-width:42px}
-#ai .ai-mic span:last-child{display:inline}
-@media(prefers-reduced-motion:reduce){#ai .ai-voice-screen{transition:none}}
-</style>
 
 <style id="edu-readable-typography-v1">
 /* Readability pass: larger text without enlarging the overall card layout. */
@@ -6676,23 +6243,9 @@ button,input,select,textarea{font-size:16px}
 .edu-profile-stat span,.edu-profile-item p,.edu-profile-item-head{font-size:14px}
 .edu-achievement-card strong{font-size:14px}
 .edu-achievement-card small{font-size:12px;line-height:1.5}
-#ai .ai-msg{font-size:16px;line-height:1.65}
-#ai .ai-msg-meta{font-size:12px}
-#ai .ai-prompt{font-size:13px;min-height:40px}
-#ai .ai-voice-status{font-size:12px;min-height:16px}
-#ai .ai-compose textarea{font-size:16px;line-height:1.5}
-#ai .ai-compose-bottom,#ai .ai-voice-toggle{font-size:12px}
-#ai .ai-language-picker,#ai .ai-level-picker{font-size:12px}
-#ai .ai-language-picker select,#ai .ai-level-picker select{font-size:12px}
-#ai .ai-welcome-clean p{font-size:15px}
-#ai .ai-voice-screen-center p{font-size:16px}
-#ai .ai-voice-stop{font-size:16px;min-height:54px}
 @media(max-width:390px){
  h1{font-size:29px}
  .nav button{font-size:10px}
- #ai .ai-msg{font-size:15px}
- #ai .ai-language-picker,#ai .ai-level-picker{font-size:11px}
- #ai .ai-language-picker select,#ai .ai-level-picker select{font-size:11px}
 }
 </style>
 
@@ -6843,17 +6396,6 @@ input:focus,textarea:focus,select:focus{outline:none!important;border-color:#a88
 #placement .test-question,#languageLesson .test-question{padding:15px!important}
 #review #eduReviewTabContent{margin-top:8px!important}
 #progress #eduSkillDashboard{margin-top:9px!important}
-#ai .ai-shell{min-height:calc(100dvh - 145px)!important;height:calc(100dvh - 145px)!important}
-#ai .ai-msg.user{background:linear-gradient(145deg,#443568,#30254e)!important;border-color:#66528f!important}
-#ai .ai-msg.assistant{color:#eee9ff!important}
-#ai .ai-compose{background:#1b1730!important;border-color:#4a3c6b!important}
-#ai .ai-send{background:linear-gradient(145deg,#b7a3ff,#866bdc)!important;color:#1b1430!important}
-#ai .ai-mic{background:#302747!important;color:#e9e2ff!important}
-#ai .ai-prompt,#ai .ai-speak{background:#211b37!important;border-color:#4a3d68!important;color:#e4dcff!important}
-#ai .ai-topbar{background:rgba(17,13,30,.88)!important;border-color:#ffffff12!important}
-#ai .ai-language-picker select,#ai .ai-level-picker select{background:#211b37!important;border-color:#51436f!important}
-.ai-voice-screen{background:radial-gradient(ellipse at 50% 43%,#3b2b61 0%,#1b1630 48%,#100d1b 100%)!important}
-.ai-voice-stop{background:linear-gradient(145deg,#9275d8,#6749a9)!important}
 #profile>.eyebrow:after,#friends>.eyebrow:after,#store>.eyebrow:after,
 #premium>.eyebrow:after,#languages>.eyebrow:after{display:none!important;content:none!important}
 @media(max-width:390px){
@@ -6868,7 +6410,6 @@ input:focus,textarea:focus,select:focus{outline:none!important;border-color:#a88
  .ea-shortcuts{gap:7px!important}
  .ea-shortcuts button{min-height:88px!important;padding:9px 5px!important}
  .nav button{font-size:9px!important}
- #ai .ai-shell{height:calc(100dvh - 138px)!important}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 </style>
