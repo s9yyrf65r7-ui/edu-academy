@@ -28,6 +28,82 @@
       return {i,start,end,ready:slice.every(u=>u.completed),done:slice.filter(u=>u.completed).length};
     });
   }
+  // Keep the queue specific to this language and level. The ordinary pool
+  // only includes material from stages the learner has already studied.
+  const drillKey=code=>'study.practice:'+code;
+  function selectDrills(info,route,code,report,now=Date.now()){
+    const weak=report?.weak?.[0];
+    const recent=new Set(report?.recentIds||[]);
+    const schedule=new Map((EDU.lessonEngine.getReviewSchedule?.()||EDU.lessonEngine.getReviewQueue(500)).map(r=>[r.id,r]));
+    // A profile restored on another device may contain a mistake without its local card.
+    for(const entry of report?.mistakes||[]){
+      if(!schedule.has(entry.id))schedule.set(entry.id,{due:entry.dueAt,mistakes:entry.occurrences});
+    }
+    const memory=read('study.memory:'+code);
+    const saved=read(drillKey(code));
+    const savedIds=new Set(Array.isArray(saved.ids)?saved.ids:[]);
+    const studied=route.some(u=>u.stages.some(s=>s.completed));
+    const first=route.find(u=>u.unlocked);
+    const pool=[];
+    for(const u of route){
+      const completed=u.stages.filter(s=>s.completed).map(s=>s.id);
+      if(!completed.length && !u.unlocked)continue;
+      if(!studied && u===first)completed.push('learn');
+      for(const q of info.units[u.unitIndex].exercises){
+        const mistake=schedule.get(q.id);
+        const recall=memory[q.id];
+        const resumeFirst=u===first && savedIds.has(q.id) && q.masteryStages.includes('learn');
+        if(!resumeFirst && !mistake && !recall && !completed.some(stage=>q.masteryStages.includes(stage)))continue;
+        const due=mistake?.due??recall?.due;
+        const skill=EDU.quality?.skillFor?.(q)||q.skill;
+        const reason=mistake && (due||0)<=now?'mistake':due<=now?'recall':
+          weak && skill===weak.id?'weak':'mix';
+        pool.push({...q,unitIndex:u.unitIndex,topic:u.title,practiceReason:reason,
+          reviewAt:due||0,priorityMistakes:mistake?.mistakes||0,practiceSkill:skill});
+      }
+    }
+    const byId=new Map(pool.map(q=>[q.id,q]));
+    const valid=savedIds.size===5&&saved.ids.length===5&&
+      saved.ids.every(id=>byId.has(id))&&Array.isArray(saved.results)&&saved.results.length<=5&&
+      saved.results.every(n=>[1,0,-1].includes(n));
+    const drills=[],results=valid?saved.results:[];
+    if(valid){
+      drills.push(...saved.ids.map(id=>byId.get(id)));
+    }else{
+      const candidates=shuffle(pool);
+      const usedTypes=new Set(),usedUnits=new Set();
+      function weight(q){
+        if(q.practiceReason==='mistake')return 1000+Math.min(50,q.priorityMistakes);
+        if(q.practiceReason==='recall')return 500;
+        const focus=q.practiceReason==='weak' && !drills.some(x=>x.practiceReason==='weak');
+        return (q.reviewAt>now?-200:0)+(recent.has(q.id)?-50:0)+(focus?30:0)+
+          (usedTypes.has(q.type)?0:12)+(usedUnits.has(q.unitIndex)?0:5)+(q.transfer?1:0);
+      }
+      while(candidates.length && drills.length<5){
+        const best=candidates.reduce((a,b)=>{
+          const delta=weight(a)-weight(b);
+          return delta>0 || (!delta && a.reviewAt<=b.reviewAt)?a:b;
+        });
+        candidates.splice(candidates.indexOf(best),1);
+        drills.push(best);
+        usedTypes.add(best.type);
+        usedUnits.add(best.unitIndex);
+      }
+    }
+    const remaining=drills.slice(results.length);
+    return {drills,results,weak,due:remaining.filter(q=>q.practiceReason==='mistake').length,
+      recall:remaining.filter(q=>q.practiceReason==='recall').length};
+  }
+  function saveDrill(c,results){
+    return save(drillKey(c.code),{ids:c.drills.map(q=>q.id),results});
+  }
+  function finishDrill(c,results){
+    const value={correct:results.filter(x=>x>=0).length,total:results.length,
+      assisted:results.filter(x=>x===0).length};
+    const saved=record(c,'drill',value);
+    if(saved)localStorage.removeItem(drillKey(c.code));
+    return {...value,saved};
+  }
   function course(key) {
     const info=EDU.getAuthoredCourse(key);
     if(!info) return null;
@@ -46,15 +122,9 @@
         if(!next || (saved && candidate.at>next.at)) next=candidate;
       }
     }
-    const weak=EDU.quality?.report(key)?.weak?.[0];
-    const due=new Set((EDU.lessonEngine.getReviewQueue(500)||[]).map(e=>e.id));
-    const studied=route.filter(u=>u.stages.some(s=>s.completed));
-    const source=studied.length?studied:route.filter(u=>u.unlocked).slice(0,1);
-    const pool=source.flatMap(u=>info.units[u.unitIndex].exercises.map(e=>({...e,unitIndex:u.unitIndex,topic:u.title})));
-    const drills=shuffle(pool).sort((a,b)=>weight(b)-weight(a)).slice(0,5);
-    function weight(e){return (due.has(e.id)?10:0)+(weak && weak.id===e.skill?3:0)+(e.transfer?1:0);}
-    return {...info,key,code,route,sections,pending,next,drills,weak,locale:locales[info.language],
-      due:drills.filter(e=>due.has(e.id)).length,completed:route.filter(u=>u.completed).length};
+    const practice=selectDrills(info,route,code,EDU.quality?.report(key));
+    return {...info,key,code,route,sections,pending,next,...practice,locale:locales[info.language],
+      completed:route.filter(u=>u.completed).length};
   }
 
   // Local calendar days, including today. A retake never creates a second topic.
@@ -66,7 +136,7 @@
       for(const s of unit.stages) {
         if(!s.completed || !s.completedAt || s.completedAt>now.getTime()) continue;
         const row=rows.find(r=>r.date===day(new Date(s.completedAt)));
-        if(row)row.stages.push({i,id:s.id,score:s.lastScore});
+        if(row)row.stages.push({i,id:s.id,score:s.lastScore,at:s.completedAt});
         if(unit.completed && s.id==='challenge') {
           const first=s.firstCompletedAt||s.completedAt;
           const original=rows.find(r=>r.date===day(new Date(first)));
@@ -87,8 +157,15 @@
   }
   // Only free typing counts as recall. Store the first try per local date,
   // and exercise IDs rather than transcripts or the learner's input.
-  function noteRecall(code,exercise,correct,hints,now=new Date()) {
+  function noteRecall(code,exercise,correct,hints,now=new Date(),review=null) {
     if(!['translate','fill'].includes(exercise.type))return;
+    // An error is scheduled by the lesson engine. For independently typed
+    // answers, schedule a later check even when the first response was right.
+    const memoryKey='study.memory:'+code;
+    const memory=read(memoryKey);
+    if(!correct || review)delete memory[exercise.id];
+    else memory[exercise.id]=EDU.lessonEngine.nextReview(memory[exercise.id],true,!!hints,now.getTime());
+    save(memoryKey,memory);
     const key='study.recall:'+code;
     const log=read(key), today=day(now);
     const cutoff=new Date(now.getFullYear(),now.getMonth(),now.getDate()-6).getTime();
@@ -119,7 +196,7 @@
     const goal=Number(localStorage.getItem('edu_study_goal_v1'));
     const size=[1,2,3].includes(goal)?goal:3;
     const items=[];
-    const last=today.stages.at(-1);
+    const last=today.stages.slice().sort((a,b)=>a.at-b.at).at(-1);
     if(last || c.next || c.pending || today.exam) {
       const exam=!!c.pending || !!today.exam;
       items.push({kind:exam?'exam':'stage',done:exam?!!today.exam:!!last,
@@ -127,9 +204,20 @@
         detail:exam?(today.exam?'Результат · '+today.exam.score+'%':'10 заданий и свой ответ'):
           last?c.units[last.i].title:c.next.title});
     }
-    if(c.drills.length)items.push({kind:'drill',done:!!today.drill,title:c.due?'Повторить ошибки':'Короткая практика',
-      detail:today.drill?`Верно ${today.drill.correct} из ${today.drill.total}`:
-        c.due?'В подборке есть прошлые ошибки':(c.weak?.label||'По темам курса')+' · 5 заданий'});
+    if(c.drills.length){
+      const paused=c.results.length>0;
+      const title=paused?'Продолжить практику':today.drill?'Короткая практика':
+        c.due?'Повторить ошибки':c.recall?'Вспомнить по памяти':'Короткая практика';
+      const focus=c.drills.find(q=>q.practiceReason==='weak');
+      const detail=paused?`Выполнено ${c.results.length} из ${c.drills.length}`:
+        today.drill?`Верно ${today.drill.correct} из ${today.drill.total}`:
+        c.due?`Прошлые ошибки · ${c.due} из ${c.drills.length}`:
+        c.recall?'Проверим, что запомнилось':(focus?c.weak.label:'По темам курса')+' · '+c.drills.length+' заданий';
+      const step={kind:'drill',done:!!today.drill,title,detail};
+      if(!last && !today.exam && (today.drill || ((paused || c.due || c.recall) && !c.next?.saved)))
+        items.unshift(step);
+      else items.push(step);
+    }
     items.push({kind:'talk',done:!!today.talk,title:'Разговор по ролям',detail:today.talk?.title||'Две реплики и свой ответ'});
     return {rows,items:items.slice(0,size),size};
   }
@@ -165,5 +253,5 @@
     record(c,'exam',{score,block:b.i});
     return {marked,score,saved};
   }
-  EDU.studyModel={read,save,day,blocks,course,week,record,plan,noteRecall,evidence,examTasks,finishExam,phases,locales};
+  EDU.studyModel={read,save,day,blocks,course,week,record,plan,saveDrill,finishDrill,noteRecall,evidence,examTasks,finishExam,phases,locales};
 })();

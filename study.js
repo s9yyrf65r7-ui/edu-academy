@@ -89,6 +89,7 @@
       <div class="study-between"><h2>За 7 дней</h2>${button('week','Подробнее →','study-link')}</div>
       <section class="study-week"><b>Новые темы · ${topics.length}</b><span>Зачтённые этапы · ${count}</span>${strip(rows)}
       <small>${topics.length?'Последняя тема — '+esc(c.units[topics.at(-1)].title):'Здесь появятся темы, когда ты завершишь все три этапа.'}</small></section>
+      ${!items.some(t=>t.kind==='drill') && c.results.length?row('drill','drill','Продолжить практику','Выполнено '+c.results.length+' из '+c.drills.length):''}
       ${items.some(t=>t.kind==='talk')?'':row('talk','talk','Разговор по ролям','Сценарии для практики')}`;
     const actions={
       courses:()=>showPage('languages'),map:()=>openLanguageLevel(c.language,c.level),stage:()=>start(c),
@@ -129,21 +130,64 @@
         ${r.drill?`<p>Повторение · верно ${Number(r.drill.correct)} из ${Number(r.drill.total)}</p>`:''}
         ${r.talk?`<p>Диалог · ${esc(r.talk.title)} · ${r.talk.voice?'с микрофоном':'текстом'}</p>`:''}</article>`).join('')}
       <p class="study-note">Учитываем последний зачёт каждого этапа и первый зачёт темы. Для дополнительной практики показана последняя попытка за день на этом устройстве.</p>
-      <h2>Что повторить</h2><p>${c.due?'Начни с прошлых ошибок.':weak?'По истории ответов стоит потренировать навык «'+esc(weak)+'».':'Закрепи материал своего курса.'}</p>
+      <h2>Что повторить</h2><p>${c.results.length?'Закончи начатую тренировку.':c.due?'Начни с прошлых ошибок.':c.recall?'Проверь, можешь ли ты вспомнить прошлые ответы без подсказки.':weak?'По истории ответов стоит потренировать навык «'+esc(weak)+'».':'Закрепи материал своего курса.'}</p>
       ${button('drill','Перейти к практике')}`,{drill:()=>practice(c)});
   }
 
   function practice(c){
+    // A review can become due while the learner stays on the home screen.
+    c=m.course(c.key);
     if(!c.drills.length)return openLanguageLevel(c.language,c.level);
     EDU.quality.setContext(c.key);
-    const session=engine.createSession({title:'Практика',courseKey:c.code,exercises:c.drills,deferXP:true});
-    page(c,'Короткая практика','<div data-session></div>');
+    const results=c.results.slice();
+    const remaining=c.drills.slice(results.length);
+    const completedBefore=results.length;
+    const finish=()=>{
+      const {correct,total,assisted,saved}=m.finishDrill(c,results);
+      const difficult=c.drills.filter((q,i)=>results[i]!==1);
+      const topics=[...new Set(difficult.map(q=>q.topic))];
+      const detail=topics.length?
+        `<h2>Что закрепить</h2><ul>${topics.map(t=>'<li>'+esc(t)+'</li>').join('')}</ul>
+        <p>Попробуй ещё раз без подсказки. Повтор не изменит первую оценку.</p>
+        ${button('repeat','Повторить сложные задания · '+difficult.length,'study-soft')}`:
+        '<p>Все ответы верны с первой попытки. Попробуй использовать эти выражения в диалоге.</p>';
+      page(c,'Практика завершена',`
+        <section class="study-week"><b>Верно ${correct} из ${total}</b>${meter(correct,total)}
+          <small>Без подсказки · ${correct-assisted}　С подсказкой · ${assisted}</small></section>
+        ${saved?'':'<p role="status">Не удалось сохранить результат в отчёте на этом устройстве.</p>'}
+        ${detail}${button('home','К плану на сегодня')}`,{
+        home:()=>showPage('home'),
+        repeat:()=>{
+          const retry=engine.createSession({title:'Повторение',courseKey:c.code,exercises:difficult,correction:true,deferXP:true});
+          page(c,'Ещё одна попытка','<div data-session></div>');
+          EDU.courseUI.renderExercise(retry.current(),retry,room.querySelector('[data-session]'),{
+            language:c.locale,onPracticeEnd:r=>page(c,'Повторение завершено',`
+              <p>Верно ${r.correctCount} из ${r.total}. На следующей тренировке попробуй сначала вспомнить ответ самостоятельно.</p>
+              ${button('home','К плану на сегодня')}`,{home:()=>showPage('home')})
+          });
+        }
+      });
+    };
+    if(!remaining.length)return finish();
+    const reasons={
+      mistake:'Раньше здесь была ошибка. Попробуй ответить без подсказки.',
+      recall:'Пора повторить по памяти. Попробуй вспомнить ответ самостоятельно.',
+      weak:'Этому навыку стоит уделить больше внимания.'
+    };
+    const exercises=remaining.map(q=>({...q,learningPurpose:reasons[q.practiceReason]||q.learningPurpose}));
+    const session=engine.createSession({title:'Практика',courseKey:c.code,exercises,deferXP:true,guidedOrder:true});
+    page(c,'Короткая практика','<div data-session></div><p role="status" data-save-warning></p>');
     const target=room.querySelector('[data-session]');
-    EDU.courseUI.renderExercise(session.current(),session,target,{language:c.locale,onPracticeEnd:r=>{
-      m.record(c,'drill',{correct:r.correctCount,total:r.total});
-      page(c,'Практика завершена',`<p>Верно ${r.correctCount} из ${r.total}. ${r.mistakeCount?'Повтори сложные задания чуть позже.':'Попробуй применить эти выражения в разговоре.'}</p>
-      ${button('home','К плану на сегодня')}`,{home:()=>showPage('home')});
-    }});
+    EDU.courseUI.renderExercise(session.current(),session,target,{
+      language:c.locale,completedBefore,
+      onProgress:(_,correct,hint)=>{
+        results.push(correct?(hint?0:1):-1);
+        if(!m.saveDrill(c,results)){
+          room.querySelector('[data-save-warning]').textContent='Не удалось сохранить место в тренировке на этом устройстве.';
+        }
+      },
+      onPracticeEnd:finish
+    });
   }
 
   function decorateRoute(container,key){
