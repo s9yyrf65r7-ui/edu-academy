@@ -14,7 +14,7 @@ export function build() {
   const bridge = '\n\nconst masteryRoot = globalThis as typeof globalThis & { EDU: any };\nexport const legacyEnglish = {...masteryRoot.EDU.authoredCurriculum.en};\nconst window = masteryRoot;\n';
   return {
     'supabase/functions/friends/battle-curriculum.ts': legacy + end,
-    'supabase/functions/learning-sync/curriculum.ts': legacy + bridge + courseFiles.slice(2).map(source).join('\n') + '\nexport const answers = masteryRoot.EDU.answers;' + end
+    'supabase/functions/learning-sync/curriculum.ts': legacy + bridge + courseFiles.slice(2).map(source).join('\n') + '\nexport const answers = masteryRoot.EDU.answers;\nexport const practiceCore = masteryRoot.EDU.practiceCore;' + end
   };
 }
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

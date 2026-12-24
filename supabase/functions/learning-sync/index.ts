@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { authoredCurriculum, legacyEnglish, answers } from "./curriculum.ts";
+import { authoredCurriculum, legacyEnglish, answers, practiceCore } from "./curriculum.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -260,6 +260,56 @@ async function getState(telegramId: string) {
   return { success: true, profile: profiles?.[0] || null, courses: progress || [], activity: activity || [], attempts: attempts || [] };
 }
 
+// Server-only record of the first attempt in each time window. Client practice
+// summaries are merged separately and can never change a graded result or XP.
+async function practiceRequest(telegramId: string, body: any) {
+  const course = typeof body.courseKey === "string" && practiceCore.course(body.courseKey);
+  if (!course) return reply({success:false,error:"Неизвестный курс."},400);
+  const id = encodeURIComponent(telegramId), code = encodeURIComponent(course.code);
+  const table = "learning_practice_v1";
+  const filter = table+"?telegram_id=eq."+id+"&course_key=eq."+code;
+  const grade = body.action === "knowledge_submit";
+  const index = body.unitIndex;
+  if (grade) {
+    if (!Number.isInteger(index) || !course.units[index]) return reply({success:false,error:"Неизвестная тема."},400);
+    const lesson = encodeURIComponent(course.code+":unit-"+(index+1)+":challenge");
+    const rows = await db("learning_lesson_attempts?telegram_id=eq."+id+"&course_key=eq."+code+
+      "&lesson_key=eq."+lesson+"&completed=eq.true&select=id&limit=1");
+    if (!rows.length) return reply({success:false,error:"Сначала заверши тему."},403);
+  }
+  for (let attempt=0;attempt<4;attempt++) {
+    const [existing] = await db(filter+"&select=revision,progress,checks&limit=1");
+    const checks=existing?.checks||{};
+    const now=Date.now();
+    const progress=practiceCore.merge(course,existing?.progress,body.progress,now);
+    let accepted=true;
+    const result=()=>reply({success:true,accepted,progress,checks,now,courseKey:course.code});
+    if (grade) {
+      const unit=course.units[index], history=checks[unit.id]||[];
+      const last=history.at(-1);
+      // A retry can carry newer practice, but cannot change a committed score.
+      if ((last && body.round<=last.round) || practiceCore.due(last)>now) accepted=false;
+      else {
+        const mark=practiceCore.grade(unit,history,body.round,body.answers,now);
+        if (!mark) return reply({success:false,error:"Не удалось проверить ответы. Открой задание заново."},400);
+        checks[unit.id]=[...history.slice(-7),mark];
+      }
+    }
+    if ((!grade || !accepted) && (!body.progress ||
+        JSON.stringify(progress)===JSON.stringify(practiceCore.merge(course,existing?.progress,null,now)))) return result();
+    const change={progress,checks,revision:(existing?.revision||0)+1,updated_at:new Date(now).toISOString()};
+    // A competing device may have advanced the revision after this read.
+    const written=existing ? await db(filter+"&revision=eq."+existing.revision+"&select=revision",{
+      method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify(change)
+    }) : await db(table+"?on_conflict=telegram_id,course_key&select=revision",{
+      method:"POST",headers:{Prefer:"resolution=ignore-duplicates,return=representation"},
+      body:JSON.stringify({...change,telegram_id:telegramId,course_key:course.code})
+    });
+    if (written?.length) return result();
+  }
+  return reply({success:false,error:"Данные изменились на другом устройстве. Повтори отправку."},409);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return reply({ success: false, error: "Запрос должен быть отправлен методом POST." }, 405);
@@ -280,6 +330,7 @@ Deno.serve(async (req) => {
     const timezone = validateTimezone(body?.timezone);
     await ensureProfile(user, timezone);
 
+    if (body.action === "practice_sync" || body.action === "knowledge_submit") return await practiceRequest(telegramId,body);
     if (body.action === "profile_name") {
       const displayName = String(body.displayName || "").normalize("NFKC").trim().replace(/\\s+/g, " ");
       if (displayName.length < 2 || displayName.length > 24 || /[<>]/.test(displayName)) {
