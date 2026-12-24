@@ -17,6 +17,13 @@ const EDU=window.EDU;
 const reviewStart=engine.indexOf("const REVIEW_KEY = 'edu_spaced_review_v2'");
 run(engine.slice(engine.lastIndexOf('(function () {',reviewStart),engine.indexOf('})();',reviewStart)+5));
 run(file('study-model.js'));
+const requests=[];
+const supabaseClient={functions:{invoke:async(name,{body})=>{
+  requests.push({name,body});
+  return {data:{success:true,reply:'Один из вариантов.'}};
+}}};
+vm.runInNewContext(file('situations.js'),{window,localStorage,console,supabaseClient});
+const situations=EDU.situations;
 const m=EDU.studyModel;
 let count=0, exams=0, topics=0, advanced=0;
 for(const lang of ['en','de','es','fr','zh']){
@@ -26,6 +33,18 @@ for(const lang of ['en','de','es','fr','zh']){
     const key=lang.toUpperCase()+'_'+level.replace(' ','');
     const c=m.course(key);
     assert.ok(c);
+    assert.equal(situations.list(c).length,0);
+    const titles=new Set();
+    for (const unit of c.units){
+      const pair=situations.pair(unit.id);
+      assert.equal(pair?.length,2,unit.id);
+      for (const scene of pair){
+        assert.equal(scene.length,3,unit.id);
+        assert.ok(scene.every(text=>typeof text==='string' && text.trim() && !text.includes('undefined')));
+        assert.ok(!titles.has(scene[0]),unit.id+' has a duplicate situation');
+        titles.add(scene[0]);
+      }
+    }
     assert.equal(c.next.stageId,'learn');
     assert.equal(c.next.unitIndex,0);
     assert.equal(c.completed,0);
@@ -80,6 +99,70 @@ for(const lang of ['en','de','es','fr','zh']){
 assert.equal(count,31);assert.equal(topics,338);assert.equal(advanced,100);
 assert.equal(storage.has('edu_xp'),false);
 storage.clear();
+{
+  const key='EN_A1',now=Date.now(),due=now+7*86400000;
+  for (const stage of ['learn','practice','challenge']) {
+    assert.equal(situations.list(m.course(key)).length,0);
+    assert.ok(EDU.learningProgress.completeStage(key,0,stage,90).success);
+  }
+  const c=m.course(key),task=situations.list(c,now)[0];
+  const before=localStorage.getItem('edu_learning_progress_v1');
+  assert.equal(task.state,'new');
+  assert.match(task.title,/Лондоне/);
+  const answer='I am Anna. Where are you from?';
+  await assert.rejects(situations.review(c,task,answer,true),/Telegram/);
+  window.Telegram={WebApp:{initData:'test',initDataUnsafe:{user:{id:1234}}}};
+  await assert.rejects(situations.review(c,task,'     '),/изучаемом/);
+  await assert.rejects(situations.review(c,task,'a'.repeat(1601)),/1 600/);
+  assert.equal(requests.length,0);
+  assert.equal(situations.validate(m.course('ZH_HSK1'),'我叫小明。'),'');
+  assert.ok(situations.validate(m.course('ZH_HSK1'),'abc'));
+  const review=await situations.review(c,task,answer,true);
+  const {name,body}=requests[0];
+  assert.equal(name,'ai-tutor');
+  assert.equal(body.context.mode,'writing_review');
+  assert.equal(body.context.language,'en');
+  assert.equal(body.context.level,'A1');
+  assert.ok([answer,task.title,...task.goals,task.unit.writingTask.focus,'произношение'].every(x=>body.message.includes(x)));
+  assert.equal(situations.list(c,now)[0].state,'new');
+  const mark={met:1,ai:true,voice:true};
+  assert.equal(situations.finish(c,task,{met:3},now),null);
+  const saved=situations.finish(c,task,mark,now);
+  assert.equal(saved.due,due);
+  assert.equal(situations.finish(c,task,mark,now+1),null);
+  assert.equal(situations.list(c,due-1)[0].state,'waiting');
+  assert.equal(situations.finish(c,saved,mark,due-1),null);
+  const dayOne=m.week(c,new Date(now)).at(-1).situations[0];
+  assert.equal(dayOne.title,task.title);
+  assert.equal(dayOne.met,1);
+  assert.ok(dayOne.voice&&dayOne.ai);
+  window.Telegram.WebApp.initDataUnsafe.user.id=4321;
+  assert.equal(situations.list(c,due)[0].state,'new');
+  window.Telegram.WebApp.initDataUnsafe.user.id=1234;
+  assert.equal(localStorage.getItem('edu_learning_progress_v1'),before);
+  for(const stage of ['learn','practice','challenge'])EDU.learningProgress.completeStage(key,1,stage,90);
+  const another=m.course(key);
+  assert.equal(situations.list(another,due-1)[0].state,'new');
+  const second=situations.list(another,due)[0];
+  assert.equal(second.state,'due');
+  assert.equal(second.unit.id,task.unit.id);
+  assert.notEqual(second.title,task.title);
+  assert.ok(second.goals.every(g=>!task.goals.includes(g)));
+  const finished=situations.finish(c,second,{met:2},due);
+  assert.equal(finished.state,'done');
+  assert.equal(finished.first.met,1);
+  assert.equal(finished.second.met,2);
+  assert.equal(situations.finish(c,second,mark,due+1),null);
+  const week=m.week(c,new Date(due));
+  assert.equal(week.flatMap(r=>r.situations||[]).length,1);
+  assert.equal(week.at(-1).situations[0].title,second.title);
+  for (const value of storage.values())assert.ok(!value.includes(answer)&&!value.includes(review));
+
+  assert.equal(storage.has('edu_xp'),false);
+  assert.equal(storage.has('edu_spaced_review_v2'),false);
+  delete window.Telegram;
+  storage.clear();
+}
 const key='EN_C2', first=m.course(key), unit=first.units[1];
 const checkpoint='edu_lesson_checkpoint_v2:'+first.code+':'+unit.id+':learn';
 localStorage.setItem(checkpoint,JSON.stringify({answers:['answer'],savedAt:Date.now()}));

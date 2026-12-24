@@ -132,6 +132,14 @@
     const days=Array.from({length:7},(_,i)=>new Date(now.getFullYear(),now.getMonth(),now.getDate()-6+i));
     const log=read('study.week:'+c.key);
     const rows=days.map(d=>({d,date:day(d),stages:[],topics:[],...log[day(d)]}));
+    for(const task of EDU.situations?.list(c,now.getTime())||[]){
+      for(const mark of [task.first,task.second]){
+        if(!mark||mark.at>now.getTime())continue;
+        const row=rows.find(r=>r.date===day(new Date(mark.at)));
+        const follow=mark===task.second;
+        if(row)(row.situations||=[]).push({...mark,follow,title:EDU.situations.pair(task.unit.id)[follow?1:0][0]});
+      }
+    }
     c.route.forEach((unit,i)=>{
       for(const s of unit.stages) {
         if(!s.completed || !s.completedAt || s.completedAt>now.getTime()) continue;

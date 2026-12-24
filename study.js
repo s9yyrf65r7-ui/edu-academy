@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const EDU=window.EDU, m=EDU.studyModel, engine=EDU.lessonEngine;
+  const situations=EDU.situations;
   const room=document.getElementById('studyRoom');
   const esc=value=>String(value??'').replace(/[<>"'&]/g,ch=>({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[ch]));
   const button=(action,label,cls='study-main')=>`<button type="button" class="${cls}" data-go="${action}">${label}</button>`;
@@ -12,6 +13,7 @@
     exam:'M6 4h12v17H6zM9 3h6v3H9zM9 13l2 2 4-5',
     drill:'M20 9a8 8 0 1 0 0 6M20 4v5h-5M12 8v5l3 2',
     talk:'M4 4h16v13H9l-5 4zm4 5h8m-8 4h5',
+    situation:'M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0zm-4 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
     done:'M5 12l5 5 9-10'
   };
   const icon=id=>`<span class="study-icon ${id}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[id]}"/></svg></span>`;
@@ -34,6 +36,7 @@
     engine.stopSpeaking();
     room.innerHTML=button('back','← Назад','study-link')+
       `<div class="study-kicker">${esc(c.title)}</div><h1>${esc(title)}</h1>`+html;
+    room.classList.toggle('study-life',!!room.querySelector('[data-life]'));
     bind(room,{back,...events});
     showPage('studyRoom');
     window.scrollTo({top:0,behavior:'instant'});
@@ -86,6 +89,7 @@
       <select aria-label="Размер плана" id="studyGoal">${[1,2,3].map(n=>`<option value="${n}" ${size===n?'selected':''}>${n} ${n===1?'шаг':'шага'}</option>`).join('')}</select></div>
       <div class="study-caption">${items.length===done?'План выполнен · ':''}${done} из ${items.length}${meter(done,items.length)}</div>
       <div class="study-rows">${items.map(t=>row(t.kind,t.kind,t.title,t.detail,t.done)).join('')}</div>
+      ${situationRow(c)}
       <div class="study-between"><h2>За 7 дней</h2>${button('week','Подробнее →','study-link')}</div>
       <section class="study-week"><b>Новые темы · ${topics.length}</b><span>Зачтённые этапы · ${count}</span>${strip(rows)}
       <small>${topics.length?'Последняя тема — '+esc(c.units[topics.at(-1)].title):'Здесь появятся темы, когда ты завершишь все три этапа.'}</small></section>
@@ -93,7 +97,7 @@
       ${items.some(t=>t.kind==='talk')?'':row('talk','talk','Разговор по ролям','Сценарии для практики')}`;
     const actions={
       courses:()=>showPage('languages'),map:()=>openLanguageLevel(c.language,c.level),stage:()=>start(c),
-      drill:()=>practice(c),talk:()=>scenes(c),week:()=>report(c),
+      drill:()=>practice(c),talk:()=>scenes(c),week:()=>report(c),situation:()=>nextSituation(c),
       exam:()=>intro(c,c.pending||c.sections[rows.at(-1).exam?.block])
     };
     bind(root,{...actions,primary:b?actions.exam:actions.stage});
@@ -102,7 +106,7 @@
 
   function strip(rows){
     return `<div class="study-days">${rows.map(r=>{
-      const active=r.stages.length||r.drill||r.talk||r.exam;
+      const active=r.stages.length||r.drill||r.talk||r.exam||r.situations?.length;
       return `<span class="${active?'active':''}" aria-label="${r.d.toLocaleDateString('ru-RU')} ${active?'занятие':'нет занятий'}">
       ${['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][r.d.getDay()]}<i>${active?'✓':r.d.getDate()}</i></span>`;
     }).join('')}</div>`;
@@ -111,7 +115,7 @@
     const rows=m.week(c), topics=rows.flatMap(r=>r.topics);
     const stages=rows.flatMap(r=>r.stages), tests=stages.filter(s=>s.id==='challenge');
     const average=tests.length?Math.round(tests.reduce((sum,s)=>sum+(s.score||0),0)/tests.length)+'%':'—';
-    const activity=rows.filter(r=>r.talk||r.exam||r.drill);
+    const activity=rows.filter(r=>r.talk||r.exam||r.drill||r.situations?.length);
     const weak=c.weak?.label;
     const evidence=m.evidence(c,rows);
     const proof=evidence.length?`<h2>Вспомнил без подсказки · ${evidence.length}</h2>
@@ -126,6 +130,7 @@
         '<p>Заверши разбор, тренировку и проверку одной темы. Её цель появится здесь.</p>'}
       ${activity.length?'<h2>Практика по дням</h2>':''}
       ${activity.map(r=>`<article class="study-line"><b>${r.d.toLocaleDateString('ru-RU')}</b>
+        ${(r.situations||[]).map(s=>`<p>${s.follow?'Через неделю':'Своими словами'} · ${esc(s.title)}<small>Самооценка · ${s.met} из 2${s.ai?' · разбор EDU AI':''}</small></p>`).join('')}
         ${r.exam?`<p>Экзамен · блок ${Number(r.exam.block)+1} · ${Number(r.exam.score)}%</p>`:''}
         ${r.drill?`<p>Повторение · верно ${Number(r.drill.correct)} из ${Number(r.drill.total)}</p>`:''}
         ${r.talk?`<p>Диалог · ${esc(r.talk.title)} · ${r.talk.voice?'с микрофоном':'текстом'}</p>`:''}</article>`).join('')}
@@ -200,9 +205,10 @@
     const n=c.next;
     controls.innerHTML=`<div class="study-caption">Темы · ${c.completed} из ${c.units.length}${meter(c.completed,c.units.length)}</div>
       ${c.pending?button('exam','Экзамен · блок '+(c.pending.i+1)):n?button('next',(n.saved?'Продолжить':'К заданию')+' · '+m.phases[n.stageId]+' →'):''}
+      ${situationRow(c,true)}
       ${row('talk','talk','Разговор по ролям','Слушай и отвечай голосом или текстом')}`;
     container.prepend(controls);
-    bind(controls,{exam:()=>intro(c,c.pending),next:()=>container.querySelector(`[data-unit="${n.unitIndex}"][data-stage="${n.stageId}"]`)?.click(),talk:()=>scenes(c)});
+    bind(controls,{exam:()=>intro(c,c.pending),next:()=>container.querySelector(`[data-unit="${n.unitIndex}"][data-stage="${n.stageId}"]`)?.click(),talk:()=>scenes(c),situation:()=>situationList(c)});
     for(const b of c.sections){
       const section=document.createElement('details');
       section.className='study-block';
@@ -248,7 +254,7 @@
           {language:c.locale,exam:true,onProgress:s=>snapshot(s.answers),onPracticeEnd:finish});
       }},()=>route(c));
   }
-  function microphone(c,field){
+  function microphone(c,field,append=false){
     const btn=room.querySelector('[data-go="voice"]');
     btn.onclick=async()=>{
       const note=room.querySelector('[data-note]');
@@ -257,15 +263,20 @@
       note.textContent='Говори, я слушаю…';
       try{
         const results=await engine.recognizeSpeech(c.locale);
-        if(!field.isConnected)return;
-        field.value=results[0];
+        if(!field.isConnected || !room.classList.contains('active') || field.readOnly)return;
+        const text=append && field.value.trim()?field.value.trim()+(c.language==='zh'?'':' ')+results[0]:results[0];
+        if(text.length>field.maxLength && field.maxLength>0){
+          note.textContent='Ответ слишком длинный. Сократи его и продиктуй фразу ещё раз.';
+          return;
+        }
+        field.value=text;
         field.dataset.voice='1';
         note.textContent='Проверь, правильно ли распознаны слова.';
       } catch(error) {
         note.textContent=(error.message||'Запись недоступна.')+' Можно напечатать ответ.';
       } finally {btn.disabled=false;}
     };
-    field.oninput=()=>delete field.dataset.voice;
+    field.oninput=()=>{if(!append||!field.value.trim())delete field.dataset.voice;};
   }
   const input=()=>`<textarea data-response rows="3" maxlength="1600" placeholder="Напиши ответ или включи микрофон" aria-label="Твой ответ"></textarea>
     ${button('voice','Включить микрофон','study-soft')}<p role="status" data-note></p>`;
@@ -405,7 +416,142 @@
     }
     draw();
   }
-  EDU.study={home,decorateRoute,setActive};
+  // Free responses live only on the current screen. Persist a self-assessment
+  // once per scene, so a rewrite after feedback cannot move the review date.
+  const dueLabel=at=>new Date(at).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  function situationRow(c,all=false){
+    const tasks=situations?.list(c)||[];
+    if(!tasks.length)return '';
+    const next=tasks[0];
+    const label=next.state==='due'?'Проверка через неделю':next.state==='new'?'Ответь своими словами':'Ситуации из жизни';
+    const detail=next.state==='waiting'?'Следующая проверка · '+dueLabel(next.due):
+      next.state==='done'?'Обе ситуации пройдены · можно повторить':next.title;
+    return row('situation','situation',all?'Ситуации из жизни':label,detail);
+  }
+  function nextSituation(c){
+    const task=situations.list(c)[0];
+    if(task && ['due','new'].includes(task.state))situation(c,task);
+    else situationList(c);
+  }
+  function openSituation(language,level,index){
+    const c=m.course(keyOf(language,level));
+    const task=c && situations.list(c).find(t=>t.index===index);
+    if(!task)return false;
+    if(task.state==='new'||task.state==='due')situation(c,task);
+    else situationResult(c,task);
+    return true;
+  }
+  function situationList(c){
+    const handlers={};
+    const cards=situations.list(c).map(t=>{
+      handlers[t.index]=()=>openSituation(c.language,c.level,t.index);
+      const detail={new:'Первый ответ · '+t.title,due:'Пора повторить · '+t.title,
+        waiting:'Проверка · '+dueLabel(t.due),done:'Обе ситуации пройдены'};
+      return row(t.index,'situation',t.unit.title,detail[t.state],t.state==='done');
+    });
+    page(c,'Ситуации из жизни',`<p>После каждой темы ответь своими словами. Через семь дней попробуй применить тот же навык в новой ситуации.</p>
+      ${cards.join('')}<p class="study-note">Расписание и самооценка хранятся на этом устройстве.</p>`,handlers);
+  }
+  function situation(c,task,previous=null){
+    const follow=task.state==='due'||task.state==='done';
+    const rewrite=task.state==='waiting'||task.state==='done';
+    const heading=rewrite?'Ещё одна попытка':follow?'Через неделю · 2 из 2':'Ситуация из жизни · 1 из 2';
+    const guide=task.unit.lessonGuide?.sections?.[0];
+    const language={en:'по-английски',fr:'по-французски',es:'по-испански',de:'по-немецки',zh:'по-китайски'}[c.language];
+    const back=()=>situationList(c);
+    page(c,task.title,`
+      <section class="study-situation" data-life>
+        <div class="study-kicker">${heading}</div>
+        <ol>${task.goals.map(goal=>'<li>'+esc(goal)+'</li>').join('')}</ol>
+        ${!follow?'<small>Тема · '+esc(task.unit.title)+'</small>':''}
+      </section>
+      ${previous?.reply?`<details class="study-line"><summary>Предыдущий разбор EDU AI</summary><p>${esc(previous.reply)}</p></details>`:''}
+      <h2>Ответь ${language}</h2>
+      ${input()}
+      <div class="study-review-actions">
+        ${button('ai','Разобрать с EDU AI · Premium')}
+        ${button('self','Проверить самостоятельно','study-soft')}
+      </div>
+      <p class="study-note">EDU AI получает текст ответа после нажатия кнопки разбора. Самопроверка бесплатна.</p>
+      <p class="study-note">${rewrite?'Повтор не изменит предыдущую самооценку и дату проверки.':'Можно придумать имена и другие подробности. Для диктовки нужен браузер с распознаванием речи.'}</p>
+      ${button('list','Все ситуации','study-link')}`,{list:back},back);
+    const field=room.querySelector('[data-response]');
+    if(previous)field.value=previous.answer;
+    field.setAttribute('lang',c.locale);
+    field.setAttribute('autocapitalize',c.level==='A0' && task.index<4?'none':'sentences');
+    field.spellcheck=false;
+    microphone(c,field,true);
+    const note=room.querySelector('[data-note]');
+    const ai=room.querySelector('[data-go="ai"]');
+    const self=room.querySelector('[data-go="self"]');
+    const voice=room.querySelector('[data-go="voice"]');
+    const send=async withAI=>{
+      const answer=field.value.trim();
+      const error=situations.validate(c,answer);
+      if(error){note.textContent=error;field.focus();return;}
+      if(voice.disabled && !field.readOnly){note.textContent='Дождись окончания диктовки и проверь текст.';return;}
+      const usedVoice=!!field.dataset.voice;
+      if(!withAI)return reflect(answer,usedVoice,'');
+      ai.disabled=voice.disabled=field.readOnly=true;
+      ai.textContent='Проверяю ответ…';
+      note.textContent='Можно перейти к самопроверке, пока EDU AI готовит разбор.';
+      try{
+        const reply=await situations.review(c,task,answer,usedVoice);
+        if(field.isConnected && room.classList.contains('active'))reflect(answer,usedVoice,reply);
+      }catch(error){
+        note.textContent=error.message;
+      }finally{
+        ai.disabled=voice.disabled=field.readOnly=false;
+        ai.textContent='Разобрать с EDU AI · Premium';
+      }
+    };
+    ai.onclick=()=>send(true);
+    self.onclick=()=>send(false);
+    function reflect(answer,usedVoice,reply){
+      const reference=situations.reference(c,task);
+      const preview=reply?
+        `<article class="study-line study-analysis"><b>Разбор EDU AI</b><p>${esc(reply)}</p></article>`:
+        `<article class="study-line"><b>${reference?'Один из вариантов':'Вспомни правило'}</b>
+          ${reference?'<p>'+esc(reference)+'</p>':''}
+          <p>${esc(guide?.body||task.unit.writingTask.focus)}</p>
+          ${!reference && guide?.examples?.[0]?'<small>Пример из урока</small><p>'+esc(guide.examples[0])+'</p>':''}</article>`;
+      page(c,reply?'Разбор ответа':'Самопроверка',`
+        <div class="study-chat" data-life><p class="mine">${esc(answer)}</p></div>
+        ${preview}
+        <h2>${rewrite?'Проверь свой вариант':'Что удалось до разбора?'}</h2>
+        ${task.goals.map(goal=>`<label class="study-check"><input type="checkbox" data-met> ${esc(goal)}</label>`).join('')}
+        <p class="study-note">${rewrite?'Самооценка первой попытки сохранится.':'Отметь выполненные пункты. Если пока не получилось, оставь оба пустыми. Это твоя самооценка.'}</p>
+        <p data-notice role="status"></p>
+        ${button('finish',rewrite?'К итогам':'Сохранить самооценку')}
+        ${button('edit',rewrite?'Изменить ответ':'Сохранить и улучшить ответ','study-soft')}`,{},back);
+      const save=edit=>{
+        const met=room.querySelectorAll('[data-met]:checked').length;
+        const saved=rewrite?task:situations.finish(c,task,{met,voice:usedVoice,ai:!!reply});
+        if(!saved){
+          room.querySelector('[data-notice]').textContent='Не удалось сохранить результат. Проверь свободное место или открой список ситуаций, если уже ответил на другом экране.';
+          return;
+        }
+        if(edit)situation(c,saved,{answer,reply});
+        else situationResult(c,saved);
+      };
+      bind(room,{finish:()=>save(false),edit:()=>save(true)});
+    }
+  }
+  function situationResult(c,task){
+    const again=task.second;
+    const mark=(attempt,label)=>`<article class="study-line"><b>${label}</b>
+      <p>${attempt.met} из 2 пунктов · самооценка</p>${meter(attempt.met,2)}
+      <small>${dueLabel(attempt.at)} · ${attempt.voice?'диктовка':'текст'}${attempt.ai?' · EDU AI':''}</small></article>`;
+    page(c,again?'Две ситуации пройдены':'Первая попытка завершена',`
+      <p data-life>${esc(task.unit.title)}</p>
+      ${mark(task.first,esc(situations.pair(task.unit.id)[0][0]))}
+      ${again?mark(again,esc(task.title)):`<section class="study-situation" data-life><b>Проверка через неделю</b>
+        <p>${dueLabel(task.due)}</p><small>На главной появится новая ситуация по этой теме. Попробуй ответить без образца.</small></section>`}
+      <p class="study-note">На этом устройстве остаются дата и отметки о попытке. Текст ответа и запись голоса в отчёт не попадают.</p>
+      ${button('again','Потренироваться ещё','study-soft')+button('home','К плану на сегодня')+button('list','Все ситуации','study-link')}`,
+      {again:()=>situation(c,task),home:()=>showPage('home'),list:()=>situationList(c)});
+  }
+  EDU.study={home,decorateRoute,setActive,openSituation};
   document.addEventListener('DOMContentLoaded',home,{once:true});
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden && document.getElementById('home').classList.contains('active'))home();

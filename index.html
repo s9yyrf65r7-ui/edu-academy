@@ -2236,6 +2236,15 @@ Object.assign(EDU_I18N.en,{
  'Включить микрофон':'Use microphone','Сравнить ответ':'Compare answer','Завершить разговор':'End conversation',
  'Продолжить практику':'Resume practice','Повторить ошибки':'Review mistakes','Вспомнить по памяти':'Memory check',
  'Практика завершена':'Practice complete','Ещё одна попытка':'Try again','Что закрепить':'What to practise',
+ 'Сохранить и перейти к ситуации':'Save and try a scenario','Чтение и письмо ↓':'Reading and writing ↓',
+ 'Ситуации из жизни':'Real-life situations','Ответь своими словами':'In your own words','Все ситуации':'All situations',
+ 'Проверка через неделю':'One-week follow-up','Ситуация из жизни · 1 из 2':'Real-life situation · 1 of 2',
+ 'Через неделю · 2 из 2':'One week later · 2 of 2','Что удалось до разбора?':'What did you do before the review?',
+ 'Разобрать с EDU AI · Premium':'Review with EDU AI · Premium','Проверить самостоятельно':'Check it myself',
+ 'Сохранить самооценку':'Save self-assessment','Сохранить и улучшить ответ':'Save and revise my answer',
+ 'Разбор ответа':'Answer review','Самопроверка':'Self-check','Изменить ответ':'Edit answer','К итогам':'View results',
+ 'Первая попытка завершена':'First attempt complete','Две ситуации пройдены':'Both situations complete',
+ 'Предыдущий разбор EDU AI':'Previous EDU AI review','Потренироваться ещё':'Practise again',
  'Начать экзамен':'Start exam','Принять ответ':'Submit answer','Перейти к экзамену':'Go to exam','К плану на сегодня':'Back to today'
 });
 const eduI18nOriginalNodes=new WeakMap();
@@ -6424,11 +6433,12 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
  <script src="learning-answers.js?v=20261224-lessons"></script>
  <script src="learning-plan.js?v=20261224-lessons"></script>
  <script src="case-studies.js?v=20261225-case1"></script>
- <script src="education-engine.js?v=20261225-memory1"></script>
+ <script src="education-engine.js?v=20261226-life1"></script>
  <script src="edu-quality-system.js?v=20261225-memory1"></script>
  <script src="edu-speaking-and-skills.js?v=20261209-adaptive-review-4"></script>
- <script src="study-model.js?v=20261225-memory1"></script>
- <script src="study.js?v=20261225-memory1"></script>
+ <script src="study-model.js?v=20261226-life1"></script>
+ <script src="situations.js?v=20261226-life1"></script>
+ <script src="study.js?v=20261226-life1"></script>
 <style id="edu-daily-quests-page-style">
 #dailyTasks .daily-quest-overview{padding:16px;margin:12px 0 18px;background:linear-gradient(145deg,#241b3d,#19152c);border-color:#514078}
 .daily-quest-overview-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -7088,4 +7098,4 @@ body #home .ea-course-card{border-radius:18px!important;box-shadow:none!importan
 #languageLessonContent.edu-mastery-lesson .edu-answer-input{font-size:17px;min-height:48px}
 </style>
 
-<link rel="stylesheet" href="study.css?v=20261225-day1">
+<link rel="stylesheet" href="study.css?v=20261226-life1">
