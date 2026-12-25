@@ -1,6 +1,7 @@
 /* EDU Academy — dedicated speaking practice and learner skill dashboard. */
 (function () {
   'use strict';
+  const accountKey=window.eduAccountKey||((key)=>key);
   const SPEAK_KEY = 'speaking_history_v1';
   const SCENARIOS = [
     { id:'cafe', icon:'☕', title:'В кафе', description:'Закажи напиток и еду', prompt:'Ты работаешь официантом в уютном кафе. Помоги мне сделать заказ, уточни размер и дополнительные пожелания.' },
@@ -26,7 +27,7 @@
     ['writing','Письмо','Самостоятельное построение фраз']
   ];
   let activeScenario = null;
-  let activeLanguage = ['en','de','es','fr','zh'].includes(localStorage.getItem('edu_last_language')) ? localStorage.getItem('edu_last_language') : 'en';
+  let activeLanguage = ['en','de','es','fr','zh'].includes(localStorage.getItem(accountKey('edu_last_language'))) ? localStorage.getItem(accountKey('edu_last_language')) : 'en';
   let activeLevel = 'A1';
   let history = [];
   let busy = false;
@@ -42,7 +43,7 @@
   }
   function selectedLevel(language) {
     try {
-      const levels = JSON.parse(localStorage.getItem('edu_language_levels') || '{}');
+      const levels = JSON.parse(localStorage.getItem(accountKey('edu_language_levels')) || '{}');
       return String(levels[language] || (language === 'zh' ? 'HSK 1' : 'A1'));
     } catch (_) { return language === 'zh' ? 'HSK 1' : 'A1'; }
   }
@@ -413,7 +414,7 @@
     if (!select) return;
     if (!select.dataset.ready) {
       select.dataset.ready = '1';
-      select.value = localStorage.getItem('edu_last_language') || 'en';
+      select.value = localStorage.getItem(accountKey('edu_last_language')) || 'en';
       select.addEventListener('change',renderSkillDashboard);
     }
     renderSkillDashboard();

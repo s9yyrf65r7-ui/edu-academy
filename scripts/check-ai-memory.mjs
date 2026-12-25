@@ -1,3 +1,4 @@
+import './check-tutor.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const fn=fs.readFileSync('supabase/functions/ai-tutor/index.ts','utf8');
