@@ -1,7 +1,7 @@
 // Lives apply only to graded lesson questions. Review and corrections remain available.
 (function(){
   'use strict';
-  const EDU=window.EDU, max=5, interval=20*60*1000;
+  const EDU=window.EDU, max=5, interval=60*60*1000;
   const dialog=document.getElementById('livesDialog');
   const key=()=>eduAccountKey('edu_lives_v1');
   const t=(ru,en)=>eduInterfaceLanguage==='en'?en:ru;
@@ -12,6 +12,7 @@
     const now=Date.now();
     if(!Number.isInteger(data?.count)||data.count<0||data.count>=max||!Number.isFinite(data.next)||data.next>now+interval)
       return {count:max,next:0};
+    // Honour the saved deadline for a running timer, then refill hourly.
     const earned=Math.max(0,1+Math.floor((now-data.next)/interval));
     const count=Math.min(max,data.count+earned);
     return {count,next:count===max?0:data.next+earned*interval};
@@ -74,7 +75,7 @@
     heading(premium?t('Безлимитные жизни','Unlimited lives'):count?t('Твои жизни','Your lives'):t('Жизни закончились','Out of lives'));
     add('div',premium?'♥ ∞':'♥'.repeat(count)+'♡'.repeat(max-count),'hearts');
     add('p',premium?t('С Premium ошибки не отнимают жизни. Можешь заниматься без перерыва.','Premium gives you unlimited lives. Keep practising at your own pace.'):
-      t('За ошибку в уроке снимается одна жизнь. Каждые 20 минут возвращается одна жизнь, максимум пять.','A wrong lesson answer costs one life. One life returns every 20 minutes, up to five.'));
+      t('За ошибку в уроке снимается одна жизнь. Каждый час возвращается одна жизнь, максимум пять.','A wrong lesson answer costs one life. One life returns every hour, up to five.'));
     if(!count&&!premium)add('p',t('Ответы сохранены. Повтори материал бесплатно, чтобы продолжить сразу.','Your answers are saved. Review for free to continue now.'));
     add('p','','life-clock').dataset.clock='';
     if(!premium&&count<max)action(t('Повторить бесплатно · +1 ♥','Review for free · +1 ♥'),practice,'primary');

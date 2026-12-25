@@ -50,6 +50,8 @@ const root=path.resolve(__dirname,'..');
     const panel='#eduEngineStageExercise ',submit=panel+'[data-submit]';
     await click(submit);
     assert.equal(await hearts(),'5');
+    const start=Date.now(),hour=60*60*1000;
+    await page.clock.setFixedTime(start);
     for(let i=4;i>=0;i--){
       await page.locator(panel+'[data-choice]').filter({hasText:'no'}).click();
       await click(submit);
@@ -57,6 +59,8 @@ const root=path.resolve(__dirname,'..');
       await click(submit);
     }
     await page.waitForSelector('#livesDialog[open]');
+    assert.match(await page.innerText('#livesDialog'),/Каждый час/);
+    assert.match(await page.innerText('[data-clock]'),/60:00$/);
     await capture('empty-hearts');
     await click('.life-premium');
     assert.ok(await page.isVisible('#premiumOffers'));
@@ -78,13 +82,12 @@ const root=path.resolve(__dirname,'..');
     assert.match(await page.textContent(panel+'.edu-lesson-meta'),/6 из 6/);
     await load();
     assert.equal(await hearts(),'1');
-    await page.evaluate(()=>{
-      const k=eduAccountKey('edu_lives_v1'),state=JSON.parse(localStorage.getItem(k));
-      state.next=Date.now()-1;
-      localStorage.setItem(k,JSON.stringify(state));
-      EDU.lives.render();
-    });
-    assert.equal(await hearts(),'2');
+    // A free review restores one life without resetting the running timer.
+    for(const [elapsed,expected] of [[hour-1,1],[hour,2],[2*hour-1,2],[2*hour,3],[6*hour,5]]){
+      await page.clock.setFixedTime(start+elapsed);
+      await page.evaluate(()=>EDU.lives.render());
+      assert.equal(await hearts(),String(expected));
+    }
     await page.evaluate(async()=>{
       window.premium={active:true,trial_used:true,plan:'trial',expires_at:new Date(Date.now()+3600000).toISOString()};
       supabaseClient={functions:{invoke:async(name,{body})=>{
