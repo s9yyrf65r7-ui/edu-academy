@@ -1,0 +1,112 @@
+/* Dashboard inside Profile, with the same mobile gutters as the rest of the academy. */
+#eduAdminPanel { font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+.dash-line { display:flex; align-items:center; justify-content:space-between; gap:8px }
+#eduAdminPanel .back { margin:0 }
+#dashRefresh { font-size:13px; font-weight:500; color:var(--muted) }
+#dashRefresh svg { color:var(--accent); width:20px; height:20px }
+#dashOnline { display:flex; align-items:center; min-height:44px; gap:4px; background:none; border:none; font-size:14px; padding:0; color:var(--good) }
+#dashOnline:before,.dash-avatar i { content:""; width:8px; height:8px; border-radius:50%; background:var(--good) }
+#dashOnline:before { margin-right:4px }
+#dashTabs { grid-template-columns:repeat(3,minmax(0,1fr)) }
+#dashPeriod,#dashFilter { display:flex; align-items:center; justify-content:flex-start; gap:6px; margin:9px 0 }
+#dashPeriod button,#dashFilter button {
+  position:relative; font-size:14px; color:var(--muted); font-weight:500;
+  min-height:44px; padding:0 12px; background:transparent; border:none; isolation:isolate;
+}
+#dashPeriod button:first-child,#dashFilter button:first-child { margin-left:-3px }
+#dashPeriod button[aria-pressed=true],#dashFilter button[aria-pressed=true] { color:var(--accent) }
+#dashPeriod button[aria-pressed=true]:before,#dashFilter button[aria-pressed=true]:before {
+  content:""; position:absolute; inset:6px 0; border-radius:18px; background:#b9a2ff1e; z-index:-1;
+}
+#dashMetrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px }
+#dashMetrics button {
+  display:grid; gap:6px; text-align:left; border:1px solid transparent; background:var(--panel);
+  border-radius:17px; padding:12px 14px; color:var(--text); min-width:0;
+}
+#dashMetrics button[aria-pressed=true] {
+  border-color:var(--tone); background:color-mix(in srgb,var(--tone) 9%,var(--panel));
+}
+#dashMetrics button span { display:flex; align-items:center; gap:7px; color:#d5d4dd; font-size:14px }
+#dashMetrics svg { color:var(--tone); width:18px; height:18px; stroke-width:1.9 }
+#dashMetrics [data-metric=stars] svg { fill:var(--tone) }
+#dashMetrics strong { font-size:clamp(23px,6.6vw,30px); line-height:1.14; letter-spacing:-.7px }
+#dashMetrics button[aria-pressed=true] strong { color:var(--tone) }
+.dash-chart { margin:12px 0; padding:16px; border-radius:20px; background:var(--panel) }
+#dashRange,#dashZone,#dashUpdated,.dash-meta,#dashDailyStatus,#eduCampaignRows { font-size:13px; color:var(--muted) }
+#dashDailyStatus:not(:empty) { padding:18px 0 }
+.dash-plot { display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px; height:clamp(110px,29vw,176px); margin:23px 6px 10px 0 }
+#dashAxis,#dashDates { display:flex; justify-content:space-between; font-size:12px; color:var(--muted) }
+#dashAxis { flex-direction:column; text-align:right; min-width:19px; line-height:1; margin:-6px 0 }
+.dash-track { position:relative; color:var(--ink); min-width:0 }
+#dashGraph { width:100%; height:100%; position:absolute; inset:0; overflow:visible }
+#dashMarker { position:absolute; border:2px solid var(--panel); background:var(--ink); width:13px; height:13px; border-radius:50%; transform:translate(-50%,-50%); box-shadow:0 0 0 4px #ffffff18 }
+#eduAdminPanel #dashCursor {
+  position:absolute; inset:-8px -8px; width:calc(100% + 16px); height:calc(100% + 16px);
+  opacity:0; margin:0; padding:0; cursor:crosshair; touch-action:pan-y;
+}
+.dash-track:has(:focus-visible) { outline:1px solid var(--accent); outline-offset:8px }
+#dashDates { margin-left:28px; padding-top:2px }
+.dash-selected { margin:11px 0 6px; border-top:1px solid var(--line); padding-top:4px; font-size:15px }
+.dash-selected button { width:44px; height:44px; padding:0; background:none; border:none; font-size:26px; line-height:1; color:var(--ink) }
+#eduAdminPanel dl { display:grid; gap:14px 8px; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0 }
+#eduAdminPanel dt { font-size:12px; color:var(--muted); line-height:1.35 }
+#eduAdminPanel dd { color:var(--text); margin:4px 0 0; font-size:17px; font-weight:600; line-height:1.18 }
+#eduAdminPanel summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:9px }
+#eduAdminPanel summary::-webkit-details-marker { display:none }
+#eduAdminPanel summary:after {
+  content:""; flex:none; margin:0 5px 3px auto; width:7px; height:7px; border:solid var(--muted);
+  border-width:0 1.75px 1.75px 0; transform:rotate(45deg);
+}
+#eduAdminPanel details[open]>summary:after { transform:rotate(225deg); margin-bottom:-3px }
+.dash-fold>summary { min-height:52px; font-weight:500 }
+#dashDailyRows { max-height:350px; overflow:auto }
+#dashDailyRows table { width:100%; font-size:13px; text-align:right; border-spacing:0 }
+#dashDailyRows :is(th,td) { padding:9px 3px; border-bottom:1px solid var(--line) }
+#dashDailyRows th { font-weight:500; color:var(--muted) }
+#dashDailyRows th:first-child { text-align:left }
+#dashDailyRows thead th { position:sticky; top:0; background:var(--bg) }
+#eduAdminPanel #dashAcademy dl { grid-template-columns:repeat(2,minmax(0,1fr)) }
+#dashAcademy dl:not(:empty),.dash-learning,#eduCampaignRows article { padding:16px; background:var(--panel); border-radius:18px; margin:10px 0 }
+#dashAcademy dt { font-size:14px }
+.dash-learning b { color:var(--good) }
+.dash-learning span { font-size:14px; color:var(--muted) }
+.dash-learning progress { width:100%; height:7px; display:block; appearance:none; border:none; background:var(--line); margin:13px 0 7px; border-radius:4px; overflow:hidden; accent-color:var(--good) }
+.dash-learning progress::-webkit-progress-bar { background:var(--line) }
+.dash-learning progress::-webkit-progress-value { background:var(--good) }
+.dash-filter { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:8px; margin:18px 0 8px }
+#eduAdminPanel #eduAdminSort { font-size:14px; padding:8px }
+#dashCount { margin:4px 0 8px }
+#eduAdminUsersList details { border-bottom:1px solid var(--line) }
+#eduAdminUsersList summary { min-height:67px; padding:10px 0 }
+#eduAdminUsersList summary b { font-size:13px; color:var(--accent); text-align:right; max-width:32% }
+#eduAdminUsersList summary:after { margin-left:4px }
+.dash-person { min-width:0; flex:1 }
+.dash-person strong,.dash-person small { display:block; white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+.dash-person strong { font-size:15px; font-weight:550 }
+.dash-person small { color:var(--muted); font-size:12px }
+.dash-avatar { display:grid; place-items:center; position:relative; width:40px; height:40px; border-radius:50%; flex:none; background:#312d46; color:var(--accent); font-weight:650 }
+.dash-avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover }
+.dash-avatar i { position:absolute; right:0; bottom:0; border:2px solid var(--bg); width:12px; height:12px }
+#eduAdminUsersList details[open] .dash-person strong { white-space:normal; overflow-wrap:anywhere }
+#eduAdminUsersList p { font-size:13px; margin:12px 0 }
+#eduAdminPanel :is(#eduAdminUsersList,#eduCampaignRows) dl { margin-top:12px }
+#dashShowMore,#eduBroadcastContinue { width:100%; margin-top:16px }
+#eduCampaignRows strong { font-size:16px; color:var(--text) }
+#eduBroadcastCard { margin:22px 0 0; border-top:1px solid var(--line) }
+#eduBroadcastMessage { width:100%; padding:13px; margin-bottom:8px; border:1px solid var(--line); border-radius:14px; font:inherit; color:var(--text); background:var(--panel); resize:vertical }
+@media(max-width:365px) {
+  #dashMetrics button { padding:11px 10px }
+  #dashMetrics button span { font-size:13px; gap:5px }
+  #dashPeriod button,#dashFilter button { padding-inline:9px }
+  #dashTabs button { font-size:14px }
+  .dash-chart { padding:13px 11px }
+  #eduAdminPanel dl { gap:12px 4px }
+  #eduAdminPanel dt,#dashDailyRows table { font-size:11px }
+  #eduAdminPanel #eduAdminSort { padding-inline:5px; font-size:13px }
+  #dashDailyRows :is(th,td) { padding-inline:1px }
+}
+@media(min-width:640px) {
+  #dashMetrics { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  .dash-chart { padding:20px }
+  #eduAdminPanel #dashDayDetails { grid-template-columns:repeat(6,minmax(0,1fr)) }
+}

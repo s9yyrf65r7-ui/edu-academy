@@ -109,29 +109,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .word-card .translation{font-size:16px;margin-top:7px}
 @media(min-width:600px){.app{padding-left:26px;padding-right:26px}.tiles{grid-template-columns:repeat(3,1fr)}.level-grid{grid-template-columns:repeat(3,1fr)}}
 
-.edu-admin-panel{margin:18px 0;border:1px solid #53616b;border-radius:12px;padding:15px;background:#17232c}
-.edu-admin-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.edu-admin-head p{margin:4px 0 0;font-size:12px}
 .edu-admin-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:13px 0}
 .edu-admin-metric{padding:10px;border:1px solid var(--line);border-radius:8px;background:#192832}
 .edu-admin-metric strong{display:block;font-size:19px;font-weight:700}
 .edu-admin-metric span{font-size:10px;color:var(--muted)}
-.edu-admin-controls{display:grid;grid-template-columns:1fr 145px;gap:8px;margin:12px 0}
-.edu-admin-controls input,.edu-admin-controls select{min-width:0;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#111b24;color:var(--text);font-size:12px}
-.edu-admin-user{padding:12px 0;border-top:1px solid #2d3b45}
-.edu-admin-user-head{display:flex;align-items:center;gap:10px}
-.edu-admin-user-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;object-fit:cover;background:#2a3944}
-.edu-admin-user-main{min-width:0;flex:1}
-.edu-admin-user-main strong{display:block;font-size:13px;overflow-wrap:anywhere}
-.edu-admin-user-main small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
-.edu-admin-status{font-size:10px;color:#a5b2bc;white-space:nowrap}
-.edu-admin-status.online{color:#8ed0aa}
-.edu-admin-user-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0 0 52px}
-.edu-admin-user-stats div{min-width:0}
-.edu-admin-user-stats strong{display:block;font-size:12px;font-weight:650}
-.edu-admin-user-stats span{display:block;color:var(--muted);font-size:9px;margin-top:2px}
-.edu-admin-user-foot{margin:8px 0 0 52px;color:var(--muted);font-size:10px;line-height:1.5}
-@media(max-width:390px){.edu-admin-controls{grid-template-columns:1fr}.edu-admin-user-stats{margin-left:0}}
 
 .text-button{border:0;background:none;color:#b8c5ce;padding:8px;font-size:13px}
 .profile-edit{padding:12px 0}
@@ -358,7 +339,8 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 #languageLessonContent.edu-mastery-lesson .edu-answer-input{font-size:17px;min-height:48px}
 </style>
 <link rel="stylesheet" href="study.css?v=20261229-design1">
-<link rel="stylesheet" href="academy.css?v=20261230-plans1">
+<link rel="stylesheet" href="academy.css?v=20261230-lives2">
+<link rel="stylesheet" href="dashboard.css?v=20261230-owner1">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -538,6 +520,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
   <div><strong id="profileDone">0</strong><small>Тем пройдено</small></div>
  </div>
  <div class="menu-list">
+  <button id="dashEntry" hidden onclick="showPage('eduAdminPanel')"><svg class="line-icon violet" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M6 14l5-6 4 4 6-7"/></svg><strong>Аналитика академии</strong></button>
   <button id="eduProfileSkillsEntry" onclick="openSkills()"><svg class="line-icon blue" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-chart"/></svg><strong>Мои навыки</strong></button>
   <details class="edu-achievements-fold">
    <summary><svg class="line-icon gold" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-medal"/></svg><strong>Достижения</strong><span id="eduAchievementCount">0 / 20</span></summary>
@@ -575,50 +558,93 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
   </label>
   <a id="eduFeedbackCard" href="https://t.me/eduakadem" target="_blank" rel="noopener noreferrer"><svg class="line-icon mint" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-message"/></svg><strong>Обратная связь</strong></a>
  </div>
-<section id="eduAdminPanel" class="edu-admin-panel" hidden>
- <div class="edu-admin-head"><div><div class="eyebrow">OWNER DASHBOARD</div><strong>Пользователи EDU</strong><p>Регистрации, посещения, время и рейтинг</p></div><button class="secondary" type="button" onclick="loadEduAdminUsers()">Обновить</button></div>
- <div class="edu-admin-summary">
-  <div class="edu-admin-metric"><strong id="eduAdminTotal">—</strong><span>ПОЛЬЗОВАТЕЛЕЙ</span></div>
-  <div class="edu-admin-metric"><strong id="eduAdminOnline">—</strong><span>СЕЙЧАС АКТИВНЫ</span></div>
-  <div class="edu-admin-metric"><strong id="eduAdminVisits">—</strong><span>ВСЕГО ПОСЕЩЕНИЙ</span></div>
-  <div class="edu-admin-metric"><strong id="eduAdminTime">—</strong><span>ОБЩЕЕ ВРЕМЯ В EDU</span></div>
- </div>
- <div class="card" id="eduAdminDailyCard" style="margin:16px 0;padding:16px">
-  <div class="cardrow"><div><div class="eyebrow">DAILY ANALYTICS</div><strong>Статистика по дням</strong><p class="muted" style="font-size:11px;margin:4px 0 0">Посещения, регистрации и реальные оплаты Premium</p></div><button class="secondary" type="button" onclick="loadEduAdminDailyStats()">Обновить</button></div>
-  <div style="display:flex;gap:8px;margin:12px 0"><select id="eduAdminDays" onchange="loadEduAdminDailyStats()" style="flex:1;background:#17242e;color:white;border:1px solid #3a4c59;padding:10px;border-radius:10px"><option value="7">За 7 дней</option><option value="30" selected>За 30 дней</option><option value="90">За 90 дней</option></select></div>
-  <div class="edu-admin-summary">
-   <div class="edu-admin-metric"><strong id="eduDailyVisits">—</strong><span>ПОСЕЩЕНИЙ</span></div>
-   <div class="edu-admin-metric"><strong id="eduDailyVisitors">—</strong><span>УНИКАЛЬНЫХ ПОСЕТИТЕЛЕЙ / ДЕНЬ</span></div>
-   <div class="edu-admin-metric"><strong id="eduDailyRegistrations">—</strong><span>РЕГИСТРАЦИЙ</span></div>
-   <div class="edu-admin-metric"><strong id="eduDailyPayments">—</strong><span>ОПЛАТ PREMIUM</span></div>
-   <div class="edu-admin-metric"><strong id="eduDailyBuyers">—</strong><span>ПОКУПАТЕЛЕЙ</span></div>
-   <div class="edu-admin-metric"><strong id="eduDailyStars">—</strong><span>ПОЛУЧЕНО STARS</span></div>
-   <div class="edu-admin-metric"><strong id="eduDailyActivePremium">—</strong><span>АКТИВНЫХ PREMIUM</span></div>
-  </div>
-  <div id="eduAdminDailyRows" style="margin-top:12px"><div class="notice">Загрузка статистики…</div></div>
-  <p class="muted" style="font-size:10px;margin:10px 0 0">Посещения — запуски сессий; уникальные — отдельные пользователи в конкретный день. Тестовые тарифы не учитываются в оплатах.</p>
- </div>
- <div class="card" id="eduCampaignCard" style="margin:16px 0;padding:16px">
-  <div class="cardrow"><div><div class="eyebrow">CAMPAIGN ANALYTICS</div><strong>Результаты рекламы</strong><p class="muted" style="font-size:11px;margin:4px 0 0">Первые запуски, повторные открытия и ученики по рекламным ссылкам</p></div><button class="secondary" type="button" onclick="loadEduCampaignStats()">Обновить</button></div>
-  <div id="eduCampaignRows" style="margin-top:12px"><div class="notice">Загрузка рекламной статистики…</div></div>
-  <p class="muted" style="font-size:10px;margin:10px 0 0">Учитываются только пользователи, открывшие Mini App по специальной ссылке. Первый источник сохраняется за пользователем.</p>
- </div>
- <div class="card" id="eduBroadcastCard" style="margin:16px 0;padding:16px">
-  <div class="eyebrow">ADMIN TOOLS</div>
-  <strong>Рассылка всем пользователям</strong>
-  <p class="muted" style="font-size:12px;margin:6px 0 12px">Сообщение будет отправлено в личные чаты Telegram пользователям, которые запускали бота и доступны для сообщений. Максимум 4000 символов.</p>
-  <textarea id="eduBroadcastMessage" maxlength="4000" rows="5" placeholder="Напиши объявление для пользователей EDU Academy…" style="width:100%;box-sizing:border-box"></textarea>
-  <div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px">
-   <small id="eduBroadcastChars" class="muted">0 / 4000</small>
-   <button id="eduBroadcastStart" class="primary" type="button" onclick="startEduBroadcast()">Начать рассылку</button>
-  </div>
-  <div id="eduBroadcastProgress" class="notice" role="status" aria-live="polite" style="margin-top:12px">Рассылки ещё не запускались.</div>
-  <button id="eduBroadcastContinue" class="secondary" type="button" hidden onclick="continueEduBroadcast()" style="margin-top:10px">Продолжить рассылку</button>
- </div>
- <div class="edu-admin-controls"><input id="eduAdminSearch" type="search" placeholder="Поиск по имени или ID" oninput="renderEduAdminUsers()"><select id="eduAdminSort" onchange="renderEduAdminUsers()"><option value="xp">Сначала по XP</option><option value="time">По времени</option><option value="visits">По посещениям</option><option value="recent">По последнему входу</option><option value="rating">По рейтингу</option></select></div>
- <div id="eduAdminUsersList"><div class="notice">Загрузка списка пользователей…</div></div>
- <p class="muted" style="font-size:10px;margin:12px 0 0">Время использования собирается с момента включения статистики. Время фоновой работы не засчитывается.</p>
 </section>
+
+<section id="eduAdminPanel" class="page" hidden>
+ <div class="dash-line">
+  <button type="button" class="back" onclick="showPage('profile')">← Профиль</button>
+  <button type="button" class="title-action" id="dashRefresh" aria-label="Обновить аналитику">
+   <span id="dashUpdated" data-no-translate></span><svg class="line-icon" aria-hidden="true"><use href="#symbol-refresh"/></svg>
+  </button>
+ </div>
+ <div class="page-title">
+  <h1>Аналитика</h1>
+  <button type="button" id="dashOnline" hidden><b></b> <span>в сети</span></button>
+ </div>
+ <div class="segments" id="dashTabs" role="group" aria-label="Раздел аналитики">
+  <button aria-pressed="true" aria-controls="dashOverview">Обзор</button>
+  <button aria-pressed="false" aria-controls="dashStudents">Ученики</button>
+  <button aria-pressed="false" aria-controls="dashMore">Ещё</button>
+ </div>
+ <div id="dashOverview">
+  <div id="dashPeriod" class="dash-line" role="group" aria-label="Период">
+   <button data-days="7" aria-pressed="true">7 дней</button>
+   <button data-days="30" aria-pressed="false">30 дней</button>
+   <button data-days="90" aria-pressed="false">90 дней</button>
+  </div>
+  <div id="dashDailyStatus" role="status" data-no-translate></div>
+  <div id="dashSeries" hidden>
+   <div id="dashMetrics" role="group" aria-label="Показатель графика"></div>
+   <div class="dash-chart">
+    <div class="dash-line" data-no-translate>
+     <strong id="dashMetricLabel"></strong>
+     <span id="dashRange"></span>
+    </div>
+    <div class="dash-plot">
+     <div id="dashAxis" data-no-translate></div>
+     <div class="dash-track">
+      <svg id="dashGraph" viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <span id="dashMarker"></span>
+      <input id="dashCursor" type="range" min="0" aria-label="Выбери день на графике" data-no-translate>
+     </div>
+    </div>
+    <div id="dashDates" data-no-translate></div>
+    <div class="dash-line dash-selected">
+     <button id="dashPrev" aria-label="Предыдущий день">‹</button>
+     <strong id="dashDay" data-no-translate></strong>
+     <button id="dashNext" aria-label="Следующий день">›</button>
+    </div>
+    <dl id="dashDayDetails" data-no-translate></dl>
+   </div>
+   <details class="dash-fold">
+    <summary>Статистика по дням</summary>
+    <div id="dashDailyRows" data-no-translate></div>
+    <p class="muted" id="dashZone" data-no-translate></p>
+   </details>
+  </div>
+  <h2>Вся академия</h2>
+  <div id="dashAcademy" data-no-translate></div>
+ </div>
+ <div id="dashStudents" hidden>
+  <div class="dash-filter">
+   <input id="eduAdminSearch" type="search" aria-label="Поиск учеников" placeholder="Имя или ID">
+   <select id="eduAdminSort" aria-label="Сортировка" data-no-translate></select>
+  </div>
+  <div id="dashFilter" role="group" aria-label="Отбор учеников">
+   <button data-filter="all" aria-pressed="true">Все</button>
+   <button data-filter="online" aria-pressed="false">В сети</button>
+   <button data-filter="inactive" aria-pressed="false">Без занятий</button>
+  </div>
+  <p class="muted" id="dashCount" data-no-translate></p>
+  <div id="eduAdminUsersList" data-no-translate></div>
+  <button id="dashShowMore" class="secondary" hidden>Показать ещё</button>
+ </div>
+ <div id="dashMore" hidden>
+  <h2>Результаты рекламы</h2>
+  <p class="muted">За всё время. Учитывается первая рекламная ссылка, по которой пришёл ученик.</p>
+  <div id="eduCampaignRows" data-no-translate></div>
+  <details class="dash-fold" id="eduBroadcastCard">
+   <summary>Рассылка всем пользователям</summary>
+   <p class="muted">Сообщение получат пользователи, которые запускали бота и доступны в Telegram.</p>
+   <textarea id="eduBroadcastMessage" maxlength="4000" rows="5" placeholder="Текст объявления" aria-label="Текст объявления"></textarea>
+   <div class="dash-line">
+    <small id="eduBroadcastChars" class="muted">0 / 4000</small>
+    <button id="eduBroadcastStart" class="primary" type="button" onclick="startEduBroadcast()">Начать рассылку</button>
+   </div>
+   <div id="eduBroadcastProgress" class="notice" role="status" aria-live="polite">Рассылки ещё не запускались.</div>
+   <button id="eduBroadcastContinue" class="secondary" type="button" hidden onclick="continueEduBroadcast()">Продолжить рассылку</button>
+  </details>
+ </div>
 </section>
 
 <section id="store" class="page">
@@ -1437,6 +1463,7 @@ function renderEduCinema(){
 }
 
 function showPage(page){
+ if(page==='eduAdminPanel'&&!['owner','admin'].includes(publicStudentRole))return;
  if(page!=='studyRoom' && document.getElementById('studyRoom')?.classList.contains('active'))window.EDU?.lessonEngine?.stopSpeaking?.();
  if(eduPremiumRestrictedPages.has(page)&&!eduPremiumAccessActive){
   checkPremiumStatus().then(active=>{if(active){showPage(page);}else{requireEduPremiumForLearning();}});
@@ -1444,6 +1471,7 @@ function showPage(page){
  }
  const previous=document.querySelector('.page.active')?.id;
  const fromY=window.scrollY;
+ if(previous==='eduAdminPanel'&&page!==previous)window.EDU.dashboard.close();
  if(previous!==page&&document.querySelector('#eduAchievementToast.visible'))dismissAchievementToast();
  if(previous==='ai'&&page!=='ai')window.EDU?.tutor?.leave();
  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
@@ -1458,6 +1486,7 @@ function showPage(page){
   else btn.removeAttribute('aria-current');
  });
  window.scrollTo({top:0,behavior:'instant'});renderStats();
+ if(page==='eduAdminPanel')window.EDU.dashboard.open();
  if(page==='cinema')renderEduCinema();
  if(page==='premium'){
   const back=document.querySelector('#premium .back');
@@ -1477,7 +1506,6 @@ function showPage(page){
  if(page==='store')loadEduStore();
  if(page==='profile'){
   if(!eduStoreState)loadEduStore();
-  if(['owner','admin'].includes(publicStudentRole))loadEduAdminUsers();
   loadEduReminderSettings();
  }
 }
@@ -3706,7 +3734,10 @@ function updateProfile(){
  const publicIdEl=document.getElementById('profilePublicId');if(publicIdEl)publicIdEl.textContent=publicStudentId?'ID · '+String(publicStudentId).padStart(6,'0'):'ID · назначается…';
  const roleEl=document.getElementById('profileRole');if(roleEl){roleEl.textContent=publicStudentRole==='owner'?'СОЗДАТЕЛЬ · ВЛАДЕЛЕЦ':publicStudentRole==='admin'?'АДМИНИСТРАТОР':'';roleEl.hidden=!['owner','admin'].includes(publicStudentRole);}
  const claimBtn=document.getElementById('claimCreatorButton');if(claimBtn)claimBtn.hidden=publicStudentId!==3||publicStudentRole==='owner';
- const adminPanel=document.getElementById('eduAdminPanel');if(adminPanel)adminPanel.hidden=!['owner','admin'].includes(publicStudentRole);
+ const staff=['owner','admin'].includes(publicStudentRole);
+ document.getElementById('dashEntry').hidden=!staff;
+ const adminPanel=document.getElementById('eduAdminPanel');
+ if(!staff&&adminPanel.classList.contains('active'))showPage('profile');
  document.getElementById('studentName').value=studentName;
  applyEduStoreCosmetics();
 }
@@ -4869,26 +4900,9 @@ async function initApp(){
 }
 
 /* Owner-only user analytics and privacy-aware active session tracking. */
-let eduAdminUsersCache=[];
-let eduAdminTotals={};
 let eduSessionId=null;
 let eduSessionHeartbeat=null;
 let eduSessionStarted=false;
-let eduAdminRefreshTimer=null;
-function formatEduDuration(seconds){
- const total=Math.max(0,Math.floor(Number(seconds)||0));
- if(total<60)return total+' сек';
- const mins=Math.floor(total/60),hours=Math.floor(mins/60),days=Math.floor(hours/24);
- if(days)return days+' д '+(hours%24)+' ч';
- if(hours)return hours+' ч '+(mins%60)+' мин';
- return mins+' мин';
-}
-function formatEduLastSeen(value){
- if(!value)return 'Ещё не заходил';
- const date=new Date(value);
- if(Number.isNaN(date.getTime()))return 'Нет данных';
- return date.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-}
 async function trackEduSession(event){
  if(!tg?.initData||!supabaseClient||!eduSessionId)return;
  try{
@@ -4990,45 +5004,6 @@ async function continueEduBroadcast(){
  await runEduBroadcastBatches();
 }
 document.addEventListener('input',event=>{if(event.target?.id==='eduBroadcastMessage')updateEduBroadcastChars();});
-function formatEduAdminDate(value){
- const date=new Date(String(value||'')+'T12:00:00');
- return Number.isNaN(date.getTime())?String(value||'—'):date.toLocaleDateString('ru-RU',{day:'2-digit',month:'short'});
-}
-async function loadEduAdminDailyStats(){
- if(!['owner','admin'].includes(publicStudentRole))return;
- const target=document.getElementById('eduAdminDailyRows');if(!target)return;
- target.innerHTML='<div class="notice">Загружаем статистику…</div>';
- try{
-  const days=Number(document.getElementById('eduAdminDays')?.value)||30;
-  const {data,error}=await supabaseClient.functions.invoke('learning-sync',{body:{
-   action:'admin_daily_stats',initData:tg?.initData,days,
-   timezone:Intl.DateTimeFormat().resolvedOptions().timeZone
-  }});
-  if(error||!data?.success)throw new Error(data?.error||'Не удалось загрузить статистику.');
-  const t=data.totals||{},set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=Number(value||0).toLocaleString('ru-RU');};
-  set('eduDailyVisits',t.visits);set('eduDailyVisitors',t.visitors);set('eduDailyRegistrations',t.registrations);
-  set('eduDailyPayments',t.payments);set('eduDailyBuyers',t.buyers);set('eduDailyStars',t.stars);set('eduDailyActivePremium',t.active_subscriptions);
-  const rows=Array.isArray(data.days)?data.days:[];
-  target.innerHTML=rows.length?'<div style="display:grid;gap:7px">'+rows.map(day=>'<div style="display:grid;grid-template-columns:74px repeat(3,minmax(0,1fr));gap:5px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:#17242e"><strong style="font-size:12px">'+escapeHTML(formatEduAdminDate(day.date))+'</strong><span style="font-size:11px;text-align:center"><b>'+Number(day.visits||0)+'</b><small class="muted" style="display:block">визиты</small></span><span style="font-size:11px;text-align:center"><b>'+Number(day.visitors||0)+'</b><small class="muted" style="display:block">люди</small></span><span style="font-size:11px;text-align:center"><b>'+Number(day.payments||0)+'</b><small class="muted" style="display:block">оплат · '+Number(day.stars||0)+' ★</small></span></div>').join('')+'</div>':'<div class="notice">Пока нет данных за этот период.</div>';
- }catch(error){target.innerHTML='<div class="notice">'+escapeHTML(error.message||'Ошибка загрузки статистики.')+'</div>';}
-}
-async function loadEduCampaignStats(){
- if(!['owner','admin'].includes(publicStudentRole))return;
- const target=document.getElementById('eduCampaignRows');if(!target)return;
- target.innerHTML='<div class="notice">Загружаем рекламную статистику…</div>';
- try{
-  const {data,error}=await supabaseClient.functions.invoke('learning-sync',{body:{
-   action:'admin_campaign_stats',initData:tg?.initData,
-   timezone:Intl.DateTimeFormat().resolvedOptions().timeZone
-  }});
-  if(error||!data?.success)throw new Error(data?.error||'Не удалось загрузить рекламную статистику.');
-  const rows=Array.isArray(data.campaigns)?data.campaigns:[];
-  target.innerHTML=rows.length?'<div style="display:grid;gap:8px">'+rows.map(row=>{
-   const code=escapeHTML(String(row.campaign_code||''));
-   return '<div style="padding:12px;border:1px solid var(--line);border-radius:11px;background:#17242e"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong>'+code+'</strong><span class="muted" style="font-size:10px">первый источник</span></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px"><span style="font-size:11px;text-align:center"><b>'+Number(row.visitors||0).toLocaleString('ru-RU')+'</b><small class="muted" style="display:block">пользователи</small></span><span style="font-size:11px;text-align:center"><b>'+Number(row.launches||0).toLocaleString('ru-RU')+'</b><small class="muted" style="display:block">запуски</small></span><span style="font-size:11px;text-align:center"><b>'+Number(row.learners||0).toLocaleString('ru-RU')+'</b><small class="muted" style="display:block">начали уроки</small></span></div></div>';
-  }).join('')+'</div>':'<div class="notice">Пока нет переходов по рекламным ссылкам. Данные появятся после первого запуска приложения по ссылке с меткой.</div>';
- }catch(error){target.innerHTML='<div class="notice">'+escapeHTML(error.message||'Ошибка загрузки рекламной статистики.')+'</div>';}
-}
 async function trackEduCampaignAttribution(){
  if(!tg?.initData||!supabaseClient)return;
  let campaignCode=String(tg?.initDataUnsafe?.start_param||'').trim().toLowerCase();
@@ -5044,68 +5019,6 @@ async function trackEduCampaignAttribution(){
   if(error||!data?.success)console.warn('EDU campaign attribution:',error||data?.error);
  }catch(error){console.warn('EDU campaign attribution unavailable:',error?.message||error);}
 }
-async function loadEduAdminUsers(){
- if(!['owner','admin'].includes(publicStudentRole))return;
- if(!eduAdminRefreshTimer)eduAdminRefreshTimer=setInterval(()=>{if(document.getElementById('profile')?.classList.contains('active')&&['owner','admin'].includes(publicStudentRole))loadEduAdminUsers();},60000);
- const list=document.getElementById('eduAdminUsersList');if(!list)return;
- list.innerHTML='<div class="notice">Обновляем статистику…</div>';
- try{
-  const {data,error}=await supabaseClient.functions.invoke('learning-sync',{body:{
-   action:'admin_users',initData:tg?.initData,
-   timezone:Intl.DateTimeFormat().resolvedOptions().timeZone
-  }});
-  if(error||!data?.success)throw new Error(data?.error||'Не удалось загрузить пользователей.');
-  eduAdminUsersCache=Array.isArray(data.users)?data.users:[];
-  eduAdminTotals=data.totals||{};
-  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
-  set('eduAdminTotal',Number(eduAdminTotals.users||eduAdminUsersCache.length).toLocaleString('ru-RU'));
-  set('eduAdminOnline',Number(eduAdminTotals.online||0).toLocaleString('ru-RU'));
-  set('eduAdminVisits',Number(eduAdminTotals.total_visits||0).toLocaleString('ru-RU'));
-  set('eduAdminTime',formatEduDuration(eduAdminTotals.total_seconds));
-  renderEduAdminUsers();
-  loadEduAdminDailyStats();
-  loadEduCampaignStats();
- }catch(error){list.innerHTML='<div class="notice">'+escapeHTML(error.message||'Ошибка загрузки панели.')+'</div>';}
-}
-function renderEduAdminUsers(){
- const list=document.getElementById('eduAdminUsersList');if(!list)return;
- const query=String(document.getElementById('eduAdminSearch')?.value||'').trim().toLowerCase();
- const sort=document.getElementById('eduAdminSort')?.value||'xp';
- const users=eduAdminUsersCache.filter(user=>
-  !query||String(user.display_name||'').toLowerCase().includes(query)||
-  String(user.username||'').toLowerCase().includes(query)||
-  String(user.public_id||'').padStart(6,'0').includes(query)
- );
- const sorters={
-  xp:(a,b)=>(Number(b.xp)||0)-(Number(a.xp)||0),
-  time:(a,b)=>(Number(b.total_seconds)||0)-(Number(a.total_seconds)||0),
-  visits:(a,b)=>(Number(b.visits)||0)-(Number(a.visits)||0),
-  recent:(a,b)=>new Date(b.last_seen_at||0)-new Date(a.last_seen_at||0),
-  rating:(a,b)=>(Number(a.rating)||999999)-(Number(b.rating)||999999)
- };
- users.sort(sorters[sort]||sorters.xp);
- if(!users.length){list.innerHTML='<div class="notice">Пользователи не найдены.</div>';return;}
- list.innerHTML=users.map(user=>{
-  const id=String(user.public_id||0).padStart(6,'0');
-  const name=escapeHTML(user.display_name||'Ученик EDU');
-  const username=user.username?' · @'+escapeHTML(user.username):'';
-  const avatar=String(user.avatar_url||'').startsWith('https://')?escapeHTML(user.avatar_url):'';
-  const online=!!user.is_online;
-  const avatarHtml=avatar?'<img class="edu-admin-user-avatar" src="'+avatar+'" alt="" loading="lazy">':'<div class="edu-admin-user-avatar" style="display:grid;place-items:center">У</div>';
-  return '<article class="edu-admin-user"><div class="edu-admin-user-head">'+avatarHtml+
-   '<div class="edu-admin-user-main"><strong>'+name+'</strong><small>ID · '+id+username+' · '+escapeHTML(user.role||'student')+'</small></div>'+
-   '<span class="edu-admin-status '+(online?'online':'')+'">'+(online?'● В сети':'Не в сети')+'</span></div>'+
-   '<div class="edu-admin-user-stats">'+
-    '<div><strong>#'+Number(user.rating||0)+'</strong><span>РЕЙТИНГ</span></div>'+
-    '<div><strong>'+Number(user.xp||0).toLocaleString('ru-RU')+'</strong><span>XP</span></div>'+
-    '<div><strong>'+Number(user.visits||0).toLocaleString('ru-RU')+'</strong><span>ПОСЕЩЕНИЙ</span></div>'+
-    '<div><strong>'+formatEduDuration(user.total_seconds)+'</strong><span>ВСЕГО В EDU</span></div>'+
-    '<div><strong>'+formatEduDuration(user.week_seconds)+'</strong><span>ЗА 7 ДНЕЙ</span></div>'+
-    '<div><strong>'+Number(user.current_streak||0)+'</strong><span>ДНЕЙ СЕРИИ</span></div>'+
-   '</div><div class="edu-admin-user-foot">За 30 дней: '+formatEduDuration(user.month_seconds)+' · Уроков: '+Number(user.lessons_completed||0)+' · Учебное время: '+Number(user.study_minutes||0)+' мин<br>Последний вход: '+formatEduLastSeen(user.last_seen_at)+' · Регистрация: '+formatEduLastSeen(user.created_at)+'</div></article>';
- }).join('');
-}
-
 /* Durable account state: keep EDU progress and settings on the server between app releases/devices. */
 function mergeEduStoredValue(key, remoteRaw, localRaw) {
  if (localRaw == null) return remoteRaw;
@@ -5207,7 +5120,6 @@ async function syncPersistentEduState() {
   if(typeof selectedLevels!=='undefined')try{selectedLevels=JSON.parse(localStorage.getItem(eduAccountKey('edu_language_levels'))||'{}');}catch(_){}
   if(typeof updateProfile==='function')updateProfile();
   if(typeof renderStats==='function')renderStats();
-  if(document.getElementById('profile')?.classList.contains('active')&&['owner','admin'].includes(publicStudentRole)&&typeof loadEduAdminUsers==='function')loadEduAdminUsers();
   if(typeof renderLanguageCourses==='function')renderLanguageCourses();
   window.EDU?.tutor?.refreshCourse();
   await saveEduStateSnapshot();
@@ -5250,6 +5162,7 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
  <script src="study.js?v=20261230-personal1"></script>
  <script src="tutor.js?v=20261230-personal1"></script>
  <dialog id="livesDialog" aria-labelledby="lifeTitle" data-no-translate></dialog>
- <script src="lives.js?v=20261230-hourly1"></script>
+ <script src="lives.js?v=20261230-hourly2"></script>
+ <script src="dashboard.js?v=20261230-owner1"></script>
 </body>
 </html>

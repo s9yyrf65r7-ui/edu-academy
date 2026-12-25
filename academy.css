@@ -63,7 +63,7 @@ b,strong { font-weight:620 }
 }
 .back { color:var(--muted); margin:0 0 6px }
 .title-action:has(span) svg { width:18px }
-.card,.test-question,.word-card,.stat,.edu-admin-panel,.edu-premium-expired-card,.notice {
+.card,.test-question,.word-card,.stat,.edu-premium-expired-card,.notice {
   background:var(--panel); color:var(--text); border:0; box-shadow:none; border-radius:18px;
   padding:16px; margin:12px 0;
 }
@@ -259,9 +259,6 @@ select option { background:var(--panel2); color:var(--text) }
 .edu-achievement-card strong { font-size:15px }
 .edu-achievement-card :is(small,.achievement-state) { font-size:13px }
 .edu-admin-metric { background:var(--panel2); border:0 }
-.edu-admin-panel :is(small,.muted,.edu-admin-metric span,.edu-admin-user-stats span,.edu-admin-user-foot) { font-size:12px }
-.edu-admin-head,.edu-admin-user-head { flex-wrap:wrap }
-.edu-admin-user { border-color:var(--line) }
 
 /* Shop */
 .store-wallet {
@@ -541,10 +538,7 @@ button[data-lives] b { font-size:17px }
 #livesDialog p { color:var(--muted); margin:10px 0 }
 #livesDialog p:empty { display:none }
 #livesDialog .hearts { color:#ff809a; font-size:24px; letter-spacing:3px }
-#livesDialog p.hearts { font-size:18px; letter-spacing:0 }
 #livesDialog .life-clock { font-variant-numeric:tabular-nums; color:var(--accent) }
 #livesDialog button { width:100%; min-height:46px; margin:10px 0 0; padding:11px; font-size:15px; border-radius:14px; overflow-wrap:anywhere; line-height:1.35 }
 #livesDialog .life-close { position:absolute; top:8px; right:8px; margin:0; width:44px; padding:0; font-size:25px; color:var(--muted); background:none; border:none }
 #livesDialog .life-premium { background:#ffda9d; color:#392415; font-weight:600; border:0 }
-#livesDialog .life-question { font-size:17px; color:var(--text); overflow-wrap:anywhere }
-#livesDialog .life-choice { text-align:left }
