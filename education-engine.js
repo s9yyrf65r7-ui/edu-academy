@@ -1280,6 +1280,7 @@ EDU.getCurriculum = getCurriculum;
   const EDU = window.EDU = window.EDU || {};
 
   const PROGRESS_KEY = 'edu_learning_progress_v1';
+  const progressKey=()=>typeof eduAccountKey==='function'?eduAccountKey(PROGRESS_KEY):PROGRESS_KEY;
   const EXAMS_KEY = 'edu_level_exams_v1';
 
   const LESSON_STAGES = [
@@ -1314,7 +1315,7 @@ EDU.getCurriculum = getCurriculum;
   }
 
   function getProgressData() {
-    return readStorage(PROGRESS_KEY, {});
+    return readStorage(progressKey(), {});
   }
 
   function getLevelData(data, level) {
@@ -1507,7 +1508,7 @@ EDU.getCurriculum = getCurriculum;
       );
     }
 
-    writeStorage(PROGRESS_KEY, data);
+    writeStorage(progressKey(), data);
 
     return {
       success: true,
@@ -1617,7 +1618,7 @@ EDU.getCurriculum = getCurriculum;
       completedAt: Date.now()
     };
 
-    writeStorage(PROGRESS_KEY, data);
+    writeStorage(progressKey(), data);
 
     return {
       success: true,
@@ -1686,7 +1687,7 @@ EDU.getCurriculum = getCurriculum;
           sum + (unitData.lessons[stage.id]?.bestScore || 0), 0) / LESSON_STAGES.length);
       }
     });
-    writeStorage(PROGRESS_KEY, data);
+    writeStorage(progressKey(), data);
     return true;
   }
 
@@ -2525,6 +2526,7 @@ EDU.getCurriculum = getCurriculum;
           <div class="edu-lesson-card">
             <div class="edu-lesson-meta">
               <span>Задание ${progress.current} из ${progress.total}</span>
+              ${options.lives?'<button type="button" data-lives data-no-translate><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#symbol-heart"/></svg><b></b></button>':''}
               <span>${progress.percent}%</span>
             </div>
 
@@ -2567,6 +2569,7 @@ EDU.getCurriculum = getCurriculum;
         container.querySelector('[data-hint]')?.remove();
         container.querySelector('[data-submit]').textContent = 'Принять ответ';
       }
+      if(options.lives)EDU.lives.render();
       const submitButton = container.querySelector('[data-submit]');
       const feedback = container.querySelector('[data-feedback]');
 
@@ -2691,6 +2694,7 @@ EDU.getCurriculum = getCurriculum;
           return;
         }
 
+        if(options.lives&&!EDU.lives.allow())return;
         const result = session.submit(response, hintLevel > 0);
 
         if (result.error) {
@@ -2706,6 +2710,7 @@ EDU.getCurriculum = getCurriculum;
         if (typeof options.onProgress === 'function') {
           options.onProgress(session.snapshot(), result.correct, hintLevel > 0);
         }
+        if(options.lives&&!result.correct)EDU.lives.spend();
 
         if (options.exam) {
           EDU.lessonEngine.stopSpeaking();
@@ -2750,6 +2755,8 @@ EDU.getCurriculum = getCurriculum;
         }
         submitButton.textContent = 'Продолжить';
         submitButton.onclick = () => {
+          const progress=session.progress();
+          if(options.lives&&progress.current<progress.total&&!EDU.lives.allow())return;
           EDU.lessonEngine.stopSpeaking();
           const next = session.next();
 
@@ -4890,6 +4897,7 @@ EDU.getCurriculum = getCurriculum;
     }
     if (EDU.learningProgress && EDU.learningProgress.importServerAttempts && data.attempts) {
       EDU.learningProgress.importServerAttempts(data.attempts);
+      EDU.tutor?.refreshCourse();
     }
     if (typeof syncLegacyDisplay === 'function') syncLegacyDisplay();
     if (typeof renderStats === 'function') renderStats();
@@ -5440,7 +5448,8 @@ EDU.getCurriculum = getCurriculum;
       container.querySelector('.edu-goal')?.append(jump);
     }
     showPage('languageLesson');
-    const checkpointKey = 'edu_lesson_checkpoint_v2:' + [lesson.courseKey, sample.id, stage.stageId].join(':');
+    const key = 'edu_lesson_checkpoint_v2:' + [lesson.courseKey, sample.id, stage.stageId].join(':');
+    const checkpointKey = EDU.practiceSync?.scoped(key)||key;
     let resumeAnswers = [];
     try {
       const checkpoint = JSON.parse(localStorage.getItem(checkpointKey) || 'null');
@@ -5454,6 +5463,9 @@ EDU.getCurriculum = getCurriculum;
       }
     } catch (_) {}
     lesson.resumeAnswers = resumeAnswers;
+    const currentLesson={unit:stage.unitIndex+1,stage:stage.stageId,answered:resumeAnswers.length,total:exercises.length};
+    EDU.openLesson={language,level:courseLevel,lesson:currentLesson};
+    EDU.tutor?.rememberLesson(EDU.openLesson);
 
     const session = EDU.lessonEngine.createSession(lesson);
 
@@ -5491,6 +5503,7 @@ EDU.getCurriculum = getCurriculum;
           return;
         }
         try { localStorage.removeItem(checkpointKey); } catch (_) {}
+        EDU.tutor?.rememberLesson(null);
         if (!serverResult.passed) {
           openEngineStage(stage);
           return;
@@ -5522,8 +5535,11 @@ EDU.getCurriculum = getCurriculum;
     const exerciseOptions = {
       language: speechLocale,
       offerSituation: stage.stageId==='challenge' && !!EDU.situations?.pair(sample.id),
+      lives:!!EDU.lives,
       stageExercises:lesson.exercises,
       onProgress: checkpoint => {
+        currentLesson.answered=checkpoint.completed;
+        EDU.tutor?.rememberLesson({language,level:courseLevel,lesson:currentLesson});
         try {
           localStorage.setItem(checkpointKey, JSON.stringify(checkpoint));
         } catch (_) {}
@@ -5535,6 +5551,7 @@ EDU.getCurriculum = getCurriculum;
       EDU.courseUI.renderResult(exerciseContainer, session.summary(), exerciseOptions);
     } else {
       EDU.courseUI.renderExercise(session.current(), session, exerciseContainer, exerciseOptions);
+      EDU.lives?.allow();
     }
   }
 

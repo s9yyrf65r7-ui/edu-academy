@@ -115,8 +115,81 @@ b,strong { font-weight:620 }
 .xp-link svg { width:17px; fill:var(--gold) }
 .study-new .xp-link { display:none }
 .ea-main-stats { background:var(--panel); padding:16px; margin-top:22px; border-radius:18px; font-size:15px }
-.ea-main-stats>div:nth-child(2) { justify-content:space-between; margin:12px 0 8px }
+.ea-main-stats>div:first-child { justify-content:space-between; margin-bottom:8px }
 .ea-main-stats small { color:var(--muted); font-size:14px }
+.academy-brand { margin:0 }
+.home-tools,.home-streak,.home-language,.plans-heading,.plans-link,.premium-price,.offer-title {
+  display:flex; align-items:center;
+}
+.home-tools { justify-content:space-between; gap:8px; margin:0 0 10px; font-size:15px }
+.home-streak,.home-language { gap:7px; color:var(--muted); min-height:44px }
+.home-tools .line-icon { width:20px; height:20px }
+.home-streak .line-icon { color:#ffac6e; fill:#ffaf632d; stroke-width:1.9 }
+.home-streak strong { color:var(--text); font-weight:600; white-space:nowrap }
+.home-language { color:var(--accent); cursor:pointer; position:relative }
+.home-language .line-icon { position:absolute; pointer-events:none; left:1px }
+.page:not(#ai) .home-language select#eduHomeLanguage { max-width:100%; padding-left:28px; font-size:16px; font-weight:500; min-height:44px }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+
+/* Premium preview and checkout */
+.ea-plans-cta {
+  display:block; width:100%; text-align:left; border:1px solid #554248; border-radius:21px;
+  padding:15px 17px; margin:0 0 16px; color:var(--text);
+  background:radial-gradient(ellipse at 2% 0%,#50352988,transparent 72%),linear-gradient(112deg,#2c2226,#262231);
+}
+.plans-heading { gap:9px }
+.plans-heading>svg { fill:#ffdb9430 }
+.plans-heading strong { font-size:19px; line-height:1.2; letter-spacing:-.4px }
+.plans-link {
+  gap:5px; margin-left:auto; background:#ffda9d; color:#392415; padding:7px 11px;
+  border-radius:24px; font-size:13px; font-weight:600; line-height:1.25;
+}
+.plans-link .line-icon { width:16px; height:16px; stroke-width:2 }
+.plans-benefit { display:block; margin:6px 0 13px; color:#e4d7d4; font-size:14px; line-height:1.4 }
+.plans-preview { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-inline:-10px }
+.plan-preview { display:grid; justify-items:center; gap:3px; font-size:13px; line-height:1.25; color:#d5c9ca }
+.plan-preview+.plan-preview { border-left:1px solid #ffe4c426 }
+.premium-price { display:inline-flex; gap:5px; color:var(--text); font-size:19px; font-weight:650; letter-spacing:-.3px; white-space:nowrap; font-variant-numeric:tabular-nums }
+.premium-price svg { width:.85em; height:.85em; color:var(--gold); fill:currentColor; stroke-width:1.1 }
+#premiumOffers { display:grid; gap:10px; margin:18px 0 12px }
+.premium-offer {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:16px; background:var(--panel); border:1px solid transparent; border-radius:18px;
+}
+.offer-title { gap:9px 13px; flex-wrap:wrap; line-height:1.25 }
+.offer-title strong { font-size:17px }
+.offer-title .premium-price { font-size:17px; color:var(--gold) }
+.premium-offer small { display:block; margin-top:5px; color:var(--muted); font-size:13px; line-height:1.4 }
+.premium-offer .premium-buy { min-width:106px; padding:10px 12px; font-size:14px; flex:none }
+.annual .premium-price { color:var(--gold) }
+.premium-offer.annual { background:#31272a; border-color:#5a4438 }
+.premium-offer.annual .premium-buy { background:#ffda9d; color:#392415 }
+#premiumMessage { color:var(--muted); margin-block:12px; font-size:14px }
+#premiumMessage:empty { display:none }
+#premiumTrial h2 { font-size:18px; margin:0 }
+#trialButton { width:100%; min-height:46px }
+.premium-benefit p { margin:5px 0 0; font-size:14px }
+@media(max-width:360px) {
+  .home-tools { font-size:14px }
+  .ea-plans-cta { padding:13px 12px }
+  .plans-heading { gap:6px }
+  .plans-heading strong { font-size:17px }
+  .plans-link { font-size:12px; padding:7px 9px }
+  .plans-benefit { font-size:13px; margin-bottom:10px }
+  .premium-offer { padding:12px 10px; gap:7px }
+  .premium-offer .premium-buy { min-width:87px; font-size:13px; padding:9px }
+  .offer-title { gap:4px 8px }
+  .offer-title strong,.offer-title .premium-price { font-size:15px }
+}
+@media(max-height:650px) {
+  .home-tools { margin:-3px 0 4px }
+  .ea-plans-cta { margin-bottom:12px; padding-block:11px }
+  #studyHome .study-hero { padding:15px }
+  #studyHome .study-hero h1 { margin:6px 0 }
+  #studyHome .study-hero p { margin-bottom:12px }
+  #home.study-new .study-hero p { width:100% }
+  #home.study-new .study-hero .study-art { width:25%; max-height:72px; top:4px }
+}
 .menu-list { display:flex; flex-direction:column }
 .menu-list>:is(button,a,label),.menu-list>details>summary {
   color:var(--text); background:none; padding:12px 0; margin:0; border:0;
@@ -310,10 +383,6 @@ select option { background:var(--panel2); color:var(--text) }
 .battle-rule small { font-size:14px; color:var(--muted) }
 .battle-form-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
 .battle-setup select { width:100% }
-#premium .cardrow { gap:8px }
-#premium .premium-card { background:#282438; border:1px solid #554b76 }
-.premium-price { font-size:23px; color:var(--gold); white-space:nowrap; flex-shrink:0 }
-#premium .card .primary,#premium .card .secondary { min-height:48px }
 @media(max-width:355px) {
   .profile-stats small { font-size:11px }
   .store-grid { gap:9px }
@@ -447,3 +516,35 @@ select option { background:var(--panel2); color:var(--text) }
   .store-copy .store-rarity { font-size:11.5px }
   .store-item { padding:0 10px 10px }
 }
+
+/* The same balance is available on Home and beside the current question. */
+button[data-lives] {
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  min-height:44px; min-width:46px; color:#ff809a; font-size:16px; padding:0 3px; margin:0;
+  background:transparent; border:none; font-variant-numeric:tabular-nums;
+}
+button[data-lives] svg { width:20px; height:20px; fill:currentColor; stroke:none }
+button[data-lives] b { font-size:17px }
+.home-tools { justify-content:flex-start; gap:clamp(8px,4vw,25px) }
+.home-language { margin-left:auto }
+@media(max-width:365px) {
+  .home-streak>span { display:none }
+  .home-tools { gap:8px }
+}
+#livesDialog {
+  background:var(--panel); color:var(--text); border:1px solid var(--line); padding:22px;
+  width:min(390px,calc(100% - 28px)); border-radius:24px; margin:auto;
+  max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 30px); overscroll-behavior:contain;
+}
+#livesDialog::backdrop { background:#06060bc7 }
+#livesDialog h2 { margin:2px 28px 16px 0; font-size:21px }
+#livesDialog p { color:var(--muted); margin:10px 0 }
+#livesDialog p:empty { display:none }
+#livesDialog .hearts { color:#ff809a; font-size:24px; letter-spacing:3px }
+#livesDialog p.hearts { font-size:18px; letter-spacing:0 }
+#livesDialog .life-clock { font-variant-numeric:tabular-nums; color:var(--accent) }
+#livesDialog button { width:100%; min-height:46px; margin:10px 0 0; padding:11px; font-size:15px; border-radius:14px; overflow-wrap:anywhere; line-height:1.35 }
+#livesDialog .life-close { position:absolute; top:8px; right:8px; margin:0; width:44px; padding:0; font-size:25px; color:var(--muted); background:none; border:none }
+#livesDialog .life-premium { background:#ffda9d; color:#392415; font-weight:600; border:0 }
+#livesDialog .life-question { font-size:17px; color:var(--text); overflow-wrap:anywhere }
+#livesDialog .life-choice { text-align:left }

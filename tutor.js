@@ -69,11 +69,74 @@
   for(const target of [window,window.visualViewport])target?.addEventListener('resize',fit);
   window.visualViewport?.addEventListener('scroll',fit);
   window.Telegram?.WebApp?.onEvent?.('viewportChanged',fit);
+  // Follow the same course and checkpoint as Home until the learner selects a different tutor course.
+  let followed, manual=false, inLesson=null;
+  // Sync only the position, never the chat, voice recording or exercise answers.
+  function rememberLesson(current){
+    try{
+      const data=current?{...current,updated:Date.now()}:{updated:Date.now()};
+      localStorage.setItem(eduAccountKey('edu_tutor_resume_v1'),JSON.stringify(data));
+    }catch{ /* The local lesson checkpoint remains usable. */ }
+  }
+  function lessonContext(){
+    const language=eduAiSelectedLanguage,level=eduAiSelectedLevel;
+    if(inLesson&&inLesson.language===language&&inLesson.level===level)return inLesson;
+    const active=EDU.study.activeLanguage();
+    if(active?.id!==language||selectedLevels[language]!==level)return {language,level};
+    const c=EDU.studyModel.course(language.toUpperCase()+'_'+level.replace(/\s+/g,''));
+    const next=c?.next;
+    let last;
+    try{last=JSON.parse(localStorage.getItem(eduAccountKey('edu_tutor_resume_v1')));}catch{}
+    if(last?.language===language&&last.level===level&&last.updated>=(next?.at||0)){
+      const step=last.lesson;
+      const stage=c?.route[step?.unit-1]?.stages.find(s=>s.id===step.stage);
+      if(stage?.unlocked&&!stage.completed)return {language,level,lesson:step};
+    }
+    if(c?.pending&&!next?.saved)return {language,level,lesson:{exam:c.pending.i+1}};
+    if(!next)return {language,level};
+    const lesson={unit:next.unitIndex+1,stage:next.stageId};
+    if(next.saved){
+      const unit=c.units[next.unitIndex];
+      const saved=EDU.studyModel.read('edu_lesson_checkpoint_v2:'+c.code+':'+unit.id+':'+next.stageId);
+      lesson.answered=next.saved;
+      lesson.total=saved.total;
+    }
+    return {language,level,lesson};
+  }
+  function refreshCourse(){
+    if(!isOpen()||eduAiBusy)return;
+    const active=EDU.study.activeLanguage();
+    const key=active&&active.id+':'+selectedLevels[active.id];
+    if(key!==followed||inLesson)manual=false;
+    followed=key;
+    if(active&&!manual){
+      if(eduAiSelectedLanguage!==active.id||eduAiSelectedLevel!==selectedLevels[active.id]){
+        if(!chat.hidden)clearChat();
+        eduAiSelectedLanguage=active.id;
+        eduAiSelectedLevel=selectedLevels[active.id];
+      }
+    }
+    courseTitle();
+    const {language,level,lesson}=lessonContext(),resume=byId('aiResume');
+    resume.hidden=!lesson;
+    if(!lesson)return;
+    const en=english(),phases=en?{learn:'Learn',practice:'Practice',challenge:'Check'}:EDU.studyModel.phases;
+    const title=lesson.exam?(en?'Prepare for the exam':'Подготовиться к экзамену'):
+      EDU.authoredCurriculum.getLesson(language,level,lesson.unit-1)?.title;
+    const detail=lesson.exam?(en?'Block ':'Блок ')+lesson.exam:
+      (en?'Topic ':'Тема ')+lesson.unit+' · '+phases[lesson.stage]+
+      (lesson.answered?' · '+lesson.answered+' / '+lesson.total:'');
+    resume.querySelector('small').textContent=detail;
+    resume.querySelector('strong').textContent=title;
+  }
+  byId('aiResume').onclick=()=>send(english()?'Let’s continue my current lesson. Give me one exercise.':
+    'Давай продолжим с текущего этапа. Дай мне одно задание по теме.');
   function open(from,fromY){
     if(from&&from!=='ai'){previous=from;returnY=fromY;}
     document.documentElement.classList.add('tutor-open');
     if(!EDU_AI_LEVELS[eduAiSelectedLanguage].includes(eduAiSelectedLevel))eduAiSelectedLevel=preferred(eduAiSelectedLanguage);
-    courseTitle();
+    inLesson=previous==='languageLesson'?EDU.openLesson:null;
+    refreshCourse();
     fit();
   }
   function leave(){
@@ -114,7 +177,7 @@
     if(chat.hidden&&!input.value){input.focus();return;}
     showSheet('aiReset','Начать новый чат?');
   };
-  byId('aiConfirmNew').onclick=()=>{sheet.close();clearChat();};
+  byId('aiConfirmNew').onclick=()=>{sheet.close();clearChat();refreshCourse();};
 
   function preferred(id){
     const choices=EDU_AI_LEVELS[id];
@@ -141,10 +204,11 @@
     eduAiSelectedLanguage=lang.value;eduAiSelectedLevel=level.value;
     eduAiLevelPreferences[lang.value]=level.value;
     try{
-      localStorage.setItem('edu_ai_language',lang.value);
-      localStorage.setItem('edu_ai_levels',JSON.stringify(eduAiLevelPreferences));
+      localStorage.setItem(eduAccountKey('edu_ai_language'),lang.value);
+      localStorage.setItem(eduAccountKey('edu_ai_levels'),JSON.stringify(eduAiLevelPreferences));
     }catch{ /* Continue with the in-memory settings. */ }
-    clearChat();courseTitle();
+    manual=true;inLesson=null;
+    clearChat();refreshCourse();
   };
 
   function send(text,fromField=false){
@@ -282,5 +346,39 @@
     scrollState();
     return body;
   }
-  window.EDU.tutor={open,leave,add,update,bottom,playing,endPlayback,status};
+  async function readReply(data,typing,user){
+    if(!data?.body?.getReader)return data;
+    const reader=data.body.getReader(),decoder=new TextDecoder();
+    let buffer='',answer='';
+    try{
+      while(true){
+        const {value,done}=await reader.read();
+        if(done)break;
+        buffer+=decoder.decode(value,{stream:true});
+        const lines=buffer.split('\n');
+        buffer=lines.pop();
+        for(const line of lines){
+          if(!line.startsWith('data:'))continue;
+          const packet=JSON.parse(line.slice(5));
+          if(packet.transcript)user.textContent=packet.transcript;
+          if(typeof packet.success==='boolean')return packet;
+          if(packet.delta){
+            if(!answer){
+              typing.removeAttribute('id');
+              typing.className='turn assistant';
+              typing.setAttribute('data-no-translate','');
+              typing.setAttribute('aria-busy','true');
+            }
+            answer+=packet.delta;
+            typing.textContent=answer;
+            if(follow)chat.scrollTop=Math.min(chat.scrollHeight,typing.offsetTop-14);
+            scrollState();
+          }
+        }
+      }
+    }catch{ /* Treat partial text as an interruption, never a completed message. */ }
+    finally{reader.cancel().catch(()=>{});}
+    throw new Error('Ответ прервался. Попробуй ещё раз.');
+  }
+  window.EDU.tutor={open,rememberLesson,refreshCourse,lessonContext,readReply,leave,add,update,bottom,playing,endPlayback,status};
 })();

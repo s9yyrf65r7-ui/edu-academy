@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121217">
 <title>EDU Academy</title>
-<link rel="stylesheet" href="tutor.css?v=20261228-chat1">
+<link rel="stylesheet" href="tutor.css?v=20261230-personal1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -87,13 +87,7 @@ input{width:100%;background:#17242e;border:1px solid #3a4c59;padding:13px;border
 .notice{padding:13px;border:1px solid #405665;background:#1a2a35;border-radius:11px;color:#c6d4dd;font-size:12px;line-height:1.6}
 .progress{height:6px;background:#2a3944;border-radius:10px;overflow:hidden}
 .progress i{display:block;height:100%;background:linear-gradient(90deg,#78a9d4,#78c6c2)}
-.premium-hero{background:linear-gradient(135deg,#253d50,#182630);border:1px solid #6688a1}
-.premium-price{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;min-width:112px;white-space:nowrap;flex-shrink:0;font-size:28px;line-height:1;font-weight:800;color:#a9cce6;font-variant-numeric:tabular-nums}
-.premium-star{display:inline-flex;align-items:center;justify-content:center;font-size:23px;line-height:1;transform:translateY(-1px);color:#c9c0ff}
-#premium .cardrow{align-items:center;min-height:54px}
-#premium .cardrow>div:first-child{min-width:0;flex:1}
-#premium .cardrow .tag{margin-bottom:2px}
-.premium-card{border-color:#55758d}.gold{color:var(--gold)}
+.gold{color:var(--gold)}
 button:disabled{opacity:.55;cursor:not-allowed}
 .language-card{width:100%;text-align:left;display:flex;align-items:center;gap:13px;background:#151f29;border:1px solid var(--line);border-radius:15px;padding:15px;margin:9px 0}
 .language-flag{font-size:29px;width:43px;text-align:center}.language-info{flex:1}
@@ -364,7 +358,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 #languageLessonContent.edu-mastery-lesson .edu-answer-input{font-size:17px;min-height:48px}
 </style>
 <link rel="stylesheet" href="study.css?v=20261229-design1">
-<link rel="stylesheet" href="academy.css?v=20261229-design1">
+<link rel="stylesheet" href="academy.css?v=20261230-plans1">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -384,6 +378,8 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
  <symbol id="symbol-gift" viewBox="0 0 24 24"><path d="M3 9h18v4H3zm2 4v8h14v-8M12 9v12m0-12c-9 0-7-7-4-6q3 0 4 6c9 0 7-7 4-6q-3 0-4 6z"/></symbol>
  <symbol id="symbol-refresh" viewBox="0 0 24 24"><path d="M20 5v5h-5m-11 9v-5h5m-5 0a8 8 0 0 0 15 2m1-6A8 8 0 0 0 5 8"/></symbol>
  <symbol id="symbol-copy" viewBox="0 0 24 24"><path d="M11 8h7q3 0 3 3v7q0 3-3 3h-7q-3 0-3-3v-7q0-3 3-3zm4-4q0-1-2-1H6q-3 0-3 3v7q0 2 1 2"/></symbol>
+ <symbol id="symbol-crown" viewBox="0 0 24 24"><path d="m3.7 16-2-10 5.8 4L12 3l4.5 7 5.8-4-2 10H3.7ZM5 20h14"/></symbol>
+ <symbol id="symbol-heart" viewBox="0 0 24 24"><path d="M12 21C9 18 2 14 2 8a5.6 5.6 0 0 1 10-3.4A5.6 5.6 0 0 1 22 8c0 6-7 10-10 13Z"/></symbol>
  <symbol id="symbol-flame" viewBox="0 0 24 24"><path d="M12 22c-7 0-11-8-5-14 0 3 2 4 2 4s4-4 2-10c6 3 11 13 7 17a8 8 0 0 1-6 3Z"/></symbol>
 </svg>
 <div class="app">
@@ -392,6 +388,29 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
   <strong><svg class="line-icon violet" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-cap"/></svg>EDU Academy</strong>
   <button class="xp-link" onclick="showPage('profile')" aria-label="Профиль и опыт"><svg class="line-icon gold" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-star"/></svg><span id="xp">0</span> XP</button>
  </div>
+ <div class="home-tools">
+  <div class="home-streak">
+   <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-flame"/></svg>
+   <span>Серия</span><strong><span id="streak">0</span> <span id="streakUnit" data-no-translate>дней</span></strong>
+  </div>
+  <button type="button" data-lives data-no-translate><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#symbol-heart"/></svg><b>5</b></button>
+  <label for="eduHomeLanguage" class="home-language">
+   <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-globe"/></svg>
+   <select id="eduHomeLanguage" aria-label="Язык приложения" onchange="setEduInterfaceLanguage(this.value)">
+    <option value="ru">Русский</option>
+    <option value="en">English</option>
+   </select>
+  </label>
+ </div>
+ <button class="ea-plans-cta" onclick="showPage('premium')" type="button">
+  <span class="plans-heading">
+   <svg class="line-icon gold" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-crown"/></svg>
+   <strong>EDU Premium</strong>
+   <span class="plans-link"><span>Тарифы</span> <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+  </span>
+  <span class="plans-benefit"><span id="premiumPitch">Жизни и уроки без лимита · EDU AI</span><span id="premiumStatus" hidden></span></span>
+  <span class="plans-preview" id="homePlans"></span>
+ </button>
  <div id="studyHome" class="study"><button class="study-main" onclick="showPage('languages')">Выбрать курс →</button></div>
  <h2 class="study-more">Ещё в Академии</h2>
  <div class="menu-list">
@@ -400,16 +419,8 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
   <button onclick="showPage('cinema')"><svg class="line-icon pink" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-film"/></svg><strong>Фильмы для изучения</strong></button>
   <button onclick="showPage('learn')"><svg class="line-icon violet" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-duel"/></svg><strong>Батлы с друзьями</strong></button>
   <button onclick="openFriends(true)"><svg class="line-icon gold" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-trophy"/></svg><strong>Рейтинг учеников</strong></button>
-  <button class="ea-plans-cta" onclick="showPage('premium')"><svg class="line-icon gold" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-star"/></svg><strong>Тарифы EDU Premium</strong></button>
-  <label for="eduHomeLanguage"><svg class="line-icon blue" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-globe"/></svg><strong>Язык приложения</strong>
-  <select id="eduHomeLanguage" aria-label="Язык приложения" onchange="setEduInterfaceLanguage(this.value)">
-   <option value="ru">Русский</option>
-   <option value="en">English</option>
-  </select>
-  </label>
  </div>
  <div class="ea-main-stats">
-  <div><svg class="line-icon gold" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-flame"/></svg><b id="streak">0</b> <span>дней подряд</span></div>
   <div><strong id="homeLevel"></strong><small id="eaLevelXp"></small></div>
   <div class="progress"><i id="eaLevelBar"></i></div>
  </div>
@@ -682,13 +693,20 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 
 
 
-<section id="premium" class="page"><button class="back" onclick="showPage('profile')">← Профиль</button><h1>EDU Premium</h1><p>Выбери срок доступа к курсам, батлам и EDU AI.</p>
-<div class="card premium-hero"><h2 style="margin:0 0 8px">3 дня бесплатно</h2><p>В течение 3 дней вы сможете пользоваться Premium без оплаты: проходить уроки, изучать языки, участвовать в батлах и заниматься с AI-репетитором.</p><button class="primary" id="trialButton" style="width:100%" onclick="activatePremiumTrial()">Попробовать бесплатно →</button><p class="muted" id="trialMessage">Пробный доступ на 3 дня. Активируется один раз; после окончания для продолжения понадобится подписка.</p></div>
-<div class="notice premium-benefit"><strong>В Premium включено:</strong> одна автоматическая защита серии в месяц. Если пропустить один день занятий, EDU сохранит твою серию без потери прогресса.</div>
-<div class="card"><div class="cardrow"><div><span class="tag">7 ДНЕЙ</span><h2 style="margin:12px 0 4px">Неделя</h2><span class="muted">Разовая покупка</span></div><strong class="premium-price"><span>99</span><span class="premium-star" aria-hidden="true">⭐</span></strong></div><button type="button" class="secondary premium-buy" data-premium-plan="week_v2" style="width:100%;margin-top:15px">Купить на 7 дней</button></div>
-<div class="card premium-card"><div class="cardrow"><div><span class="tag">30 ДНЕЙ</span><h2 style="margin:12px 0 4px">Месяц</h2><span class="muted">Автоматическое продление каждые 30 дней</span></div><strong class="premium-price"><span>399</span><span class="premium-star" aria-hidden="true">⭐</span></strong></div><button type="button" class="primary premium-buy" data-premium-plan="month_v2" style="width:100%;margin-top:15px">Подключить Premium</button></div>
-<div class="card"><div class="cardrow"><div><span class="tag">365 ДНЕЙ</span><h2 style="margin:12px 0 4px">Год</h2><span class="muted">Разовая покупка</span></div><strong class="premium-price"><span>3 000</span><span class="premium-star" aria-hidden="true">⭐</span></strong></div><button type="button" class="secondary premium-buy" data-premium-plan="year" style="width:100%;margin-top:15px">Купить на год</button></div>
-<div class="notice">Оплата проводится через Telegram Stars. Недельный и годовой тарифы — разовая покупка. Месячный тариф — подписка с автоматическим продлением каждые 30 дней. Автопродление можно отключить в профиле; оплаченный период сохранится.</div><p class="muted" id="premiumMessage">После подтверждения оплаты сервер активирует Premium.</p>
+<section id="premium" class="page">
+ <button class="back" onclick="showPage('home')">← Главная</button>
+ <h1>EDU Premium</h1>
+ <p>Безлимитные жизни и уроки, личный репетитор EDU AI и батлы с друзьями.</p>
+ <div id="premiumOffers"></div>
+ <p class="muted" id="premiumMessage" role="status"></p>
+ <div class="card premium-hero" id="premiumTrial">
+  <h2>3 дня бесплатно</h2>
+  <p class="muted" id="trialMessage" role="status">Пробный доступ даётся один раз и закончится без списаний.</p>
+  <button class="primary" id="trialButton" onclick="activatePremiumTrial()">Попробовать бесплатно →</button>
+ </div>
+ <div class="notice premium-benefit"><strong>EDU AI</strong><p>До 60 сообщений в день и 12 в минуту.</p></div>
+ <div class="notice premium-benefit"><strong>Защита серии</strong><p>Раз в месяц Premium сохраняет серию, если ты пропустишь день занятий.</p></div>
+ <p class="muted">Оплата в Telegram Stars. На 7 и 365 дней доступ покупается разово. Подписка на 30 дней продлевается автоматически. Отключить продление можно на этой странице.</p>
 <div class="card" id="subscriptionManagement" style="display:none"><div class="eyebrow gold">УПРАВЛЕНИЕ ПОДПИСКОЙ</div><h2 style="margin:12px 0">Автопродление</h2><p>Отключение остановит следующее списание. Уже оплаченный Premium останется активным до конца периода.</p><button class="secondary" id="cancelPremiumButton" style="width:100%">Отменить автопродление</button><p class="muted" id="cancelPremiumMessage">Доступно для активной месячной подписки.</p></div></section>
 
 <section id="ai" class="page" aria-label="EDU AI">
@@ -709,6 +727,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
     <div class="tutor-intro">
      <div class="tutor-orb" aria-hidden="true"></div>
      <h1>Чем могу помочь?</h1>
+     <button type="button" id="aiResume" data-no-translate hidden><span><small></small><strong></strong></span><span aria-hidden="true">→</span></button>
      <div id="aiIdeas" role="group" aria-label="Идеи для разговора">
       <button type="button" data-ai-prompt="Объясни простыми словами тему, которую я сейчас изучаю. Приведи короткий пример и задай вопрос для самопроверки."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-3-4-4-4-8a7 7 0 1 1 14 0c0 4-4 5-4 8ZM10 21h4m-2-4v-6m-2-1 2 1 2-1"/></svg>Объяснить тему</button>
       <button type="button" data-ai-prompt="Давай поговорим на изучаемом языке. Начни простой диалог и поддерживай разговор."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-13.2 8L3 21l1.5-4.9A9 9 0 1 1 21 11.5Z"/><path d="M8 11.6h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.5"/></svg>Поговорить</button>
@@ -771,6 +790,19 @@ let supabaseClient=null;
 if(window.supabase&&SUPABASE_KEY)supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const tg=window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
+// Keep local course selection and progress separate when one device hosts multiple Telegram accounts.
+const eduPersonalKeys=new Set(['edu_tutor_resume_v1','edu_lives_v1','edu_learning_progress_v1','edu_language_levels','edu_last_language','edu_ai_language','edu_ai_levels']);
+function eduAccountKey(key){
+ const id=window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
+ if(!id||!eduPersonalKeys.has(key))return key;
+ const scoped='study.user:'+id+':'+key;
+ if(!localStorage.getItem('study.owner'))localStorage.setItem('study.owner',id);
+ if(localStorage.getItem('study.owner')===String(id)&&localStorage.getItem(scoped)===null&&localStorage.getItem(key)!==null){
+  localStorage.setItem(scoped,localStorage.getItem(key));
+  localStorage.removeItem(key);
+ }
+ return scoped;
+}
 
 /* EDU interface localization: interface language is separate from the language being studied. */
 const EDU_I18N={
@@ -810,7 +842,7 @@ const EDU_I18N={
  "Ты уже прошёл бесплатный урок сегодня. Следующий бесплатный урок будет доступен завтра.":"You've completed your free lesson for today. Your next free lesson will be available tomorrow.",
  "С Premium можно заниматься без дневного ограничения.":"With Premium, you can study without a daily limit.",
  "Пробный Premium завершился. Ты можешь продолжать обучение — один полноценный урок в день бесплатно. Эта функция доступна с Premium.":"Your Premium trial has ended. You can still study one full lesson per day for free. This feature requires Premium.",
- "Доступно 1 полноценный урок в день. Premium снимает ограничение.":"One full lesson per day is available. Premium removes the limit.",
+ "Бесплатно доступен один урок в день. С Premium можно заниматься без лимита.":"One full lesson per day is available. Premium removes the limit.",
  "Выбери срок доступа к курсам, батлам и EDU AI.":"Choose a plan to access all EDU Academy features.",
  "Попробуйте EDU Academy бесплатно":"Try EDU Academy for free","Попробовать бесплатно →":"Try for free →",
  "ПРОФИЛЬ":"PROFILE","ЯЗЫКОВАЯ ЛАБОРАТОРИЯ":"LANGUAGE LAB","ВХОДНОЙ ТЕСТ":"PLACEMENT TEST",
@@ -848,6 +880,21 @@ if(!['ru','en'].includes(eduInterfaceLanguage)){
  eduInterfaceLanguage=telegramLanguage.startsWith('en')?'en':'ru';
 }
 Object.assign(EDU_I18N.en,{
+ '← К уроку':'← Back to lesson','Серия':'Streak','Тарифы':'Plans','Профиль и опыт':'Profile and XP',
+ 'Жизни и уроки без лимита · EDU AI':'Unlimited lives and lessons · EDU AI',
+ 'Безлимитные жизни и уроки, личный репетитор EDU AI и батлы с друзьями.':'Unlimited lives and lessons, your own EDU AI tutor and duels with friends.',
+ 'До 60 сообщений в день и 12 в минуту.':'Up to 60 messages per day and 12 per minute.',
+ '7 дней':'7 days','30 дней':'30 days','365 дней':'365 days',
+ 'Купить':'Buy','Подписаться':'Subscribe','Защита серии':'Streak protection',
+ 'Раз в месяц Premium сохраняет серию, если ты пропустишь день занятий.':'Once a month, Premium protects your streak if you miss a day.',
+ 'Оплата в Telegram Stars. На 7 и 365 дней доступ покупается разово. Подписка на 30 дней продлевается автоматически. Отключить продление можно на этой странице.':'Pay in Telegram Stars. The 7-day and 365-day plans are one-time purchases. The 30-day subscription renews automatically. You can turn off renewal here.',
+ 'Пробный доступ даётся один раз и закончится без списаний.':'One trial per account. You won’t be charged when it ends.',
+ 'Открой приложение через Telegram для проверки Premium.':'Open the app in Telegram to check Premium.',
+ 'в день':'per day','Безлимитный доступ владельца — без оплаты и срока действия.':'Unlimited owner access with no charges or expiry.',
+ 'Автопродление каждые 30 дней':'Renews every 30 days',
+ 'Пробный Premium активен':'Premium trial active','Premium активен':'Premium active',
+ 'Активировать бесплатно →':'Start free trial →',
+ 'Бесплатно доступен один урок в день. С Premium можно заниматься без лимита.':'One free lesson per day. Premium removes the limit.',
  '3 дня бесплатно':'3 days free','Выбери срок доступа к курсам, батлам и EDU AI.':'Choose your access period for courses, duels and EDU AI.',
  'Прогресс за сегодня':'Today’s progress','Учебные значки':'Learning badges','Задания за XP':'XP tasks','План просмотра':'Viewing plan','Настройки':'Settings','Достижения':'Achievements',
  'Профиль':'Profile','Изменить':'Edit','Магазин':'Shop','Мои навыки':'My skills',
@@ -951,7 +998,15 @@ function eduTranslateRoot(root=document){
   }
  }
 }
+function renderStreakUnit(){
+ const days=Number(document.getElementById('streak').textContent);
+ const forms={one:'день',few:'дня',many:'дней',other:'дня'};
+ document.getElementById('streakUnit').textContent=eduInterfaceLanguage==='en'
+  ? (days===1?'day':'days') : forms[new Intl.PluralRules('ru').select(days)];
+}
 function updateLanguageSelectors(){
+ window.EDU?.lives?.render();
+ renderStreakUnit();
  for(const id of ['eduHomeLanguage','eduProfileLanguage']){
   document.getElementById(id).value=eduInterfaceLanguage;
  }
@@ -1009,8 +1064,8 @@ let publicStudentRole="student";
 let streak=Number(localStorage.getItem('edu_streak')||0);
 let lastVisit=localStorage.getItem('edu_last_visit')||'';
 let currentLanguage='en',currentLanguageLevel='',placementAnswers=[];
-let selectedLevels=JSON.parse(localStorage.getItem('edu_language_levels')||'{}');
-let eduAiSelectedLanguage=(['en','de','es','fr','zh'].includes(localStorage.getItem('edu_ai_language'))?localStorage.getItem('edu_ai_language'):(['en','de','es','fr','zh'].includes(localStorage.getItem('edu_last_language'))?localStorage.getItem('edu_last_language'):'en'));
+let selectedLevels=JSON.parse(localStorage.getItem(eduAccountKey('edu_language_levels'))||'{}');
+let eduAiSelectedLanguage=(['en','de','es','fr','zh'].includes(localStorage.getItem(eduAccountKey('edu_ai_language')))?localStorage.getItem(eduAccountKey('edu_ai_language')):(['en','de','es','fr','zh'].includes(localStorage.getItem(eduAccountKey('edu_last_language')))?localStorage.getItem(eduAccountKey('edu_last_language')):'en'));
 let langAnswer=null,langAnswerChecked=false;
 
 const languagePrograms=[
@@ -1394,8 +1449,8 @@ function showPage(page){
  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
  document.getElementById(page)?.classList.add('active');
  let navPage=page;
- if(['studyRoom','review','learn','battleGame','languages','languageDetail','languageLevel','placement','languageLesson','dailyTasks','cinema'].includes(page))navPage='home';
- if(['progress','premium','eduAdminPanel'].includes(page))navPage='profile';
+ if(['studyRoom','review','learn','battleGame','languages','languageDetail','languageLevel','placement','languageLesson','dailyTasks','cinema','premium'].includes(page))navPage='home';
+ if(['progress','eduAdminPanel'].includes(page))navPage='profile';
  document.querySelectorAll('.nav button').forEach(btn=>{
   const active=btn.dataset.page===navPage;
   btn.classList.toggle('active',active);
@@ -1404,7 +1459,16 @@ function showPage(page){
  });
  window.scrollTo({top:0,behavior:'instant'});renderStats();
  if(page==='cinema')renderEduCinema();
- if(page==='premium')checkPremiumStatus();
+ if(page==='premium'){
+  const back=document.querySelector('#premium .back');
+  const lesson=previous==='languageLesson';
+  back.textContent=lesson?'← К уроку':'← Главная';
+  back.onclick=()=>{
+   showPage(lesson?'languageLesson':'home');
+   if(lesson)window.scrollTo({top:fromY,behavior:'instant'});
+  };
+  checkPremiumStatus();
+ }
  if(page==='dailyTasks')loadEduDailyTasks();
  if(page==='learn'){loadBattles();if(!eduStoreState)loadEduStore();}
  if(page==='ai')window.EDU.tutor.open(previous,fromY);
@@ -1482,9 +1546,11 @@ function renderHomeActivityCalendar(){
  }
 }
 function renderStats(){
+ window.EDU?.lives?.render();
  const progress=getSelectedLanguageProgress(),totalDone=progress.completed;
  renderHomeActivityCalendar();
  ['streak','profileStreak'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=streak;});
+ renderStreakUnit();
  ['xp','profileXP'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=xp;});
  ['done','profileDone'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=totalDone;});
  const points=Math.max(0,Number(xp)||0);
@@ -1532,7 +1598,7 @@ function languageLessonDone(id,level){return localStorage.getItem('edu_lang_done
 
 function openLanguage(id){
  currentLanguage=id;
- localStorage.setItem('edu_last_language',id);
+ localStorage.setItem(eduAccountKey('edu_last_language'),id);
  const lang=getLanguage(id);
  const savedLevel=selectedLevels[id]||(lang.system==='HSK'?'HSK 1':'A1');
  currentLanguageLevel=savedLevel;
@@ -3435,7 +3501,7 @@ function finishPlacement(){
  if(placementAnswers.length!==placementQuestions.length||placementAnswers.some(a=>a===null||String(a).trim()==='')){alert('Ответь на все '+placementQuestions.length+' вопросов теста.');return;}
  const lang=getLanguage(currentLanguage),stats=Array.from({length:6},(_,level)=>{const items=placementQuestions.filter(q=>q.l===level);const correct=items.filter(q=>isPlacementCorrect(q,placementAnswers[q.id])).length;return {total:items.length,correct,rate:items.length?correct/items.length:0};});
  const total=placementQuestions.length,correct=placementQuestions.filter(q=>isPlacementCorrect(q,placementAnswers[q.id])).length,level=placementLevel(lang,stats);
- selectedLevels[currentLanguage]=level;localStorage.setItem('edu_language_levels',JSON.stringify(selectedLevels));
+ selectedLevels[currentLanguage]=level;localStorage.setItem(eduAccountKey('edu_language_levels'),JSON.stringify(selectedLevels));
  const breakdown=stats.map((s,i)=>s.total?'<div class="cardrow"><span>'+(currentLanguage==='zh'?'Блок '+(i+1):['A1','A2','B1','B2','C1','C2'][i])+'</span><strong>'+s.correct+'/'+s.total+'</strong></div>':'').join('');
  document.getElementById('placementResult').innerHTML='<div class="card" style="border-color:#6688a1;margin-top:18px"><div class="eyebrow">РЕЗУЛЬТАТ ТЕСТИРОВАНИЯ</div><h2 style="font-size:30px;margin:10px 0">'+level+'</h2><p>'+escapeHTML(levelDescriptions[level])+'</p><div class="cardrow"><span>Правильных ответов</span><strong>'+correct+' из '+total+'</strong></div><h3>Результаты по блокам</h3>'+breakdown+'<p class="muted">Уровень определяется последовательно по шести блокам сложности. Порог — 70% правильных ответов по всем блокам от первого до текущего. Это предварительная диагностика, не официальный сертификат.</p><button class="primary" style="width:100%" onclick="openLanguageLevel(\''+currentLanguage+'\',\''+level+'\')">Начать с '+level+' →</button></div>';
  document.getElementById('placementFinish').style.display='none';
@@ -3458,7 +3524,7 @@ async function openLanguageLevel(id,level){
  if(!(await requireEduLearningAccess(id+':'+level)))return;
  currentLanguage=id;currentLanguageLevel=level;
  window.EDU?.study?.setActive(id,level);
- if(!window.EDU?.study){selectedLevels[id]=level;localStorage.setItem('edu_language_levels',JSON.stringify(selectedLevels));}
+ if(!window.EDU?.study){selectedLevels[id]=level;localStorage.setItem(eduAccountKey('edu_language_levels'),JSON.stringify(selectedLevels));}
  const lang=getLanguage(id),done=languageLessonDone(id,level);
  if(EDU.authoredCurriculum?.hasCourse?.(id,level)){
   document.getElementById('languageLevelContent').innerHTML=`
@@ -4216,7 +4282,35 @@ async function respondFriendRequest(requestId,decision){
 }
 
 /* PREMIUM PLANS */
-const premiumPlans={week_v2:{title:'EDU Premium — 7 дней',price:99},month_v2:{title:'EDU Premium — 30 дней',price:399},year:{title:'EDU Premium — 365 дней',price:3000}};
+const premiumPlans={
+ week_v2:{days:7,price:99},
+ month_v2:{days:30,price:399,recurring:true},
+ year:{days:365,price:3000}
+};
+
+// Both views use the same price list. Only a purchase button on the plans page can request an invoice.
+function renderPremiumPlans(){
+ const preview=[],offers=[];
+ for(const [id,plan] of Object.entries(premiumPlans)){
+  const amount=plan.price.toLocaleString('ru-RU');
+  const price=`<span class="premium-price">${amount}<svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-star"/></svg><span class="sr-only">Telegram Stars</span></span>`;
+  const period=plan.days+' дней';
+  const annual=id==='year'?' annual':'';
+  const daily=annual?` · ≈ ${(plan.price/plan.days).toLocaleString('ru-RU',{maximumFractionDigits:1})} ★ <span>в день</span>`:'';
+  const terms=plan.recurring?'Автопродление каждые 30 дней':'Разовая покупка';
+  preview.push(`<span class="plan-preview${annual}"><span>${period}</span>${price}</span>`);
+  offers.push(`<div class="premium-offer${annual}">
+   <div id="plan-${id}">
+    <div class="offer-title"><strong>${period}</strong>${price}</div>
+    <small><span>${terms}</span>${daily}</small>
+   </div>
+   <button type="button" class="secondary premium-buy" data-premium-plan="${id}" aria-describedby="plan-${id}">${plan.recurring?'Подписаться':'Купить'}</button>
+  </div>`);
+ }
+ document.getElementById('homePlans').innerHTML=preview.join('');
+ document.getElementById('premiumOffers').innerHTML=offers.join('');
+}
+renderPremiumPlans();
 
 async function premiumErrorText(error,fallback){
  let detail='';
@@ -4269,8 +4363,9 @@ async function requireEduLearningAccess(courseKey){
   const status=await eduLearningSync('free_lesson_status');
   window.EDU=window.EDU||{};
   window.EDU.freeDailyLessonStatus=status;
-  if(status.premium_active){eduPremiumAccessActive=true;return true;}
-  eduPremiumAccessActive=false;
+  eduPremiumAccessActive=Boolean(status.premium_active);
+  window.EDU.lives?.render();
+  if(eduPremiumAccessActive)return true;
   if(!status.used||status.course_key===courseKey)return true;
   showFreeDailyLessonLimitModal();return false;
  }catch(error){
@@ -4286,29 +4381,32 @@ async function requireEduLearningAccess(courseKey){
 const eduPremiumRestrictedPages=new Set(['battleGame','review','ai','speaking']);
 
 async function checkPremiumStatus(){
- const status=document.getElementById('premiumStatus'),message=document.getElementById('premiumMessage'),trialMessage=document.getElementById('trialMessage'),button=document.getElementById('trialButton'),cancelCard=document.getElementById('subscriptionManagement');
+ const status=document.getElementById('premiumStatus'),message=document.getElementById('premiumMessage'),button=document.getElementById('trialButton'),cancelCard=document.getElementById('subscriptionManagement');
  if(!tg||!tg.initData||!supabaseClient){if(message)message.textContent='Открой приложение через Telegram для проверки Premium.';return false;}
  try{
   const {data,error}=await supabaseClient.functions.invoke('smart-handler',{body:{action:'status',initData:tg.initData}});
   if(error)throw error;if(!data?.success)throw new Error('Не удалось получить статус');
+  document.getElementById('premiumTrial').hidden=Boolean(data.active||data.trial_used);
+  document.getElementById('premiumPitch').hidden=Boolean(data.active);
+  status.hidden=!data.active;
+  eduPremiumAccessActive=Boolean(data.active);
+  window.EDU?.lives?.render();
   if(data.active){
-   eduPremiumAccessActive=true;eduTrialExpired=false;hidePremiumExpiredModal();
+   eduTrialExpired=false;hidePremiumExpiredModal();
    if(eduTrialExpiryTimer){clearTimeout(eduTrialExpiryTimer);eduTrialExpiryTimer=null;}
-   if(data.plan==='trial'&&data.expires_at){
-    const delay=Math.max(0,new Date(data.expires_at).getTime()-Date.now());
+   if(data.expires_at){
+    const delay=Math.max(15000,new Date(data.expires_at).getTime()-Date.now());
     eduTrialExpiryTimer=setTimeout(()=>checkPremiumStatus(),Math.min(delay+1000,2147483000));
    }
    if(cancelCard)cancelCard.style.display=['month','month_v2'].includes(data.plan)?'block':'none';
-   if(status)status.textContent=data.owner?'Статус: Premium владельца':'Статус: Premium активен';
-   if(message)message.textContent=data.owner?'Безлимитный доступ владельца — без оплаты и срока действия.':'Доступ действует до '+new Date(data.expires_at).toLocaleString('ru-RU');
-   if(button){button.disabled=true;button.textContent=data.owner?'Безлимитный Premium':'Premium уже активен';}return true;
+   status.textContent=data.plan==='trial'?'Пробный Premium активен':'Premium активен';
+   if(message)message.textContent=data.owner?'Безлимитный доступ владельца — без оплаты и срока действия.':(eduInterfaceLanguage==='en'?'Access until ':'Доступ действует до ')+new Date(data.expires_at).toLocaleString(eduInterfaceLanguage);
+   return true;
   }else{
-   eduPremiumAccessActive=false;eduTrialExpired=data.trial_expired===true;
+   eduTrialExpired=data.trial_expired===true;
    if(cancelCard)cancelCard.style.display='none';
-   if(status)status.textContent=eduTrialExpired?'Статус: бесплатный период закончился':'Статус: бесплатный аккаунт';
-   if(message)message.textContent=eduTrialExpired?'Доступно 1 полноценный урок в день. Premium снимает ограничение.':'Активной подписки нет.';
-   if(data.trial_used){if(trialMessage)trialMessage.textContent=eduTrialExpired?'Три дня Premium завершились. Бесплатно доступен один полноценный урок в день.':'Ты уже использовал бесплатный период.';if(button){button.disabled=true;button.textContent='Пробный период использован';}}
-   else if(button){button.disabled=false;button.textContent='Активировать бесплатно →';}
+   if(message)message.textContent=eduTrialExpired?'Бесплатно доступен один урок в день. С Premium можно заниматься без лимита.':'';
+   if(!data.trial_used){button.disabled=false;button.textContent='Активировать бесплатно →';}
    hidePremiumExpiredModal();
    return false;
   }
@@ -4587,10 +4685,10 @@ async function eduAiToggleMic(){
 }
 let eduAiBusy=false;
 const EDU_AI_LEVELS={en:['A0','A1','A2','B1','B2','C1','C2'],de:['A1','A2','B1','B2','C1','C2'],es:['A1','A2','B1','B2','C1','C2'],fr:['A1','A2','B1','B2','C1','C2'],zh:['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6']};
-const eduAiLevelPreferences=(()=>{try{return JSON.parse(localStorage.getItem('edu_ai_levels')||'{}')}catch(_){return {}}})();
+const eduAiLevelPreferences=(()=>{try{return JSON.parse(localStorage.getItem(eduAccountKey('edu_ai_levels'))||'{}')}catch(_){return {}}})();
 let eduAiSelectedLevel=String(eduAiLevelPreferences[eduAiSelectedLanguage]||selectedLevels[eduAiSelectedLanguage]||(eduAiSelectedLanguage==='zh'?'HSK 1':'A1'));
 function eduAiContext(){
- return {language:eduAiSelectedLanguage,level:eduAiSelectedLevel,completedLessons:Array.isArray(completedLessons)?completedLessons.length:0,xp:Number(xp)||0};
+ return window.EDU.tutor.lessonContext();
 }
 async function eduAiSubmit({message='',audioBlob=null}={}){
  if(eduAiBusy)return;
@@ -4608,25 +4706,30 @@ async function eduAiSubmit({message='',audioBlob=null}={}){
  const typing=document.createElement('div');typing.className='ai-typing';typing.textContent=audioBlob?'Распознаю речь и готовлю ответ…':'EDU AI думает…';typing.id='aiTyping';chat.appendChild(typing);tutor.bottom();
  try{
   const context=eduAiContext();
-  const payloadHistory=eduAiHistory.slice(-10);
+  // The text endpoint limits the UTF-8 request to 24 KB. Trim full turns first.
+  const payloadHistory=audioBlob?eduAiHistory.slice(-8):eduAiHistory.slice(-9,-1);
+  while(payloadHistory.length&&new Blob([JSON.stringify(payloadHistory)]).size>14500)payloadHistory.splice(0,2);
+  const stream=typeof ReadableStream!=='undefined'&&typeof TextDecoder!=='undefined';
   let result;
   if(audioBlob){
    const form=new FormData();
    form.append('initData',window.Telegram.WebApp.initData);
    form.append('context',JSON.stringify(context));
    form.append('history',JSON.stringify(payloadHistory));
+   form.append('stream',String(stream));
    const extension=audioBlob.type.includes('mp4')?'m4a':'webm';
    form.append('audio',audioBlob,'edu-voice.'+extension);
    result=await supabaseClient.functions.invoke('ai-tutor',{body:form});
   }else{
-   result=await supabaseClient.functions.invoke('ai-tutor',{body:{initData:window.Telegram.WebApp.initData,message,history:payloadHistory,context}});
+   result=await supabaseClient.functions.invoke('ai-tutor',{body:{initData:window.Telegram.WebApp.initData,message,history:payloadHistory,context,stream}});
   }
-  const {data,error}=result;
+  const {error}=result;
   if(error){
    let detail='';
    try{if(error.context?.json){const payload=await error.context.json();detail=payload?.error||'';}}catch(_){}
    throw new Error(detail||'Не удалось связаться с ИИ-репетитором. Проверь интернет и попробуй ещё раз.');
   }
+  const data=await tutor.readReply(result.data,typing,userMessageItem);
   if(!data?.success)throw new Error(data?.error||'Репетитор временно недоступен.');
   if(audioBlob){
    const transcript=String(data.transcript||'').trim();
@@ -5007,6 +5110,10 @@ function renderEduAdminUsers(){
 function mergeEduStoredValue(key, remoteRaw, localRaw) {
  if (localRaw == null) return remoteRaw;
  if (remoteRaw == null) return localRaw;
+ if(key==='edu_lives_v1'||key==='edu_tutor_resume_v1'){
+  try{return JSON.parse(remoteRaw).updated>JSON.parse(localRaw).updated?remoteRaw:localRaw;}
+  catch{return localRaw;}
+ }
  if(key.startsWith('edu_blocks_v1_')){
   try {
    const a=JSON.parse(remoteRaw),b=JSON.parse(localRaw);
@@ -5054,7 +5161,11 @@ function mergeEduStoredValue(key, remoteRaw, localRaw) {
 }
 function collectEduState() {
  const state={};
- for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&/^edu_[a-zA-Z0-9_]{1,90}$/.test(key))state[key]=localStorage.getItem(key);}
+ for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&!eduPersonalKeys.has(key)&&/^edu_[a-zA-Z0-9_]{1,90}$/.test(key))state[key]=localStorage.getItem(key);}
+ for(const key of eduPersonalKeys){
+  const value=localStorage.getItem(eduAccountKey(key));
+  if(value!==null)state[key]=value;
+ }
  return state;
 }
 async function saveEduStateSnapshot() {
@@ -5083,7 +5194,7 @@ async function syncPersistentEduState() {
   const keys=new Set([...Object.keys(remote),...Object.keys(local)]);
   keys.forEach(key=>{if(/^edu_[a-zA-Z0-9_]{1,90}$/.test(key)){
    merged[key]=mergeEduStoredValue(key,remote[key],local[key]);
-   if(merged[key]!=null)localStorage.setItem(key,merged[key]);
+   if(merged[key]!=null)localStorage.setItem(eduAccountKey(key),merged[key]);
   }});
   if(typeof completedLessons!=='undefined')try{completedLessons=JSON.parse(localStorage.getItem('edu_completed')||'[]');}catch(_){}
   if(typeof xp!=='undefined')xp=Number(localStorage.getItem('edu_xp')||0);
@@ -5093,16 +5204,17 @@ async function syncPersistentEduState() {
    if(data.profile?.display_name){studentName=String(data.profile.display_name);localStorage.setItem('edu_name',studentName);}
    else studentName=localStorage.getItem('edu_name')||studentName;
   }
-  if(typeof selectedLevels!=='undefined')try{selectedLevels=JSON.parse(localStorage.getItem('edu_language_levels')||'{}');}catch(_){}
+  if(typeof selectedLevels!=='undefined')try{selectedLevels=JSON.parse(localStorage.getItem(eduAccountKey('edu_language_levels'))||'{}');}catch(_){}
   if(typeof updateProfile==='function')updateProfile();
   if(typeof renderStats==='function')renderStats();
   if(document.getElementById('profile')?.classList.contains('active')&&['owner','admin'].includes(publicStudentRole)&&typeof loadEduAdminUsers==='function')loadEduAdminUsers();
   if(typeof renderLanguageCourses==='function')renderLanguageCourses();
+  window.EDU?.tutor?.refreshCourse();
   await saveEduStateSnapshot();
   let saveTimer=null;
   if(!window.__eduStorageSyncInstalled){
    const originalSet=Storage.prototype.setItem;
-   Storage.prototype.setItem=function(key,value){originalSet.call(this,key,value);if(this===localStorage&&String(key).startsWith('edu_')){clearTimeout(saveTimer);saveTimer=setTimeout(saveEduStateSnapshot,1200);if(['edu_xp','edu_streak','edu_completed'].includes(String(key))||String(key).startsWith('edu_lang_done_'))setTimeout(checkAchievementUnlocks,80);}};
+   Storage.prototype.setItem=function(key,value){originalSet.call(this,key,value);if(this===localStorage&&(/^(?:study\.user:\d+:)?edu_/.test(key))){clearTimeout(saveTimer);saveTimer=setTimeout(saveEduStateSnapshot,1200);if(['edu_xp','edu_streak','edu_completed'].includes(String(key))||String(key).startsWith('edu_lang_done_'))setTimeout(checkAchievementUnlocks,80);}};
    window.__eduStorageSyncInstalled=true;
    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveEduStateSnapshot();});
   }
@@ -5129,13 +5241,15 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
  <script src="learning-plan.js?v=20261224-lessons"></script>
  <script src="case-studies.js?v=20261225-case1"></script>
  <script src="practice-core.js?v=20261227-check1"></script>
- <script src="education-engine.js?v=20261229-design1"></script>
+ <script src="education-engine.js?v=20261230-personal1"></script>
  <script src="edu-quality-system.js?v=20261225-memory1"></script>
- <script src="edu-speaking-and-skills.js?v=20261209-adaptive-review-4"></script>
+ <script src="edu-speaking-and-skills.js?v=20261230-personal1"></script>
  <script src="study-model.js?v=20261227-check1"></script>
  <script src="situations.js?v=20261226-life1"></script>
- <script src="practice-sync.js?v=20261227-check1"></script>
- <script src="study.js?v=20261227-check1"></script>
- <script src="tutor.js?v=20261228-chat1"></script>
+ <script src="practice-sync.js?v=20261230-personal1"></script>
+ <script src="study.js?v=20261230-personal1"></script>
+ <script src="tutor.js?v=20261230-personal1"></script>
+ <dialog id="livesDialog" aria-labelledby="lifeTitle" data-no-translate></dialog>
+ <script src="lives.js?v=20261230-lives1"></script>
 </body>
 </html>

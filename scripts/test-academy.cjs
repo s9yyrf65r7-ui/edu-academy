@@ -40,7 +40,44 @@ const root=path.resolve(__dirname,'..');
       });
       assert.deepEqual(issues,[],id+' controls outside viewport: '+issues);
     };
-    await check('home');
+    const aboveNav=async()=>{
+      await check('home');
+      const bounds=await page.evaluate(()=>{
+        const rect=sel=>document.querySelector(sel).getBoundingClientRect();
+        const all=['#streak','#eduHomeLanguage','.ea-plans-cta','#studyHome .study-main'].map(rect);
+        return all.every(box=>box.width>0&&box.top>=0&&box.bottom<=rect('.nav').top)
+          &&all[2].bottom<=all[3].top&&rect('#eduHomeLanguage').width>90
+          &&rect('.home-streak').right<=rect('.home-language').left;
+      });
+      assert.ok(bounds,'Streak, interface language, prices and lesson must be visible on the first screen');
+    };
+    const amounts=selector=>page.locator(selector+' .premium-price').evaluateAll(nodes=>nodes.map(el=>Number(el.textContent.replace(/\D/g,''))));
+    for(const [width,height] of [[320,568],[390,740],[768,850]]){
+      await page.setViewportSize({width,height});
+      await aboveNav();
+    }
+    await page.setViewportSize({width:320,height:568});
+    assert.deepEqual(await amounts('#homePlans'),[99,399,3000]);
+    assert.deepEqual(await page.locator('.plan-preview>span:first-child').allTextContents(),['7 дней','30 дней','365 дней']);
+    assert.equal(await page.locator('#home .premium-buy').count(),0);
+    for(const [n,unit] of [[11,'дней'],[22,'дня'],[1,'день']]){
+      await page.evaluate(n=>{streak=n;renderStats()},n);
+      assert.equal(await page.textContent('#streakUnit'),unit);
+    }
+    await page.selectOption('#eduHomeLanguage','en');
+    await aboveNav();
+    assert.equal(await page.textContent('#streakUnit'),'day');
+    assert.equal(await page.inputValue('#eduProfileLanguage'),'en');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('edu_interface_language')),'en');
+    await click('.ea-plans-cta');
+    await check('premium');
+    assert.deepEqual(await amounts('#premiumOffers'),[99,399,3000]);
+    assert.deepEqual(await page.locator('.premium-buy').evaluateAll(nodes=>nodes.map(b=>b.dataset.premiumPlan)),['week_v2','month_v2','year']);
+    assert.match(await page.innerText('#plan-month_v2'),/Renews every 30 days/);
+    await click('#premium .back');
+    await page.selectOption('#eduHomeLanguage','ru');
+    await page.evaluate(()=>{EDU.study.setActive('en','A1');streak=0;renderStats()});
+    await aboveNav();
     await gotoTab('store');
     assert.ok(await page.isVisible('#storeGrid .store-error button'));
     await page.evaluate(()=>{

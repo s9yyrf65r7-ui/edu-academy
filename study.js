@@ -23,10 +23,10 @@
   const row=(action,id,title,text,done=false)=>button(action,
     `${icon(done?'done':id)}<span><b>${esc(title)}</b><small>${esc(text)}</small></span><i>›</i>`,'study-row'+(done?' complete':''));
   function setActive(lang,level){
-    if(EDU.authoredCurriculum.hasCourse(lang,level) && (selectedLevels[lang]!==level || localStorage.getItem('edu_last_language')!==lang)){
-      localStorage.setItem('edu_last_language',lang);
+    if(EDU.authoredCurriculum.hasCourse(lang,level) && (selectedLevels[lang]!==level || localStorage.getItem(eduAccountKey('edu_last_language'))!==lang)){
+      localStorage.setItem(eduAccountKey('edu_last_language'),lang);
       selectedLevels[lang]=level;
-      localStorage.setItem('edu_language_levels',JSON.stringify(selectedLevels));
+      localStorage.setItem(eduAccountKey('edu_language_levels'),JSON.stringify(selectedLevels));
     }
   }
   function bind(root,events) {
@@ -60,11 +60,14 @@
     <img alt="" src="orbit.svg" class="study-art" width="160" height="156">
     <div class="study-kicker">${esc(kicker)}</div><h1>${esc(heading)}</h1><p>${esc(detail)}</p>
     ${button('primary',cta+' <span>→</span>')}</section>`;
+  function activeLanguage(){
+    const available=languagePrograms.filter(l=>EDU.authoredCurriculum.hasCourse(l.id,selectedLevels[l.id]));
+    return available.find(l=>l.id===localStorage.getItem(eduAccountKey('edu_last_language')))||available[0];
+  }
   function home(){
     const root=document.getElementById('studyHome');
     if(!root)return;
-    const available=languagePrograms.filter(l=>EDU.authoredCurriculum.hasCourse(l.id,selectedLevels[l.id]));
-    const lang=available.find(l=>l.id===localStorage.getItem('edu_last_language'))||available[0];
+    const lang=activeLanguage();
     const c=lang&&m.course(keyOf(lang.id,selectedLevels[lang.id]));
     document.getElementById('home').classList.toggle('study-new',!c);
     if(!c){
@@ -656,7 +659,7 @@
       ${button('again','Потренироваться ещё','study-soft')+button('home','К плану на сегодня')+button('list','Все ситуации','study-link')}`,
       {knowledge:()=>knowledge(c,task.index),again:()=>situation(c,task),home:()=>showPage('home'),list:()=>situationList(c)});
   }
-  EDU.study={home,decorateRoute,setActive,openSituation};
+  EDU.study={home,activeLanguage,decorateRoute,setActive,openSituation};
   document.addEventListener('DOMContentLoaded',home,{once:true});
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden && document.getElementById('home').classList.contains('active'))home();

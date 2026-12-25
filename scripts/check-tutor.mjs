@@ -1,0 +1,85 @@
+// Exercise the deployed handler in isolation. Nothing leaves this process.
+import fs from 'node:fs';
+import {stripTypeScriptTypes} from 'node:module';
+import assert from 'node:assert/strict';
+const read=file=>fs.readFileSync('supabase/functions/ai-tutor/'+file+'.ts','utf8');
+const code=['topics','stream','index'].map(read).join('\n').replace(/^import .*$/gm,'').replace(/^export /gm,'');
+const js=stripTypeScriptTypes(code);
+let handler,provider,refunds=0,mode='stream',output,attempts=[],requests=[];
+const Deno={serve:fn=>{handler=fn;},env:{get:key=>({SUPABASE_URL:'https://test.invalid',SUPABASE_SERVICE_ROLE_KEY:'fake',TELEGRAM_BOT_TOKEN:'fake',OPENAI_API_KEY:'fake'})[key]}};
+const json=Response.json.bind(Response);
+const fetch=async(url,options)=>{
+  const u=new URL(url),table=u.pathname.split('/').at(-1);
+  requests.push(u);
+  if(table==='premium_subscriptions')return json([{expires_at:'2100-01-01'}]);
+  if(table==='learning_profiles')return json([{role:'student'}]);
+  if(table==='consume_ai_tutor_quota')return json(true);
+  if(table==='release_ai_tutor_quota'){refunds++;return json(true);}
+  if(table==='ai_learning_memory')return json([]);
+  if(table==='learning_course_progress')return json([{completed_lessons:attempts.filter(a=>a.completed).length}]);
+  if(table==='learning_lesson_attempts')return json(attempts);
+  if(table==='responses'){
+    provider=JSON.parse(options.body);
+    if(mode==='reject'&&provider.stream)return json({error:'stream not supported'},{status:400});
+    if(!provider.stream||mode==='json')return json({output:[{content:[{type:'output_text',text:'Пример'}]}]});
+    return new Response(new ReadableStream({start(controller){output=controller;}}),{headers:{'Content-Type':'text/event-stream; charset=utf-8'}});
+  }
+  throw Error('Unexpected request');
+};
+// Isolate the authenticated post-login handler. Never use a real session, key or payment.
+const {topics,describeProgress}=new Function('Deno','fetch',js+
+  '\nverifyTelegram=async id=>({id});return {topics,describeProgress}')(Deno,fetch);
+const send=(ctx,stream=true,id='41')=>handler(new Request('https://test.invalid',{
+  method:'POST',body:JSON.stringify({message:'Продолжим',initData:id,stream,context:ctx})}));
+const event=data=>{
+  const bytes=new TextEncoder().encode('data: '+JSON.stringify(data)+'\r\n\r\n');
+  for(const byte of bytes)output.enqueue(Uint8Array.of(byte));
+};
+assert.equal(Object.keys(topics).length,31);
+for(const [key,names] of Object.entries(topics)){
+  assert.ok(names.every(Boolean),key);
+  assert.ok(describeProgress(key,0,[],{}).includes(names[0]));
+}
+const pass=(unit,phase)=>({lesson_key:'en:A1@v2:unit-'+unit+':'+phase,score:95,completed:true});
+attempts=[pass(3,'learn'),pass(1,'learn')];
+const context={language:'en',level:'A1',lesson:{unit:1,stage:'practice',answered:2,total:6}};
+const response=await send(context);
+assert.equal(response.status,200);
+assert.match(response.headers.get('content-type'),/event-stream/);
+assert.match(provider.instructions,/Следующий шаг: тема 1 .*тренировка/);
+assert.match(provider.instructions,/с задания 3/);
+assert.ok(provider.stream);
+assert.ok(!provider.store);
+for(const u of requests.filter(u=>u.pathname.includes('learning_'))){
+  assert.equal(u.searchParams.get('telegram_id'),'eq.41');
+  if(!u.pathname.includes('memory')&&!u.pathname.endsWith('profiles'))assert.equal(u.searchParams.get('course_key'),'eq.en:A1@v2');
+}
+const reader=response.body.getReader(),decode=r=>new TextDecoder().decode(r.value);
+event({type:'response.reasoning.delta',delta:'PRIVATE'});
+event({type:'response.output_text.delta',delta:'При'});
+assert.equal(decode(await reader.read()),'data: {"delta":"При"}\n\n');
+event({type:'response.output_text.delta',delta:'вет!'});
+event({type:'response.completed'});
+assert.match(decode(await reader.read()),/вет!/);
+assert.match(decode(await reader.read()),/"reply":"Привет!"/);
+assert.equal((await reader.read()).done,true);
+assert.equal(refunds,0);
+const interrupted=await send(context);
+event({type:'response.output_text.delta',delta:'part'});
+output.close();
+assert.match(await interrupted.text(),/"success":false/);
+assert.equal(refunds,1);
+requests=[];attempts=[];mode='reject';
+const fallback=await send({language:'zh',level:'HSK 1',lesson:{unit:8,stage:'challenge',answered:5,total:6}},true,'42');
+assert.equal((await fallback.json()).reply,'Пример');
+assert.match(provider.instructions,/Следующий шаг: тема 1 /);
+assert.doesNotMatch(provider.instructions,/с задания 6/);
+assert.equal(requests.filter(u=>u.pathname.includes('consume_ai')).length,1);
+assert.ok(requests.some(u=>u.searchParams.get('telegram_id')==='eq.42'&&u.searchParams.get('course_key')==='eq.zh:HSK 1'));
+mode='json';
+for(const stream of [false,true])assert.equal((await (await send(context,stream)).json()).reply,'Пример');
+assert.equal((await (await send({...context,mode:'writing_review'})).json()).reply,'Пример');
+assert.ok(!provider.stream);
+assert.equal(provider.max_output_tokens,900);
+assert.equal(refunds,1);
+console.log('Tutor OK: course isolation, checkpoints, all 31 topic lists, incremental UTF-8, interrupted stream refund and JSON fallback.');

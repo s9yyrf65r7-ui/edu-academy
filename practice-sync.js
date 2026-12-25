@@ -13,7 +13,7 @@
   });
   const checked=c=>'study.checks:v1:'+user()+':'+c.code;
   function scoped(key){
-    if(user()==='local'||!/^study\.(practice|week|recall|fixes|memory|exam):|^edu_blocks_v1_/.test(key))return key;
+    if(user()==='local'||!/^study\.(practice|week|recall|fixes|memory|exam):|^edu_blocks_v1_|^edu_lesson_checkpoint_v2:/.test(key))return key;
     const dest='study.user:'+user()+':'+key;
     // Keep an existing local installation on its original account only.
     if(!localStorage.getItem('study.owner'))localStorage.setItem('study.owner',user());
