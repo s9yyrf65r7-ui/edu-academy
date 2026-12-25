@@ -67,23 +67,28 @@ const root=path.resolve(__dirname,'..');
     await click('#premium .back');
     assert.ok(await page.isVisible('#languageLesson'));
     await click(submit);
-    await click('#livesDialog .primary');
-    for(let i=0;i<3;i++){
-      const expected=await page.evaluate(()=>{
-        const q=document.querySelector('.life-question').textContent;
-        return EDU.authoredCurriculum.getCourse('en','A1')[0].exercises.find(e=>e.type==='choice'&&e.prompt===q).answer;
-      });
-      if(!i)await capture('recovery');
-      await page.getByRole('button',{name:expected,exact:true}).first().click();
-    }
+    const checkLocked=async()=>{
+      assert.equal(await hearts(),'0');
+      assert.deepEqual(await page.locator('#livesDialog button').allTextContents(),['×','Безлимит с Premium →','Подождать']);
+      assert.doesNotMatch(await page.innerText('#livesDialog'),/повтор|бесплат|\+1/i);
+    };
+    await checkLocked();
+    await click('#livesDialog .secondary');
+    await page.clock.setFixedTime(start+hour-1);
+    await click(submit);
+    await checkLocked();
+    assert.match(await page.innerText('[data-clock]'),/0:01$/);
+    await page.clock.setFixedTime(start+hour);
+    await page.evaluate(()=>EDU.lives.render());
+    assert.match(await page.innerText('[data-clock]'),/60:00$/);
     assert.equal(await hearts(),'1');
-    await click('#livesDialog .primary');
+    assert.doesNotMatch(await page.innerText('#livesDialog'),/повтор|бесплат|\+1/i);
+    await click('#livesDialog .secondary');
     await click(submit);
     assert.match(await page.textContent(panel+'.edu-lesson-meta'),/6 из 6/);
     await load();
     assert.equal(await hearts(),'1');
-    // A free review restores one life without resetting the running timer.
-    for(const [elapsed,expected] of [[hour-1,1],[hour,2],[2*hour-1,2],[2*hour,3],[6*hour,5]]){
+    for(const [elapsed,expected] of [[2*hour-1,1],[2*hour,2],[5*hour,5],[6*hour,5]]){
       await page.clock.setFixedTime(start+elapsed);
       await page.evaluate(()=>EDU.lives.render());
       assert.equal(await hearts(),String(expected));
@@ -129,7 +134,22 @@ const root=path.resolve(__dirname,'..');
     assert.equal(await page.evaluate(()=>EDU.study.activeLanguage()?.id),undefined);
     await page.evaluate(()=>{EDU.study.setActive('en','A1');eduPremiumAccessActive=true;showPage('ai');});
     assert.match(await page.textContent('#aiResume small'),/Тема 1 · Разбор/);
+    // A timer saved by the previous version keeps its first deadline only.
+    const oldDeadline=start+6*hour+20*60*1000;
+    await page.evaluate(next=>{
+      localStorage.setItem(eduAccountKey('edu_lives_v1'),JSON.stringify({count:0,next,updated:Date.now()}));
+    },oldDeadline);
+    await load();
+    await page.evaluate(()=>{setEduInterfaceLanguage('en');EDU.lives.allow();});
+    assert.equal(await hearts(),'0');
+    assert.match(await page.innerText('[data-clock]'),/Next life in 20:00/);
+    assert.deepEqual(await page.locator('#livesDialog button').allTextContents(),['×','Unlimited lives with Premium →','Wait']);
+    for(const [elapsed,expected] of [[0,1],[hour-1,1],[hour,2]]){
+      await page.clock.setFixedTime(oldDeadline+elapsed);
+      await page.evaluate(()=>EDU.lives.render());
+      assert.equal(await hearts(),String(expected));
+    }
     assert.deepEqual(errors,[]);
-    console.log('Lives, lesson return, recovery, trial, stream, course and learner isolation OK');
+    console.log('Lives, lesson return, hourly refill, trial, stream, course and learner isolation OK');
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
