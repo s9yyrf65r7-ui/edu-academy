@@ -25,10 +25,57 @@
     'me llamo ana': ['Mi nombre es Ana.'],
     '我叫安娜': ['我的名字是安娜。']
   };
+  // Equivalent translations only. A gap or a word bank still requires the taught form.
+  const translations={
+    'i have a dog':["I've got a dog.",'I have got a dog.'],
+    'you are right':["You're correct.",'You are correct.'],
+    'i am not hungry':["I'm not hungry."],
+    'my name is anna':["I'm Anna.",'I am Anna.'],
+    'ich lerne am abend':['Am Abend lerne ich.','Ich lerne abends.','Abends lerne ich.'],
+    'ich möchte einen tee':['Ich würde gern einen Tee trinken.','Ich möchte gern einen Tee.'],
+    'ich fahre gern fahrrad':['Ich fahre gerne Fahrrad.','Ich fahre gern Rad.','Ich fahre gerne Rad.'],
+    'wie viel kostet das zugticket':['Was kostet das Zugticket?','Wie viel kostet die Fahrkarte für den Zug?'],
+    'ich habe meinen freund besucht':['Ich besuchte meinen Freund.'],
+    'ich werde ein hotel buchen':['Ich werde ein Hotel reservieren.'],
+    'ich bleibe zu hause weil ich krank bin':['Weil ich krank bin, bleibe ich zu Hause.','Ich bleibe zuhause, weil ich krank bin.'],
+    'mein gepäck ist verloren gegangen':['Mein Gepäck ist verlorengegangen.'],
+    'obwohl der kurs schwierig ist ist er nützlich':['Der Kurs ist nützlich, obwohl er schwierig ist.'],
+    'quiero agua por favor':['Por favor, quiero agua.','Yo quiero agua, por favor.'],
+    'desayuno por la mañana':['Por la mañana desayuno.','Por la mañana yo desayuno.'],
+    'dónde está la parada de autobús':['¿Dónde queda la parada de autobús?','¿Dónde está la parada del autobús?'],
+    'me gusta cocinar':['A mí me gusta cocinar.'],
+    'cuánto cuesta esta camiseta':['¿Cuánto vale esta camiseta?'],
+    'ya he visto la película':['Ya vi la película.','Yo ya he visto la película.'],
+    'van a comprar los billetes':['Ellos van a comprar los billetes.','Ellas van a comprar los billetes.','Van a comprar billetes.','Van a comprar los boletos.'],
+    'tienes que pedir cita con el médico':['Tienes que pedir una cita con el médico.','Necesitas pedir cita con el médico.'],
+    'le envié un mensaje':['Le mandé un mensaje.','Le envié un mensaje a él.'],
+    "je voudrais de l'eau s'il vous plaît":["J’aimerais de l’eau, s’il vous plaît.","Je voudrais de l’eau, s’il vous plait."],
+    'où est la gare':['Où se trouve la gare ?','La gare est où ?'],
+    'je dîne le soir':['Le soir, je dîne.'],
+    'combien coûte ce café':['Ce café coûte combien ?','Combien est-ce que ce café coûte ?'],
+    "j'ai acheté un nouveau livre":["J’ai acheté un livre neuf."],
+    'nous allons réserver un hôtel':['On va réserver un hôtel.'],
+    'tu dois consulter un médecin':['Il faut que tu consultes un médecin.','Tu dois voir un médecin.'],
+    'pourriez vous répéter la question':['Est-ce que vous pourriez répéter la question ?'],
+    '我有一个朋友':['我有个朋友。'],
+    '我在家':['我在家里。'],
+    '我今天学习':['今天我学习。'],
+    '我喜欢音乐':['我爱音乐。'],
+    '这本书多少钱':['这本书要多少钱？','这本书卖多少钱？'],
+    '我每天七点起床':['每天我七点起床。','我每天七点钟起床。'],
+    '这本书比那本书贵':['这本书比那本贵。'],
+    '银行在医院旁边':['银行在医院的旁边。'],
+    '今天有点儿冷':['今天有点冷。','今天有一点冷。','今天有一点儿冷。'],
+    '我看过这部电影':['我已经看过这部电影了。','这部电影我看过了。','我已经看过这部电影。'],
+    '我认为这很重要':['我觉得这很重要。','我认为这非常重要。','我觉得这非常重要。']
+  };
   function addVariants(e, language) {
     if (!['translate','speaking','fill','word_order'].includes(e.type)) return;
     const forms = new Set([e.answer, ...(e.accept || [])]);
-    if (language==='es' && /^Soy |^Tengo |^Quiero |^Desayuno /.test(e.answer)) forms.add('Yo '+e.answer);
+    if(e.type==='translate'){
+      for(const alt of translations[normalize(e.answer)]||[])forms.add(alt);
+    }
+    if (language==='es' && e.type!=='word_order' && /^Soy |^Tengo |^Quiero |^Desayuno /.test(e.answer)) forms.add('Yo '+e.answer[0].toLowerCase()+e.answer.slice(1));
     if (language==='fr' && e.answer.includes('œ')) forms.add(e.answer.replace(/œ/g,'oe'));
     if (e.type !== 'word_order') {
       for (const alt of variants[normalize(e.answer)] || []) forms.add(alt);

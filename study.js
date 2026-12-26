@@ -54,7 +54,7 @@
         currentLanguage!==c.language||currentLanguageLevel!==c.level)return;
       const btn=document.querySelector(`#eduEngineCourseMap [data-unit="${target.unitIndex}"][data-stage="${target.stageId}"]`);
       if(btn&&!btn.disabled)btn.click();
-      else if(EDU.freeDailyLessonStatus?.used)showFreeDailyLessonLimitModal();
+      else if(EDU.freeDailyLessonStatus?.used)showFreeDailyLessonLimitModal(c.code);
     });
   }
   const cover=(kicker,heading,detail,cta)=>`<section class="study-hero">
@@ -72,13 +72,13 @@
     const c=lang&&m.course(keyOf(lang.id,selectedLevels[lang.id]));
     document.getElementById('home').classList.toggle('study-new',!c);
     if(!c){
-      root.innerHTML=cover('Твой первый урок','Начни говорить','Выбери цель, язык и время для занятий.','Составить план')+button('courses','Выбрать курс без настройки','study-link')+
+      root.innerHTML=cover('Твой первый урок','Начни говорить','Выбери цель, язык и время для занятий.','Составить план')+button('starter','Мини-урок · 2 минуты','study-soft starter-link')+button('courses','Выбрать курс без настройки','study-link')+
         `<h2>Как проходит урок</h2><div class="study-steps">
           ${icon('stage')}<span><b>Разбери пример</b><small>Послушай фразу и узнай, как она устроена.</small></span>
           ${icon('drill')}<span><b>Вспомни без подсказки</b><small>Собери фразу и разберись в ошибках.</small></span>
           ${icon('talk')}<span><b>Примени в разговоре</b><small>Ответь собеседнику своими словами.</small></span>
         </div>`;
-      bind(root,{primary:EDU.journey.setup,courses:()=>showPage('languages')});
+      bind(root,{primary:EDU.journey.setup,starter:EDU.journey.starter,courses:()=>showPage('languages')});
       return;
     }
     sync.watch(c);
@@ -142,7 +142,7 @@
 
     page(c,'Последние 7 дней',`${strip(rows)}
       <p>Зачтено этапов · ${stages.length}<br>Средний балл за пройденные проверки · ${average}</p>
-      ${proof}<h2>Новые темы · ${topics.length}</h2>
+      ${EDU.milestones.report(c,rows)}${proof}<h2>Новые темы · ${topics.length}</h2>
       ${topics.map(i=>`<article class="study-line"><b>${esc(c.units[i].title)}</b><p>${esc(c.units[i].canDo)}</p></article>`).join('')||
         '<p>Заверши разбор, тренировку и проверку одной темы. Её цель появится здесь.</p>'}
       ${activity.length?'<h2>Практика по дням</h2>':''}
@@ -154,7 +154,7 @@
         ${r.talk?`<p>Диалог · ${esc(r.talk.title)} · ${r.talk.voice?'с микрофоном':'текстом'}</p>`:''}</article>`).join('')}
       <p class="study-note">Учитываем последний зачёт каждого этапа и первый зачёт темы. В короткой практике показана последняя попытка за день. Проверки знаний и самооценки показаны отдельно.</p>
       <h2>Что повторить</h2><p>${c.results.length?'Закончи начатую тренировку.':c.target?'Закрепи ошибки по теме «'+esc(c.target)+'».':c.due?'Начни с прошлых ошибок.':c.recall?'Проверь, можешь ли ты вспомнить прошлые ответы без подсказки.':weak?'По истории ответов стоит потренировать навык «'+esc(weak)+'».':'Закрепи материал своего курса.'}</p>
-      ${button('drill','Перейти к практике')}`,{drill:()=>practice(c)});
+      ${button('drill','Перейти к практике')}`,{words:()=>EDU.milestones.review(c,rows,page,()=>report(c)),drill:()=>practice(c)});
   }
 
   function practice(c){
@@ -233,7 +233,8 @@
       ${c.checks.length?row('checks','knowledge','Проверка знаний','Без подсказок · 3 задания по теме'):''}
       ${row('talk','talk','Разговор по ролям','Слушай и отвечай голосом или текстом')}`;
     container.prepend(controls);
-    bind(controls,{premium:()=>showPage('premium'),checks:()=>knowledgeMap(c),exam:()=>intro(c,c.pending),next:()=>container.querySelector(`[data-unit="${n.unitIndex}"][data-stage="${n.stageId}"]`)?.click(),talk:()=>scenes(c),situation:()=>situationList(c)});
+    EDU.milestones.route(c,container,controls);
+    bind(controls,{premium:()=>EDU.membership.offer(()=>openLanguageLevel(c.language,c.level)),checks:()=>knowledgeMap(c),exam:()=>intro(c,c.pending),next:()=>container.querySelector(`[data-unit="${n.unitIndex}"][data-stage="${n.stageId}"]`)?.click(),talk:()=>scenes(c),situation:()=>situationList(c)});
     for(const b of c.sections){
       const section=document.createElement('details');
       section.className='study-block';
@@ -263,8 +264,8 @@
       <ul>${topics.map(u=>'<li>'+esc(u.title)+'</li>').join('')}</ul>
       <p class="study-note">Самостоятельный ответ оцениваешь по образцу отдельно. Экзамен не даёт XP. Пересдавать можно без ограничений.</p>
       ${b.result?`<p>Последняя попытка · ${Number(b.result.last)}%<br>Лучший результат · ${Number(b.result.best)}%</p>`:''}
-      ${button('begin',resumed?'Продолжить · '+saved.answers.length+' из 10':'Начать экзамен')}`,
-      {begin:()=>{
+      <div data-awarded>${EDU.milestones.certificate(c,b)}</div>${button('begin',resumed?'Продолжить · '+saved.answers.length+' из 10':'Начать экзамен')}`,
+      {print:()=>window.print(),begin:()=>{
         const tasks=resumed?saved.ids.map(id=>byId.get(id)):m.examTasks(c,b,m.read(key+':prior',[]));
         const answers=resumed?saved.answers:[];
         const ids=tasks.map(e=>e.id);
@@ -278,6 +279,7 @@
         EDU.courseUI.renderExercise(session.current(),session,room.querySelector('[data-session]'),
           {language:c.locale,exam:true,onProgress:s=>snapshot(s.answers),onPracticeEnd:finish});
       }},()=>route(c));
+    EDU.milestones.restore(c,b,room.querySelector('[data-awarded]'));
   }
   function microphone(c,field,append=false){
     const btn=room.querySelector('[data-go="voice"]');
@@ -345,6 +347,7 @@
           <p>Верно ${10-missed.length} из 10 · проходной балл 80%</p>
           <p>Самопроверка · отмечено ${self} из ${work.checklist.length}</p>
           ${result.saved?'':'<p>Не удалось сохранить результат на устройстве.</p>'}
+          ${result.score>=80?'<div role="status" data-certificate></div>':''}
           ${feedback}
           ${missed.length?button('review','Потренировать ошибки','study-soft'):''}
           ${button('retry','Новая попытка','study-soft')+button('route','К маршруту')}`,{
@@ -357,6 +360,7 @@
                   {retry:()=>intro(refreshed,refreshed.sections[b.i])})});
             }
           },()=>route(c));
+        if(result.score>=80)EDU.milestones.issue(c,b,tasks,answers,room.querySelector('[data-certificate]'));
       };
     };
   }

@@ -212,7 +212,7 @@
   };
 
   function send(text,fromField=false){
-    if(!text.trim()||eduAiBusy||recognizer)return;
+    if(!text.trim()||eduAiBusy||recognizer||!EDU.membership.canSend())return;
     if(eduAiVoiceEnabled)eduAiUnlockPlayback();
     if(fromField&&window.Telegram?.WebApp?.initData)input.value='';
     eduAiSend(text);
@@ -246,7 +246,7 @@
     status(eduAiVoiceEnabled?'Озвучивание включено':'Озвучивание выключено');
     update();
   };
-  byId('aiMic').onclick=()=>{input.blur();status('');eduAiToggleMic();};
+  byId('aiMic').onclick=()=>{if(!eduPremiumAccessActive)return EDU.membership.offer('ai');input.blur();status('');eduAiToggleMic();};
   byId('aiVoiceStop').onclick=byId('aiVoiceClose').onclick=eduAiStopContinuousSession;
   document.addEventListener('keydown',e=>{
     if(isOpen()&&e.key==='Escape'&&eduAiContinuousSession)eduAiStopContinuousSession();

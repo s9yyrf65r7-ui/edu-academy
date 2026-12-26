@@ -19,12 +19,12 @@
 
   function read() {
     try {
-      const value = JSON.parse(localStorage.getItem(KEY) || '{}');
+      const value = JSON.parse(localStorage.getItem((typeof eduAccountKey==="function"?eduAccountKey(KEY):KEY)) || '{}');
       return value && typeof value === 'object' ? value : {};
     } catch (_) { return {}; }
   }
   function write(value) {
-    try { localStorage.setItem(KEY, JSON.stringify(value)); } catch (_) {}
+    try { localStorage.setItem((typeof eduAccountKey==="function"?eduAccountKey(KEY):KEY), JSON.stringify(value)); } catch (_) {}
   }
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({

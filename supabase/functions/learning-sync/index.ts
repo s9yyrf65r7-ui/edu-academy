@@ -168,7 +168,7 @@ async function ensureProfile(user: any, timezone: string) {
   const existing = await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId) + "&select=telegram_id&limit=1");
   if (!existing?.length) {
     await db("learning_profiles", {
-      method: "POST", headers: { Prefer: "return=minimal" },
+      method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
       body: JSON.stringify({ telegram_id: telegramId, display_name: "Студент EDU", timezone }),
     });
   } else {
@@ -349,6 +349,63 @@ Deno.serve(async (req) => {
     const timezone = validateTimezone(body?.timezone);
     await ensureProfile(user, timezone);
 
+    const call=(name:string,params:object)=>db("rpc/"+name,{method:"POST",body:JSON.stringify(params)});
+    if(body.action==="preview_status"){
+      const left=await call("edu_preview",{p_id:telegramId});
+      return reply({success:true,remaining:Math.max(0,Number(left))});
+    }
+    if(body.action==="rewards"||body.action==="redeem"){
+      return reply(await call("edu_rewards",{p_id:telegramId,p_action:body.action}));
+    }
+    if(body.action==="invite_link"){
+      const [profile,bot]=await Promise.all([
+        db("learning_profiles?select=public_id&telegram_id=eq."+encodeURIComponent(telegramId)),
+        fetch("https://api.telegram.org/bot"+botToken+"/getMe",{signal:AbortSignal.timeout(6000)})
+          .then(r=>r.json()).catch(()=>null)
+      ]);
+      if(!profile?.[0]?.public_id||!bot?.ok||!/^\w+$/.test(bot.result?.username||""))return reply({success:false,error:"Ссылка пока недоступна."});
+      return reply({success:true,url:"https://t.me/"+bot.result.username+"?start=ref_"+profile[0].public_id});
+    }
+    if(body.action==="finance"||body.action==="save_costs"){
+      if(!await isOwner(telegramId))return reply({success:false,error:"Только для владельца."},403);
+      const inputs=body.action==="save_costs"?body.inputs:null;
+      if(!/^20\d\d-(0[1-9]|1[0-2])$/.test(String(body.period))|| (body.action==="save_costs"&&
+          (!inputs||!["per_star","ai","ads","other"].every(k=>Number.isFinite(inputs[k])&&inputs[k]>=0&&inputs[k]<=100000000)
+            ||inputs.per_star<0.00001||inputs.per_star>100000)))return reply({success:false,error:"Проверь период и суммы."});
+      return reply(await call("edu_finance",{p_id:telegramId,period:body.period,inputs}));
+    }
+    if(body.action==="certificate"||body.action==="certificate_get"){
+      const code=String(body.courseKey),i=body.block;
+      if(!/^(?:en:(?:A0|[ABC][12])@v2|(?:de|es|fr):[ABC][12]|zh:HSK [1-6])$/.test(code))
+        return reply({success:false,error:"Нет такого курса."});
+      const [lang,level]=code.replace("@v2","").split(":");
+      const units=authoredCurriculum.getCourse(lang,level);
+      const n=Math.max(1,Math.round(units.length/5));
+      if(!Number.isInteger(i)||i<0||i>=n)return reply({success:false,error:"Нет такого блока."});
+      const cert=(score:number|null)=>call("edu_certificate",{p_id:telegramId,p_course:code,p_block:i,p_score:score});
+      if(body.action==="certificate_get")return reply(await cert(null));
+      if(!Array.isArray(body.ids)||!Array.isArray(body.answers)||
+          body.ids.length!==10||new Set(body.ids).size!==10||body.answers.length!==10)
+        return reply({success:false,error:"Проверь состав экзамена."});
+      const start=Math.round(i*units.length/n), end=Math.round((i+1)*units.length/n);
+      const completed=await db("learning_xp_events?select=source_id&source=eq.lesson_stage&telegram_id=eq."+
+        encodeURIComponent(telegramId)+"&source_id=like."+encodeURIComponent(code+":unit-*:challenge"));
+      let score=0,questions=0;
+      for(let j=start;j<end;j++){
+        if(!completed.some((r:any)=>r.source_id===code+":unit-"+(j+1)+":challenge"))
+          return reply({success:false,error:"Сначала зачти все темы блока."});
+        let covered=false;
+        for(const e of units[j].exercises){
+          const k=body.ids.indexOf(e.id);
+          if(k<0||e.type==="speaking")continue;
+          covered=true;questions++;
+          if(answers.matches(e,body.answers[k]))score+=10;
+        }
+        if(!covered)return reply({success:false,error:"Экзамен должен охватывать весь блок."});
+      }
+      if(questions!==10||score<80)return reply({success:false,error:"Для сертификата нужно набрать минимум 80%."});
+      return reply(await cert(score));
+    }
     if (body.action === "practice_sync" || body.action === "knowledge_submit") return await practiceRequest(telegramId,body);
     if (body.action === "profile_name") {
       const displayName = String(body.displayName || "").normalize("NFKC").trim().replace(/\\s+/g, " ");
@@ -540,9 +597,7 @@ Deno.serve(async (req) => {
     const passed = score >= 70;
     const xp = passed ? 10 : 0;
 
-    const rpc = await db("rpc/record_learning_stage_v2", {
-      method: "POST",
-      body: JSON.stringify({
+    const stageParams = {
         p_telegram_id: telegramId,
         p_course_key: courseKey,
         p_language_code: stage.language,
@@ -554,8 +609,11 @@ Deno.serve(async (req) => {
         p_answers: results,
         p_xp: xp,
         p_timezone: timezone,
-      }),
-    });
+    };
+    const token=String(body.submissionId||"");
+    const rpc=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(token)?
+      await call("edu_record_once",{p_id:telegramId,p_token:token,p:stageParams}):
+      await call("record_learning_stage_v2",stageParams);
     return reply(rpc);
   } catch (error) {
     console.error("learning-sync:", error);

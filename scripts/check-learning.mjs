@@ -53,6 +53,10 @@ for (const [lang,level] of courses) {
     }
     for (const stage of ['learn','practice','challenge']) {
       const tasks=select(u.exercises,stage,lang==='en'?6:5,i,key+'_unit_'+i+'_stage_'+stage,true);
+      if(lang!=='en'&&stage==='challenge'){
+        assert.ok(tasks.some(q=>['translate','fill'].includes(q.type)),u.id+' needs unaided production');
+        assert.ok(tasks.some(q=>q.type==='listening'),u.id+' needs listening');
+      }
       const req=tasks.map(e=>e.id);
       const check=getStageExercises(key,i,stage,req);
       assert.ok(check,key+' '+i+' '+stage);
@@ -92,3 +96,15 @@ assert.ok(getStageExercises('en:A1',0,'learn',vm.runInNewContext('legacyEnglish.
 assert.equal(topics,338);
 assert.equal(stages,1014);
 console.log('Client/server parity OK', {courses:courses.length, topics, exercises:ids.size, accepted, stages});
+
+for(const [lang,level,index,yes,no] of [
+  ['en','A1',11,"I've got a dog","I haven't got a dog"],
+  ['es','A1',6,'A mí me gusta cocinar.','A mí no me gusta cocinar.'],
+  ['fr','A1',5,'Où se trouve la gare ?', 'Où se trouve le café ?'],
+  ['de','A1',6,'Ich fahre gerne Fahrrad.', 'Ich fahre nicht gerne Fahrrad.'],
+  ['zh','HSK 1',3,'今天我学习。','今天我不学习。']
+]){
+  const q=EDU.authoredCurriculum.getCourse(lang,level)[index].exercises.find(q=>q.type==='translate');
+  assert.ok(answers.matches(q,yes),q.id+' rejects '+yes);
+  assert.ok(!answers.matches(q,no),q.id+' accepts '+no);
+}

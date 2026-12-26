@@ -78,9 +78,10 @@
       count?t('За ошибку в уроке снимается одна жизнь. Каждый час возвращается одна жизнь, максимум пять.','A wrong lesson answer costs one life. One life returns every hour, up to five.'):
       t('Каждый час возвращается одна жизнь. С Premium можно продолжить сразу.','One life returns every hour. Continue now with Premium.'));
     add('p','','life-clock').dataset.clock='';
+    if(!count&&!premium&&EDU.study?.activeLanguage())add('p',EDU.membership.lifeOffer(),'life-next');
     if(!premium)action(t('Безлимит с Premium →','Unlimited lives with Premium →'),()=>{
       dialog.close();
-      showPage('premium');
+      EDU.membership.offer();
     },'life-premium');
     action(count||premium?t('Вернуться','Go back'):t('Подождать','Wait'),()=>dialog.close());
   }

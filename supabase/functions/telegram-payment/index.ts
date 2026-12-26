@@ -14,6 +14,7 @@ const plans: Record<string, {
   // Legacy plans remain accepted for invoices and recurring subscriptions created before the price update.
   week: { amount: 60, days: 7, title: "Premium на 7 дней" },
   month: { amount: 300, days: 30, title: "Premium на 30 дней", recurring: true },
+  gift_week: { amount: 99, days: 7, title: "Подарок · 7 дней EDU Premium" },
   week_v2: { amount: 99, days: 7, title: "Premium на 7 дней" },
   month_v2: { amount: 399, days: 30, title: "Premium на 30 дней", recurring: true },
   year: { amount: 3000, days: 365, title: "Premium на 365 дней" },
@@ -143,16 +144,18 @@ async function db(path: string, options: RequestInit = {}) {
 function parsePayload(payload: string) {
   const parts = payload.split(":");
 
-  if (parts.length !== 4 || parts[0] !== "edu") return null;
+  if (parts.length !== (parts[2]==="gift_week"?5:4) || parts[0] !== "edu") return null;
 
   const [, userId, plan] = parts;
 
   if (!plans[plan]) return null;
 
-  return { userId, plan };
+  const recipient=parts[4];
+  if(plan==="gift_week"&&(!/^\d{3,22}$/.test(recipient||"")||recipient===userId))return null;
+  return { userId, plan, recipient };
 }
 
-async function createInvoice(userId: string, planName: string) {
+async function createInvoice(userId: string, planName: string, recipient="") {
   const plan = plans[planName];
 
   if (!plan) throw new Error("Неизвестный тариф");
@@ -176,12 +179,22 @@ async function createInvoice(userId: string, planName: string) {
     }
   }
 
-  const payload =
-    `edu:${userId}:${planName}:${crypto.randomUUID()}`;
+  let recipientLabel="";
+  if(planName==="gift_week"){
+    if(!/^\d{3,22}$/.test(recipient)||recipient===userId)return {success:false,error:"Выбери друга."};
+    const [a,b]=[userId,recipient].sort();
+    const [friends,profile]=await Promise.all([
+      db("learning_friendships?select=status&user_a=eq."+a+"&user_b=eq."+b+"&status=eq.accepted"),
+      db("learning_profiles?select=public_id&telegram_id=eq."+recipient)
+    ]);
+    if(!friends?.length||!profile?.[0]?.public_id)return {success:false,error:"Подарить Premium можно только другу."};
+    recipientLabel="ID "+profile[0].public_id;
+  }
+  const payload=`edu:${userId}:${planName}:${crypto.randomUUID()}`+(recipientLabel?":"+recipient:"");
 
   const invoice: Record<string, unknown> = {
     title: plan.title,
-    description: "Доступ ко всем возможностям EDU Academy Premium",
+    description: recipientLabel?"Для "+recipientLabel+". Получатель активирует подарок в разделе «Друзья». Без автопродления.":"Доступ ко всем возможностям EDU Academy Premium",
     payload,
     currency: "XTR",
     prices: [{ label: plan.title, amount: plan.amount }]
@@ -239,6 +252,26 @@ async function handlePaymentSupportMessage(message: any) {
   const userId = String(message.from?.id || "");
   const text = String(message.text || "").trim();
   if (!userId || !text || message.chat?.type && message.chat.type !== "private") return;
+
+  const startCommand = text.split(" ")[0].split("@")[0];
+  if (startCommand === "/start") {
+    const ref=/^\/start(?:@\w+)?\s+ref_([0-9]{1,14})$/.exec(text);
+    if(ref)await db("rpc/edu_invite",{method:"POST",body:JSON.stringify({p_id:userId,p_ref:Number(ref[1])})})
+      .catch(()=>console.error("Invite attribution unavailable"));
+    await telegram("sendMessage", {
+      chat_id: userId,
+      text: "Добро пожаловать в EDU Academy! 🎓\n\nИзучай языки, занимайся с ИИ-репетитором, выполняй ежедневные задания и соревнуйся с друзьями.\n\nНажми кнопку ниже, чтобы открыть приложение.",
+      reply_markup: {
+        inline_keyboard: [[
+          {
+            text: "🚀 ОТКРЫТЬ EDU ACADEMY",
+            web_app: { url: "https://s9yyrf65r7-ui.github.io/edu-academy/" }
+          }
+        ]]
+      }
+    });
+    return;
+  }
 
   const profileRows = await db("learning_profiles?telegram_id=eq." + encodeURIComponent(userId) + "&select=role&limit=1") || [];
   const isAdmin = ["owner","admin"].includes(String(profileRows[0]?.role || ""));
@@ -358,6 +391,13 @@ async function handleSuccessfulPayment(message: any) {
     throw new Error("Проверка успешного платежа не пройдена");
   }
 
+  if(parsed.plan==="gift_week"){
+    const awarded=await db("rpc/edu_gift",{method:"POST",body:JSON.stringify({
+      p_id:userId,p_recipient:parsed.recipient,p_charge:payment.telegram_payment_charge_id,
+      p_amount:payment.total_amount,p_currency:payment.currency
+    })});
+    return {success:true,duplicate:awarded===false};
+  }
   // Определяем дату окончания доступа.
   const currentRows = await db(
     `premium_subscriptions?telegram_id=eq.${encodeURIComponent(userId)}&select=expires_at&limit=1`
@@ -434,7 +474,7 @@ Deno.serve(async (req) => {
         }, 401);
       }
 
-      return response(await createInvoice(userId, body.plan));
+      return response(await createInvoice(userId, body.plan, String(body.recipient||"")));
     }
 
     // Проверка подлинности webhook

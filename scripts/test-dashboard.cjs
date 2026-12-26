@@ -55,6 +55,7 @@ const root=path.resolve(__dirname,'..');
       }));
       users[11].display_name='<b>Student</b>';
       supabaseClient={functions:{invoke:async(name,{body})=>{
+        if(['finance','save_costs'].includes(body.action))return {data:{success:true,stars:4788,month:body.period,costs:body.inputs||null}};
         if(name==='edu-broadcast')throw Error('Unexpected broadcast');
         if(!body.action?.startsWith('admin_'))return {error:{}};
         calls.push(body.action);
@@ -66,7 +67,7 @@ const root=path.resolve(__dirname,'..');
             retention:[{n:1,eligible:100,retained:30},{n:7,eligible:76,retained:11},{n:30,eligible:0,retained:0}],
             limits:{hearts:{seen:12,eligible:10,returned:5,paid:1}},latency:{text:{samples:6,first_ms:1300,full_ms:4200}}
           }},
-          admin_campaign_stats:{campaigns:[{campaign_code:'winter_english',visitors:42,launches:102,learners:23}]}
+          admin_campaign_stats:{campaigns:[{campaign_code:'winter_english',visitors:42,launches:102,learners:23,buyers:5,stars:1995}]}
         }[body.action];
         return {data:{success:true,...data}};
       }}};
@@ -113,6 +114,11 @@ const root=path.resolve(__dirname,'..');
     await ready();
     assert.match(await page.innerText('#eduCampaignRows'),/winter_english/);
     assert.ok(!await page.isVisible('#eduBroadcastMessage'));
+    assert.match(await page.innerText('#eduCampaignRows'),/11.9%/);
+    for(const [key,value] of Object.entries({per_star:'1',ai:'900',ads:'1500',other:'188'}))await page.fill('#finance [name='+key+']',value);
+    await click('#finance button');
+    await page.waitForFunction(()=>document.querySelector('#finance [role=status]').textContent.includes('сохранены'));
+    assert.match((await page.innerText('.cash-summary')).replace(/\s/g,''),/2200/);
     await snap('more');
     await click('[aria-controls=dashOverview]');
     await page.evaluate(()=>{window.issue='admin_users'});

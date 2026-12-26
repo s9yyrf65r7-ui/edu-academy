@@ -60,8 +60,19 @@ function localParts(timezone: string) {
   };
 }
 
+async function nextStep(telegramId:string){
+  const rows=await db("learning_lesson_attempts?telegram_id=eq."+encodeURIComponent(telegramId)+
+    "&completed=is.true&select=lesson_key&order=completed_at.desc&limit=1");
+  const parts=/^(en|de|es|fr|zh):([ABC][012]|HSK [1-6])(?:@v2)?:unit-(\d+):(learn|practice|challenge)$/.exec(rows?.[0]?.lesson_key||"");
+  if(!parts)return "";
+  const names:Record<string,string>={en:"Английский",fr:"Французский",es:"Испанский",de:"Немецкий",zh:"Китайский"};
+  const task=parts[4]==="learn"?"Потренируй фразы из разбора.":parts[4]==="practice"?
+    "Проверь, что помнишь без подсказок.":"Попробуй применить изученное в новой ситуации.";
+  return names[parts[1]]+" · "+parts[2]+" · тема "+Number(parts[3])+". "+task;
+}
 async function sendReminder(telegramId: string, streak: number) {
-  const message = streak > 0
+  const hint=await nextStep(telegramId).catch(()=>"");
+  const message = hint ? hint+(streak>0?" Серия в EDU Academy · "+streak+" дн.":" Открой EDU Academy.") : streak > 0
     ? "Сегодня ещё не было занятия. Сохрани свою серию в EDU Academy — короткий урок займёт несколько минут.\n\nТвоя серия: " + streak + " дн."
     : "Сегодня тебя ждёт новый урок в EDU Academy. Найди несколько минут для языка — даже короткое занятие помогает двигаться вперёд.";
   try {
