@@ -298,6 +298,7 @@
   function close(){
     clearInterval(timer);
     EDU.membership.clearFinance();
+    EDU.lumi?.clearReviews();
     generation++;
     loading=false;
     page.hidden=true;

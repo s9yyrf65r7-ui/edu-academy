@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="640" height="640">
+ <title>Луми · EDU Academy</title>
+ <defs>
+  <radialGradient id="fur" cx=".35" cy=".2" r=".85"><stop stop-color="#f2ddff"/><stop offset=".35" stop-color="#c5a5ff"/><stop offset=".78" stop-color="#8f6af5"/><stop offset="1" stop-color="#6341c6"/></radialGradient>
+  <linearGradient id="snow" x2=".28" y2="1"><stop stop-color="white"/><stop offset=".68" stop-color="#faf5ff"/><stop offset="1" stop-color="#dccdff"/></linearGradient>
+  <linearGradient id="pink" x2=".2" y2=".95"><stop stop-color="#7443bb"/><stop offset=".5" stop-color="#ff97bf"/><stop offset="1" stop-color="#ffd9cd"/></linearGradient>
+  <linearGradient id="gold" x2=".3" y2="1"><stop stop-color="#fffab4"/><stop offset=".65" stop-color="#ffca47"/><stop offset="1" stop-color="#ff8d32"/></linearGradient>
+  <linearGradient id="indigo" x2=".8" y2=".9"><stop stop-color="#6156bc"/><stop offset="1" stop-color="#26205c"/></linearGradient>
+  <path id="spark" d="M0-19Q3-3 15 0 3 3 0 19-3 3-15 0-3-3 0-19Z"/>
+  <g id="eye"><ellipse cy="2" rx="12" ry="17" fill="#261941"/><ellipse cy="10" rx="8" ry="6" fill="#544298"/><circle cx="-4" cy="-5" r="5" fill="#fff"/><circle cx="4" cy="5" r="2" fill="#fff"/></g>
+  <g id="ear"><path d="M62 124Q43 89 53 42Q57 26 74 35Q109 51 129 84Z" fill="url(#fur)" stroke="#dbc8ff" stroke-width="3"/><path d="M72 107Q59 78 65 54Q68 48 78 56L112 89Z" fill="url(#pink)"/></g>
+ </defs>
+ <ellipse cx="149" cy="289" rx="95" ry="14" fill="#45248a" opacity=".17"/>
+ <path d="M160 257C234 239 212 174 288 151C277 184 307 208 282 250Q249 299 166 277Z" fill="url(#fur)" stroke="#c3a2ff" stroke-width="3"/>
+ <path d="M234 195Q251 163 288 151C277 183 303 201 285 244L268 219L258 232L250 204L238 212Z" fill="url(#snow)"/>
+ <path d="M110 183Q69 235 95 264Q111 284 150 280Q211 283 207 239Q205 209 180 182Z" fill="url(#fur)"/>
+ <ellipse cx="148" cy="240" rx="32" ry="36" fill="url(#snow)"/>
+ <ellipse cx="107" cy="272" rx="23" ry="20" fill="url(#fur)" transform="rotate(-25 107 272)"/>
+ <ellipse cx="184" cy="272" rx="23" ry="20" fill="url(#fur)" transform="rotate(25 184 272)"/>
+ <g transform="rotate(-7 147 144)">
+  <use href="#ear"/><use href="#ear" transform="translate(294) scale(-1 1)"/>
+  <path d="M43 149Q51 65 147 64Q242 65 252 149L265 147Q262 172 235 190L244 190C197 235 90 231 49 188L57 188Q38 173 31 146Z" fill="url(#fur)" stroke="#d7baff" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M39 152C72 153 89 111 120 124Q136 130 147 147Q169 107 202 128Q231 150 258 152Q253 173 218 188L234 188C194 227 91 225 60 187L77 188Q42 173 39 152Z" fill="url(#snow)"/>
+  <path d="M92 117q8-10 18-5m74 0q11-5 18 5" fill="none" stroke="#6744b4" stroke-width="6" stroke-linecap="round"/>
+  <use href="#eye" x="105" y="151"/><use href="#eye" x="189" y="151"/>
+  <g fill="#ff9eb2" opacity=".8"><ellipse cx="81" cy="171" rx="14" ry="7"/><ellipse cx="213" cy="171" rx="14" ry="7"/></g>
+  <path d="M134 174Q147 198 160 174Z" fill="#432652"/><path d="M139 181Q147 176 155 181Q147 192 139 181" fill="#f5899b"/>
+  <path d="M138 163C138 157 156 157 156 163Q147 177 138 163" fill="#302245"/>
+  <use href="#spark" transform="translate(147 104) scale(.8)" fill="#fffade"/>
+  <path d="M92 56V81Q144 59 203 81V53Z" fill="url(#indigo)"/>
+  <path d="M65 47Q60 43 68 39L144 17Q148 16 153 18L228 41Q235 45 228 49L149 72Z" fill="url(#indigo)" stroke="#9786ea" stroke-width="3"/>
+  <path d="M147 43L211 57V87" fill="none" stroke="#ffdb78" stroke-width="4" stroke-linecap="round"/>
+  <path d="M211 83Q220 86 220 107Q212 114 202 107Q202 86 211 83" fill="url(#gold)"/>
+  <circle cx="211" cy="84" r="6" fill="#ffe17f"/>
+ </g>
+ <path d="M101 219Q145 241 194 216L185 231Q152 248 110 233" fill="#47349a"/>
+ <path d="M145 218Q148 212 152 219L159 230L174 232Q180 233 175 240L165 250L167 264Q168 270 162 268L148 261L135 268Q129 270 130 264L132 249L121 239Q116 232 124 231L138 230Z" fill="url(#gold)" stroke="#fff1ae" stroke-width="3"/>
+ <g fill="url(#fur)"><ellipse cx="107" cy="238" rx="24" ry="15" transform="rotate(26 107 238)"/><ellipse cx="190" cy="238" rx="24" ry="15" transform="rotate(-26 190 238)"/></g>
+ <use href="#spark" x="28" y="107" fill="#ffde7f"/><use href="#spark" x="280" y="91" fill="#fff5aa"/>
+ <use href="#spark" transform="translate(49 224) scale(.65)" fill="#86e4ff"/><circle cx="288" cy="122" r="5" fill="#b9ddff"/>
+</svg>

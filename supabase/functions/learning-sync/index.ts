@@ -350,6 +350,54 @@ Deno.serve(async (req) => {
     await ensureProfile(user, timezone);
 
     const call=(name:string,params:object)=>db("rpc/"+name,{method:"POST",body:JSON.stringify(params)});
+    if(["feedback_get","feedback_save","feedback_delete","admin_feedback"].includes(body.action)){
+      const lesson=typeof body.lesson==="string"&&body.lesson.length<=80?body.lesson:"";
+      if(body.action!=="admin_feedback"&&!lesson)return reply({success:false},400);
+      if(body.action==="feedback_save"&&(!Number.isInteger(body.stars)||body.stars<1||body.stars>5||
+          typeof body.comment!=="string"||body.comment.length>400))return reply({success:false},400);
+      return reply(await call("edu_lesson_feedback",{
+        p_id:telegramId,p_action:body.action,p_lesson:lesson,
+        p_stars:body.action==="feedback_save"?body.stars:null,
+        p_comment:body.action==="feedback_save"?body.comment.trim():""
+      }));
+    }
+    if(body.action==="progress_share"){
+      const course=typeof body.courseKey==="string"&&practiceCore.course(body.courseKey);
+      if(!course)return reply({success:false},400);
+      const english=body.locale==="en", [language,level]=course.code.replace("@v2","").split(":");
+      const labels:Record<string,string[]>={
+        en:["Английский","English"],de:["Немецкий","German"],es:["Испанский","Spanish"],
+        fr:["Французский","French"],zh:["Китайский","Chinese"]
+      };
+      // Only server-confirmed results and fixed artwork, never arbitrary client text or URLs.
+      const attempts=await completedAttempts(encodeURIComponent(telegramId));
+      const passed=new Set(attempts.filter(a=>a.course_key===course.code).map(a=>a.lesson_key));
+      let stages=0,topics=0;
+      for(let i=1;i<=course.units.length;i++){
+        const count=STAGES.filter(phase=>passed.has(course.code+":unit-"+i+":"+phase)).length;
+        stages+=count;
+        if(count===STAGES.length)topics++;
+      }
+      const total=course.units.length;
+      const stats=english?`Topics completed · ${topics} / ${total}\nStages passed · ${stages} / ${total*3}`:
+        `Пройдено тем · ${topics} из ${total}\nЗачтено этапов · ${stages} из ${total*3}`;
+      const caption=`EDU Academy  •  ${labels[language][english?1:0]} ${level}\n${stats}`;
+      const api="https://api.telegram.org/bot"+botToken+"/";
+      const bot=await fetch(api+"getMe",{signal:AbortSignal.timeout(4500)}).then(r=>r.json()).catch(()=>null);
+      if(!bot?.ok||!/^\w+$/.test(bot.result?.username||""))return reply({success:false});
+      const url="https://t.me/"+bot.result.username;
+      let id=null;
+      if(body.native===true){
+        const art="https://s9yyrf65r7-ui.github.io/edu-academy/lumi-share.jpg";
+        const prepared=await fetch(api+"savePreparedInlineMessage",{
+          method:"POST",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(6000),
+          body:JSON.stringify({user_id:Number(telegramId),allow_user_chats:true,allow_group_chats:true,allow_channel_chats:true,
+            result:{type:"photo",id:crypto.randomUUID(),photo_url:art,thumbnail_url:art,caption:caption+"\n"+url}})
+        }).then(r=>r.json()).catch(()=>null);
+        if(prepared?.ok)id=prepared.result?.id||null;
+      }
+      return reply({success:true,caption,url,id});
+    }
     if(body.action==="preview_status"){
       const left=await call("edu_preview",{p_id:telegramId});
       return reply({success:true,remaining:Math.max(0,Number(left))});
