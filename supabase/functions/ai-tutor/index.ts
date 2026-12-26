@@ -270,7 +270,13 @@ function extractText(data:any) {
 }
 Deno.serve(async(req:Request)=>{
   let quotaTelegramId = "";
-  let quotaReservedAt: string | null = null;
+  let quotaReservedAt: string | null = null, previewToken="";
+  const refund=async()=>{
+    if(previewToken)await supabaseServiceRequest("rpc/edu_preview","POST",{p_id:quotaTelegramId,p_token:previewToken,p_release:true})
+      .catch(()=>console.error("Preview refund unavailable"));
+    await releasePersistentQuota(quotaTelegramId,quotaReservedAt);
+    quotaReservedAt=null;previewToken="";
+  };
   if(req.method==="OPTIONS")return new Response("ok",{headers:corsHeaders});
   if(req.method!=="POST")return reply({success:false,error:"POST required"},405);
   try{
@@ -305,7 +311,8 @@ Deno.serve(async(req:Request)=>{
       isOwner(telegramId),
       hasActivePremium(telegramId),
     ]);
-    if (!ownerAccess && !premiumAccess) {
+    const preview=!ownerAccess&&!premiumAccess;
+    if (preview&&(audioFile||body.action==="speech"||["assignment","writing_review","reading_comprehension","pronunciation"].includes(body.context?.mode)||String(body.message||"").length>1600)) {
       return reply({success:false,error:"Для EDU AI нужна активная подписка EDU Premium. Выбери тариф, чтобы продолжить занятия с ИИ."},403);
     }
     const isSpeechRequest=body?.action==="speech";
@@ -373,6 +380,15 @@ Deno.serve(async(req:Request)=>{
       if(!quotaAllowed)return reply({success:false,error:"Достигнут лимит AI: не более 60 сообщений в день и 12 в минуту. Попробуй позже."},429);
       quotaReservedAt = quotaRequestAt;
     }
+    if(preview){
+      const token=crypto.randomUUID();
+      const left=await supabaseServiceRequest("rpc/edu_preview","POST",{p_id:telegramId,p_token:token});
+      if(!Number.isInteger(left)||left<0){
+        await refund();
+        return reply({success:false,error:"Пробные сообщения закончились. Продолжи с Premium.",preview_ended:true},403);
+      }
+      previewToken=token;
+    }
     if(audioFile){
       const audioForm=new FormData();
       audioForm.append("file",audioFile,audioFile.name||"voice-message.webm");
@@ -385,12 +401,12 @@ Deno.serve(async(req:Request)=>{
       });
       if(!audioResponse.ok){
         const detail=await audioResponse.text();
-        await releasePersistentQuota(telegramId,quotaReservedAt);quotaReservedAt=null;
+        await refund();
         return providerFailure(audioResponse.status,detail,"audio");
       }
       const transcription=await audioResponse.json();
       message=String(transcription?.text||"").trim();
-      if(!message){await releasePersistentQuota(telegramId,quotaReservedAt);quotaReservedAt=null;return reply({success:false,error:"В записи не удалось разобрать речь. Попробуй говорить чуть медленнее и ближе к микрофону."},422);}
+      if(!message){await refund();return reply({success:false,error:"В записи не удалось разобрать речь. Попробуй говорить чуть медленнее и ближе к микрофону."},422);}
       if(message.length>1600)message=message.slice(0,1600);
     }
     // A pronunciation check only needs an independent transcript. Never prime it with the expected sentence.
@@ -434,27 +450,25 @@ Deno.serve(async(req:Request)=>{
       const detail=await response.text();
       if(/stream/i.test(detail)&&/unsupported|not supported|unknown parameter|not allowed/i.test(detail))response=await generate(false);
       else{
-        await releasePersistentQuota(telegramId,quotaReservedAt);quotaReservedAt=null;
+        await refund();
         return providerFailure(response.status,detail,"chat");
       }
     }
     if(!response.ok){
       const detail=await response.text();
-      await releasePersistentQuota(telegramId,quotaReservedAt);quotaReservedAt=null;
+      await refund();
       return providerFailure(response.status,detail,"chat");
     }
     if(streaming&&response.body&&response.headers.get("content-type")?.includes("text/event-stream")){
-      const reservation=quotaReservedAt;
-      return streamAnswer(response.body,corsHeaders,audioFile?message:"",()=>releasePersistentQuota(telegramId,reservation));
+      return streamAnswer(response.body,corsHeaders,audioFile?message:"",refund);
     }
     const data=await response.json();
     const text=extractText(data);
-    if(!text){await releasePersistentQuota(telegramId,quotaReservedAt);quotaReservedAt=null;return reply({success:false,error:"Не удалось получить текстовый ответ. Попробуй переформулировать вопрос."},502);}
+    if(!text){await refund();return reply({success:false,error:"Не удалось получить текстовый ответ. Попробуй переформулировать вопрос."},502);}
     quotaReservedAt=null;
     return reply({success:true,reply:text,model,...(audioFile?{transcript:message}:{})});
   }catch(error){
-    await releasePersistentQuota(quotaTelegramId,quotaReservedAt);
-    quotaReservedAt=null;
+    await refund();
     console.error("ai-tutor error",error);
     return reply({success:false,error:error instanceof DOMException&&["AbortError","TimeoutError"].includes(error.name)?"Репетитор отвечает слишком долго. Попробуй ещё раз.":"Внутренняя ошибка репетитора."},500);
   }

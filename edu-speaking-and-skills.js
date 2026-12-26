@@ -53,14 +53,14 @@
   }
   function saveHistory() {
     try {
-      const all = JSON.parse(localStorage.getItem(SPEAK_KEY) || '{}');
+      const all = JSON.parse(localStorage.getItem((typeof eduAccountKey==="function"?eduAccountKey(SPEAK_KEY):SPEAK_KEY)) || '{}');
       all[activeLanguage + ':' + activeScenario] = history.slice(-30);
-      localStorage.setItem(SPEAK_KEY, JSON.stringify(all));
+      localStorage.setItem((typeof eduAccountKey==="function"?eduAccountKey(SPEAK_KEY):SPEAK_KEY), JSON.stringify(all));
     } catch (_) {}
   }
   function loadHistory() {
     try {
-      const all = JSON.parse(localStorage.getItem(SPEAK_KEY) || '{}');
+      const all = JSON.parse(localStorage.getItem((typeof eduAccountKey==="function"?eduAccountKey(SPEAK_KEY):SPEAK_KEY)) || '{}');
       const value = all[activeLanguage + ':' + activeScenario];
       return Array.isArray(value) ? value.slice(-30) : [];
     } catch (_) { return []; }

@@ -26,7 +26,7 @@
     'Показатель графика':'Chart metric','Выбери день на графике':'Select a day','Предыдущий день':'Previous day','Следующий день':'Next day',
     'Статистика по дням':'Daily breakdown','Вся академия':'Academy totals','Поиск учеников':'Find students','Имя или ID':'Name or ID',
     'Отбор учеников':'Student filters','В сети':'Online','Без занятий':'No lessons','Показать ещё':'Show more','Результаты рекламы':'Campaign performance',
-    'За всё время. Учитывается первая рекламная ссылка, по которой пришёл ученик.':'All time. Each learner is attributed to their first campaign link.',
+    'Первая рекламная ссылка ученика. Зачёты и покупки, включая подарки, учитываются с даты перехода.':'First campaign link per student. Completed stages and purchases, including gifts, count from that visit.',
     'Рассылка всем пользователям':'Message all users','Текст объявления':'Announcement text',
     'Сообщение получат пользователи, которые запускали бота и доступны в Telegram.':'This reaches users who started the bot and can receive Telegram messages.',
     'Начать рассылку':'Start broadcast','Продолжить рассылку':'Resume broadcast','Рассылки ещё не запускались.':'No broadcast started yet.'
@@ -225,7 +225,9 @@
     const rows=cache.admin_campaign_stats.campaigns;
     byId('eduCampaignRows').innerHTML=rows.length?rows.map(item=>`
       <article><strong>${esc(item.campaign_code)}</strong><dl>${pairs([
-        [t('Пришли','Visitors'),fmt(item.visitors)],[t('Запуски','Opens'),fmt(item.launches)],[t('Начали уроки','Learners'),fmt(item.learners)]
+        [t('Пришли','Visitors'),fmt(item.visitors)],[t('Запуски','Opens'),fmt(item.launches)],[t('Зачли этап','Passed a stage'),fmt(item.learners)],
+        [t('Покупатели','Buyers'),fmt(item.buyers||0)],[t('Получено','Sales'),fmt(item.stars||0)+' ★'],
+        [t('Конверсия','Conversion'),item.visitors?((item.buyers||0)*100/item.visitors).toFixed(1)+'%':'—']
       ])}</dl></article>`).join(''):t('Переходов по рекламным ссылкам пока нет.','No campaign traffic yet.');
   }
   // Fetch one 90-day series, then switch periods locally. Unique people are shown per day only.
@@ -233,6 +235,7 @@
   function showTab(button){
     select('dashTabs',button);
     for(const tab of byId('dashTabs').children)byId(tab.getAttribute('aria-controls')).hidden=tab!==button;
+    if(!byId('dashMore').hidden)EDU.membership.finance();
     if(!byId('dashMore').hidden&&!cache.admin_campaign_stats&&!loading)refresh();
     if(!byId('dashStudents').hidden)directory();
     if(!byId('dashGrowth').hidden)insights();
@@ -294,6 +297,7 @@
   }
   function close(){
     clearInterval(timer);
+    EDU.membership.clearFinance();
     generation++;
     loading=false;
     page.hidden=true;

@@ -5,13 +5,20 @@ import assert from 'node:assert/strict';
 const read=file=>fs.readFileSync('supabase/functions/ai-tutor/'+file+'.ts','utf8');
 const code=['topics','stream','index'].map(read).join('\n').replace(/^import .*$/gm,'').replace(/^export /gm,'');
 const js=stripTypeScriptTypes(code);
+let free=false,previews=3;
 let handler,provider,refunds=0,mode='stream',output,attempts=[],requests=[];
 const Deno={serve:fn=>{handler=fn;},env:{get:key=>({SUPABASE_URL:'https://test.invalid',SUPABASE_SERVICE_ROLE_KEY:'fake',TELEGRAM_BOT_TOKEN:'fake',OPENAI_API_KEY:'fake'})[key]}};
 const json=Response.json.bind(Response);
 const fetch=async(url,options)=>{
   const u=new URL(url),table=u.pathname.split('/').at(-1);
   requests.push(u);
-  if(table==='premium_subscriptions')return json([{expires_at:'2100-01-01'}]);
+  if(table==='edu_preview'){
+    const call=JSON.parse(options.body);assert.ok(call.p_token);
+    if(call.p_release)return json(++previews);
+    if(previews<=0)return json(-1);
+    return json(--previews);
+  }
+  if(table==='premium_subscriptions')return json(free?[]:[{expires_at:'2100-01-01'}]);
   if(table==='learning_profiles')return json([{role:'student'}]);
   if(table==='consume_ai_tutor_quota')return json(true);
   if(table==='release_ai_tutor_quota'){refunds++;return json(true);}
@@ -105,3 +112,14 @@ assert.deepEqual(await voice.json(),{success:true,transcript:'Où est la gare ?'
 assert.ok(!requests.some(r=>r.pathname.endsWith('responses')||r.pathname.includes('learning_lesson_attempts')));
 assert.ok(requests.some(r=>r.pathname.endsWith('consume_ai_tutor_quota')));
 console.log('Tutor OK: course isolation, checkpoints, all 31 topic lists, incremental UTF-8, interrupted stream refund and JSON fallback.');
+
+free=true;
+mode='stream';
+const demo=await send(context,true,"78");
+output.close();
+assert.match(await demo.text(),/success.*false/);
+assert.equal(previews,3);
+for(let i=0;i<3;i++)assert.equal((await send(context,false,"78")).status,200);
+assert.equal((await send(context,true,"78")).status,403);
+assert.equal((await send({...context,mode:'writing_review'})).status,403);
+assert.equal(previews,0);

@@ -228,7 +228,7 @@ Deno.serve(async (req) => {
     }
 
     const now = new Date();
-    const expires = new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000);
+    const expires = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
 
     const activated = await supabaseRequest(
       "rpc/activate_premium_trial_once",

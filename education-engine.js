@@ -358,7 +358,7 @@ EDU.getCurriculum = getCurriculum;
 
   function readReview() {
     try {
-      const items = JSON.parse(localStorage.getItem(REVIEW_KEY) || '[]');
+      const items = JSON.parse(localStorage.getItem((typeof eduAccountKey==="function"?eduAccountKey(REVIEW_KEY):REVIEW_KEY)) || '[]');
       return Array.isArray(items) ? items.filter(item => item && typeof item === 'object') : [];
     } catch {
       return [];
@@ -366,7 +366,7 @@ EDU.getCurriculum = getCurriculum;
   }
 
   function saveReview(items) {
-    try { localStorage.setItem(REVIEW_KEY, JSON.stringify(items)); } catch (error) { console.warn('EDU review storage unavailable', error); }
+    try { localStorage.setItem((typeof eduAccountKey==="function"?eduAccountKey(REVIEW_KEY):REVIEW_KEY), JSON.stringify(items)); } catch (error) { console.warn('EDU review storage unavailable', error); }
   }
 
   // One clock for graded mistakes, practice, and the skills dashboard.
@@ -2566,6 +2566,7 @@ EDU.getCurriculum = getCurriculum;
     }
 
     function bind() {
+      if(options.assessment)container.querySelector('[data-hint]')?.remove();
       if (options.exam) {
         container.querySelector('[data-hint]')?.remove();
         container.querySelector('[data-submit]').textContent = 'Принять ответ';
@@ -2788,7 +2789,7 @@ EDU.getCurriculum = getCurriculum;
     container.innerHTML = `
       <section class="edu-learning">
         <div class="edu-lesson-card">
-          <h2>${passed ? 'Урок завершён!' : 'Попробуй ещё раз'}</h2>
+          <h2>${passed ? 'Задания выполнены' : 'Попробуй ещё раз'}</h2>
           <p>Правильных ответов: ${result.correctCount} из ${result.total}</p>
           <p>Ошибок: ${result.mistakeCount}</p>
           <div class="edu-course-progress">
@@ -2832,13 +2833,20 @@ EDU.getCurriculum = getCurriculum;
       container.querySelector('[data-result-action]').before(link);
     }
     const main=container.querySelector('[data-result-action]');
+    if(options.autoSave){
+      const note=document.createElement('p'),retry=document.createElement('button');
+      note.setAttribute('role','status');note.dataset.receipt='';note.className='edu-note';
+      retry.type='button';retry.hidden=true;retry.dataset.saveAgain='';retry.className='edu-stage-button';retry.textContent='Повторить сохранение';
+      main.before(note,retry);
+      options.autoSave(result);
+    }
     const actions=[main];
     if(passed && options.offerSituation){
       const apply=document.createElement('button');
       apply.type='button';
       apply.className='edu-primary-button';
       apply.dataset.situation='';
-      apply.textContent='Сохранить и перейти к ситуации';
+      apply.textContent='Применить в ситуации →';
       main.className='edu-stage-button';
       main.before(apply);
       actions.push(apply);
@@ -4962,7 +4970,7 @@ EDU.getCurriculum = getCurriculum;
     }
   }
 
-  async function syncLearningStage(stage, result) {
+  async function syncLearningStage(stage, result, submissionId) {
     const levelKey = String(stage?.level || '').toUpperCase();
     const composite = levelKey.match(/^([A-Z]{2})_(A0|A1|A2|B1|B2|C1|C2|HSK[1-9])$/);
     const language = composite ? composite[1].toLowerCase() : 'en';
@@ -4979,7 +4987,7 @@ EDU.getCurriculum = getCurriculum;
     }
     const { data, error } = await supabaseClient.functions.invoke('learning-sync', {
       body: {
-        action: 'complete_stage',
+        action: 'complete_stage', submissionId,
         initData: app.initData,
         courseKey: EDU.masteryCourseKey?.(language + ':' + courseLevel) || language + ':' + courseLevel,
         unitIndex: stage.unitIndex,
@@ -4989,7 +4997,11 @@ EDU.getCurriculum = getCurriculum;
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
       }
     });
-    if (error) return { success: false, error: error.message || 'Не удалось сохранить результат на сервере.' };
+    if (error) {
+      let detail;
+      try{detail=(await error.context?.json())?.error;}catch{}
+      return {success:false,error:detail||'Сервер не подтвердил результат. Проверь подключение и повтори сохранение.'};
+    }
     if (!data?.success) return { success: false, error: data?.error || 'Сервер не подтвердил результат.' };
     if (stage.stageId === 'challenge') {
       try {
@@ -5046,7 +5058,8 @@ EDU.getCurriculum = getCurriculum;
       if (!unique.has(key)) unique.set(key, item);
     });
     const items = Array.from(unique.values());
-    const historyKey = selectionKey ? 'edu_exercise_history_v2:' + selectionKey.replace(/_stage_[^_]+$/, '') : '';
+    const owner=typeof window!=='undefined'&&window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
+    const historyKey = selectionKey ? (owner?'study.user:'+owner+':':'')+'edu_exercise_history_v2:' + selectionKey.replace(/_stage_[^_]+$/, '') : '';
     let history = [];
     try { if (historyKey) { const saved = JSON.parse(localStorage.getItem(historyKey) || '[]'); if (Array.isArray(saved)) history = saved; } } catch (_) {}
     const remember = result => {
@@ -5142,6 +5155,13 @@ EDU.getCurriculum = getCurriculum;
       const dueIds = new Set(due.map(item => String(item.id)));
       items.filter(item => item.id && dueIds.has(String(item.id))).slice(0, Math.min(2, limit)).forEach(take);
     }
+    // A check needs production as well as recognition, even on a retake with a short fresh pool.
+    if(stageId==='challenge'||stageId==='practice'){
+      const produce=e=>['fill','translate'].includes(e.type);
+      if(!selected.some(produce))ordered(items.filter(produce)).slice(0,1).forEach(take);
+      if(stageId==='challenge'&&!selected.some(e=>e.type==='listening'))
+        ordered(items.filter(e=>e.type==='listening')).slice(0,1).forEach(take);
+    }
     if (freshItems.length < limit) ordered(freshItems).forEach(take);
     // First draw from each pedagogical priority group, preferring a new interaction type.
     priority.forEach(group => {
@@ -5169,7 +5189,7 @@ EDU.getCurriculum = getCurriculum;
     if (!stage || stage.level == null) return;
     if (EDU.freeDailyLessonStatus?.free_units && stage.unitIndex>=EDU.freeDailyLessonStatus.free_units &&
         !EDU.freeDailyLessonStatus.premium_active && !eduPremiumAccessActive) {
-      showPage('premium');
+      EDU.membership.offer(()=>openEngineStage(stage));
       return;
     }
     const courseKey = String(stage.level).toUpperCase();
@@ -5276,7 +5296,7 @@ EDU.getCurriculum = getCurriculum;
       '<div class="edu-goal"><b>Задача темы</b><p>'+escapeLessonText(sample.canDo)+'</p>'+
       '<small>'+escapeLessonText(phase.description)+' Здесь '+exercises.length+' заданий. Для зачёта нужно '+Math.ceil(exercises.length*.7)+' верных ответов.</small></div>';
     const writingTask = stage.stageId === 'challenge' ? sample.writingTask : null;
-    const writingKey = 'edu_writing_drafts_v1';
+    const writingKey = eduAccountKey('edu_writing_drafts_v1');
     let savedWritingDraft = '';
     try {
       const drafts = JSON.parse(localStorage.getItem(writingKey) || '{}');
@@ -5337,6 +5357,9 @@ EDU.getCurriculum = getCurriculum;
       if (typeof supabaseClient === 'undefined' || !supabaseClient?.functions?.invoke) {
         if (feedback) feedback.textContent = 'Проверка ИИ сейчас недоступна.';
         return;
+      }
+      if(!eduPremiumAccessActive){
+        return EDU.membership.offer('languageLesson');
       }
       button.disabled = true;
       button.textContent = 'Проверяю…';
@@ -5399,6 +5422,9 @@ EDU.getCurriculum = getCurriculum;
         if (status) status.textContent = 'Проверка ИИ сейчас недоступна.';
         return;
       }
+      if(!eduPremiumAccessActive){
+        return EDU.membership.offer('languageLesson');
+      }
       button.disabled = true;
       button.textContent = 'Проверяю…';
       if (status) status.textContent = 'Проверяю грамматику, лексику и естественность текста…';
@@ -5456,7 +5482,7 @@ EDU.getCurriculum = getCurriculum;
     showPage('languageLesson');
     const key = 'edu_lesson_checkpoint_v2:' + [lesson.courseKey, sample.id, stage.stageId].join(':');
     const checkpointKey = EDU.practiceSync?.scoped(key)||key;
-    let resumeAnswers = [];
+    let resumeAnswers = [], submissionId=globalThis.crypto?.randomUUID?.();
     try {
       const checkpoint = JSON.parse(localStorage.getItem(checkpointKey) || 'null');
       if (checkpoint && Array.isArray(checkpoint.answers) && Array.isArray(checkpoint.exerciseIds) && checkpoint.total===exercises.length && checkpoint.exerciseIds.length===exercises.length && new Set(checkpoint.exerciseIds).size===exercises.length) {
@@ -5464,6 +5490,8 @@ EDU.getCurriculum = getCurriculum;
         const restored=checkpoint.exerciseIds.map(id=>byId.get(String(id)));
         if(restored.every(e=>e&&(!mastery||e.masteryStages?.includes(stage.stageId)))) {
           lesson.exercises=restored;
+          if(checkpoint.submissionId)submissionId=checkpoint.submissionId;
+          else localStorage.setItem(checkpointKey,JSON.stringify({...checkpoint,submissionId}));
           resumeAnswers=checkpoint.answers.slice(0,exercises.length);
         }
       }
@@ -5501,45 +5529,66 @@ EDU.getCurriculum = getCurriculum;
         };
       }
     }
-    const finishStage = async (result,openSituation=false) => {
-      if (result) {
-        const serverResult = serverAuthoritative ? await syncLearningStage(stage, result) : {success:true,passed:result.passed,score:result.percent};
-        if (!serverResult.success) {
-          window.alert(serverResult.error || 'Не удалось сохранить результат.');
-          return;
-        }
-        try { localStorage.removeItem(checkpointKey); } catch (_) {}
-        EDU.tutor?.rememberLesson(null);
-        if (!serverResult.passed) {
-          openEngineStage(stage);
-          return;
-        }
-        if (result.passed && serverResult.passed) {
-          const saved = EDU.learningProgress.completeStage(stage.level, stage.unitIndex, stage.stageId, serverResult.score);
-          if (saved.success) {
-            if (serverAuthoritative) {
-              applyServerLearningStats({
-                profile: { xp: serverResult.total_xp, current_streak: serverResult.current_streak },
-                completed_stages: serverResult.completed_stages
-              });
-              trackLesson('engine_' + (mastery?'EN_'+courseLevel+'@V2':stage.level) + '_unit' + stage.unitIndex + '_' + stage.stageId, serverResult.score, { gained: serverResult.xp_awarded });
-              await syncLearningState();
-            } else {
-              trackLesson('engine_' + (mastery?'EN_'+courseLevel+'@V2':stage.level) + '_unit' + stage.unitIndex + '_' + stage.stageId, serverResult.score);
-            }
-            if(openSituation && stage.stageId==='challenge' && exerciseContainer.isConnected &&
-                document.getElementById('languageLesson')?.classList.contains('active') &&
-                EDU.study?.openSituation(language,courseLevel,stage.unitIndex))return;
-          } else {
-            window.alert(saved.error || 'Не удалось сохранить прогресс.');
-          }
-        }
+    // The last answer starts the submission. Rendering results and navigation share the same receipt.
+    let sending=null, receipt=null, saveError='';
+    const current=()=>exerciseContainer.isConnected&&document.getElementById('languageLesson')?.classList.contains('active');
+    function status(){
+      const node=exerciseContainer.querySelector('[data-receipt]');
+      if(!node)return;
+      node.textContent=receipt?(receipt.passed?'Зачёт сохранён ✓':'Попытка сохранена'):(saveError||'Сохраняем результат…');
+      const retry=exerciseContainer.querySelector('[data-save-again]');
+      retry.hidden=!saveError;
+      retry.onclick=()=>saveAttempt(session.summary());
+    }
+    async function commit(result){
+      const serverResult=await syncLearningStage(stage,result,submissionId);
+      if(!serverResult.success)throw Error(serverResult.error||'Не удалось сохранить результат.');
+      if((EDU.practiceSync?.scoped(key)||key)!==checkpointKey)return;
+      const local=JSON.parse(localStorage.getItem(checkpointKey)||'null');
+      if(!local||local.submissionId===submissionId){
+        localStorage.removeItem(checkpointKey);
+        if(EDU.openLesson?.lesson===currentLesson)EDU.tutor?.rememberLesson(null);
       }
-      renderEngineCourseMap(language, courseLevel);
+      receipt=serverResult;
+      if(serverResult.passed && result.passed){
+        const saved=EDU.learningProgress.completeStage(stage.level,stage.unitIndex,stage.stageId,serverResult.score);
+        if(saved.success&&!serverResult.replayed){
+          applyServerLearningStats({profile:{xp:serverResult.total_xp,current_streak:serverResult.current_streak},
+            completed_stages:serverResult.completed_stages});
+          trackLesson('engine_'+(mastery?'EN_'+courseLevel+'@V2':stage.level)+'_unit'+stage.unitIndex+'_'+stage.stageId,
+            serverResult.score,{gained:serverResult.xp_awarded});
+        }
+        await syncLearningState();
+        if(document.getElementById('home')?.classList.contains('active'))EDU.study?.home();
+      }
+    }
+    function saveAttempt(result){
+      if(receipt){status();return Promise.resolve(receipt);}
+      if(sending)return sending;
+      saveError='';status();
+      sending=commit(result).catch(error=>{
+        saveError=error?.message||'Проверь подключение и повтори сохранение.';
+      }).finally(()=>{sending=null;status();});
+      return sending;
+    }
+    const finishStage = async (result,openSituation=false) => {
+      await saveAttempt(result);
+      if(!receipt||!current())return;
+      if(!receipt.passed){openEngineStage(stage);return;}
+      if(openSituation&&stage.stageId==='challenge'&&EDU.study?.openSituation(language,courseLevel,stage.unitIndex))return;
+      renderEngineCourseMap(language,courseLevel);
       showPage('languageLevel');
     };
+    if(stage.stageId==='challenge'){
+      const note=document.createElement('p');
+      note.className='edu-note';
+      note.textContent='Проверка без подсказок · для зачёта нужно '+Math.ceil(exercises.length*.7)+' из '+exercises.length+'.';
+      exerciseContainer.before(note);
+    }
     const exerciseOptions = {
       language: speechLocale,
+      assessment:stage.stageId==='challenge',
+      autoSave:saveAttempt,
       offerSituation: stage.stageId==='challenge' && !!EDU.situations?.pair(sample.id),
       lives:!!EDU.lives,
       stageExercises:lesson.exercises,
@@ -5547,8 +5596,9 @@ EDU.getCurriculum = getCurriculum;
         currentLesson.answered=checkpoint.completed;
         EDU.tutor?.rememberLesson({language,level:courseLevel,lesson:currentLesson});
         try {
-          localStorage.setItem(checkpointKey, JSON.stringify(checkpoint));
+          localStorage.setItem(checkpointKey, JSON.stringify({...checkpoint,submissionId}));
         } catch (_) {}
+        if(checkpoint.completed===checkpoint.total)saveAttempt(session.summary());
       },
       onFinish: finishStage
     };
@@ -5624,16 +5674,16 @@ EDU.getCurriculum = getCurriculum;
   const DAY = 86400000;
   const read = () => {
     try {
-      const cards = JSON.parse(localStorage.getItem(KEY) || '[]');
+      const cards = JSON.parse(localStorage.getItem((typeof eduAccountKey==="function"?eduAccountKey(KEY):KEY)) || '[]');
       if (!Array.isArray(cards)) return [];
       // Remove legacy cards that were bulk-seeded for every lesson word.
       // The new queue contains only cards created from actual mistakes.
       const filtered = cards.filter(card => !/^[a-z]{2}-[a-z0-9-]+-u\d+-\d+$/.test(String(card?.id || '')));
-      if (filtered.length !== cards.length) localStorage.setItem(KEY, JSON.stringify(filtered));
+      if (filtered.length !== cards.length) localStorage.setItem((typeof eduAccountKey==="function"?eduAccountKey(KEY):KEY), JSON.stringify(filtered));
       return filtered;
     } catch (_) { return []; }
   };
-  const write = cards => localStorage.setItem(KEY, JSON.stringify(cards));
+  const write = cards => localStorage.setItem((typeof eduAccountKey==="function"?eduAccountKey(KEY):KEY), JSON.stringify(cards));
   const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   function parsePair(line) {
     const parts = String(line || '').split(/\s+[—–-]\s+/);

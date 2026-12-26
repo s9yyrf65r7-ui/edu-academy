@@ -218,7 +218,10 @@
     controls();dialog.scrollTop=0;
   }
   function open(language){
-    if(!eduPremiumAccessActive)return showPage('premium');
+    if(!eduPremiumAccessActive){
+      const from=document.querySelector('.page.active')?.id||'home';
+      return EDU.membership.offer(()=>{showPage(from);open(language);});
+    }
     clean();eduAiStopSpeaking();EDU.lessonEngine.stopSpeaking();
     lang=language;
     const p=EDU.journey.context(lang);

@@ -36,7 +36,7 @@
     showPage('journey');
     root.querySelector('h1').focus({preventScroll:true});
   }
-  function setup(){
+  function setup(chosen){
     const previous=document.querySelector('.page.active')?.id==='profile'?'profile':'home';
     const cancel=()=>showPage(previous);
     let lang=EDU.study.activeLanguage()?.id,goal,minutes,level;
@@ -97,7 +97,10 @@
         {start:()=>{showPage('home');document.querySelector('#studyHome [data-go=primary]').click();},home:()=>showPage('home')},pace);
 
     }
-    languages();
+    if(typeof chosen==='string'&&names[chosen]){
+      lang=chosen;goal=1;minutes=10;level=selectedLevels[lang]||getLanguage(lang).levels[0];
+      chooseGoal();
+    }else languages();
   }
   const log=lang=>read('edu_phrases_'+lang);
   const scene=(lang,i)=>EDU.phrases.scene(i,lang);
@@ -158,10 +161,18 @@
     });
     show(t('Фразы на каждый день','Everyday phrases'),`<p>${label(lang)} · ${t('Базовая практика','Foundation practice')} · ${Object.keys(data).filter(i=>/^\d+$/.test(i)).length} / 32</p><div class="journey-cats">${tabs.join('')}</div>${list.join('')}`,handlers,()=>showPage('home'));
   }
-  function train(lang,i){
+  function starter(){
+    const handlers={};
+    const options=languagePrograms.map(l=>{
+      handlers[l.id]=()=>train(l.id,8,true);
+      return btn(l.id,`<span>${l.flag}</span><b>${label(l.id)}</b>›`,'journey-option');
+    });
+    show(t('Знакомство за 2 минуты','Meet someone in 2 minutes'),`<p>${t('Научись спрашивать имя собеседника. Выбери язык и попробуй без настройки курса.','Learn to ask a person’s name. Choose a language and start right away.')}</p>`+options.join(''),handlers,()=>showPage('home'));
+  }
+  function train(lang,i,first=false){
     const s=scene(lang,i),title=goalLabel(Math.floor(i/8)),source=en()&&lang!=='en'?'en':'ru';
-    const review=!!log(lang)[i];
-    const back=()=>library(lang,Math.floor(i/8));
+    const review=!first&&!!log(lang)[i];
+    const back=first?starter:()=>library(lang,Math.floor(i/8));
     const listen=()=>{if(!EDU.lessonEngine.speak(s.text,({en:'en-US',de:'de-DE',es:'es-ES',fr:'fr-FR',zh:'zh-CN'})[lang]))
       root.querySelector('[role=status]').textContent=t('Озвучивание недоступно.','Audio unavailable.');};
     const sound=btn('hear','▷ '+t('Послушать','Listen'),'study-link')+'<small role="status"></small>';
@@ -195,9 +206,16 @@
           root.querySelector('[role=status]').textContent=t('Вспомни фрагмент из образца. Можно послушать ещё раз.','Recall the exact chunk from the example. Listen again if needed.');
           return;
         }
-        const now=Date.now(),wait=helped?1:review?7:2;
-        save('edu_phrases_'+lang,{...log(lang),[i]:{at:now,day:day(),due:now+wait*86400000}});
-        const due=new Date(now+wait*86400000).toLocaleDateString(en()?'en-US':'ru-RU',{day:'numeric',month:'long'});
+        const now=Date.now(),previous=log(lang)[i];
+        // Early repeats must not postpone scheduled recall.
+        const wait=helped?1:review?7:2;
+        const next=previous?.due>now?Math.min(previous.due,now+wait*86400000):now+wait*86400000;
+        save('edu_phrases_'+lang,{...log(lang),[i]:{at:now,day:day(),due:next}});
+        const due=new Date(next).toLocaleDateString(en()?'en-US':'ru-RU',{day:'numeric',month:'long'});
+        if(first)return show(t('Твоя первая фраза','Your first phrase'),sample+
+          `<p>${t('А теперь представь, что знакомишься с соседом. Спроси его имя вслух без подсказки.','Now imagine meeting a new neighbour. Ask their name aloud from memory.')}</p>`+
+          btn('plan',t('Составить план','Build a plan'))+btn('home',t('На главную','Home'),'study-link'),
+          {hear:listen,plan:()=>setup(lang),home:()=>showPage('home')},back);
         show(t('Фраза собрана','Phrase complete'),sample+`<p>${t('Следующее повторение','Next review')} · ${due}</p>`+
           btn('home',t('К плану','Back to my plan'))+btn('more',t('Все фразы','All phrases'),'study-link'),
           {home:()=>showPage('home'),more:back,hear:listen},back);
@@ -217,6 +235,6 @@
     const recent=Array.from({length:32},(_,i)=>i).filter(i=>data[i]?.at).sort((a,b)=>data[b].at-data[a].at);
     return {goal:p.goal,minutes:p.minutes,phrases:recent.length,last:recent[0]};
   }
-  EDU.journey={prefs,plan,recommended,remember,summary,setup,library,timing,context,
+  EDU.journey={starter,prefs,plan,recommended,remember,summary,setup,library,timing,context,
     daily:lang=>train(lang,nextPhrase(lang,prefs(lang)?.goal??1).i)};
 })();
