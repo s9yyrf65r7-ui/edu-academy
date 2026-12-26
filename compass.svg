@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 148" fill="none">
+ <defs>
+  <linearGradient id="rim" x2=".8" y2="1"><stop stop-color="#ffedff"/><stop offset=".35" stop-color="#c5afff"/><stop offset=".6" stop-color="#7a64d6"/><stop offset=".9" stop-color="#a595fa"/><stop offset="1" stop-color="#e2dbff"/></linearGradient>
+  <linearGradient id="ink" x2=".35" y2="1"><stop stop-color="#242248"/><stop offset="1" stop-color="#51429d"/></linearGradient>
+  <radialGradient id="halo"><stop stop-color="#b59cff" stop-opacity=".5"/><stop offset="1" stop-color="#a392ff" stop-opacity="0"/></radialGradient>
+  <path id="spark" d="M0-10Q1-1 8 0 1 1 0 10-1 1-8 0-1-1 0-10" fill="#ffdfa1"/>
+ </defs>
+ <circle cx="80" cy="76" r="72" fill="url(#halo)"/>
+ <ellipse cx="81" cy="74" rx="79" ry="32" transform="rotate(-32 81 74)" stroke="#d3baff" stroke-opacity=".62"/>
+ <g transform="rotate(12 80 74)">
+  <circle cx="80" cy="19" r="10" stroke="url(#rim)" stroke-width="5"/>
+  <circle cx="80" cy="80" r="54" fill="#5843a5"/>
+  <circle cx="80" cy="74" r="54" fill="url(#rim)"/>
+  <circle cx="80" cy="74" r="47" fill="url(#ink)" stroke="#fcf3ff"/>
+  <circle cx="80" cy="74" r="42" stroke="#cec0ff" stroke-width="4" stroke-dasharray="1 4.5"/>
+  <path d="M80 29v9m0 72v9M35 74h9m72 0h9" stroke="#fff" stroke-width="2"/>
+  <g transform="rotate(22 80 74)">
+   <path d="M80 33 94 74H66Z" fill="#89f5df"/><path d="M80 33 94 74H80Z" fill="#2bb7b5"/>
+   <path d="M80 115 94 74H66Z" fill="#c1b6ff"/><path d="M80 115 66 74H80Z" fill="#fff5fe"/>
+   <circle cx="80" cy="74" r="7" fill="#513b8e" stroke="#fff2ca" stroke-width="4"/>
+  </g>
+ </g>
+ <use href="#spark" transform="translate(24 39)"/><use href="#spark" transform="translate(132 101) scale(.8)"/>
+ <circle cx="143" cy="22" r="5" fill="#8df8e3"/><circle cx="18" cy="117" r="4" fill="#ffc88b"/>
+</svg>

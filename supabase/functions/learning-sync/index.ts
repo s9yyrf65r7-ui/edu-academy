@@ -192,6 +192,25 @@ async function isOwner(telegramId: string) {
   return rows?.[0]?.role === "owner";
 }
 
+// Same signed Telegram identity, day boundary and unit keys as record_learning_stage_v2.
+async function freeLessonStatus(telegramId: string, timezone: string) {
+  const id=encodeURIComponent(telegramId);
+  const [owner,subscriptions,completed]=await Promise.all([
+    isOwner(telegramId),
+    db("premium_subscriptions?telegram_id=eq."+id+"&select=expires_at&limit=1"),
+    db("learning_lesson_attempts?telegram_id=eq."+id+"&completed=is.true&completed_at=not.is.null"+
+      "&lesson_key=like.*%3Achallenge&select=course_key,lesson_key,completed_at&order=completed_at.desc&limit=1")
+  ]);
+  const premium=owner||Date.parse(subscriptions?.[0]?.expires_at||"")>Date.now();
+  const day=new Intl.DateTimeFormat("sv-SE",{timeZone:timezone});
+  const today=day.format(new Date());
+  const last=completed?.[0];
+  const unit=last?.lesson_key?.match(/:unit-(\d+):challenge$/);
+  const used=Boolean(!premium&&unit&&day.format(new Date(last.completed_at))===today);
+  return {success:true,premium_active:premium,used,day:today,free_units:3,
+    course_key:used?last.course_key:null,unit_index:used?Number(unit[1])-1:null};
+}
+
 async function getAppState(telegramId: string) {
   const id = encodeURIComponent(telegramId);
   const [rows, profiles] = await Promise.all([
@@ -483,6 +502,7 @@ Deno.serve(async (req) => {
       return reply(result);
     }
 
+    if (body.action === "free_lesson_status") return reply(await freeLessonStatus(telegramId,timezone));
     if (body.action === "state") return reply(await getState(telegramId));
     if (body.action === "app_state_get") return reply(await getAppState(telegramId));
     if (body.action === "app_state_save") return reply(await saveAppState(telegramId, body.state));
@@ -497,7 +517,7 @@ Deno.serve(async (req) => {
     const unitIndex = Number(body.unitIndex);
     // The first three course units are free to explore in any order.
     if (!ownerAccess && unitIndex >= 3 && (!premiumExpiry || new Date(premiumExpiry).getTime() <= Date.now())) {
-      return reply({ success: false, error: "Первые три шага доступны бесплатно. Для продолжения курса выбери тариф EDU Premium." }, 403);
+      return reply({ success: false, error: "Бесплатно доступны первые три темы уровня, по одной в день. Для продолжения курса выбери тариф EDU Premium." }, 403);
     }
 
 

@@ -249,8 +249,8 @@
   }
   function plan(c,now=new Date(EDU.practiceSync?.now(c)??Date.now())) {
     const rows=week(c,now), today=rows.at(-1);
-    const goal=Number(localStorage.getItem('edu_study_goal_v1'));
-    const size=[1,2,3].includes(goal)?goal:3;
+    const goal=Number(localStorage.getItem(typeof eduAccountKey==='function'?eduAccountKey('edu_study_goal_v1'):'edu_study_goal_v1'));
+    const fallback=[1,2,3].includes(goal)?goal:3;
     const items=[];
     const last=today.stages.slice().sort((a,b)=>a.at-b.at).at(-1);
     if(last || c.next || c.pending || today.exam) {
@@ -282,6 +282,7 @@
       else if(!today.talk)items.push(step);
     }
     items.push({kind:'talk',done:!!today.talk,title:'Разговор по ролям',detail:today.talk?.title||'Две реплики и свой ответ'});
+    const size=EDU.journey?.plan(c,items)||fallback;
     return {rows,items:items.slice(0,size),size};
   }
 

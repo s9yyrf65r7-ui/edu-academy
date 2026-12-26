@@ -27,6 +27,7 @@ const root=path.resolve(__dirname,'..');
     await page.goto('http://edu.test/index.html',{waitUntil:'load'});
     const click=sel=>page.locator(sel).first().click();
     const snap=async name=>{
+      if(process.env.EDU_SCREEN_DIR)await page.waitForTimeout(300);
       if(process.env.EDU_SCREEN_DIR)await page.screenshot({path:path.join(process.env.EDU_SCREEN_DIR,'dashboard-'+width+'-'+name+'.png')});
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth),'screen overflow '+name);
     };
@@ -60,7 +61,11 @@ const root=path.resolve(__dirname,'..');
         if(issue==='error'||issue===body.action)return {error:{}};
         if(issue==='late')await new Promise(r=>pending.push(r));
         const data={admin_users:{users,totals:{users:120,total_seconds:412124,total_visits:3502,online:3}},
-          admin_daily_stats:{days:issue==='empty'?[]:days,timezone:'Europe/Moscow',totals:{active_subscriptions:17}},
+          admin_daily_stats:{days:issue==='empty'?[]:days,timezone:'Europe/Moscow',totals:{active_subscriptions:17},insights:{
+            first_week:[100,80,54,23,10],conversion:{joined:120,paid:8},
+            retention:[{n:1,eligible:100,retained:30},{n:7,eligible:76,retained:11},{n:30,eligible:0,retained:0}],
+            limits:{hearts:{seen:12,eligible:10,returned:5,paid:1}},latency:{text:{samples:6,first_ms:1300,full_ms:4200}}
+          }},
           admin_campaign_stats:{campaigns:[{campaign_code:'winter_english',visitors:42,launches:102,learners:23}]}
         }[body.action];
         return {data:{success:true,...data}};
@@ -96,6 +101,14 @@ const root=path.resolve(__dirname,'..');
     assert.equal(await page.locator('.dash-person strong b').count(),0);
     await page.fill('#eduAdminSearch','000042');
     assert.equal(await page.locator('[data-user]').count(),1);
+    await click('[aria-controls=dashGrowth]');
+    await snap('growth');
+    const growth=await page.innerText('#dashGrowth');
+    assert.match(growth,/не дошли 20/);
+    assert.match(growth,/Срок ещё не прошёл/);
+    assert.match(growth,/1,3 с/);
+    assert.match(growth,/50%/);
+    assert.doesNotMatch(growth,/NaN|undefined|Infinity/);
     await click('[aria-controls=dashMore]');
     await ready();
     assert.match(await page.innerText('#eduCampaignRows'),/winter_english/);

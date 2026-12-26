@@ -1388,7 +1388,8 @@ EDU.getCurriculum = getCurriculum;
       Boolean(
         levelData.units[String(unitIndex - 1)]?.completed
       );
-    const dailyStatus = EDU.freeDailyLessonStatus;
+    const status = EDU.freeDailyLessonStatus;
+    const dailyStatus = status?.day && status.day!==new Date().toLocaleDateString('sv-SE') ? null : status;
     const levelMatch = String(level).toUpperCase().match(/^([A-Z]{2})_(A0|A1|A2|B1|B2|C1|C2|HSK[1-6])$/);
     const courseKey = String(level).toUpperCase() === 'A1'
       ? 'en:A1'
@@ -5166,6 +5167,11 @@ EDU.getCurriculum = getCurriculum;
 
   function openEngineStage(stage) {
     if (!stage || stage.level == null) return;
+    if (EDU.freeDailyLessonStatus?.free_units && stage.unitIndex>=EDU.freeDailyLessonStatus.free_units &&
+        !EDU.freeDailyLessonStatus.premium_active && !eduPremiumAccessActive) {
+      showPage('premium');
+      return;
+    }
     const courseKey = String(stage.level).toUpperCase();
     const composite = courseKey.match(/^([A-Z]{2})_(A0|A1|A2|B1|B2|C1|C2|HSK[1-9])$/);
     const language = composite ? composite[1].toLowerCase() : 'en';

@@ -18,6 +18,11 @@ const fetch=async(url,options)=>{
   if(table==='ai_learning_memory')return json([]);
   if(table==='learning_course_progress')return json([{completed_lessons:attempts.filter(a=>a.completed).length}]);
   if(table==='learning_lesson_attempts')return json(attempts);
+  if(table==='transcriptions'){
+    assert.equal(options.body.get('language'),'fr');
+    assert.ok(!options.body.get('prompt').includes('gare'));
+    return json({text:'Où est la gare ?'});
+  }
   if(table==='responses'){
     provider=JSON.parse(options.body);
     if(mode==='reject'&&provider.stream)return json({error:'stream not supported'},{status:400});
@@ -82,4 +87,21 @@ assert.equal((await (await send({...context,mode:'writing_review'})).json()).rep
 assert.ok(!provider.stream);
 assert.equal(provider.max_output_tokens,900);
 assert.equal(refunds,1);
+attempts=[{...pass(1,'learn'),completed:false}];
+await send({...context,plan:{goal:0,minutes:10,last:0}},false);
+assert.match(provider.instructions,/путешествия, 10 минут/);
+assert.match(provider.instructions,/Где вокзал/);
+assert.match(provider.instructions,/незачтённые этапы/);
+attempts.unshift(pass(1,'learn'));
+await send({...context,plan:{goal:'invalidGoal',minutes:10}},false);
+assert.doesNotMatch(provider.instructions,/незачтённые этапы|invalidGoal/);
+requests=[];
+const form=new FormData();
+form.append('context',JSON.stringify({language:'fr',mode:'pronunciation'}));
+form.append('initData','41');
+form.append('audio',new Blob(['sample'],{type:'audio/webm'}),'voice.webm');
+const voice=await handler(new Request('https://test.invalid',{method:'POST',body:form}));
+assert.deepEqual(await voice.json(),{success:true,transcript:'Où est la gare ?'});
+assert.ok(!requests.some(r=>r.pathname.endsWith('responses')||r.pathname.includes('learning_lesson_attempts')));
+assert.ok(requests.some(r=>r.pathname.endsWith('consume_ai_tutor_quota')));
 console.log('Tutor OK: course isolation, checkpoints, all 31 topic lists, incremental UTF-8, interrupted stream refund and JSON fallback.');

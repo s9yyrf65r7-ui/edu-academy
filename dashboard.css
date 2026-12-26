@@ -7,7 +7,8 @@
 #dashOnline { display:flex; align-items:center; min-height:44px; gap:4px; background:none; border:none; font-size:14px; padding:0; color:var(--good) }
 #dashOnline:before,.dash-avatar i { content:""; width:8px; height:8px; border-radius:50%; background:var(--good) }
 #dashOnline:before { margin-right:4px }
-#dashTabs { grid-template-columns:repeat(3,minmax(0,1fr)) }
+#dashTabs { grid-template-columns:1.04fr 1.22fr .88fr .8fr }
+#dashTabs button { padding-inline:2px; min-width:0 }
 #dashPeriod,#dashFilter { display:flex; align-items:center; justify-content:flex-start; gap:6px; margin:9px 0 }
 #dashPeriod button,#dashFilter button {
   position:relative; font-size:14px; color:var(--muted); font-weight:500;
@@ -98,7 +99,7 @@
   #dashMetrics button { padding:11px 10px }
   #dashMetrics button span { font-size:13px; gap:5px }
   #dashPeriod button,#dashFilter button { padding-inline:9px }
-  #dashTabs button { font-size:14px }
+  #dashTabs button { font-size:13px }
   .dash-chart { padding:13px 11px }
   #eduAdminPanel dl { gap:12px 4px }
   #eduAdminPanel dt,#dashDailyRows table { font-size:11px }
@@ -110,3 +111,10 @@
   .dash-chart { padding:20px }
   #eduAdminPanel #dashDayDetails { grid-template-columns:repeat(6,minmax(0,1fr)) }
 }
+#dashGrowth h3 { margin:0; font-size:17px }
+#dashGrowth p,#dashGrowth small { font-size:13px; line-height:1.5; color:var(--muted); margin:7px 0 }
+#dashGrowth .growth-row { margin:16px 0 2px }
+#dashGrowth .growth-row span { color:var(--text); font-weight:550; font-size:15px }
+#dashGrowth .growth-row progress { margin:8px 0 4px }
+#dashGrowth dl { grid-template-columns:1fr 1fr }
+#dashGrowth .dash-learning { margin:14px 0 }
