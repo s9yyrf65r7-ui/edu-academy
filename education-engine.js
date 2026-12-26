@@ -5530,7 +5530,7 @@ EDU.getCurriculum = getCurriculum;
       }
     }
     // The last answer starts the submission. Rendering results and navigation share the same receipt.
-    let sending=null, receipt=null, saveError='';
+    let sending=null, receipt=null, saveError='', completedLevel=false;
     const current=()=>exerciseContainer.isConnected&&document.getElementById('languageLesson')?.classList.contains('active');
     function status(){
       const node=exerciseContainer.querySelector('[data-receipt]');
@@ -5539,6 +5539,10 @@ EDU.getCurriculum = getCurriculum;
       const retry=exerciseContainer.querySelector('[data-save-again]');
       retry.hidden=!saveError;
       retry.onclick=()=>saveAttempt(session.summary());
+      if(receipt&&current()&&!exerciseContainer.querySelector('[data-rate]')){
+        EDU.lumi?.result(exerciseContainer,lesson.courseKey+':unit-'+(stage.unitIndex+1)+':'+stage.stageId,
+          stage.level,completedLevel);
+      }
     }
     async function commit(result){
       const serverResult=await syncLearningStage(stage,result,submissionId);
@@ -5551,7 +5555,10 @@ EDU.getCurriculum = getCurriculum;
       }
       receipt=serverResult;
       if(serverResult.passed && result.passed){
+        const finished=()=>EDU.learningProgress.getFullCourseOverview(stage.level)?.units.every(u=>u.completed);
+        const possible=stage.stageId==='challenge'&&!serverResult.replayed&&!finished();
         const saved=EDU.learningProgress.completeStage(stage.level,stage.unitIndex,stage.stageId,serverResult.score);
+        completedLevel=possible&&saved.success&&finished();
         if(saved.success&&!serverResult.replayed){
           applyServerLearningStats({profile:{xp:serverResult.total_xp,current_streak:serverResult.current_streak},
             completed_stages:serverResult.completed_stages});

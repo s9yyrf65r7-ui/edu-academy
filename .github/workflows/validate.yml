@@ -18,6 +18,8 @@ jobs:
           node-version: 22
       - name: Check JavaScript syntax
         run: node scripts/check-syntax.mjs
+      - name: Check feedback and sharing
+        run: node scripts/check-lumi.mjs
       - name: Check daily plans, speech signals and lesson access
         run: node scripts/check-journey.mjs
       - name: Check trusted grading, payment routing and previews

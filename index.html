@@ -343,6 +343,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 <link rel="stylesheet" href="journey.css?v=20261231-focus1">
 <link rel="stylesheet" href="progress.css?v=20270101-path1">
 <link rel="stylesheet" href="dashboard.css?v=20261231-focus1">
+<link rel="stylesheet" href="lumi.css?v=20270102-lumi1">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -525,6 +526,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
  <div class="menu-list">
   <button onclick="EDU.journey.setup()"><svg class="line-icon mint" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20ZM16 8l-3 5-5 3 3-5Z"/></svg><strong>Мой учебный план</strong></button>
   <button id="dashEntry" hidden onclick="showPage('eduAdminPanel')"><svg class="line-icon violet" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M6 14l5-6 4 4 6-7"/></svg><strong>Аналитика академии</strong></button>
+  <button id="progressCard" data-no-translate><svg class="line-icon violet" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v10h14V10M12 14V3m-5 5 5-5 5 5"/></svg><strong>Карточка прогресса</strong></button>
   <button id="eduProfileSkillsEntry" onclick="openSkills()"><svg class="line-icon blue" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-chart"/></svg><strong>Мои навыки</strong></button>
   <details class="edu-achievements-fold">
    <summary><svg class="line-icon gold" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-medal"/></svg><strong>Достижения</strong><span id="eduAchievementCount">0 / 20</span></summary>
@@ -539,6 +541,9 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
  </div>
  <h2 class="settings-title">Настройки</h2>
  <div class="menu-list">
+  <label class="mode-row" data-no-translate><svg class="line-icon violet" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg><strong>Оформление</strong>
+    <select id="colorMode"><option value="dark">Тёмное</option><option value="light">Светлое</option><option value="system">Как в системе</option></select>
+  </label>
   <details class="edu-settings-fold">
    <summary><svg class="line-icon pink" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-bell"/></svg><strong>Напоминания</strong></summary>
  <div class="edu-settings-content">
@@ -636,6 +641,10 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
  </div>
  <div id="dashGrowth" data-no-translate hidden></div>
  <div id="dashMore" hidden>
+  <details class="dash-fold" id="lessonReviews" data-no-translate>
+   <summary>Оценки и отзывы об уроках</summary>
+   <div id="reviewStats" aria-live="polite"></div>
+  </details>
   <section id="finance" hidden data-no-translate></section>
   <h2>Результаты рекламы</h2>
   <p class="muted">Первая рекламная ссылка ученика. Зачёты и покупки, включая подарки, учитываются с даты перехода.</p>
@@ -837,7 +846,7 @@ if(window.supabase&&SUPABASE_KEY)supabaseClient=window.supabase.createClient(SUP
 const tg=window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
 // Keep local course selection and progress separate when one device hosts multiple Telegram accounts.
-const eduPersonalKeys=new Set(['edu_spaced_review_v2','edu_review_cards_v1','edu_writing_drafts_v1','edu_learning_quality_v1','speaking_history_v1','edu_study_goal_v1','edu_signal_hearts','edu_signal_daily','edu_signal_text','edu_signal_voice',...['de','es','en','fr','zh'].flatMap(id=>['edu_focus_'+id,'edu_phrases_'+id]),'edu_tutor_resume_v1','edu_lives_v1','edu_learning_progress_v1','edu_language_levels','edu_last_language','edu_ai_language','edu_ai_levels']);
+const eduPersonalKeys=new Set(['edu_color_mode','edu_spaced_review_v2','edu_review_cards_v1','edu_writing_drafts_v1','edu_learning_quality_v1','speaking_history_v1','edu_study_goal_v1','edu_signal_hearts','edu_signal_daily','edu_signal_text','edu_signal_voice',...['de','es','en','fr','zh'].flatMap(id=>['edu_focus_'+id,'edu_phrases_'+id]),'edu_tutor_resume_v1','edu_lives_v1','edu_learning_progress_v1','edu_language_levels','edu_last_language','edu_ai_language','edu_ai_levels']);
 function eduAccountKey(key){
  const id=window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
  if(!id||!eduPersonalKeys.has(key))return key;
@@ -1071,6 +1080,7 @@ function setEduInterfaceLanguage(language){
  eduInterfaceLanguage=language;
  localStorage.setItem('edu_interface_language',language);
  document.documentElement.lang=language;
+ window.EDU?.lumi?.labels();
  if(document.querySelector("#home.active"))window.EDU?.study?.home();
  updateLanguageSelectors();
  eduTranslateRoot(document);
@@ -4919,7 +4929,7 @@ function showAchievementToast(achievement){
  copy.append(eyebrow,title,desc);
  const close=document.createElement('button');close.type='button';close.className='edu-achievement-close';close.setAttribute('aria-label','Закрыть');close.textContent='×';close.addEventListener('click',dismissAchievementToast);
  toast.append(icon,copy,close);
- requestAnimationFrame(()=>toast.classList.add('visible'));
+ requestAnimationFrame(()=>{toast.classList.add('visible');window.EDU?.lumi?.burst(icon);});
  if(window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred)window.Telegram.WebApp.HapticFeedback.notificationOccurred('success');
  clearTimeout(achievementTimer);
  achievementTimer=setTimeout(dismissAchievementToast,3500);
@@ -5079,6 +5089,9 @@ function mergeEduStoredValue(key, remoteRaw, localRaw) {
  if (remoteRaw == null) return localRaw;
  if(/^edu_signal_(hearts|daily)$/.test(key))return String(remoteRaw)<String(localRaw)?remoteRaw:localRaw;
  if(/^edu_signal_(text|voice)$/.test(key))return String(remoteRaw)>String(localRaw)?remoteRaw:localRaw;
+ if(key==='edu_color_mode'){
+  try{return JSON.parse(remoteRaw).updated>JSON.parse(localRaw).updated?remoteRaw:localRaw;}catch{return localRaw;}
+ }
  if(key.startsWith('edu_phrases_')){
   try{
    const a=JSON.parse(remoteRaw),b=JSON.parse(localRaw);
@@ -5192,6 +5205,7 @@ async function syncPersistentEduState() {
   if(typeof renderStats==='function')renderStats();
   if(typeof renderLanguageCourses==='function')renderLanguageCourses();
   window.EDU?.tutor?.refreshCourse();
+  window.EDU?.lumi?.theme();
   await saveEduStateSnapshot();
   let saveTimer=null;
   if(!window.__eduStorageSyncInstalled){
@@ -5223,7 +5237,7 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
  <script src="learning-plan.js?v=20261224-lessons"></script>
  <script src="case-studies.js?v=20261225-case1"></script>
  <script src="practice-core.js?v=20261227-check1"></script>
- <script src="education-engine.js?v=20270101-path1"></script>
+ <script src="education-engine.js?v=20270102-lumi1"></script>
  <script src="edu-quality-system.js?v=20270101-path1"></script>
  <script src="edu-speaking-and-skills.js?v=20270101-path1"></script>
  <script src="study-model.js?v=20261231-focus1"></script>
@@ -5232,13 +5246,14 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
  <script src="goal-practice.js?v=20261231-focus1"></script>
  <script src="journey.js?v=20270101-path1"></script>
  <script src="milestones.js?v=20270101-path1"></script>
- <script src="study.js?v=20270101-path1"></script>
+ <script src="lumi.js?v=20270102-lumi1"></script>
+ <script src="study.js?v=20270102-lumi1"></script>
  <dialog id="voiceLab" aria-labelledby="voiceTitle" data-no-translate></dialog>
  <script src="pronunciation.js?v=20270101-path1"></script>
  <script src="tutor.js?v=20270101-path1"></script>
  <dialog id="livesDialog" aria-labelledby="lifeTitle" data-no-translate></dialog>
  <script src="lives.js?v=20270101-path1"></script>
  <script src="membership.js?v=20270101-path1"></script>
- <script src="dashboard.js?v=20270101-path1"></script>
+ <script src="dashboard.js?v=20270102-lumi1"></script>
 </body>
 </html>

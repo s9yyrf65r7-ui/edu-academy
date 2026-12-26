@@ -58,7 +58,7 @@
     });
   }
   const cover=(kicker,heading,detail,cta)=>`<section class="study-hero">
-    <img alt="" src="${EDU.study?.activeLanguage()?'compass.svg':'orbit.svg'}" class="study-art" width="160" height="156">
+    <img alt="" src="${EDU.study?.activeLanguage()?'compass.svg':'lumi.svg'}" class="study-art" width="160" height="156">
     <div class="study-kicker">${esc(kicker)}</div><h1>${esc(heading)}</h1><p>${esc(detail)}</p>
     ${button('primary',cta+' <span>→</span>')}</section>`;
   function activeLanguage(){
@@ -98,6 +98,7 @@
       <button class="path-summary" data-go="setup" data-no-translate>${esc(EDU.journey.summary(c))} <span>›</span></button>
       <div class="study-caption">${items.length===done?'План выполнен · ':''}${done} из ${items.length}${meter(done,items.length)}</div>
       <div class="study-rows">${items.map(t=>row(t.kind,t.kind,t.title,t.detail,t.done)).join('')}</div>
+      <aside class="lumi" data-no-translate></aside>
       ${row('library','phrase','Фразы на каждый день','32 ситуации · 4 цели')}
       ${row('pronounce','talk','Оценить произношение','Голосовая практика · Premium')}
       ${situationRow(c)}
@@ -118,6 +119,7 @@
       exam:()=>intro(c,c.pending||c.sections[rows.at(-1).exam?.block])
     };
     bind(root,{...actions,primary:b?actions.exam:actions.stage});
+    EDU.lumi?.coach(root.querySelector(".lumi"),c,items,actions);
     root.querySelector('#studyGoal').onchange=e=>{EDU.journey.remember(c,Number(e.target.value));home();};
   }
 
@@ -142,6 +144,7 @@
 
     page(c,'Последние 7 дней',`${strip(rows)}
       <p>Зачтено этапов · ${stages.length}<br>Средний балл за пройденные проверки · ${average}</p>
+      ${button("share",eduInterfaceLanguage==="en"?"Share progress":"Поделиться прогрессом","study-soft")}
       ${EDU.milestones.report(c,rows)}${proof}<h2>Новые темы · ${topics.length}</h2>
       ${topics.map(i=>`<article class="study-line"><b>${esc(c.units[i].title)}</b><p>${esc(c.units[i].canDo)}</p></article>`).join('')||
         '<p>Заверши разбор, тренировку и проверку одной темы. Её цель появится здесь.</p>'}
@@ -154,7 +157,7 @@
         ${r.talk?`<p>Диалог · ${esc(r.talk.title)} · ${r.talk.voice?'с микрофоном':'текстом'}</p>`:''}</article>`).join('')}
       <p class="study-note">Учитываем последний зачёт каждого этапа и первый зачёт темы. В короткой практике показана последняя попытка за день. Проверки знаний и самооценки показаны отдельно.</p>
       <h2>Что повторить</h2><p>${c.results.length?'Закончи начатую тренировку.':c.target?'Закрепи ошибки по теме «'+esc(c.target)+'».':c.due?'Начни с прошлых ошибок.':c.recall?'Проверь, можешь ли ты вспомнить прошлые ответы без подсказки.':weak?'По истории ответов стоит потренировать навык «'+esc(weak)+'».':'Закрепи материал своего курса.'}</p>
-      ${button('drill','Перейти к практике')}`,{words:()=>EDU.milestones.review(c,rows,page,()=>report(c)),drill:()=>practice(c)});
+      ${button('drill','Перейти к практике')}`,{share:()=>EDU.lumi.card(c),words:()=>EDU.milestones.review(c,rows,page,()=>report(c)),drill:()=>practice(c)});
   }
 
   function practice(c){
