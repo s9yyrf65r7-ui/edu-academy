@@ -340,7 +340,8 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 </style>
 <link rel="stylesheet" href="study.css?v=20261229-design1">
 <link rel="stylesheet" href="academy.css?v=20261230-lives2">
-<link rel="stylesheet" href="dashboard.css?v=20261230-owner1">
+<link rel="stylesheet" href="journey.css?v=20261231-focus1">
+<link rel="stylesheet" href="dashboard.css?v=20261231-focus1">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -409,6 +410,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
  <div hidden><span id="homeStreakDisplay">0</span><div id="homeActivityCalendar"></div><p id="homeActivityNote"></p></div>
 </section>
 
+<section id="journey" class="page study" data-no-translate></section>
 <section id="studyRoom" class="page study"></section>
 <section id="cinema" class="page">
  <button class="back" onclick="showPage('home')">← Главная</button>
@@ -520,6 +522,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
   <div><strong id="profileDone">0</strong><small>Тем пройдено</small></div>
  </div>
  <div class="menu-list">
+  <button onclick="EDU.journey.setup()"><svg class="line-icon mint" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20ZM16 8l-3 5-5 3 3-5Z"/></svg><strong>Мой учебный план</strong></button>
   <button id="dashEntry" hidden onclick="showPage('eduAdminPanel')"><svg class="line-icon violet" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M6 14l5-6 4 4 6-7"/></svg><strong>Аналитика академии</strong></button>
   <button id="eduProfileSkillsEntry" onclick="openSkills()"><svg class="line-icon blue" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-chart"/></svg><strong>Мои навыки</strong></button>
   <details class="edu-achievements-fold">
@@ -574,6 +577,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
  <div class="segments" id="dashTabs" role="group" aria-label="Раздел аналитики">
   <button aria-pressed="true" aria-controls="dashOverview">Обзор</button>
   <button aria-pressed="false" aria-controls="dashStudents">Ученики</button>
+  <button aria-pressed="false" aria-controls="dashGrowth">Рост</button>
   <button aria-pressed="false" aria-controls="dashMore">Ещё</button>
  </div>
  <div id="dashOverview">
@@ -629,6 +633,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
   <div id="eduAdminUsersList" data-no-translate></div>
   <button id="dashShowMore" class="secondary" hidden>Показать ещё</button>
  </div>
+ <div id="dashGrowth" data-no-translate hidden></div>
  <div id="dashMore" hidden>
   <h2>Результаты рекламы</h2>
   <p class="muted">За всё время. Учитывается первая рекламная ссылка, по которой пришёл ученик.</p>
@@ -723,6 +728,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
  <button class="back" onclick="showPage('home')">← Главная</button>
  <h1>EDU Premium</h1>
  <p>Безлимитные жизни и уроки, личный репетитор EDU AI и батлы с друзьями.</p>
+ <p id="freeTerms" class="muted">Бесплатно доступны первые три темы каждого уровня, по одной в день. С Premium можно заниматься без лимита.</p>
  <div id="premiumOffers"></div>
  <p class="muted" id="premiumMessage" role="status"></p>
  <div class="card premium-hero" id="premiumTrial">
@@ -780,7 +786,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
  </div>
  <dialog id="aiSheet" aria-labelledby="aiSheetTitle">
   <div class="tutor-sheet-top"><h2 id="aiSheetTitle"></h2><button class="tutor-icon" id="aiDismiss" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-  <div id="aiActions" hidden></div>
+  <div id="aiActions" hidden><button type="button" id="aiPronounce"><svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9v6m4-10v14m5-17v20m5-16v12m4-9v6"/></svg>Оценить произношение</button></div>
   <form id="aiPreferences" hidden>
    <label>Язык<select id="aiLanguageSelect" aria-label="Язык для занятий с EDU AI"></select></label>
    <label>Уровень<select id="aiLevelSelect" aria-label="Уровень занятий с EDU AI"></select></label>
@@ -817,7 +823,7 @@ if(window.supabase&&SUPABASE_KEY)supabaseClient=window.supabase.createClient(SUP
 const tg=window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
 // Keep local course selection and progress separate when one device hosts multiple Telegram accounts.
-const eduPersonalKeys=new Set(['edu_tutor_resume_v1','edu_lives_v1','edu_learning_progress_v1','edu_language_levels','edu_last_language','edu_ai_language','edu_ai_levels']);
+const eduPersonalKeys=new Set(['edu_study_goal_v1','edu_signal_hearts','edu_signal_daily','edu_signal_text','edu_signal_voice',...['de','es','en','fr','zh'].flatMap(id=>['edu_focus_'+id,'edu_phrases_'+id]),'edu_tutor_resume_v1','edu_lives_v1','edu_learning_progress_v1','edu_language_levels','edu_last_language','edu_ai_language','edu_ai_levels']);
 function eduAccountKey(key){
  const id=window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
  if(!id||!eduPersonalKeys.has(key))return key;
@@ -867,8 +873,8 @@ const EDU_I18N={
  "Бесплатный урок на сегодня завершён":"Today's free lesson is complete",
  "Ты уже прошёл бесплатный урок сегодня. Следующий бесплатный урок будет доступен завтра.":"You've completed your free lesson for today. Your next free lesson will be available tomorrow.",
  "С Premium можно заниматься без дневного ограничения.":"With Premium, you can study without a daily limit.",
- "Пробный Premium завершился. Ты можешь продолжать обучение — один полноценный урок в день бесплатно. Эта функция доступна с Premium.":"Your Premium trial has ended. You can still study one full lesson per day for free. This feature requires Premium.",
- "Бесплатно доступен один урок в день. С Premium можно заниматься без лимита.":"One full lesson per day is available. Premium removes the limit.",
+ "Пробный Premium завершился. Ты можешь продолжать обучение — бесплатно по одной теме в день из первых трёх на каждом уровне. Эта функция доступна с Premium.":"Your Premium trial has ended. You can still study one free topic a day from the first three in each level for free. This feature requires Premium.",
+ "Бесплатно доступны первые три темы каждого уровня, по одной в день. С Premium можно заниматься без лимита.":"One full lesson per day is available. Premium removes the limit.",
  "Выбери срок доступа к курсам, батлам и EDU AI.":"Choose a plan to access all EDU Academy features.",
  "Попробуйте EDU Academy бесплатно":"Try EDU Academy for free","Попробовать бесплатно →":"Try for free →",
  "ПРОФИЛЬ":"PROFILE","ЯЗЫКОВАЯ ЛАБОРАТОРИЯ":"LANGUAGE LAB","ВХОДНОЙ ТЕСТ":"PLACEMENT TEST",
@@ -920,7 +926,7 @@ Object.assign(EDU_I18N.en,{
  'Автопродление каждые 30 дней':'Renews every 30 days',
  'Пробный Premium активен':'Premium trial active','Premium активен':'Premium active',
  'Активировать бесплатно →':'Start free trial →',
- 'Бесплатно доступен один урок в день. С Premium можно заниматься без лимита.':'One free lesson per day. Premium removes the limit.',
+ 'Бесплатно доступны первые три темы каждого уровня, по одной в день. С Premium можно заниматься без лимита.':'The first three topics of each level are free, one per day. Premium removes the limit.',
  '3 дня бесплатно':'3 days free','Выбери срок доступа к курсам, батлам и EDU AI.':'Choose your access period for courses, duels and EDU AI.',
  'Прогресс за сегодня':'Today’s progress','Учебные значки':'Learning badges','Задания за XP':'XP tasks','План просмотра':'Viewing plan','Настройки':'Settings','Достижения':'Achievements',
  'Профиль':'Profile','Изменить':'Edit','Магазин':'Shop','Мои навыки':'My skills',
@@ -985,6 +991,7 @@ Object.assign(EDU_I18N.en,{
  'Предыдущий разбор EDU AI':'Previous EDU AI review','Потренироваться ещё':'Practise again',
  'Начать экзамен':'Start exam','Принять ответ':'Submit answer','Перейти к экзамену':'Go to exam','К плану на сегодня':'Back to today'
 });
+Object.assign(EDU_I18N.en,{'Мой учебный план':'My study plan','Составить план':'Build a plan','Выбрать курс без настройки':'Browse all courses','Фразы на каждый день':'Everyday phrases','32 ситуации · 4 цели':'32 situations · 4 goals','Произношение':'Pronunciation','Оценить произношение':'Check pronunciation','Голосовая практика · Premium':'Voice practice · Premium','Выбери цель, язык и время для занятий.':'Pick a goal, language and daily study time.'});
 const eduI18nOriginalNodes=new WeakMap();
 function eduTranslateValue(value){
  const raw=String(value??"");
@@ -1046,6 +1053,7 @@ function setEduInterfaceLanguage(language){
  eduInterfaceLanguage=language;
  localStorage.setItem('edu_interface_language',language);
  document.documentElement.lang=language;
+ if(document.querySelector("#home.active"))window.EDU?.study?.home();
  updateLanguageSelectors();
  eduTranslateRoot(document);
 }
@@ -1463,7 +1471,9 @@ function renderEduCinema(){
 }
 
 function showPage(page){
+ if(document.getElementById('voiceLab')?.open)document.getElementById('voiceLab').close();
  if(page==='eduAdminPanel'&&!['owner','admin'].includes(publicStudentRole))return;
+ if(page!=='journey'&&document.getElementById('journey')?.classList.contains('active'))window.EDU?.lessonEngine?.stopSpeaking?.();
  if(page!=='studyRoom' && document.getElementById('studyRoom')?.classList.contains('active'))window.EDU?.lessonEngine?.stopSpeaking?.();
  if(eduPremiumRestrictedPages.has(page)&&!eduPremiumAccessActive){
   checkPremiumStatus().then(active=>{if(active){showPage(page);}else{requireEduPremiumForLearning();}});
@@ -1477,7 +1487,7 @@ function showPage(page){
  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
  document.getElementById(page)?.classList.add('active');
  let navPage=page;
- if(['studyRoom','review','learn','battleGame','languages','languageDetail','languageLevel','placement','languageLesson','dailyTasks','cinema','premium'].includes(page))navPage='home';
+ if(['journey','studyRoom','review','learn','battleGame','languages','languageDetail','languageLevel','placement','languageLesson','dailyTasks','cinema','premium'].includes(page))navPage='home';
  if(['progress','eduAdminPanel'].includes(page))navPage='profile';
  document.querySelectorAll('.nav button').forEach(btn=>{
   const active=btn.dataset.page===navPage;
@@ -4370,13 +4380,14 @@ function showPremiumExpiredModal(){
  if(document.getElementById('eduPremiumExpiredOverlay'))return;
  const overlay=document.createElement('div');overlay.id='eduPremiumExpiredOverlay';overlay.className='edu-premium-expired-overlay';
  const title=eduTrialExpired?'Бесплатная подписка закончилась':'Нужна активная подписка';
- const description=eduTrialExpired?'Пробный Premium завершился. Ты можешь продолжать обучение — один полноценный урок в день бесплатно. Эта функция доступна с Premium.':'Активируй 3 дня Premium бесплатно или выбери тариф, чтобы открыть эту функцию, AI-репетитора и батлы.';
+ const description=eduTrialExpired?'Пробный Premium завершился. Ты можешь продолжать обучение — бесплатно по одной теме в день из первых трёх на каждом уровне. Эта функция доступна с Premium.':'Активируй 3 дня Premium бесплатно или выбери тариф, чтобы открыть эту функцию, AI-репетитора и батлы.';
  overlay.innerHTML='<div class="edu-premium-expired-card" role="dialog" aria-modal="true" aria-labelledby="eduPremiumExpiredTitle"><div class="eyebrow">EDU PREMIUM</div><h2 id="eduPremiumExpiredTitle">'+title+'</h2><p>'+description+'</p><button class="primary" type="button" id="eduPremiumExpiredPlans">Перейти к тарифам →</button></div>';
  document.body.appendChild(overlay);
  document.getElementById('eduPremiumExpiredPlans')?.addEventListener('click',()=>{overlay.remove();showPage('premium');});
 }
 function hidePremiumExpiredModal(){document.getElementById('eduPremiumExpiredOverlay')?.remove();}
 function showFreeDailyLessonLimitModal(){
+ window.EDU?.journey?.timing('daily');
  if(document.getElementById('eduFreeLessonLimitOverlay'))return;
  const overlay=document.createElement('div');overlay.id='eduFreeLessonLimitOverlay';overlay.className='edu-premium-expired-overlay';
  overlay.innerHTML='<div class="edu-premium-expired-card" role="dialog" aria-modal="true" aria-labelledby="eduFreeLessonLimitTitle"><div class="eyebrow">EDU FREE</div><h2 id="eduFreeLessonLimitTitle">Бесплатный урок на сегодня завершён</h2><p>Ты уже прошёл бесплатный урок сегодня. Следующий бесплатный урок будет доступен завтра. С Premium можно заниматься без дневного ограничения.</p><button class="primary" type="button" id="eduFreeLessonLimitPlans">Перейти к тарифам →</button><button class="secondary" type="button" id="eduFreeLessonLimitClose" style="width:100%;margin-top:9px">Понятно</button></div>';
@@ -4421,6 +4432,8 @@ async function checkPremiumStatus(){
   document.getElementById('premiumPitch').hidden=Boolean(data.active);
   status.hidden=!data.active;
   eduPremiumAccessActive=Boolean(data.active);
+  document.getElementById('freeTerms').hidden=eduPremiumAccessActive;
+  if(eduPremiumAccessActive&&window.EDU)window.EDU.freeDailyLessonStatus={success:true,premium_active:true,used:false};
   window.EDU?.lives?.render();
   if(data.active){
    eduTrialExpired=false;hidePremiumExpiredModal();
@@ -4436,7 +4449,7 @@ async function checkPremiumStatus(){
   }else{
    eduTrialExpired=data.trial_expired===true;
    if(cancelCard)cancelCard.style.display='none';
-   if(message)message.textContent=eduTrialExpired?'Бесплатно доступен один урок в день. С Premium можно заниматься без лимита.':'';
+   if(message)message.textContent='';
    if(!data.trial_used){button.disabled=false;button.textContent='Активировать бесплатно →';}
    hidePremiumExpiredModal();
    return false;
@@ -4719,7 +4732,8 @@ const EDU_AI_LEVELS={en:['A0','A1','A2','B1','B2','C1','C2'],de:['A1','A2','B1',
 const eduAiLevelPreferences=(()=>{try{return JSON.parse(localStorage.getItem(eduAccountKey('edu_ai_levels'))||'{}')}catch(_){return {}}})();
 let eduAiSelectedLevel=String(eduAiLevelPreferences[eduAiSelectedLanguage]||selectedLevels[eduAiSelectedLanguage]||(eduAiSelectedLanguage==='zh'?'HSK 1':'A1'));
 function eduAiContext(){
- return window.EDU.tutor.lessonContext();
+ const context=window.EDU.tutor.lessonContext();
+ return {...context,plan:window.EDU.journey.context(context.language)};
 }
 async function eduAiSubmit({message='',audioBlob=null}={}){
  if(eduAiBusy)return;
@@ -4737,6 +4751,9 @@ async function eduAiSubmit({message='',audioBlob=null}={}){
  const typing=document.createElement('div');typing.className='ai-typing';typing.textContent=audioBlob?'Распознаю речь и готовлю ответ…':'EDU AI думает…';typing.id='aiTyping';chat.appendChild(typing);tutor.bottom();
  try{
   const context=eduAiContext();
+  const startTime=performance.now();
+  let firstMs;
+  const elapsed=()=>Math.max(1,Math.round(performance.now()-startTime));
   // The text endpoint limits the UTF-8 request to 24 KB. Trim full turns first.
   const payloadHistory=audioBlob?eduAiHistory.slice(-8):eduAiHistory.slice(-9,-1);
   while(payloadHistory.length&&new Blob([JSON.stringify(payloadHistory)]).size>14500)payloadHistory.splice(0,2);
@@ -4760,7 +4777,7 @@ async function eduAiSubmit({message='',audioBlob=null}={}){
    try{if(error.context?.json){const payload=await error.context.json();detail=payload?.error||'';}}catch(_){}
    throw new Error(detail||'Не удалось связаться с ИИ-репетитором. Проверь интернет и попробуй ещё раз.');
   }
-  const data=await tutor.readReply(result.data,typing,userMessageItem);
+  const data=await tutor.readReply(result.data,typing,userMessageItem,()=>{firstMs=elapsed();});
   if(!data?.success)throw new Error(data?.error||'Репетитор временно недоступен.');
   if(audioBlob){
    const transcript=String(data.transcript||'').trim();
@@ -4772,6 +4789,8 @@ async function eduAiSubmit({message='',audioBlob=null}={}){
   eduAiHistory.push({role:'assistant',content:answer});
   typing.remove();
   tutor.add('assistant',answer);
+  const fullMs=elapsed();
+  if(fullMs<=300000)window.EDU.journey.timing(audioBlob?'voice':'text',[Date.now(),firstMs||fullMs,fullMs].join('-'),false);
   if(document.getElementById('ai').classList.contains('active') && (audioBlob?eduAiContinuousSession:eduAiVoiceEnabled))eduAiSpeak(answer);
  }catch(error){
   if(!audioBlob)eduAiHistory.pop();
@@ -5023,7 +5042,17 @@ async function trackEduCampaignAttribution(){
 function mergeEduStoredValue(key, remoteRaw, localRaw) {
  if (localRaw == null) return remoteRaw;
  if (remoteRaw == null) return localRaw;
- if(key==='edu_lives_v1'||key==='edu_tutor_resume_v1'){
+ if(/^edu_signal_(hearts|daily)$/.test(key))return String(remoteRaw)<String(localRaw)?remoteRaw:localRaw;
+ if(/^edu_signal_(text|voice)$/.test(key))return String(remoteRaw)>String(localRaw)?remoteRaw:localRaw;
+ if(key.startsWith('edu_phrases_')){
+  try{
+   const a=JSON.parse(remoteRaw),b=JSON.parse(localRaw);
+   for(let i=0;i<32;i++)if((a[i]?.at||0)>(b[i]?.at||0))b[i]=a[i];
+   b.updated=Math.max(a.updated||0,b.updated||0);
+   return JSON.stringify(b);
+  }catch{return localRaw;}
+ }
+ if(key.startsWith('edu_focus_')||key==='edu_lives_v1'||key==='edu_tutor_resume_v1'){
   try{return JSON.parse(remoteRaw).updated>JSON.parse(localRaw).updated?remoteRaw:localRaw;}
   catch{return localRaw;}
  }
@@ -5153,16 +5182,20 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
  <script src="learning-plan.js?v=20261224-lessons"></script>
  <script src="case-studies.js?v=20261225-case1"></script>
  <script src="practice-core.js?v=20261227-check1"></script>
- <script src="education-engine.js?v=20261230-personal1"></script>
+ <script src="education-engine.js?v=20261231-focus1"></script>
  <script src="edu-quality-system.js?v=20261225-memory1"></script>
  <script src="edu-speaking-and-skills.js?v=20261230-personal1"></script>
- <script src="study-model.js?v=20261227-check1"></script>
+ <script src="study-model.js?v=20261231-focus1"></script>
  <script src="situations.js?v=20261226-life1"></script>
  <script src="practice-sync.js?v=20261230-personal1"></script>
- <script src="study.js?v=20261230-personal1"></script>
- <script src="tutor.js?v=20261230-personal1"></script>
+ <script src="goal-practice.js?v=20261231-focus1"></script>
+ <script src="journey.js?v=20261231-focus1"></script>
+ <script src="study.js?v=20261231-focus1"></script>
+ <dialog id="voiceLab" aria-labelledby="voiceTitle" data-no-translate></dialog>
+ <script src="pronunciation.js?v=20261231-focus1"></script>
+ <script src="tutor.js?v=20261231-focus1"></script>
  <dialog id="livesDialog" aria-labelledby="lifeTitle" data-no-translate></dialog>
- <script src="lives.js?v=20261230-hourly2"></script>
- <script src="dashboard.js?v=20261230-owner1"></script>
+ <script src="lives.js?v=20261231-focus1"></script>
+ <script src="dashboard.js?v=20261231-focus1"></script>
 </body>
 </html>

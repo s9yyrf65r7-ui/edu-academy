@@ -18,6 +18,8 @@ jobs:
           node-version: 22
       - name: Check JavaScript syntax
         run: node scripts/check-syntax.mjs
+      - name: Check daily plans, speech signals and lesson access
+        run: node scripts/check-journey.mjs
       - name: Check public client files for leaked secrets
         run: node scripts/check-client-secrets.mjs
       - name: Check placement test banks and button binding

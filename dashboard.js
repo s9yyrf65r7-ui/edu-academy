@@ -22,7 +22,7 @@
   }
   Object.assign(EDU_I18N.en,{
     'Аналитика академии':'Academy analytics','Аналитика':'Analytics','в сети':'online','Обновить аналитику':'Refresh analytics',
-    'Раздел аналитики':'Analytics section','Обзор':'Overview','Ученики':'Students','Ещё':'More','Период':'Period','90 дней':'90 days',
+    'Раздел аналитики':'Analytics section','Обзор':'Overview','Рост':'Growth','Ученики':'Students','Ещё':'More','Период':'Period','90 дней':'90 days',
     'Показатель графика':'Chart metric','Выбери день на графике':'Select a day','Предыдущий день':'Previous day','Следующий день':'Next day',
     'Статистика по дням':'Daily breakdown','Вся академия':'Academy totals','Поиск учеников':'Find students','Имя или ID':'Name or ID',
     'Отбор учеников':'Student filters','В сети':'Online','Без занятий':'No lessons','Показать ещё':'Show more','Результаты рекламы':'Campaign performance',
@@ -122,6 +122,49 @@
     byId('dashDailyRows').innerHTML=`<table><thead><tr><th>${t('Дата','Date')}</th><th>${t('Визиты','Visits')}</th><th>${t('Новые','New')}</th><th>${t('Оплаты','Paid')}</th><th>★</th></tr></thead><tbody>`+
       days.slice().reverse().map(d=>`<tr><th scope="row">${date(d.date)}</th>${Object.keys(metrics).map(k=>'<td>'+fmt(d[k])+'</td>').join('')}</tr>`).join('')+'</tbody></table>';
   }
+  function insights(){
+    const box=byId('dashGrowth');
+    const data=cache.admin_daily_stats?.insights;
+    if(!data){
+      box.textContent=cache.admin_daily_stats===null?t('Не удалось получить данные. Нажми «Обновить».','Could not load data. Tap Refresh.'):
+        cache.admin_daily_stats?t('Нет данных для отчёта.','No report available yet.'):t('Загрузка…','Loading…');
+      return;
+    }
+    const percent=(n,d)=>number(d)?fmt(100*number(n)/number(d))+'%':'—';
+    const bar=(label,n,d,detail='')=>`<div class="growth-row">
+      <div class="dash-line"><span>${label}</span><b>${percent(n,d)}</b></div>
+      <progress value="${number(n)}" max="${Math.max(1,number(d))}"></progress>
+      <small>${number(d)?fmt(n)+' '+t('из','of')+' '+fmt(d):t('Срок ещё не прошёл','Waiting for full observation window')}${detail}</small>
+    </div>`;
+    const card=(title,desc,inner)=>`<section class="dash-learning"><h3>${title}</h3><p>${desc}</p>${inner}</section>`;
+    const stages=en()?['Registered','Learn','Practice','Passed a topic','Passed two topics']:
+      ['Регистрация','Разбор','Тренировка','Зачёт темы','Зачёт двух тем'];
+    const f=data.first_week;
+    const conv=data.conversion;
+    const seconds=n=>(number(n)/1000).toLocaleString(locale(),{maximumFractionDigits:2})+t(' с',' s');
+    const blank=t('Замеры начнутся с обновления.','Measurement starts with this update.');
+    box.innerHTML=`<h2>${t('Путь ученика','Learner journey')}</h2>
+      <p>${t('Регистрации за 90 дней. Без владельца и администраторов.','Sign-ups in the past 90 days. Staff excluded.')}</p>`+
+      card(t('Первая неделя','First week'),t('Сколько учеников прошли каждый этап за первые 7 суток. Учитываем только полные недели.','Learners who passed each step in their first 7 days. Only full weeks count.'),
+        stages.map((s,i)=>bar(s,f[i],f[0],i&&f[i-1]>f[i]?' · '+t('не дошли ','lost ')+fmt(f[i-1]-f[i]):'')).join(''))+
+      card(t('Возвращаемость','Retention'),t('Открыли приложение именно на указанный день после регистрации. Сегодняшний день не учитываем.','Opened the app on that exact day after sign-up. Today is excluded.'),
+        data.retention.map(r=>bar(t('День ','Day ')+number(r.n),r.retained,r.eligible)).join(''))+
+      card(t('Конверсия в Premium','Paid conversion'),t('Купили доступ хотя бы раз с момента регистрации. Без пробных и тестовых оплат.','Bought access at least once since signing up. Trials and test payments excluded.'),
+        conv.joined?bar(t('Оплатили','Paid'),conv.paid,conv.joined):t('Нет регистраций','No sign-ups'))+
+      `<h2>${t('После ограничения','After a limit')}</h2><p>${t('Первое зафиксированное ограничение за последние 90 дней. Считаем новые визиты и оплаты за полные 24 часа после него.','First observed limit within the last 90 days. New visits and purchases in the following 24 hours, once complete.')}</p>`+
+      ['hearts','daily'].map(k=>{
+        const row=data.limits[k];
+        return card(k==='hearts'?t('Закончились жизни','Out of lives'):t('Дневной лимит','Daily lesson limit'),
+          row?t('Столкнулись · ','Reached · ')+fmt(row.seen):blank,
+          row?bar(t('Вернулись','Returned'),row.returned,row.eligible)+bar(t('Оплатили','Paid'),row.paid,row.eligible):'');
+      }).join('')+
+      card(t('Скорость EDU AI','EDU AI speed'),t('Медиана за 30 дней. По одному последнему успешному ответу каждого ученика в каждом режиме.','30-day median. Latest successful answer per learner in each mode.'),
+        ['text','voice'].map(k=>{
+          const x=data.latency[k];
+          return `<div class="growth-row"><strong>${k==='text'?t('Текст','Text'):t('Голосовой запрос','Voice input')}</strong><p>${x?t('Замеров · ','Samples · ')+fmt(x.samples):blank}</p>`+
+            (x?'<dl>'+pairs([[t('Начало ответа','First text'),seconds(x.first_ms)],[t('Весь ответ','Complete'),seconds(x.full_ms)]])+'</dl>':'')+'</div>';
+        }).join(''));
+  }
   function academy(){
     const daily=cache.admin_daily_stats,all=cache.admin_users;
     const totals=all?.totals;
@@ -192,6 +235,7 @@
     for(const tab of byId('dashTabs').children)byId(tab.getAttribute('aria-controls')).hidden=tab!==button;
     if(!byId('dashMore').hidden&&!cache.admin_campaign_stats&&!loading)refresh();
     if(!byId('dashStudents').hidden)directory();
+    if(!byId('dashGrowth').hidden)insights();
   }
   async function load(action,version){
     const target=byId({admin_users:'eduAdminUsersList',admin_daily_stats:'dashDailyStatus',admin_campaign_stats:'eduCampaignRows'}[action]);
@@ -216,6 +260,7 @@
         cache[action]=data;
         campaigns();
       }
+      if(action==='admin_daily_stats'&&!byId('dashGrowth').hidden)insights();
       academy();
       return true;
     }catch{
@@ -228,6 +273,7 @@
         byId('dashOnline').hidden=byId('dashShowMore').hidden=true;
       }
       target.textContent=t('Не удалось получить данные. Нажми «Обновить».','Could not load data. Tap Refresh.');
+      if(action==='admin_daily_stats'&&!byId('dashGrowth').hidden)insights();
       academy();
       return false;
     }
@@ -255,7 +301,7 @@
     users=[];days=[];selected=null;limit=20;
     byId('dashOnline').querySelector('b').textContent='';
     byId('dashCursor').removeAttribute('aria-valuetext');
-    for(const id of ['dashUpdated','dashAxis','dashRange','dashDates','dashZone','dashMetrics','dashGraph','dashCount','dashAcademy','dashDailyRows','dashDayDetails','dashDay','dashDailyStatus','eduAdminUsersList','eduCampaignRows'])byId(id).replaceChildren();
+    for(const id of ['dashGrowth','dashUpdated','dashAxis','dashRange','dashDates','dashZone','dashMetrics','dashGraph','dashCount','dashAcademy','dashDailyRows','dashDayDetails','dashDay','dashDailyStatus','eduAdminUsersList','eduCampaignRows'])byId(id).replaceChildren();
     byId('dashOnline').hidden=byId('dashShowMore').hidden=byId('dashSeries').hidden=true;
     byId('dashRefresh').disabled=false;
     byId('eduAdminSearch').value='';

@@ -95,6 +95,7 @@
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
   EDU.lives={render,allow(){
     if(eduPremiumAccessActive||balance().count)return true;
+    EDU.journey?.timing('hearts');
     open();
     return false;
   },spend};

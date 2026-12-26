@@ -225,6 +225,11 @@
       e.preventDefault();send(input.value,true);
     }
   };
+  byId('aiPronounce').onclick=()=>{
+    sheet.close();
+    if(eduAiBusy||recognizer||eduAiContinuousSession)return;
+    EDU.pronunciation.open(eduAiSelectedLanguage);
+  };
   byId('aiPlus').onclick=()=>showSheet('aiActions','Быстрые действия');
   for(const button of byId('aiIdeas').children){
     const entry=button.cloneNode(true);
@@ -346,7 +351,7 @@
     scrollState();
     return body;
   }
-  async function readReply(data,typing,user){
+  async function readReply(data,typing,user,onFirst){
     if(!data?.body?.getReader)return data;
     const reader=data.body.getReader(),decoder=new TextDecoder();
     let buffer='',answer='';
@@ -364,6 +369,7 @@
           if(typeof packet.success==='boolean')return packet;
           if(packet.delta){
             if(!answer){
+              onFirst?.();
               typing.removeAttribute('id');
               typing.className='turn assistant';
               typing.setAttribute('data-no-translate','');
