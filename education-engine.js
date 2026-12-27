@@ -2527,7 +2527,7 @@ EDU.getCurriculum = getCurriculum;
           <div class="edu-lesson-card">
             <div class="edu-lesson-meta">
               <span>Задание ${progress.current} из ${progress.total}</span>
-              ${options.lives?'<button type="button" data-lives data-no-translate><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#symbol-heart"/></svg><b></b></button>':''}
+              ${options.lives?'<button type="button" data-lives data-no-translate><img class="academy-token" src="lumi-heart.webp" width="24" height="24" alt=""><b></b></button>':''}
               <span>${progress.percent}%</span>
             </div>
 

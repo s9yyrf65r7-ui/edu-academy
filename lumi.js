@@ -19,7 +19,7 @@
     try{choice=JSON.parse(localStorage.getItem(eduAccountKey('edu_color_mode')))?.mode;}catch{}
     mode.value=['system','light'].includes(choice)?choice:'dark';
     const light=choice==='light'||choice==='system'&&prefersLight.matches;
-    const bg=light?'#fbfaf6':'#141b1d';
+    const bg=light?'#f5f8ff':'#0d1529';
     document.documentElement.dataset.theme=light?'light':'dark';
     document.querySelector('meta[name=theme-color]').content=bg;
     try{
@@ -122,7 +122,7 @@
     for(let i=0;i<18;i++){
       const spark=document.createElement('i'),angle=i*Math.PI/9,d=48+30*(i%3);
       spark.className='lumi-spark';spark.setAttribute('aria-hidden','true');
-      spark.style.cssText=`left:${rect.x+rect.width/2}px;top:${rect.y+rect.height/2}px;background:${['#fdb857','#8472fc','#4bd8bc','#f57b9e'][i%4]}`;
+      spark.style.cssText=`left:${rect.x+rect.width/2}px;top:${rect.y+rect.height/2}px;background:${['#fdb857','#8472fc','#65aeff','#f57b9e'][i%4]}`;
       document.body.append(spark);
       const move=`translate(${Math.cos(angle)*d}px,${Math.sin(angle)*d}px)`;
       const anim=spark.animate([{opacity:0},{opacity:1,offset:.12},
@@ -241,12 +241,12 @@
 
   async function draw(c){
     const pic=new Image();
-    pic.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(E.art('cheer'));
+    pic.src=E.artSrc('cheer');
     await pic.decode();
     const canvas=document.createElement('canvas'), w=1080,h=c?1350:640;
     canvas.width=w;canvas.height=h;
     const g=canvas.getContext('2d');
-    g.fillStyle='#153a36';g.fillRect(0,0,w,h);
+    g.fillStyle='#112458';g.fillRect(0,0,w,h);
     function rect(x,y,width,height,r,color){
       g.beginPath();
       if(g.roundRect)g.roundRect(x,y,width,height,r);else g.rect(x,y,width,height);
@@ -255,39 +255,39 @@
     function text(label,x,y,size,color='#fff',weight=700,max=900){
       g.fillStyle=color;g.font=weight+' '+size+'px Onest, Arial, sans-serif';g.fillText(String(label),x,y,max);
     }
-    g.fillStyle='#d5f3e7';
+    g.fillStyle='#6ea2ff';
     g.beginPath();g.arc(802,331,238,0,Math.PI*2);g.fill();
-    g.drawImage(pic,543,75,514,496);
+    g.drawImage(pic,529,57,539,539);
     g.save();
     g.translate(76,84);g.scale(2,2);
-    g.fillStyle='#87e4c1';
+    g.fillStyle='#a2c9ff';
     g.fill(new Path2D('M1 7Q9 5 17 12V32Q11 26 1 27ZM21 12Q29 5 37 7L37 27Q27 26 21 32Z'));
     g.fillStyle='#ffcb73';
     g.fill(new Path2D('M19 0Q20 5 25 6Q20 7 19 12Q18 7 13 6Q18 5 19 0'));
-    g.strokeStyle='#153a36';g.lineWidth=2;
+    g.strokeStyle='#112458';g.lineWidth=2;
     g.stroke(new Path2D('M5 14Q10 14 14 17M5 20Q10 20 14 23M24 17Q28 14 33 14'));
     g.restore();
     text('EDU Academy',174,134,48);
     if(!c){
-      text('STUDY',72,344,103);text('PROGRESS',72,454,90,'#87e4c1',700,470);
-      rect(76,515,330,12,6,'#a8e8d2');
+      text('STUDY',72,344,103);text('PROGRESS',72,454,90,'#a2c9ff',700,470);
+      rect(76,515,330,12,6,'#ffac45');
     }else{
-      text(t('МОЙ ПРОГРЕСС','MY PROGRESS'),78,277,36,'#a7d9ca');
+      text(t('МОЙ ПРОГРЕСС','MY PROGRESS'),78,277,36,'#bed9ff');
       text(name(c).split(' · ')[0],72,375,82,'#fff',700,472);
       text(c.level,72,540,161,'#ffce87',700,450);
       const total=c.units.length*3, done=c.route.flatMap(u=>u.stages).filter(s=>s.completed).length;
       const pct=Math.floor(done/total*100);
-      rect(56,655,968,535,64,'#fbfaf6');
-      text(t('Курс','Course'),106,763,54,'#182827');
-      g.textAlign='right';text(pct+'%',974,767,80,'#086c57');g.textAlign='left';
-      rect(105,823,866,34,17,'#dde2dc');
-      if(done)rect(105,823,866*done/total,34,Math.min(17,433*done/total),'#086c57');
+      rect(56,655,968,535,64,'#f5f8ff');
+      text(t('Курс','Course'),106,763,54,'#121e3a');
+      g.textAlign='right';text(pct+'%',974,767,80,'#174cbf');g.textAlign='left';
+      rect(105,823,866,34,17,'#d8e1f3');
+      if(done)rect(105,823,866*done/total,34,Math.min(17,433*done/total),'#174cbf');
       [[t('Тем пройдено','Topics complete'),c.completed,c.units.length],[t('Этапов зачтено','Stages passed'),done,total]].forEach(([label,value,max],i)=>{
         const x=106+i*447;
-        text(value,x,1006,98,'#182827');text('/ '+max,x+g.measureText(String(value)).width+18,1005,52,'#576766',500);
-        text(label,x,1102,43,'#576766',500,420);
+        text(value,x,1006,98,'#121e3a');text('/ '+max,x+g.measureText(String(value)).width+18,1005,52,'#52617d',500);
+        text(label,x,1102,43,'#52617d',500,420);
       });
-      text(new Date().toLocaleDateString(eduInterfaceLanguage,{day:'numeric',month:'long',year:'numeric'}),76,1286,38,'#a7d9ca',500);
+      text(new Date().toLocaleDateString(eduInterfaceLanguage,{day:'numeric',month:'long',year:'numeric'}),76,1286,38,'#bed9ff',500);
     }
     return canvas;
   }

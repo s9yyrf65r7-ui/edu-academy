@@ -22,18 +22,15 @@
 .study :is(.study-steps,.study-row) b { font-size:16px; line-height:1.25; display:block; font-weight:650; color:var(--text) }
 .study .study-row i { font:24px/1 sans-serif; color:var(--muted) }
 .study small,.study-block summary small { display:block; font-size:14px; line-height:1.42; font-weight:400; margin-top:4px; color:var(--faint) }
-.study-icon { display:grid; place-items:center; width:42px; height:42px; border-radius:14px; color:var(--accent); background:var(--wash); flex:none }
-.study-icon svg { width:23px }
-.study-icon.drill { color:#8dd8ff; background:#1b3248 }
-.study-icon.talk { color:#ffc993; background:#3e2d31 }
-.study-icon.done { color:#80ebd7; background:#1b393a }
+.study-icon { display:grid; place-items:center; width:42px; height:42px; flex:none }
+.study-icon img { display:block; filter:drop-shadow(0 3px 3px #0c215026) }
 .study-rows { margin-bottom:10px }
 .study-week { flex-wrap:wrap; background:var(--panel); padding:16px; gap:8px; border:1px solid var(--edge); border-radius:17px; font-size:14px }
 .study-week>span { color:var(--muted) }
 .study-days { display:grid; grid-template-columns:repeat(7,1fr); width:100%; gap:4px; margin:10px 0 }
 .study-days span { text-align:center; font-size:13px; color:var(--muted); display:grid; justify-items:center; gap:6px }
 .study-days i { display:grid; place-items:center; width:30px; height:30px; background:var(--panel2); color:var(--muted); border-radius:50%; font-style:normal }
-.study-days .active i { background:#8bedd4;color:#12302d; font-weight:800 }
+.study-days .active i { background:#8acaff;color:#0c1b42; font-weight:800 }
 .study .study-note { color:var(--muted); font-size:14px; margin:12px 0 }
 #studyRoom { padding-bottom:12px; scroll-margin-top:12px }
 #studyRoom>.study-kicker { margin-top:14px }
@@ -94,7 +91,6 @@ body #eduEngineCourseMap .edu-unit-topline { flex-wrap:wrap!important }
 #studyRoom.page.active.study {display:block!important} .study-bubbles {float:right;margin:4px 0 12px 14px}
 
 /* Independent responses and follow-up checks */
-.study-icon.situation { background:#173736; color:#89eaca }
 .study .study-row:has(.study-icon.situation) {
   padding:13px 10px; border:1px solid var(--line); border-radius:17px; margin:12px 0;
   background:var(--panel);
@@ -110,7 +106,7 @@ body #eduEngineCourseMap .edu-unit-topline { flex-wrap:wrap!important }
   font-size:14px; line-height:24px; color:var(--accent); font-weight:600; background:var(--wash);
 }
 .study-situation p { margin:6px 0 }
-.study .study-analysis b { color:#b6ecd9 }
+.study .study-analysis b { color:#a6cdff }
 .study .study-line progress { display:block; width:100%; margin:12px 0 }
 .study [data-note]:empty,.study [data-notice]:empty { display:none }
 .study [data-note], .study [data-notice] { font-size:14px; color:#e7d8ac }
@@ -128,34 +124,64 @@ body #eduEngineCourseMap .edu-unit-topline { flex-wrap:wrap!important }
 #studyRoom.study-life .study-chat .mine { margin-top:0 }
 
 /* Topic checks and the practice account */
-.study-icon.knowledge { color:#b5edff; background:#1b3444 }
 .study .study-sync { color:var(--accent); display:block; min-height:44px; margin:4px 0; padding:8px 0;
   background:none; text-align:left; font-size:14px; line-height:1.45 }
 .study .study-fix { color:#ffcb98 }
-.study .study-ok { color:#98e6cd }
+.study .study-ok { color:#91beff }
 .study-situation .study-score { display:block; font-size:36px; margin:8px 0 }
 .study-situation .study-kicker+h2 { margin:10px 0 }
 
-/* The course opens like a spread in a phrase book. */
-.lumi-art { display:block; height:auto; width:100%; overflow:visible; pointer-events:none }
-.study .lesson-cover { display:grid; grid-template-columns: minmax(min-content,1.42fr) minmax(0,1fr); align-items:center;
-  gap:15px 3px; margin:clamp(20px,3.2vh,34px) 0 0 }
-.lesson-caption { position:relative; z-index:1; min-width:0; max-width:62vw }
+/* A destination for each course. The skyline sits behind all controls. */
+.lumi-art { display:block; height:auto; width:100%; pointer-events:none; object-fit:contain; user-select:none;
+  filter:drop-shadow(0 6px 6px #0e245428) }
+.study .lesson-cover {
+  display:grid; grid-template-columns:minmax(min-content,1.31fr) minmax(0,1fr); align-items:center;
+  position:relative; isolation:isolate; border-radius:25px; padding:16px 14px 18px; margin:19px -6px 0;
+  background:radial-gradient(ellipse 66% 110% at 91% 61%,#73bdff 0%,#377af5 49%,transparent 86%),
+    linear-gradient(125deg,#183799,#2257d3 65%,#235acd);
+  box-shadow:inset 0 1px 1px #cee8ff6b,0 6px 14px #06194317;
+  gap:12px 0;
+}
+.lesson-sky { position:absolute; inset:0; z-index:-1; border-radius:inherit; overflow:hidden; pointer-events:none }
+.route-lines { position:absolute; inset:0; width:100%; height:100% }
+.paper-plane { width:32px; position:absolute; top:4%; left:51%; transform:rotate(-12deg); filter:drop-shadow(1px 4px 3px #001c705c) }
+.horizon-city { width:32%; max-width:137px; position:absolute; fill:#80bdff; opacity:.30; bottom:14%; left:40% }
+.lesson-caption { position:relative; z-index:1; min-width:0; max-width:62vw; margin-left:3px }
 .study .study-kicker { color:var(--accent); font-weight:650; font-size:15px; letter-spacing:-.02em }
-#studyHome .lesson-cover h1 { font-size:clamp(26px,7.3vw,37px); font-weight:720; letter-spacing:-.045em;
-  line-height:1.09; margin:10px 0; text-wrap:balance; overflow-wrap:break-word }
-#studyHome .lesson-cover.long-title h1 { font-size:clamp(20px,6.2vw,32px) }
-#studyHome .lesson-caption p { color:var(--muted); line-height:1.43; font-size:14px; margin:0 }
-.lesson-figure { display:grid; justify-items:center; align-self:center; position:relative; max-width:205px; justify-self:center; width:100% }
-.lesson-figure .lumi-art { width:109%; margin:-2% -4.5% -5%; grid-column:1; min-width:0 }
-.study .listen-word { display:flex; align-items:center; justify-content:center; gap:5px; background:var(--wash); color:var(--accent);
-  font-size:clamp(12px,3.2vw,15px); line-height:1.2; min-height:36px; border-radius:14px 14px 14px 3px;
-  max-width:100%; padding:6px 10px; white-space:normal; font-weight:620; position:relative; z-index:2; margin-bottom:-3px }
-.listen-word:after { content:""; position:absolute; inset:-5px 0 }
+#studyHome .lesson-cover .study-kicker { color:#e4eeff; font-size:14px; letter-spacing:0 }
+#studyHome .lesson-cover h1 { font-size:clamp(25px,7vw,37px); font-weight:735; letter-spacing:-.041em; color:white;
+  line-height:1.09; margin:9px 0; text-wrap:balance; overflow-wrap:break-word }
+#studyHome .lesson-cover.long-title h1 { font-size:clamp(19px,6vw,32px) }
+#studyHome .lesson-caption p { color:#eef6ff; line-height:1.43; font-size:14px; margin:0 }
+.lesson-cover .lesson-figure {
+  display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; align-self:center;
+  position:relative; max-width:210px; justify-self:center; width:100%; appearance:none;
+  padding:0; margin:0 -6px 0 0; border:0; background:none; outline-offset:2px; min-width:0;
+}
+.lesson-figure::before {
+  content:""; position:absolute; inset:auto -6% -2% -2%; height:13%; border-radius:50%;
+  background:radial-gradient(ellipse closest-side,#0c2c9188,transparent);
+}
+.lesson-figure .lumi-art { width:115%; max-width:none; margin:0 -7.5% -5%; grid-column:1; min-width:0; position:relative;
+  filter:drop-shadow(0 6px 6px #0c277948) }
+.study .speech-tag { display:flex; align-items:center; justify-content:center; gap:5px; background:white; color:#174cbf;
+  font-size:clamp(12px,3.2vw,15px); line-height:1.2; min-height:32px; border-radius:14px 14px 14px 3px;
+  max-width:108%; padding:6px 9px; white-space:normal; font-weight:650; position:relative; z-index:2;
+  margin:0 -4% -1px; box-shadow:0 3px 8px #08296c42 }
 .listen-word svg,.course-links svg,.lesson-cover .study-main svg { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.85; stroke-linecap:round; stroke-linejoin:round }
 .listen-word svg { width:16px; height:16px }
 #studyHome .lesson-cover .study-main { grid-column:1/-1; margin:0; justify-content:center; gap:10px; display:flex; align-items:center;
-  background:var(--accent); color:var(--on-accent); min-height:53px; border-radius:14px; font-size:17px; font-weight:660; letter-spacing:-.02em }
+  background:linear-gradient(#ffca62,#ffab3d); color:#38200a; min-height:50px; border-radius:15px;
+  font-size:17px; font-weight:705; letter-spacing:-.02em; padding:10px 12px;
+  box-shadow:inset 0 1.5px 0 #ffe2a6,0 4px 0 #d97116,0 8px 11px #1013404d }
+#studyHome .lesson-cover .study-main:active { transform:translateY(3px); opacity:1; box-shadow:0 1px #dd771a }
+#studyHome .lesson-cover :focus-visible { outline-color:white }
+@media(prefers-reduced-motion:no-preference) {
+  .lesson-figure .lumi-art { transition:transform .28s cubic-bezier(.2,.8,.4,1.4) }
+  .lesson-figure:has(.word-meaning) .lumi-art { transform:translateY(-3%) rotate(-5deg) }
+  .lesson-sky .paper-plane { animation:takeoff .64s cubic-bezier(.23,.71,.3,1) both }
+  @keyframes takeoff { from { opacity:0; transform:translate(-50px,7px) rotate(4deg) } }
+}
 .study .course-links { display:grid; grid-template-columns:1fr 1fr; margin-top:5px; position:relative }
 .course-links:before { content:""; position:absolute; top:30%; bottom:30%; left:50%; width:1px; background:var(--line) }
 .study .course-links button { display:flex; align-items:center; justify-content:center; gap:8px; color:var(--muted); min-height:46px; font-size:14px; font-weight:550 }
@@ -175,30 +201,33 @@ body #eduEngineCourseMap .edu-unit-topline { flex-wrap:wrap!important }
 #studyHome .study-rows .study-row { border:none; position:relative; padding:11px 0; min-height:75px }
 #studyHome .study-rows .study-row:not(:last-child):before { content:""; position:absolute; z-index:0; left:20px;
  top:50%; height:100%; border-left:2px dashed var(--line) }
-#studyHome .study-rows .study-icon { position:relative; width:42px; height:42px; border-radius:50%; background:var(--panel2); color:var(--muted); box-shadow:0 0 0 4px var(--bg) }
-#studyHome .study-rows .study-icon.done { color:var(--accent); background:var(--wash) }
-#studyHome .study-rows .study-row:not(.complete):not(.study-row:not(.complete) ~ .study-row) .study-icon { background:var(--accent); color:var(--on-accent) }
+#studyHome .study-rows .study-icon { position:relative; border-radius:16px; background:var(--bg); box-shadow:0 0 0 4px var(--bg) }
+#studyHome .study-rows .study-icon.done img { width:35px; height:35px }
 #studyHome .study-row i { font:400 23px/1 var(--font); color:var(--muted) }
 #studyHome .study-row b,#studyHome .study-steps b { font-weight:625; letter-spacing:-.02em }
 #studyHome .study-row small { margin-top:3px }
 #studyHome>.study-row:has(.study-icon.situation) { padding:14px 0; margin:0; border-radius:0; border-width:0 0 1px; background:none }
 #studyHome .study-week { padding:8px 0 16px; background:transparent; border:none; border-radius:0; border-bottom:1px solid var(--line) }
 @media(max-width:355px) {
-  #studyHome .lesson-cover h1 { font-size:24px }
+  #studyHome .lesson-cover h1 { font-size:22.5px }
+  .study .lesson-cover { padding:13px 10px 16px }
+  #studyHome .lesson-cover .study-kicker { font-size:12px }
+  .lesson-cover .paper-plane { width:24px; left:48% }
   .study .study-kicker,#studyHome .lesson-caption p,.study .course-links button { font-size:13px }
   .study .course-links button { gap:5px }
-  .study .listen-word { padding-inline:5px; gap:3px; font-size:11.5px }
+  .study .speech-tag { padding-inline:5px; gap:3px; font-size:11.5px }
 }
 @media(min-width:570px) {
-  .study .lesson-cover { grid-template-columns:minmax(min-content,1.5fr) minmax(0,1fr); column-gap:22px; margin-top:24px }
+  .study .lesson-cover { grid-template-columns:minmax(min-content,1.5fr) minmax(0,1fr); column-gap:22px; padding:22px 26px 26px }
+  .lesson-cover .horizon-city { left:48%; bottom:0 }
   .study .lesson-figure { grid-row:1/3; grid-column:2; max-width:198px }
   #studyHome .lesson-cover .study-main { grid-column:1 }
   #studyHome .lesson-caption p { font-size:16px }
   .study .course-links { width:calc(60% - 13px) }
 }
 @media(max-height:650px) {
-  .study .lesson-cover { row-gap:12px; margin-top:16px }
-  .lesson-figure { max-width:130px }
+  .study .lesson-cover { row-gap:7px; margin-top:12px; padding-block:11px 15px }
+  .lesson-cover .lesson-figure { max-width:119px }
   #studyHome .lesson-cover h1 { margin:7px 0 }
   #studyHome .lesson-cover .study-main { min-height:48px }
 }
