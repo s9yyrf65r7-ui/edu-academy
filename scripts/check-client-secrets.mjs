@@ -11,6 +11,7 @@ const clientFiles = [
   'study.js',
   'tutor.js',
   'education-engine.js',
+  'lesson-audio.js',
   'edu-quality-system.js',
   'edu-speaking-and-skills.js',
   'english-a1-curriculum.js',
