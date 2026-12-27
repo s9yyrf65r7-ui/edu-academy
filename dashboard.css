@@ -17,7 +17,7 @@
 #dashPeriod button:first-child,#dashFilter button:first-child { margin-left:-3px }
 #dashPeriod button[aria-pressed=true],#dashFilter button[aria-pressed=true] { color:var(--accent) }
 #dashPeriod button[aria-pressed=true]:before,#dashFilter button[aria-pressed=true]:before {
-  content:""; position:absolute; inset:6px 0; border-radius:18px; background:#b9a2ff1e; z-index:-1;
+  content:""; position:absolute; inset:6px 0; border-radius:18px; background:var(--wash); z-index:-1;
 }
 #dashMetrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px }
 #dashMetrics button {
@@ -27,7 +27,7 @@
 #dashMetrics button[aria-pressed=true] {
   border-color:var(--tone); background:color-mix(in srgb,var(--tone) 9%,var(--panel));
 }
-#dashMetrics button span { display:flex; align-items:center; gap:7px; color:#d5d4dd; font-size:14px }
+#dashMetrics button span { display:flex; align-items:center; gap:7px; color:var(--muted); font-size:14px }
 #dashMetrics svg { color:var(--tone); width:18px; height:18px; stroke-width:1.9 }
 #dashMetrics [data-metric=stars] svg { fill:var(--tone) }
 #dashMetrics strong { font-size:clamp(23px,6.6vw,30px); line-height:1.14; letter-spacing:-.7px }
@@ -85,7 +85,7 @@
 .dash-person strong,.dash-person small { display:block; white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
 .dash-person strong { font-size:15px; font-weight:550 }
 .dash-person small { color:var(--muted); font-size:12px }
-.dash-avatar { display:grid; place-items:center; position:relative; width:40px; height:40px; border-radius:50%; flex:none; background:#312d46; color:var(--accent); font-weight:650 }
+.dash-avatar { display:grid; place-items:center; position:relative; width:40px; height:40px; border-radius:50%; flex:none; background:var(--wash); color:var(--accent); font-weight:650 }
 .dash-avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover }
 .dash-avatar i { position:absolute; right:0; bottom:0; border:2px solid var(--bg); width:12px; height:12px }
 #eduAdminUsersList details[open] .dash-person strong { white-space:normal; overflow-wrap:anywhere }

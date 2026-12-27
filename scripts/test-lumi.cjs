@@ -81,13 +81,33 @@ const root=path.resolve(__dirname,'..');
       if(body.action==='feedback_save')feedback={comment:body.comment,stars:body.stars};
       if(body.action==='feedback_delete')feedback=null;
       if(body.action?.startsWith('feedback_'))return send({item:feedback});
+      if(body.action==='rewards')return send({invited:0,earned:0,pending:0});
       if(body.action==='progress_share')return send({id:body.native?'fixture':null,url:'https://t.me/ExampleBot',caption:'EDU Academy · 1/30'});
       if(body.action==='admin_feedback')return send({summary:{avg:4,total:1},lessons:[{lesson_key:'de:A1:unit-1:learn',avg:4,total:1}],
         recent:[{lesson_key:'de:A1:unit-1:learn',stars:4,updated_at:new Date().toISOString(),comment:'<img src=x onerror=alert(1)>Текст'}]});
       return {error:{}};
     }}};
   });
+  await go('profile');await page.selectOption('#colorMode','dark');
+  await go('home');await snap('night');
+  await go('friends');await snap('friendsNight');
+  await go('ai');await page.waitForSelector('#ai.active');await snap('aiNight');
+  await go('profile');await snap('profileNight');await page.selectOption('#colorMode','light');
+  await go('friends');await snap('friendsDay');
   await go('home');await snap('home');
+  await page.evaluate(()=>{
+    window.savedSpeak=EDU.lessonEngine.speak;
+    EDU.lessonEngine.speak=(text,locale)=>{window.spoken={text,locale};return true;};
+  });
+  const phrase=await page.textContent('.listen-word [lang=de]');
+  await click('.listen-word');
+  assert.equal(await page.evaluate(()=>window.spoken.text),phrase);
+  assert.match(await page.evaluate(()=>window.spoken.locale),/^de/);
+  assert.ok(await page.isVisible('.listen-word .word-meaning'));
+  await page.evaluate(()=>{EDU.lessonEngine.speak=()=>false;});
+  await click('.listen-word');
+  assert.match(await page.innerText('.listen-word .word-meaning'),/Без звука/);
+  await page.evaluate(()=>{EDU.lessonEngine.speak=window.savedSpeak;});
   assert.equal(await page.evaluate(()=>events.filter(e=>e.message).length),0);
   await click('.lumi .ask');
   await page.waitForFunction(()=>document.querySelector('.lumi-answer')?.textContent.includes('Ich bin'));
@@ -97,6 +117,7 @@ const root=path.resolve(__dirname,'..');
   assert.equal(await page.evaluate(()=>events.filter(e=>e.message).length),1);
   await page.locator('.lumi').evaluate(el=>el.scrollIntoView({block:'center'}));await snap('coach');
   await go('ai');await page.waitForSelector('#ai.active');await snap('chat');
+  assert.ok(await page.locator('#aiWelcome .lumi-art').evaluate(el=>!el.getClientRects().length||el.clientWidth>=86));
   await go('home');await click('[data-go="map"]');await snap('map');
   await page.evaluate(()=>{
     const unit=EDU.authoredCurriculum.getCourse('de','A1')[0];
@@ -108,6 +129,16 @@ const root=path.resolve(__dirname,'..');
     EDU.onOpenStage({level:'DE_A1',unitIndex:0,stageId:'learn'});
   });
   await page.evaluate(()=>window.scrollTo(0,0));await snap('lessonTop');
+  assert.equal(await page.locator('.edu-mastery-phase [aria-current=step]').count(),1);
+  const formula=page.locator('.edu-textbook-formula').first();
+  assert.ok(await formula.evaluate(el=>{
+    const style=getComputedStyle(el);
+    const luminance=color=>color.match(/\d+/g).slice(0,3).map(v=>v/255).reduce((sum,c,i)=>
+      sum+[.2126,.7152,.0722][i]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4),0);
+    const fg=luminance(style.color),bg=luminance(style.backgroundColor);
+    return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)>=4.5;
+  }),'Grammar formula must have readable contrast');
+  await formula.evaluate(el=>el.scrollIntoView({block:'center'}));await snap('example');
   await page.locator('#eduEngineStageExercise').evaluate(el=>el.scrollIntoView({block:'center'}));
   await snap('lesson');
   const submit='#eduEngineStageExercise [data-submit]';

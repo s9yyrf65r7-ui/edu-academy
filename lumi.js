@@ -19,7 +19,7 @@
     try{choice=JSON.parse(localStorage.getItem(eduAccountKey('edu_color_mode')))?.mode;}catch{}
     mode.value=['system','light'].includes(choice)?choice:'dark';
     const light=choice==='light'||choice==='system'&&prefersLight.matches;
-    const bg=light?'#f6f7fc':'#121217';
+    const bg=light?'#fbfaf6':'#141b1d';
     document.documentElement.dataset.theme=light?'light':'dark';
     document.querySelector('meta[name=theme-color]').content=bg;
     try{
@@ -38,7 +38,7 @@
   // Fast guidance follows the current plan. A model call requires an explicit tap.
   const pending=new Map(), answers=new Map();
   function tip(c,step){
-    if(c.next?.saved)return ['stage',t('Продолжи с места остановки. Сохранено ответов · ','Resume where you stopped. Saved answers · ')+c.next.saved];
+    if(c.next?.saved)return ['stage',t('Я сохранил твои ответы. Продолжим с того места, где остановились?','Your answers are saved. Shall we pick up where we left off?')];
     if(!step)return ['week',t('План выполнен! Посмотри, что удалось вспомнить без подсказок.','Plan complete! See what you recalled unaided.')];
     const tips={
       exam:t('Вспомни по одной фразе из каждой темы блока. Затем проверь себя на экзамене.','Recall a phrase from each topic before your block exam.'),
@@ -47,7 +47,7 @@
         t('Попробуй ответить вслух до того, как посмотришь на варианты.','Try saying the answer before looking at the options.'),
       talk:t('Разыграй диалог и замени одну реплику своей.','Act out a conversation and replace a line with your own.'),
       phrase:t('Скажи фразу дня вслух. Измени одну деталь и повтори без подсказки.','Say today’s phrase. Change one detail and repeat it from memory.'),
-      stage:t('В теме «','In “')+c.next?.title+t('» найди один полезный пример и составь похожую фразу о себе.','”, adapt one example to say something about yourself.')
+      stage:t('Возьми пример из урока и поменяй одну деталь. Как сказать то же самое о себе?','Change one detail in an example. How would you say it about yourself?')
     };
     return [step.kind,tips[step.kind]||step.title];
   }
@@ -72,10 +72,10 @@
   function coach(box,c,items,actions){
     const [kind,focus]=tip(c,items.find(x=>!x.done));
     const key='lumi:'+owner()+':'+c.code, day=m.day(), ticket=key+':'+day;
-    box.innerHTML=`<div class="lumi-intro"><img src="lumi.svg" alt="" width="76" height="76">
-      <div><b>${t('Луми · Совет дня','Lumi · Daily tip')}</b><p></p></div></div>
+    box.innerHTML=`<div class="lumi-intro">${E.art('hello')}
+      <div><b>${t('Луми подсказывает','A tip from Lumi')}</b><p></p></div></div>
       <div class="lumi-answer" role="status"></div><div class="lumi-actions">
-      <button type="button" class="step">${kind==='week'?t('Моя неделя','My week'):t('Перейти','Start')} →</button>
+      <button type="button" class="step">${kind==='week'?t('Моя неделя','My week'):t('Попробовать','Try it')} →</button>
       <button type="button" class="ask"></button></div>`;
     box.querySelector('p').textContent=focus;
     box.querySelector('.step').onclick=actions[kind]||actions.map;
@@ -140,7 +140,7 @@
     if(finished){
       const win=document.createElement('div'),c=m.course(level);
       win.className='lumi-finish';win.dataset.noTranslate='';
-      win.innerHTML=`<img src="lumi.svg" alt="" width="126" height="126">
+      win.innerHTML=`${E.art('cheer')}
         <h2>${t('Все темы пройдены!','Every topic complete!')}</h2>
         <p>${name(c)} · ${c.completed} / ${c.units.length}</p>
         <button type="button" class="lumi-btn">${t('Поделиться прогрессом','Share progress')}</button>`;
@@ -149,7 +149,7 @@
       requestAnimationFrame(()=>{
         if(!win.isConnected)return;
         win.scrollIntoView({block:'center'});
-        burst(win.querySelector('img'));
+        burst(win.querySelector('.lumi-art'));
       });
     }
     block.innerHTML=`<strong>${t('Как тебе этот этап?','How was this stage?')}</strong>
@@ -240,51 +240,54 @@
   details.ontoggle=()=>{if(details.open)reviews();else clearReviews();};
 
   async function draw(c){
-    const pic=new Image();pic.src='lumi.svg';await pic.decode();
+    const pic=new Image();
+    pic.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(E.art('cheer'));
+    await pic.decode();
     const canvas=document.createElement('canvas'), w=1080,h=c?1350:640;
     canvas.width=w;canvas.height=h;
     const g=canvas.getContext('2d');
-    const bg=g.createLinearGradient(0,0,w,h);
-    bg.addColorStop(0,'#191636');bg.addColorStop(.55,'#46367d');bg.addColorStop(1,'#241952');
-    g.fillStyle=bg;g.fillRect(0,0,w,h);
-    const glow=g.createRadialGradient(810,310,5,810,310,525);
-    glow.addColorStop(0,'#ae88ff');glow.addColorStop(1,'#7851ff00');g.fillStyle=glow;g.fillRect(0,0,w,h);
+    g.fillStyle='#153a36';g.fillRect(0,0,w,h);
     function rect(x,y,width,height,r,color){
       g.beginPath();
       if(g.roundRect)g.roundRect(x,y,width,height,r);else g.rect(x,y,width,height);
       g.fillStyle=color;g.fill();
     }
     function text(label,x,y,size,color='#fff',weight=700,max=900){
-      g.fillStyle=color;g.font=weight+' '+size+'px Arial, sans-serif';g.fillText(String(label),x,y,max);
+      g.fillStyle=color;g.font=weight+' '+size+'px Onest, Arial, sans-serif';g.fillText(String(label),x,y,max);
     }
-    for(let i=1;i<=86;i++)rect((i*439)%1080,(i*i*31)%h,i%5+1,i%5+1,3,'#ffffff65');
-    g.lineWidth=2;g.strokeStyle='#d5bcff4a';
-    for(const r of [306,351,459]){
-      g.beginPath();g.ellipse(850,343,r,r*.79,-.56,0,Math.PI*2);g.stroke();
-    }
-    g.drawImage(pic,c?543:510,65,530,530);
-    rect(76,80,74,74,23,'#c7b5ff');
-    text('✦',89,135,54,'#2c205a');text('EDU Academy',174,134,48);
+    g.fillStyle='#d5f3e7';
+    g.beginPath();g.arc(802,331,238,0,Math.PI*2);g.fill();
+    g.drawImage(pic,543,75,514,496);
+    g.save();
+    g.translate(76,84);g.scale(2,2);
+    g.fillStyle='#87e4c1';
+    g.fill(new Path2D('M1 7Q9 5 17 12V32Q11 26 1 27ZM21 12Q29 5 37 7L37 27Q27 26 21 32Z'));
+    g.fillStyle='#ffcb73';
+    g.fill(new Path2D('M19 0Q20 5 25 6Q20 7 19 12Q18 7 13 6Q18 5 19 0'));
+    g.strokeStyle='#153a36';g.lineWidth=2;
+    g.stroke(new Path2D('M5 14Q10 14 14 17M5 20Q10 20 14 23M24 17Q28 14 33 14'));
+    g.restore();
+    text('EDU Academy',174,134,48);
     if(!c){
-      text('STUDY',72,344,103);text('PROGRESS',72,454,90,'#d4c6ff',700,470);
+      text('STUDY',72,344,103);text('PROGRESS',72,454,90,'#87e4c1',700,470);
       rect(76,515,330,12,6,'#a8e8d2');
     }else{
-      text(t('МОЙ ПРОГРЕСС','MY PROGRESS'),78,277,36,'#d8cbff');
+      text(t('МОЙ ПРОГРЕСС','MY PROGRESS'),78,277,36,'#a7d9ca');
       text(name(c).split(' · ')[0],72,375,82,'#fff',700,472);
-      text(c.level,72,540,161,'#ebdcff',700,450);
+      text(c.level,72,540,161,'#ffce87',700,450);
       const total=c.units.length*3, done=c.route.flatMap(u=>u.stages).filter(s=>s.completed).length;
       const pct=Math.floor(done/total*100);
-      rect(56,655,968,535,64,'#f8f6ff');
-      text(t('Курс','Course'),106,763,54,'#211941');
-      text(pct+'%',748,767,80,'#6952d8');
-      rect(105,823,866,34,17,'#e1ddf0');
-      if(done)rect(105,823,866*done/total,34,Math.min(17,433*done/total),'#795ee6');
+      rect(56,655,968,535,64,'#fbfaf6');
+      text(t('Курс','Course'),106,763,54,'#182827');
+      g.textAlign='right';text(pct+'%',974,767,80,'#086c57');g.textAlign='left';
+      rect(105,823,866,34,17,'#dde2dc');
+      if(done)rect(105,823,866*done/total,34,Math.min(17,433*done/total),'#086c57');
       [[t('Тем пройдено','Topics complete'),c.completed,c.units.length],[t('Этапов зачтено','Stages passed'),done,total]].forEach(([label,value,max],i)=>{
         const x=106+i*447;
-        text(value,x,1006,98,'#231943');text('/ '+max,x+String(value).length*56+18,1005,52,'#696180',500);
-        text(label,x,1102,43,'#5e5478',500);
+        text(value,x,1006,98,'#182827');text('/ '+max,x+g.measureText(String(value)).width+18,1005,52,'#576766',500);
+        text(label,x,1102,43,'#576766',500,420);
       });
-      text(new Date().toLocaleDateString(eduInterfaceLanguage,{day:'numeric',month:'long',year:'numeric'}),76,1286,38,'#d9d3f3',500);
+      text(new Date().toLocaleDateString(eduInterfaceLanguage,{day:'numeric',month:'long',year:'numeric'}),76,1286,38,'#a7d9ca',500);
     }
     return canvas;
   }
