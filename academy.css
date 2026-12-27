@@ -461,6 +461,10 @@ select option { background:var(--panel2); color:var(--text) }
 .app .page .edu-lesson-card :is(.edu-answer-button,.edu-word-bank button,[data-play-audio]) {
   font-size:16px; background:var(--panel2); border:1px solid var(--line); color:var(--text); box-shadow:none; min-height:46px;
 }
+.lesson-listen { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; margin:12px 0 }
+.app .page .lesson-listen .edu-stage-button { margin:0; color:var(--text); background:var(--panel2); border:1px solid var(--line); font-size:15px; min-height:46px; border-radius:14px }
+.app .page .lesson-listen [data-play-slow] { color:var(--accent); min-width:64px; font-variant-numeric:tabular-nums }
+[data-audio-status]:empty { display:none }
 .app .page .edu-lesson-card .edu-answer-button.selected { background:var(--wash); border-color:var(--accent) }
 .app .page .edu-lesson-card .edu-feedback { font-size:15px; line-height:1.5 }
 @media(max-width:360px) {

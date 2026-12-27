@@ -633,62 +633,55 @@ EDU.getCurriculum = getCurriculum;
 
   function stopSpeaking() {
     speechRequestId++;
+    EDU.lessonAudio?.stop();
     if (speechStartTimer !== null) {
       window.clearTimeout(speechStartTimer);
       speechStartTimer = null;
     }
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    window.speechSynthesis?.cancel();
   }
 
-  function speak(text, lang = 'en-US') {
-    const phrase = String(text ?? '').replace(/\s+/g, ' ').trim();
-    if (!phrase || !('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) {
-      return false;
+  function speak(text, lang = 'en-US', slow = false, unavailable = () => {}) {
+    const phrase = String(text ?? '').replace(/\s+/g,' ').trim();
+    if (!phrase) return false;
+    stopSpeaking();
+    const requestId = speechRequestId;
+    const locale = String(lang || 'en-US');
+    const synth = window.speechSynthesis;
+    const failed = () => { if (requestId === speechRequestId) unavailable(); };
+
+    // Only fall back to a device voice when a recording is unavailable.
+    function deviceVoice() {
+      if (requestId !== speechRequestId) return false;
+      if (!synth || !window.SpeechSynthesisUtterance) return false;
+      synth.cancel();
+      // iOS can replay an old utterance if cancel and speak share a tick.
+      speechStartTimer = window.setTimeout(() => {
+        speechStartTimer = null;
+        if (requestId !== speechRequestId) return;
+        try {
+          const utterance = new window.SpeechSynthesisUtterance(phrase);
+          utterance.text = phrase;
+          utterance.lang = locale;
+          utterance.rate = slow ? 0.75 : 0.94;
+          const language = locale.toLowerCase().split(/[-_]/)[0];
+          const voices = (synth.getVoices?.() || []).filter(voice =>
+            voice.lang.toLowerCase().split(/[-_]/)[0] === language);
+          const score = voice =>
+            (voice.lang.toLowerCase() === locale.toLowerCase() ? 20 : 0) +
+            (/enhanced|premium|neural|natural|siri/i.test(voice.name) ? 35 : 0) -
+            (/compact|novelty|whisper|robot/i.test(voice.name) ? 60 : 0);
+          if (voices.length) utterance.voice = voices.sort((a,b) => score(b)-score(a))[0];
+          utterance.onerror = failed;
+          synth.speak(utterance);
+        } catch { failed(); }
+      }, 120);
+      return true;
     }
 
-    const requestId = ++speechRequestId;
-    const synth = window.speechSynthesis;
-    if (speechStartTimer !== null) window.clearTimeout(speechStartTimer);
-    // iOS Safari/Telegram WebView can replay the previous utterance when
-    // cancel() and speak() happen in the same event tick. Cancel first,
-    // then start only the newest exact phrase after the speech queue resets.
-    synth.cancel();
-    speechStartTimer = window.setTimeout(() => {
-      speechStartTimer = null;
-      if (requestId !== speechRequestId) return;
-
-      const utterance = new window.SpeechSynthesisUtterance(phrase);
-      const locale = String(lang || 'en-US');
-      const prefix = locale.toLowerCase().split('-')[0];
-      const voices = synth.getVoices ? synth.getVoices() : [];
-      utterance.text = phrase;
-      utterance.lang = locale;
-      utterance.rate = 0.94;
-      utterance.pitch = 1;
-      utterance.volume = 1;
-      const matching = voices.filter(item => String(item.lang || '').toLowerCase().startsWith(prefix));
-      const exact = matching.filter(item => String(item.lang || '').toLowerCase() === locale.toLowerCase());
-      const candidates = exact.length ? exact : matching;
-      const scoreVoice = item => {
-        const name = String(item.name || '').toLowerCase();
-        let score = String(item.lang || '').toLowerCase() === locale.toLowerCase() ? 30 : 10;
-        if (/enhanced|premium|neural|natural|siri|ava|samantha|daniel|karen|moira|tessa|serena|oliver|lee|ting-ting|mei-jia|sin-ji/.test(name)) score += 40;
-        if (/compact|novelty|whisper|robot/.test(name)) score -= 50;
-        if (item.default) score += 3;
-        return score;
-      };
-      const voice = candidates.slice().sort((a,b) => scoreVoice(b) - scoreVoice(a))[0];
-      if (voice) utterance.voice = voice;
-
-      utterance.onerror = event => {
-        if (requestId === speechRequestId) console.warn('EDU speech synthesis:', event.error || 'unknown error');
-      };
-      if (requestId !== speechRequestId) return;
-      // Do not call resume() after speak(): on some iOS WebViews it can
-      // revive the previous queued utterance and repeat the last word.
-      synth.speak(utterance);
-    }, 320);
-    return true;
+    return EDU.lessonAudio?.play(phrase,locale,slow,() => {
+      if (!deviceVoice()) failed();
+    }) || deviceVoice();
   }
 
   function recognizeSpeech(lang = 'en-US') {
@@ -2459,7 +2452,7 @@ EDU.getCurriculum = getCurriculum;
 
       if (exercise.type === 'choice' || exercise.type === 'listening') {
         inputHTML = `
-          ${exercise.type === 'listening' && exercise.audioText ? '<button class="edu-stage-button" type="button" data-play-audio>▶ Прослушать</button>' : ''}
+          ${exercise.type === 'listening' && exercise.audioText ? EDU.lessonAudio.controls() : ''}
           <div class="edu-answer-list">
             ${(exercise.options || []).map((option, index) => `
               <button
@@ -2575,9 +2568,7 @@ EDU.getCurriculum = getCurriculum;
       const submitButton = container.querySelector('[data-submit]');
       const feedback = container.querySelector('[data-feedback]');
 
-      container.querySelector('[data-play-audio]')?.addEventListener('click', () => {
-        if (!EDU.lessonEngine.speak(exercise.audioText, lang)) feedback.textContent = 'Озвучивание не поддерживается на этом устройстве.';
-      });
+      if (exercise.type === 'listening') EDU.lessonAudio.bind(container,exercise.audioText,lang);
       container.querySelectorAll('[data-choice]').forEach(button => {
         button.addEventListener('click', () => {
           if (answered) return;
@@ -5951,10 +5942,6 @@ EDU.getCurriculum = getCurriculum;
       return {...item, options: shuffle([item.translation, ...distractors])};
     });
     let index = 0, correct = 0, selected = null, answered = false;
-    const speak = word => {
-      // Always synthesize the exact word belonging to the currently rendered question.
-      return EDU.lessonEngine?.speak(String(word || ''), locale) || false;
-    };
     function draw() {
       if (index >= questions.length) {
         EDU.lessonEngine?.stopSpeaking?.();
@@ -5965,11 +5952,9 @@ EDU.getCurriculum = getCurriculum;
       EDU.lessonEngine?.stopSpeaking?.();
       const q = questions[index];
       selected = null; answered = false;
-      container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-listen-back>← К маршруту</button><div class="edu-review-top"><span>АУДИРОВАНИЕ · ' + escape(courseLevel) + '</span><b>' + (index + 1) + ' / ' + questions.length + '</b></div><div class="edu-review-meter"><i style="width:' + (index / questions.length * 100) + '%"></i></div><article class="edu-review-card"><div class="edu-listen-orb">♫</div><h2>Что ты услышал?</h2><p>Нажми на кнопку и выбери перевод.</p><button class="edu-review-reveal" type="button" data-play-audio>▶ Прослушать слово</button><small class="edu-listen-repeat">Можно прослушать несколько раз</small></article><div class="edu-listen-options">' + q.options.map((option,i) => '<button type="button" data-listen-choice="' + i + '">' + escape(option) + '</button>').join('') + '</div><div data-listen-feedback></div><button class="edu-review-reveal edu-listen-check" type="button" data-listen-check disabled>Проверить</button></section>';
+      container.innerHTML = '<section class="edu-review-screen"><button type="button" class="edu-review-back" data-listen-back>← К маршруту</button><div class="edu-review-top"><span>АУДИРОВАНИЕ · ' + escape(courseLevel) + '</span><b>' + (index + 1) + ' / ' + questions.length + '</b></div><div class="edu-review-meter"><i style="width:' + (index / questions.length * 100) + '%"></i></div><article class="edu-review-card"><div class="edu-listen-orb">♫</div><h2>Что ты услышал?</h2><p>Нажми на кнопку и выбери перевод.</p>'+EDU.lessonAudio.controls()+'<small class="edu-listen-repeat">Можно прослушать несколько раз</small></article><div class="edu-listen-options">' + q.options.map((option,i) => '<button type="button" data-listen-choice="' + i + '">' + escape(option) + '</button>').join('') + '</div><div data-listen-feedback></div><button class="edu-review-reveal edu-listen-check" type="button" data-listen-check disabled>Проверить</button></section>';
       container.querySelector('[data-listen-back]')?.addEventListener('click', () => { EDU.lessonEngine?.stopSpeaking?.(); EDU.courseUI.renderOverview(container, level); });
-      container.querySelector('[data-play-audio]')?.addEventListener('click', () => {
-        if (!speak(q.audioText)) container.querySelector('[data-listen-feedback]').textContent = 'На этом устройстве озвучивание не поддерживается.';
-      });
+      EDU.lessonAudio.bind(container,q.audioText,locale);
       container.querySelectorAll('[data-listen-choice]').forEach(button => button.addEventListener('click', () => {
         if (answered) return;
         selected = q.options[Number(button.dataset.listenChoice)];
@@ -6037,9 +6022,7 @@ EDU.getCurriculum = getCurriculum;
         const word=matches[Number(button.dataset.vocabSpeak)];
         if(!word)return;
         const spokenWord=language==='zh'?String(word.english).replace(/\s*\([^)]*\)\s*$/,'').trim():word.english;
-        if(EDU.lessonEngine?.speak){EDU.lessonEngine.speak(spokenWord,locale);return;}
-        if(!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance)return;
-        window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(word.english);utterance.lang=locale;utterance.rate=.88;window.speechSynthesis.speak(utterance);
+        EDU.lessonEngine.speak(spokenWord,locale);
       }));
       container.querySelector('[data-vocab-add]')?.addEventListener('click',()=>{
         units.forEach(unit=>EDU.reviewPractice?.seed(unit.index, EDU.authoredCurriculum.getLesson(language,courseLevel,unit.index)?.vocab||[], language+':'+courseLevel));

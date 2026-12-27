@@ -341,7 +341,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 #languageLessonContent.edu-mastery-lesson .edu-answer-input{font-size:17px;min-height:48px}
 </style>
 <link rel="stylesheet" href="study.css?v=20270104-sky2">
-<link rel="stylesheet" href="academy.css?v=20270104-sky2">
+<link rel="stylesheet" href="academy.css?v=20270105-voice1">
 <link rel="stylesheet" href="journey.css?v=20270104-sky2">
 <link rel="stylesheet" href="progress.css?v=20270104-sky2">
 <link rel="stylesheet" href="dashboard.css?v=20270104-sky2">
@@ -1524,13 +1524,12 @@ function renderEduCinema(){
 function showPage(page,accessChecked=false){
  if(document.getElementById('voiceLab')?.open)document.getElementById('voiceLab').close();
  if(page==='eduAdminPanel'&&!['owner','admin'].includes(publicStudentRole))return;
- if(page!=='journey'&&document.getElementById('journey')?.classList.contains('active'))window.EDU?.lessonEngine?.stopSpeaking?.();
- if(page!=='studyRoom' && document.getElementById('studyRoom')?.classList.contains('active'))window.EDU?.lessonEngine?.stopSpeaking?.();
  if(eduPremiumRestrictedPages.has(page)&&!eduPremiumAccessActive&&!accessChecked){
   window.EDU.membership.check(page);
   return;
  }
  const previous=document.querySelector('.page.active')?.id;
+ if(previous!==page&&['home','journey','studyRoom','languageLevel','languageLesson','battleGame'].includes(previous))window.EDU?.lessonEngine?.stopSpeaking?.();
  const fromY=window.scrollY;
  window.EDU?.membership?.opened(page,previous);
  if(previous==='eduAdminPanel'&&page!==previous)window.EDU.dashboard.close();
@@ -4229,7 +4228,9 @@ function renderBattleGame(battle){
 function selectBattleAnswer(questionIndex,optionIndex){const q=window.__eduBattleQuestion;if(!q||!q.options?.[optionIndex])return;selectedBattleAnswer=q.options[optionIndex];renderBattleGame(window.__eduBattleState);}
 function playBattleAudio(questionIndex){const q=window.__eduBattleQuestion;if(q?.audioText)window.EDU?.lessonEngine?.speak(q.audioText,window.__eduBattleLanguage||'en-US');}
 async function submitBattleAnswer(questionIndex){
- if(selectedBattleAnswer===null)return;const answer=selectedBattleAnswer;selectedBattleAnswer=null;
+ if(selectedBattleAnswer===null)return;
+ window.EDU?.lessonEngine?.stopSpeaking?.();
+ const answer=selectedBattleAnswer;selectedBattleAnswer=null;
  const container=document.getElementById('battleGameContent');if(container)container.innerHTML='<div class="notice">Проверяем ответ…</div>';
  try{const data=await friendsApi('battle_answer',{battleId:activeBattleId,questionIndex,answer});battleLastFeedback=data.correct?'Верно! +100 очков.':'Ответ принят. За этот вопрос 0 очков.';const refreshed=await friendsApi('battle_state',{battleId:activeBattleId});window.__eduBattleState=refreshed.battle;renderBattleGame(refreshed.battle);}catch(error){if(container)container.innerHTML='<div class="notice">'+escapeHTML(error.message)+'</div>';}
 }
@@ -5260,7 +5261,8 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
  <script src="learning-plan.js?v=20261224-lessons"></script>
  <script src="case-studies.js?v=20261225-case1"></script>
  <script src="practice-core.js?v=20261227-check1"></script>
- <script src="education-engine.js?v=20270104-sky2"></script>
+ <script src="education-engine.js?v=20270105-voice1"></script>
+ <script src="lesson-audio.js?v=20270105-voice1"></script>
  <script src="edu-quality-system.js?v=20270101-path1"></script>
  <script src="edu-speaking-and-skills.js?v=20270101-path1"></script>
  <script src="study-model.js?v=20261231-focus1"></script>

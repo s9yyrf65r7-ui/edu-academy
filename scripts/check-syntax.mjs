@@ -1,4 +1,5 @@
 import { build, files, courseFiles } from './build-learning.mjs';
+import './check-lesson-audio.mjs';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
