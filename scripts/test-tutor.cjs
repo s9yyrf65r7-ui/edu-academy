@@ -94,6 +94,7 @@ async function checkVoice(page,click){
   await page.setViewportSize({width:390,height:720});
   await page.evaluate(()=>{
     // Deterministic microphone frames, including a nonempty encoded blob even for silence.
+    window.realContext=window.AudioContext;
     const raf=requestAnimationFrame,now=Date.now;
     let ms=0,level=0,next,offset=0;
     Date.now=()=>now()+offset;
@@ -198,5 +199,53 @@ async function checkVoice(page,click){
   await click('#aiChat .replay');
   await page.evaluate(()=>endSpeech());
   assert.deepEqual(await page.evaluate(()=>calls.slice(5)),['audio','speech']);
+  await page.evaluate(async()=>{
+    // Use the real browser audio clock. Hold the final samples back until playback has started.
+    eduAiPlaybackAudioContext=new realContext();
+    await eduAiPlaybackAudioContext.resume();
+    eduAiLastSpeech=null;
+    window.streamCalls=0;
+    window.fetch=async(url,options)=>{
+      if(!url.endsWith('/ai-tutor')||!JSON.parse(options.body).live)throw Error('Unexpected request');
+      streamCalls++;
+      return new Response(new ReadableStream({
+        start(controller){window.audioWriter=controller;},
+        cancel(){window.cancelled=true;}
+      }),{headers:{'Content-Type':'audio/pcm;rate=24000'}});
+    };
+    supabaseClient.functions.invoke=async(name)=>{
+      if(name!=='ai-tutor')return {data:{success:true}};
+      return {data:new Response(new ReadableStream({start(controller){
+        window.packet=body=>controller.enqueue(new TextEncoder().encode('data: '+JSON.stringify(body)+'\n\n'));
+        packet({transcript:'Привет'});
+        packet({delta:'Первая часть'});
+      }}))};
+    };
+  });
+  const liveTurn=async()=>{
+    await start();
+    assert.ok(!await page.isVisible('#aiVoiceSend'));
+    await page.evaluate(()=>framesOfAudio(650,true));
+    await click('#aiVoiceSend');
+    await page.waitForFunction(()=>document.querySelector('#aiVoiceCaption').textContent==='Первая часть');
+    await page.evaluate(()=>packet({success:true,reply:'Первая часть ответа',transcript:'Привет'}));
+    await page.waitForFunction(()=>!!window.audioWriter);
+    await page.evaluate(()=>audioWriter.enqueue(new Uint8Array(7681)));
+    await page.waitForSelector('#aiVoiceOrb.speaking');
+    assert.equal(await page.textContent('#aiVoiceCaption'),'Первая часть ответа');
+  };
+  await liveTurn();
+  await page.waitForTimeout(240);
+  assert.ok(await page.isVisible('#aiVoiceOrb.speaking'));
+  await page.evaluate(()=>{audioWriter.enqueue(new Uint8Array([1]));audioWriter.close();});
+  await page.waitForSelector('#aiVoiceOrb.listening');
+  assert.deepEqual(await page.evaluate(()=>[streamCalls,eduAiLastSpeech.blob.type,eduAiLastSpeech.blob.size]),[1,'audio/wav',7726]);
+  await click('#aiVoiceStop');
+  await page.evaluate(()=>{eduAiLastSpeech=null;window.audioWriter=null;});
+  await liveTurn();
+  await click('#aiVoiceStop');
+  await page.waitForFunction(()=>window.cancelled);
+  assert.ok(await page.evaluate(()=>!eduAiContinuousSession&&!eduAiLastSpeech&&tracks.every(t=>t.stopped)));
+  await page.evaluate(()=>eduAiPlaybackAudioContext.close());
   console.log('Voice OK: tap, silence, pagehide, all 429 stages, manual retry, normal turns and cached replay');
 }

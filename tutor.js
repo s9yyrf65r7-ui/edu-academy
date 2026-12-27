@@ -278,6 +278,7 @@
   };
   byId('aiMic').onclick=()=>{if(!eduPremiumAccessActive)return EDU.membership.offer('ai');input.blur();status('');eduAiToggleMic();};
   byId('aiVoiceStop').onclick=byId('aiVoiceClose').onclick=eduAiStopContinuousSession;
+  byId('aiVoiceSend').onclick=()=>eduAiCapture?.finish?.();
   document.addEventListener('keydown',e=>{
     if(isOpen()&&e.key==='Escape'&&eduAiContinuousSession)eduAiStopContinuousSession();
   });
@@ -381,7 +382,7 @@
     scrollState();
     return body;
   }
-  async function readReply(data,typing,user,onFirst){
+  async function readReply(data,typing,user,onFirst,onCaption){
     if(!data?.body?.getReader)return data;
     const reader=data.body.getReader(),decoder=new TextDecoder();
     let buffer='',answer='';
@@ -395,7 +396,10 @@
         for(const line of lines){
           if(!line.startsWith('data:'))continue;
           const packet=JSON.parse(line.slice(5));
-          if(packet.transcript){user.textContent=packet.transcript;user.parentElement.hidden=false;}
+          if(packet.transcript){
+            user.textContent=packet.transcript;user.parentElement.hidden=false;
+            if(!answer)onCaption?.(packet.transcript,false);
+          }
           if(typeof packet.success==='boolean')return packet;
           if(packet.delta){
             if(!answer){
@@ -406,6 +410,7 @@
               typing.setAttribute('aria-busy','true');
             }
             answer+=packet.delta;
+            onCaption?.(answer,true);
             typing.textContent=answer;
             if(follow)chat.scrollTop=Math.min(chat.scrollHeight,typing.offsetTop-14);
             scrollState();

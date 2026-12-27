@@ -25,7 +25,18 @@ const fetch=async(url,options)=>{
   if(table==='ai_learning_memory')return json([]);
   if(table==='learning_course_progress')return json([{completed_lessons:attempts.filter(a=>a.completed).length}]);
   if(table==='learning_lesson_attempts')return json(attempts);
-  if(mode==='busy-'+table)return json({error:{message:'Too many requests for this API key. Wait 25 s.'}},{status:429});
+  if(mode==='busy-'+table){
+    if(table==='responses')assert.match(JSON.parse(options.body).instructions,/В голосовом чате/);
+    return json({error:{message:'Too many requests for this API key. Wait 25 s.'}},{status:429});
+  }
+  if(table==='speech'){
+    const body=JSON.parse(options.body);
+    assert.equal(body.voice,'nova');
+    assert.equal(body.model,'tts-1-hd');
+    assert.equal(body.response_format,mode==='live'?'pcm':'mp3');
+    if(mode!=='live')return new Response(new Uint8Array([1,2]),{headers:{'Content-Type':'audio/mpeg'}});
+    return new Response(new ReadableStream({start(controller){output=controller;}}),{headers:{'Content-Type':'application/octet-stream'}});
+  }
   if(table==='transcriptions'){
     if(mode==='busy-responses')return json({text:'Когда урок?'});
     assert.equal(options.body.get('language'),'fr');
@@ -129,10 +140,26 @@ for(const endpoint of ['transcriptions','responses','speech']){
   assert.equal(requests.filter(u=>u.pathname.endsWith('/responses')).length,endpoint==='responses'?1:0);
   assert.equal(refunds-before,endpoint==='speech'?0:1);
 }
-console.log('Tutor OK: course isolation, checkpoints, all 31 topic lists, incremental UTF-8, interrupted stream refund and JSON fallback.');
+const speak=live=>handler(new Request('https://test.invalid',{method:'POST',
+  body:JSON.stringify({action:'speech',text:'Hi',initData:'65',live})}));
+requests=[];mode='live';
+const live=await speak(true);
+assert.match(live.headers.get('content-type'),/^audio\/pcm/);
+const chunks=live.body.getReader();
+output.enqueue(new Uint8Array([1,2,3]));
+assert.deepEqual((await chunks.read()).value,new Uint8Array([1,2,3]));
+output.enqueue(new Uint8Array([4]));
+output.close();
+assert.deepEqual((await chunks.read()).value,new Uint8Array([4]));
+assert.equal((await chunks.read()).done,true);
+assert.equal(requests.filter(u=>u.pathname.endsWith('/speech')).length,1);
+mode='json';
+assert.equal((await (await speak(false)).json()).audio,'AQI=');
+console.log('Tutor OK: progress, text and audio streaming, interrupted stream refund, replay and JSON fallback.');
 
 free=true;
 mode='stream';
+assert.equal((await speak(true)).status,403);
 const demo=await send(context,true,"78");
 output.close();
 assert.match(await demo.text(),/success.*false/);
