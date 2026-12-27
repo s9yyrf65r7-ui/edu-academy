@@ -239,6 +239,130 @@ async function handlePreCheckout(query: any) {
   });
 }
 
+// Both the Mini App and the bot resolve the recipient from the stored ticket.
+// The client can never supply the destination of a staff message.
+const ticketPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+
+async function staffMember(id: string) {
+  const rows = await db("learning_profiles?telegram_id=eq." + encodeURIComponent(id) + "&select=role&limit=1");
+  return ["owner", "admin"].includes(rows?.[0]?.role);
+}
+
+async function supportTicket(id: string) {
+  if (!ticketPattern.test(id)) return null;
+  const rows = await db(`premium_support_tickets?id=eq.${id}&select=id,telegram_id,status,created_at,updated_at,started_at,sending_until&limit=1`);
+  return rows?.[0] || null;
+}
+
+type Ticket = {
+  id: string; telegram_id: string; status: string; created_at: string;
+  updated_at: string; started_at: string | null; sending_until: string | null;
+};
+
+async function supportDetails(ticket: Ticket, before: string) {
+  const user = "telegram_id=eq." + encodeURIComponent(ticket.telegram_id);
+  const cursor = before ? "&id=lt." + before : "";
+  const [profiles, subscriptions, payments, messages] = await Promise.all([
+    db(`learning_profiles?${user}&select=public_id,display_name,role&limit=1`),
+    db(`premium_subscriptions?${user}&select=plan,expires_at,auto_renew&limit=1`),
+    db(`premium_payments?${user}&select=plan,amount,currency,paid_at&order=paid_at.desc&limit=10`),
+    db(`premium_support_messages?ticket_id=eq.${ticket.id}&select=id,sender_role,message,created_at${cursor}&order=id.desc&limit=51`),
+  ]);
+  const profile = profiles?.[0];
+  const sub = subscriptions?.[0];
+  const active = Boolean(sub && Date.parse(sub.expires_at) > Date.now());
+  const stage = ticket.status === "closed" ? "closed" : ticket.started_at ? "working" : "new";
+  return {
+    id: ticket.id, stage, updated_at: ticket.updated_at, created_at: ticket.created_at,
+    display_name: profile?.display_name, public_id: profile?.public_id, owner: profile?.role === "owner",
+    subscription: sub ? {
+      plan: sub.plan, active, expires_at: sub.expires_at,
+      auto_renew: active && Boolean(plans[sub.plan]?.recurring) && sub.auto_renew !== false,
+    } : null,
+    payments, messages: messages.slice(0, 50).reverse(), has_older: messages.length > 50,
+  };
+}
+
+async function changeSupportTicket(staffId: string, ticket: Ticket, op: "reply" | "take" | "close", message: string):
+  Promise<{success:boolean; warning?:string; code?:string}> {
+  const stale = {success:false, code:"changed"};
+  if (ticket.status !== "open" || (ticket.sending_until && Date.parse(ticket.sending_until) > Date.now())) return stale;
+  const now = new Date().toISOString();
+  const lease = new Date(Date.now()+60000).toISOString();
+  const path = "premium_support_tickets?id=eq." + ticket.id;
+  // Compare-and-set protects double taps and prevents closing over an unseen message.
+  const patch = (filter:string, values:Record<string,unknown>)=>db(path+filter,{
+    method:"PATCH", headers:{Prefer:"return=representation"}, body:JSON.stringify(values),
+  });
+  const result = await patch("&status=eq.open&updated_at=eq."+encodeURIComponent(ticket.updated_at), {
+    updated_at:now,
+    ...(op==="close" ? {status:"closed"} : op==="take" ? {started_at:ticket.started_at||now} : {sending_until:lease}),
+  });
+  if (!result?.length) return stale;
+  if (op==="take") return {success:true};
+  if (op==="close") {
+    try {
+      await telegram("sendMessage", {chat_id:ticket.telegram_id,
+        text:"Заявка в поддержку EDU Academy закрыта. Если вопрос остался, отправь /paysupport ещё раз."});
+      return {success:true};
+    } catch {
+      return {success:true, warning:"close_notice_failed"};
+    }
+  }
+
+  // Persist replies as sent only after Telegram accepts the message.
+  const leaseFilter = "&sending_until=eq."+encodeURIComponent(lease);
+  let delivered=false;
+  try {
+    await telegram("sendMessage", {
+      chat_id:ticket.telegram_id, text:"Поддержка EDU Academy:\n"+message,
+    });
+    delivered=true;
+    await db("premium_support_messages", {
+      method:"POST", headers:{Prefer:"return=minimal"},
+      body:JSON.stringify({ticket_id:ticket.id,sender_telegram_id:staffId,sender_role:"admin",message}),
+    });
+    return {success:true};
+  } catch {
+    return delivered ? {success:true, warning:"history_failed"} : {success:false, code:"delivery_failed"};
+  } finally {
+    await patch(leaseFilter,{
+      sending_until:null, updated_at:new Date().toISOString(),
+      ...(delivered ? {started_at:ticket.started_at||now} : {}),
+    }).catch(()=>console.error("Support ticket lease could not be released"));
+  }
+}
+
+async function supportDashboard(body: Record<string,unknown>) {
+  const staffId=await verifyInitData(typeof body.initData==="string" ? body.initData : "");
+  if (!staffId) return response({success:false,code:"session"},401);
+  if (!await staffMember(staffId)) return response({success:false,code:"forbidden"},403);
+  const invalid=()=>response({success:false,code:"invalid"},400);
+  const op=body.op;
+  if (op==="list") {
+    const filter=body.filter??"all", offset=body.offset??0;
+    if (typeof filter!=="string" || !["all","new","working","closed"].includes(filter)
+      || typeof offset!=="number" || !Number.isSafeInteger(offset) || offset<0 || offset>2147483647) return invalid();
+    const data=await db("rpc/edu_support_queue",{
+      method:"POST",body:JSON.stringify({p_staff:staffId,p_filter:filter,p_offset:offset}),
+    });
+    return response({success:true,...data});
+  }
+  if (typeof body.ticket!=="string" || !ticketPattern.test(body.ticket)) return invalid();
+  const ticket=await supportTicket(body.ticket);
+  if (!ticket) return response({success:false,code:"missing"},404);
+  if (op==="detail") {
+    const before=body.before??"";
+    if (typeof before!=="string" || !/^\d{0,18}$/.test(before)) return invalid();
+    return response({success:true,ticket:await supportDetails(ticket,before)});
+  }
+  if (op!=="take" && op!=="reply" && op!=="close") return invalid();
+  const message=typeof body.message==="string" ? body.message.trim() : "";
+  if (op==="reply" && (!message || message.length>3500)) return invalid();
+  if (body.version!==ticket.updated_at) return response({success:false,code:"changed"});
+  return response(await changeSupportTicket(staffId,ticket,op,message));
+}
+
 async function notifyPaymentSupportAdmins(ticketId: string, userId: string, message: string) {
   const admins = await db("learning_profiles?role=in.(owner,admin)&select=telegram_id,display_name&limit=10") || [];
   for (const admin of admins) {
@@ -248,7 +372,8 @@ async function notifyPaymentSupportAdmins(ticketId: string, userId: string, mess
         text: "Запрос по оплате EDU Academy\nЗаявка: " + ticketId +
           "\nПользователь: " + userId +
           "\nСообщение: " + message.slice(0, 3000) +
-          "\nОтвет: /support_reply " + ticketId + " текст\nЗакрыть: /support_close " + ticketId
+          "\n\nОтветить в приложении → Профиль → Аналитика академии → Поддержка" +
+          "\n\nЧерез бота\n/support_reply " + ticketId + " текст\n/support_close " + ticketId
       });
     } catch (error) {
       console.error("Could not notify payment support admin", error);
@@ -282,51 +407,24 @@ async function handlePaymentSupportMessage(message: any) {
     return;
   }
 
-  const profileRows = await db("learning_profiles?telegram_id=eq." + encodeURIComponent(userId) + "&select=role&limit=1") || [];
-  const isAdmin = ["owner","admin"].includes(String(profileRows[0]?.role || ""));
-
-  if (isAdmin) {
-    const replyMatch = text.match(/^\/support_reply\s+([0-9a-f-]{36})\s+([\s\S]{1,3500})$/i);
-    if (replyMatch) {
-      const ticketId = replyMatch[1];
-      const ticketRows = await db("premium_support_tickets?id=eq." + ticketId + "&status=eq.open&select=id,telegram_id&limit=1") || [];
-      const ticket = ticketRows[0];
-      if (!ticket) {
-        await telegram("sendMessage", { chat_id: userId, text: "Открытая заявка не найдена." });
-        return;
-      }
-      await db("premium_support_messages", {
-        method: "POST", headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ ticket_id: ticketId, sender_telegram_id: userId, sender_role: "admin", message: replyMatch[2].slice(0, 4000) })
-      });
-      await db("premium_support_tickets?id=eq." + ticketId, {
-        method: "PATCH", headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ updated_at: new Date().toISOString() })
-      });
-      await telegram("sendMessage", { chat_id: ticket.telegram_id, text: "Поддержка EDU Academy:\n" + replyMatch[2].slice(0, 3500) });
-      await telegram("sendMessage", { chat_id: userId, text: "Ответ отправлен пользователю." });
+  const replyMatch = text.match(/^\/support_reply\s+([0-9a-f-]{36})\s+([\s\S]{1,3500})$/i);
+  const closeMatch = text.match(/^\/support_close\s+([0-9a-f-]{36})$/i);
+  if (replyMatch || closeMatch) {
+    if (!await staffMember(userId)) return;
+    const ticket=await supportTicket((replyMatch||closeMatch)![1]);
+    if (!ticket || ticket.status!=="open") {
+      await telegram("sendMessage", {chat_id:userId,text:"Открытая заявка не найдена."});
       return;
     }
-
-    const closeMatch = text.match(/^\/support_close\s+([0-9a-f-]{36})$/i);
-    if (closeMatch) {
-      const ticketId = closeMatch[1];
-      const ticketRows = await db("premium_support_tickets?id=eq." + ticketId + "&status=eq.open&select=id,telegram_id&limit=1") || [];
-      const ticket = ticketRows[0];
-      if (!ticket) {
-        await telegram("sendMessage", { chat_id: userId, text: "Открытая заявка не найдена." });
-        return;
-      }
-      await db("premium_support_tickets?id=eq." + ticketId, {
-        method: "PATCH", headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ status: "closed", updated_at: new Date().toISOString() })
-      });
-      await telegram("sendMessage", { chat_id: ticket.telegram_id, text: "Заявка в поддержку EDU Academy закрыта. Если вопрос остался, отправь /paysupport ещё раз." });
-      await telegram("sendMessage", { chat_id: userId, text: "Заявка закрыта." });
-      return;
-    }
+    const result=await changeSupportTicket(userId,ticket,replyMatch?"reply":"close",replyMatch?.[2]||"");
+    const note = result.warning==="close_notice_failed" ? "Заявка закрыта. Telegram не доставил уведомление." :
+      result.warning==="history_failed" ? "Ответ отправлен, но не сохранён в истории." :
+      result.code==="delivery_failed" ? "Telegram не подтвердил отправку. Проверь переписку." :
+      !result.success ? "Заявка изменилась. Проверь её в разделе «Поддержка»." :
+      replyMatch ? "Ответ отправлен пользователю." : "Заявка закрыта.";
+    await telegram("sendMessage",{chat_id:userId,text:note});
+    return;
   }
-
   if (/^\/paysupport(?:@\w+)?(?:\s|$)/i.test(text)) {
     let tickets = await db("premium_support_tickets?telegram_id=eq." + encodeURIComponent(userId) + "&status=eq.open&select=id&order=updated_at.desc&limit=1") || [];
     if (!tickets.length) {
@@ -457,6 +555,14 @@ Deno.serve(async (req) => {
     }
 
     const body = await req.json();
+
+    if (body.action === "support_inbox") {
+      try {
+        return await supportDashboard(body);
+      } catch {
+        return response({success:false,code:"unavailable"},500);
+      }
+    }
 
     // Настройка webhook Telegram
     if (body.action === "setup_webhook") {
