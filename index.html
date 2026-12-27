@@ -8,7 +8,7 @@
 <title>EDU Academy</title>
 <link rel="preload" href="onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="onest-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tutor.css?v=20270104-voice2">
+<link rel="stylesheet" href="tutor.css?v=20270104-voice3">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -829,7 +829,11 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
  <div class="ai-voice-screen" id="aiVoiceScreen" role="dialog" aria-modal="true" aria-labelledby="aiVoiceTitle" aria-hidden="true">
   <div class="ai-voice-screen-top"><span>EDU AI · голосовой разговор</span><button type="button" id="aiVoiceClose" aria-label="Закрыть голосовой режим">×</button></div>
   <div class="ai-voice-screen-center"><div class="tutor-orb" data-lumi-art="voice" id="aiVoiceOrb" aria-hidden="true"></div><h2 id="aiVoiceTitle">Я слушаю</h2><p id="aiVoiceCaption">Говори свободно. Я отвечу голосом.</p></div>
-  <div class="ai-voice-screen-bottom"><button type="button" id="aiVoiceStop" class="ai-voice-stop">Завершить разговор</button><span>Микрофон включается только во время разговора</span></div>
+  <div class="ai-voice-screen-bottom">
+   <button type="button" id="aiVoiceSend" hidden>Отправить сейчас</button>
+   <button type="button" id="aiVoiceStop" class="ai-voice-stop">Завершить разговор</button>
+   <span>Микрофон включается только во время разговора</span>
+  </div>
  </div>
  </section>
 </div>
@@ -4591,8 +4595,10 @@ function eduAiLocaleForText(text){
 }
 function eduAiVoiceStatus(message){window.EDU.tutor.status(message);}
 let eduAiSpeechRequestId=0;
+let eduAiSpeechAbort=null;
 function eduAiStopSpeaking(){
  eduAiSpeechRequestId++;
+ if(eduAiSpeechAbort){eduAiSpeechAbort.abort();eduAiSpeechAbort=null;}
  window.EDU?.tutor?.endPlayback();
  eduAiSpeechPending=false;
  if(eduAiAudioPlayback){eduAiAudioPlayback.pause();eduAiAudioPlayback=null;}
@@ -4652,27 +4658,43 @@ async function eduAiSpeakNeural(text){
  const requestId=++eduAiSpeechRequestId;
  eduAiSpeechPending=true;
  window.EDU.tutor.playing(text);
- eduAiSetVoiceModeState('thinking','Готовлю голосовой ответ…');
+ eduAiSetVoiceModeState('thinking',clean,'Озвучиваю');
  try{
   // Replay the most recent response without consuming another provider request.
   if(!blob){
-   const result=await supabaseClient.functions.invoke('ai-tutor',{body:{action:'speech',initData:window.Telegram?.WebApp?.initData||'',text:clean}});
+   const context=eduAiPlaybackAudioContext;
+   const live=eduAiContinuousSession&&context?.state==='running'&&EDU.tutorAudio&&
+     typeof ReadableStream!=='undefined'&&typeof AbortController!=='undefined'&&'body' in Response.prototype;
+   if(live)eduAiSpeechAbort=new AbortController();
+   const result=live?await EDU.tutorAudio.request(clean,eduAiSpeechAbort.signal)
+     :await supabaseClient.functions.invoke('ai-tutor',{body:{action:'speech',initData:window.Telegram?.WebApp?.initData||'',text:clean}});
    if(requestId!==eduAiSpeechRequestId)return;
    if(result?.error)await EDU.tutor.failure(result.error);
-   const data=result?.data;
-   if(result?.error||!data?.success||!data?.audio)throw new Error('TTS unavailable');
-   const binary=atob(data.audio),bytes=new Uint8Array(binary.length);
-   for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-   blob=new Blob([bytes],{type:data.mimeType||'audio/mpeg'});
-   eduAiLastSpeech={text:clean,blob};
+   if(result?.stream){
+    eduAiAudioPlayback=EDU.tutorAudio.player(context,result.stream,clip=>{
+     if(requestId===eduAiSpeechRequestId)eduAiLastSpeech={text:clean,blob:clip};
+    });
+   }else{
+    const data=result?.data;
+    if(result?.error||!data?.success||!data?.audio)throw new Error('TTS unavailable');
+    const binary=atob(data.audio),bytes=new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+    blob=new Blob([bytes],{type:data.mimeType||'audio/mpeg'});
+    eduAiLastSpeech={text:clean,blob};
+   }
   }
   eduAiSpeechPending=false;
-  eduAiAudioObjectUrl=URL.createObjectURL(blob);
-  eduAiAudioPlayback=new Audio(eduAiAudioObjectUrl);
-  eduAiAudioPlayback.onplay=()=>eduAiSetVoiceModeState('speaking');
+  if(blob){
+   eduAiAudioObjectUrl=URL.createObjectURL(blob);
+   eduAiAudioPlayback=new Audio(eduAiAudioObjectUrl);
+  }
+  eduAiAudioPlayback.onplay=()=>{
+   if(requestId===eduAiSpeechRequestId)eduAiSetVoiceModeState('speaking',clean);
+  };
   eduAiAudioPlayback.onended=()=>{
    if(requestId!==eduAiSpeechRequestId)return;
    window.EDU.tutor.endPlayback();
+   eduAiSpeechAbort=null;
    eduAiAudioPlayback=null;
    if(eduAiAudioObjectUrl){URL.revokeObjectURL(eduAiAudioObjectUrl);eduAiAudioObjectUrl=null;}
    if(eduAiContinuousSession){eduAiSetVoiceModeState('thinking','Готов слушать дальше…');eduAiStartContinuousCapture();}
@@ -4745,7 +4767,9 @@ function eduAiVoiceGate(start){
    return now-start>=20000?'cancel':'wait';
   }
   if(loud)lastSound=now;
-  if(now-lastSound>=1800||now-onset>=18000)return 'send';
+  // Give a hesitant opening a little more time than a complete phrase.
+  const pause=lastSound-onset<850?1450:900;
+  if(now-lastSound>=pause||now-onset>=18000)return 'send';
   return 'listen';
  };
 }
@@ -4777,7 +4801,7 @@ async function eduAiStartContinuousCapture(){
   stream.getTracks().forEach(track=>track.enabled=true);
   const candidates=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'];
   const mimeType=candidates.find(type=>MediaRecorder.isTypeSupported?.(type))||'';
-  const recorder=new MediaRecorder(stream,mimeType?{mimeType}:undefined);
+  const recorder=new MediaRecorder(stream,{...(mimeType?{mimeType}:{}),audioBitsPerSecond:48000});
   capture.recorder=recorder;
   const chunks=[];
   recorder.ondataavailable=event=>{
@@ -4809,10 +4833,16 @@ async function eduAiStartContinuousCapture(){
    if(state==='start'){
     clearTimeout(capture.timeout);
     eduAiSetVoiceModeState('listening','Слышу тебя. Отвечу после паузы.');
+    capture.finish=()=>{
+     if(eduAiCapture!==capture||capture.send||recorder.state!=='recording')return;
+     capture.send=true;
+     eduAiSetVoiceModeState('thinking','Распознаю речь…');
+     recorder.stop();
+    };
+    document.getElementById('aiVoiceSend').hidden=false;
    }
    if(state==='send'){
-    capture.send=true;
-    recorder.stop();
+    capture.finish();
     return;
    }
    capture.frame=requestAnimationFrame(listen);
@@ -4849,7 +4879,7 @@ async function eduAiSubmit({message='',audioBlob=null}={}){
  eduAiStopSpeaking();
  tutor.status('');
  tutor.update();
- eduAiSetVoiceModeState('thinking');
+ eduAiSetVoiceModeState('thinking',audioBlob?'Распознаю речь…':'');
  const userMessageItem=tutor.add('user',message);
  if(audioBlob)userMessageItem.parentElement.hidden=true;
  if(!audioBlob)eduAiHistory.push({role:'user',content:message});
@@ -4882,7 +4912,9 @@ async function eduAiSubmit({message='',audioBlob=null}={}){
    if(audioBlob&&payload?.transcript)userMessageItem.textContent=payload.transcript;
    throw new Error(payload?.error||'Не удалось связаться с ИИ-репетитором. Проверь интернет и попробуй ещё раз.');
   }
-  const data=await tutor.readReply(result.data,typing,userMessageItem,()=>{firstMs=elapsed();});
+  const data=await tutor.readReply(result.data,typing,userMessageItem,()=>{firstMs=elapsed();},(text,answer)=>{
+   if(audioBlob&&eduAiContinuousSession)eduAiSetVoiceModeState('thinking',text,answer?'Отвечаю':'Твой вопрос');
+  });
   if(!data?.success)throw new Error(data?.error||'Репетитор временно недоступен.');
   if(audioBlob){
    const transcript=String(data.transcript||'').trim();
@@ -4916,14 +4948,15 @@ async function eduAiSubmit({message='',audioBlob=null}={}){
 }
 function eduAiSend(raw){return eduAiSubmit({message:raw});}
 function eduAiSendAudio(blob){return eduAiSubmit({audioBlob:blob});}
-function eduAiSetVoiceModeState(state,message){
+function eduAiSetVoiceModeState(state,message,heading){
+ document.getElementById('aiVoiceSend').hidden=true;
  const orb=document.getElementById('aiVoiceOrb');
  if(orb){orb.classList.remove('listening','thinking','speaking');if(state&&state!=='idle')orb.classList.add(state);}
  const labels={idle:'Готов к разговору.',listening:'Слушаю тебя… говори свободно.',thinking:'Думаю над ответом…',speaking:'Говорю…'};
  const caption=document.getElementById('aiVoiceCaption');
  if(caption)caption.textContent=message||labels[state]||labels.idle;
  const title=document.getElementById('aiVoiceTitle');
- if(title)title.textContent=state==='speaking'?'Отвечаю':state==='thinking'?'Думаю':state==='listening'?'Я слушаю':'Голосовой режим';
+ if(title)title.textContent=heading||(state==='speaking'?'Отвечаю':state==='thinking'?'Думаю':state==='listening'?'Я слушаю':'Голосовой режим');
 }
 function escapeHTML(value){
  return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -5317,7 +5350,8 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
  <script src="study.js?v=20270104-sky2"></script>
  <dialog id="voiceLab" aria-labelledby="voiceTitle" data-no-translate></dialog>
  <script src="pronunciation.js?v=20270101-path1"></script>
- <script src="tutor.js?v=20270101-voice2"></script>
+ <script src="tutor-audio.js?v=20270101-voice3"></script>
+ <script src="tutor.js?v=20270101-voice3"></script>
  <dialog id="livesDialog" aria-labelledby="lifeTitle" data-no-translate></dialog>
  <script src="lives.js?v=20270101-path1"></script>
  <script src="membership.js?v=20270101-path1"></script>

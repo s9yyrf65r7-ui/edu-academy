@@ -115,7 +115,8 @@ html.tutor-open body .app { padding:0!important }
 #aiVoiceOrb.thinking { animation:ai-wait 1.2s ease-in-out infinite alternate }
 @keyframes tutor-listen { to { transform:scale(1.09);  } }
 #ai #aiVoiceTitle { font-size:24px!important; margin:0 0 10px }
-#ai #aiVoiceCaption { font-size:16px; max-width:330px; margin:0 auto }
+#ai #aiVoiceCaption { font-size:16px; line-height:1.45; max-width:330px; max-height:calc(var(--view)*.24); overflow:auto; overflow-wrap:anywhere; margin:0 auto }
+#ai #aiVoiceSend { display:block; margin:0 auto 10px; padding:13px 22px; background:var(--accent-chat); color:var(--on-accent); font-weight:600; border-radius:28px; }
 #ai #aiVoiceStop { background:#552c35; color:#ffcccf; border-radius:28px; font-weight:550; padding:14px 23px; }
 #ai .ai-voice-screen-bottom span { display:block; font-size:12px; color:var(--sub); margin-top:14px }
 #ai.compact { --bar:48px; }
