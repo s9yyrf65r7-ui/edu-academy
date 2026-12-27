@@ -4386,8 +4386,8 @@ async function respondFriendRequest(requestId,decision){
 
 /* PREMIUM PLANS */
 const premiumPlans={
- week_v2:{days:7,price:99},
- month_v2:{days:30,price:399,recurring:true},
+ week_v3:{days:7,price:100},
+ month_v3:{days:30,price:350,recurring:true},
  year:{days:365,price:3000}
 };
 
@@ -4406,7 +4406,7 @@ function renderPremiumPlans(){
    <div id="plan-${id}">
     <div class="offer-title"><strong>${period}</strong>${price}</div>
     <small><span>${terms}</span>${daily}</small>
-    ${annual?' <small class="save-year" data-no-translate>'+(eduInterfaceLanguage==='en'?'Save ':'Экономия ')+(12*premiumPlans.month_v2.price-plan.price).toLocaleString('ru-RU')+' ★ '+(eduInterfaceLanguage==='en'?'vs 12 × 30 days':'против 12 оплат по 30 дней')+'</small>':''}
+    ${annual?' <small class="save-year" data-no-translate>'+(eduInterfaceLanguage==='en'?'Save ':'Экономия ')+(12*premiumPlans.month_v3.price-plan.price).toLocaleString('ru-RU')+' ★ '+(eduInterfaceLanguage==='en'?'vs 12 × 30 days':'против 12 оплат по 30 дней')+'</small>':''}
    </div>
    <button type="button" class="secondary premium-buy" data-premium-plan="${id}" aria-describedby="plan-${id}">${plan.recurring?'Подписаться':'Купить'}</button>
   </div>`);
@@ -4510,7 +4510,7 @@ async function checkPremiumStatus(){
     const delay=Math.max(15000,new Date(data.expires_at).getTime()-Date.now());
     eduTrialExpiryTimer=setTimeout(()=>checkPremiumStatus(),Math.min(delay+1000,2147483000));
    }
-   if(cancelCard)cancelCard.style.display=['month','month_v2'].includes(data.plan)?'block':'none';
+   if(cancelCard)cancelCard.style.display=['month','month_v2','month_v3'].includes(data.plan)?'block':'none';
    status.textContent=data.plan==='trial'?'Пробный Premium активен':'Premium активен';
    if(message)message.textContent=data.owner?'Безлимитный доступ владельца — без оплаты и срока действия.':(eduInterfaceLanguage==='en'?'Access until ':'Доступ действует до ')+new Date(data.expires_at).toLocaleString(eduInterfaceLanguage);
    return true;
