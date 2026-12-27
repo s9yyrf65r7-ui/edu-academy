@@ -142,6 +142,7 @@
     const f=data.first_week;
     const conv=data.conversion;
     const seconds=n=>(number(n)/1000).toLocaleString(locale(),{maximumFractionDigits:2})+t(' с',' s');
+    const turn=window.EDU.tutor?.lastVoiceTiming;
     const blank=t('Замеры начнутся с обновления.','Measurement starts with this update.');
     box.innerHTML=`<h2>${t('Путь ученика','Learner journey')}</h2>
       <p>${t('Регистрации за 90 дней. Без владельца и администраторов.','Sign-ups in the past 90 days. Staff excluded.')}</p>`+
@@ -162,8 +163,13 @@
         ['text','voice'].map(k=>{
           const x=data.latency[k];
           return `<div class="growth-row"><strong>${k==='text'?t('Текст','Text'):t('Голосовой запрос','Voice input')}</strong><p>${x?t('Замеров · ','Samples · ')+fmt(x.samples):blank}</p>`+
-            (x?'<dl>'+pairs([[t('Начало ответа','First text'),seconds(x.first_ms)],[t('Весь ответ','Complete'),seconds(x.full_ms)]])+'</dl>':'')+'</div>';
-        }).join(''));
+            (x?'<dl>'+pairs([[t('Начало ответа','First text'),seconds(x.first_ms)],[t('Весь текст','Complete text'),seconds(x.full_ms)]])+'</dl>':'')+'</div>';
+        }).join(''))+
+      (turn?card(t('Голосовой чат на этом устройстве','Voice chat on this device'),
+        t('Последний ответ в этой сессии. Время от конца твоей фразы до каждого этапа.',
+          'Latest turn in this session. Time from the end of your speech to each step.'),
+        '<dl>'+pairs([[t('Отправка','Sent'),seconds(turn.pause)],[t('Первый текст','First text'),seconds(turn.text)],
+          [t('Начало воспроизведения','Playback start'),seconds(turn.total)]])+'</dl>'):'');
   }
   function academy(){
     const daily=cache.admin_daily_stats,all=cache.admin_users;

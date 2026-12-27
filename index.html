@@ -4640,20 +4640,27 @@ function eduAiUnlockPlayback(){
  }catch(error){console.warn('EDU audio unlock failed',error);}
 }
 let eduAiSpeechPending=false;
-function eduAiSpeak(text){return eduAiSpeakNeural(text);}
+function eduAiSpeak(text,options){return eduAiSpeakNeural(text,options);}
+function eduAiSpeechText(text){
+ return String(text||'').replace(/\s+/g,' ').replaceAll('**','').replaceAll('#','').replace(/[•▪●]/g,' ').trim().slice(0,1600);
+}
+function eduAiCanStreamSpeech(){
+ return eduAiContinuousSession&&eduAiPlaybackAudioContext?.state==='running'&&EDU.tutorAudio&&
+   typeof ReadableStream!=='undefined'&&typeof AbortController!=='undefined'&&'body' in Response.prototype;
+}
 function eduAiPlaybackFailed(){
  if(eduAiContinuousSession)eduAiStopContinuousSession();
  else eduAiStopSpeaking();
  eduAiVoiceStatus('Не удалось озвучить ответ. Его можно прочитать в чате.');
 }
-async function eduAiSpeakNeural(text){
- if(!text)return;
+async function eduAiSpeakNeural(text,{audioStream,clock}={}){
  // One neural voice for both casual conversation and teaching.
  // Avoid browser speechSynthesis: its system voices sound robotic.
- const clean=String(text).replace(/\s+/g,' ').replaceAll('**','').replaceAll('#','').replace(/[•▪●]/g,' ').trim().slice(0,1600);
- if(!clean)return;
+ const clean=eduAiSpeechText(text);
+ if(!clean){audioStream?.cancel().catch(()=>{});if(eduAiContinuousSession)eduAiPlaybackFailed();return;}
  let blob=eduAiLastSpeech?.text===clean?eduAiLastSpeech.blob:null;
- if(!blob&&EDU.tutor.blocked('speech')){eduAiPlaybackFailed();return;}
+ if(blob)audioStream?.cancel().catch(()=>{});
+ if(!blob&&!audioStream&&EDU.tutor.blocked('speech')){eduAiPlaybackFailed();return;}
  eduAiStopSpeaking();
  const requestId=++eduAiSpeechRequestId;
  eduAiSpeechPending=true;
@@ -4663,10 +4670,9 @@ async function eduAiSpeakNeural(text){
   // Replay the most recent response without consuming another provider request.
   if(!blob){
    const context=eduAiPlaybackAudioContext;
-   const live=eduAiContinuousSession&&context?.state==='running'&&EDU.tutorAudio&&
-     typeof ReadableStream!=='undefined'&&typeof AbortController!=='undefined'&&'body' in Response.prototype;
-   if(live)eduAiSpeechAbort=new AbortController();
-   const result=live?await EDU.tutorAudio.request(clean,eduAiSpeechAbort.signal)
+   const live=eduAiCanStreamSpeech();
+   if(live&&!audioStream)eduAiSpeechAbort=new AbortController();
+   const result=audioStream?{stream:audioStream}:live?await EDU.tutorAudio.request(clean,eduAiSpeechAbort.signal)
      :await supabaseClient.functions.invoke('ai-tutor',{body:{action:'speech',initData:window.Telegram?.WebApp?.initData||'',text:clean}});
    if(requestId!==eduAiSpeechRequestId)return;
    if(result?.error)await EDU.tutor.failure(result.error);
@@ -4688,8 +4694,17 @@ async function eduAiSpeakNeural(text){
    eduAiAudioObjectUrl=URL.createObjectURL(blob);
    eduAiAudioPlayback=new Audio(eduAiAudioObjectUrl);
   }
-  eduAiAudioPlayback.onplay=()=>{
-   if(requestId===eduAiSpeechRequestId)eduAiSetVoiceModeState('speaking',clean);
+  eduAiAudioPlayback.onplay=delay=>{
+   if(requestId!==eduAiSpeechRequestId)return;
+   eduAiSetVoiceModeState('speaking',clean);
+   if(clock){
+    const firstSound=performance.now()+(Number.isFinite(delay)?delay:0);
+    const total=Math.round(firstSound-clock.end);
+    if(total>0&&total<300000)EDU.tutor.lastVoiceTiming={
+     pause:Math.round(clock.sent-clock.end),text:Math.round(clock.text-clock.end),total
+    };
+    clock=null;
+   }
   };
   eduAiAudioPlayback.onended=()=>{
    if(requestId!==eduAiSpeechRequestId)return;
@@ -4747,7 +4762,7 @@ window.addEventListener('pagehide',eduAiPauseWhenHidden);
 
 // Measure sustained changes in volume above the background. A tap or a constant
 // fan must not start a turn. Count sampled time only, even after a stalled frame.
-function eduAiVoiceGate(start){
+function eduAiVoiceGate(start,onSound){
  let previous=start,noise=0.004,lastSound=start,voiced=0,low=1,high=0,onset=null;
  return (now,rms)=>{
   const dt=Math.max(0,Math.min(50,now-previous));
@@ -4760,13 +4775,13 @@ function eduAiVoiceGate(start){
     voiced+=dt;
     low=Math.min(low,rms);high=Math.max(high,rms);
     lastSound=now;
-    if(voiced>=180&&high>low*1.6){onset=now;return 'start';}
+    if(voiced>=180&&high>low*1.6){onset=now;onSound?.(now);return 'start';}
    }
    // A loud vowel should not raise the background estimate above the rest of a short word.
    noise+=(Math.min(rms,Math.max(0.012,noise*3))-noise)*Math.min(1,dt/(rms>noise?1100:100));
    return now-start>=20000?'cancel':'wait';
   }
-  if(loud)lastSound=now;
+  if(loud){lastSound=now;onSound?.(now);}
   // Give a hesitant opening a little more time than a complete phrase.
   const pause=lastSound-onset<850?1450:900;
   if(now-lastSound>=pause||now-onset>=18000)return 'send';
@@ -4816,11 +4831,11 @@ async function eduAiStartContinuousCapture(){
    if(blob.size>7*1024*1024)return fail('Фраза слишком длинная. Попробуй говорить короче.');
    stream.getTracks().forEach(track=>track.enabled=false);
    eduAiCapture=null;
-   eduAiSendAudio(blob);
+   eduAiSendAudio(blob,capture.lastSound);
   };
   recorder.start(250);
   const samples=new Uint8Array(eduAiVoiceAnalyser.fftSize);
-  const gate=eduAiVoiceGate(performance.now());
+  const gate=eduAiVoiceGate(performance.now(),now=>{capture.lastSound=now;});
   capture.timeout=setTimeout(noSpeech,20000);
   eduAiSetVoiceModeState('listening','Говори, когда будешь готов.');
   function listen(){
@@ -4869,7 +4884,7 @@ function eduAiContext(){
  const context=window.EDU.tutor.lessonContext();
  return {...context,plan:window.EDU.journey.context(context.language)};
 }
-async function eduAiSubmit({message='',audioBlob=null}={}){
+async function eduAiSubmit({message='',audioBlob=null,endOfSpeech}={}){
  if(eduAiBusy)return;
  message=String(message||'').trim();
  if(!audioBlob&&!message)return;
@@ -4900,6 +4915,13 @@ async function eduAiSubmit({message='',audioBlob=null}={}){
    form.append('context',JSON.stringify(context));
    form.append('history',JSON.stringify(payloadHistory));
    form.append('stream',String(stream));
+   if(stream&&eduAiCanStreamSpeech()){
+    form.append('live','pcm-v1');
+    const previous=payloadHistory.at(-1);
+    if(previous?.role==='assistant'&&eduAiLastSpeech?.text===eduAiSpeechText(previous.content)){
+     form.append('reuseLast','true');
+    }
+   }
    const extension=audioBlob.type.includes('mp4')?'m4a':'webm';
    form.append('audio',audioBlob,'edu-voice.'+extension);
    result=await supabaseClient.functions.invoke('ai-tutor',{body:form});
@@ -4930,7 +4952,10 @@ async function eduAiSubmit({message='',audioBlob=null}={}){
   window.EDU.membership.consume();
   const fullMs=elapsed();
   if(fullMs<=300000)window.EDU.journey.timing(audioBlob?'voice':'text',[Date.now(),firstMs||fullMs,fullMs].join('-'),false);
-  if(eduPremiumAccessActive&&document.getElementById('ai').classList.contains('active') && (audioBlob?eduAiContinuousSession:eduAiVoiceEnabled))eduAiSpeak(answer);
+  if(eduPremiumAccessActive&&document.getElementById('ai').classList.contains('active') && (audioBlob?eduAiContinuousSession:eduAiVoiceEnabled)){
+   const clock=Number.isFinite(endOfSpeech)?{end:endOfSpeech,sent:startTime,text:startTime+(firstMs||fullMs)}:null;
+   eduAiSpeak(answer,{audioStream:data.audioStream,clock});
+  }else data.audioStream?.cancel().catch(()=>{});
  }catch(error){
   if(!audioBlob)eduAiHistory.pop();
   if(eduAiContinuousSession)eduAiStopContinuousSession();
@@ -4947,7 +4972,7 @@ async function eduAiSubmit({message='',audioBlob=null}={}){
  }
 }
 function eduAiSend(raw){return eduAiSubmit({message:raw});}
-function eduAiSendAudio(blob){return eduAiSubmit({audioBlob:blob});}
+function eduAiSendAudio(blob,endOfSpeech){return eduAiSubmit({audioBlob:blob,endOfSpeech});}
 function eduAiSetVoiceModeState(state,message,heading){
  document.getElementById('aiVoiceSend').hidden=true;
  const orb=document.getElementById('aiVoiceOrb');
@@ -5350,11 +5375,11 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
  <script src="study.js?v=20270104-sky2"></script>
  <dialog id="voiceLab" aria-labelledby="voiceTitle" data-no-translate></dialog>
  <script src="pronunciation.js?v=20270101-path1"></script>
- <script src="tutor-audio.js?v=20270101-voice3"></script>
- <script src="tutor.js?v=20270101-voice3"></script>
+ <script src="tutor-audio.js?v=20270101-voice4"></script>
+ <script src="tutor.js?v=20270101-voice4"></script>
  <dialog id="livesDialog" aria-labelledby="lifeTitle" data-no-translate></dialog>
  <script src="lives.js?v=20270101-path1"></script>
  <script src="membership.js?v=20270101-path1"></script>
- <script src="dashboard.js?v=20270102-lumi1"></script>
+ <script src="dashboard.js?v=20270102-voice4"></script>
 </body>
 </html>
