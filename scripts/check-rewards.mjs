@@ -39,8 +39,10 @@ for(const [plan,price,recurring] of [['week_v3',100,false],['month_v3',350,true]
   if(!legacy){
     assert.equal(prices[0].amount,price);
     assert.equal(subscription_period,recurring?2592000:undefined);
+    assert.equal(invoice.invoice_ref,payload.split(':')[3]);
+    assert.match(orders.at(-1)[1].description,recurring?/каждые 30 дней/:/Без автопродления/);
   }
-  const payment={...p,invoice_payload:payload,total_amount:price,is_recurring:recurring,
+  const payment={...p,invoice_payload:payload,total_amount:price,is_recurring:recurring,is_first_recurring:recurring,
     subscription_expiration_date:recurring?Math.floor(Date.now()/1000)+2592000:undefined};
   await api.handlePreCheckout({...payment,from});
   assert.equal(orders.at(-1)[1].ok,true);
@@ -49,13 +51,17 @@ for(const [plan,price,recurring] of [['week_v3',100,false],['month_v3',350,true]
   await assert.rejects(api.handleSuccessfulPayment({from,successful_payment:{...payment,total_amount:price+1}}));
   await api.handleSuccessfulPayment({from,successful_payment:payment});
   const [path,charge]=payments.shift();
-  assert.equal(path,'rpc/activate_premium_once');
+  assert.equal(path,'rpc/activate_premium_invoice');
+  assert.equal(charge.p_invoice_ref,payload.split(':')[3]);
+  assert.equal(charge.p_first_recurring,recurring);
   assert.equal(charge.p_plan,plan);
   assert.equal(charge.p_amount,price);
 }
 for(const plan of ['month','month_v2','month_v3']){
   activeMonth=plan;
   assert.equal((await api.createInvoice('114','month_v3')).success,false);
+  await api.handlePreCheckout({...p,from,invoice_payload:'edu:114:month_v3:opened',total_amount:350});
+  assert.equal(orders.at(-1)[1].ok,false);
 }
 activeMonth=null;
 await api.handlePaymentSupportMessage({from,text:'/start ref_123'});

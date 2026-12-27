@@ -154,7 +154,16 @@ function parsePayload(payload: string) {
 
   const recipient=parts[4];
   if(plan==="gift_week"&&(!/^\d{3,22}$/.test(recipient||"")||recipient===userId))return null;
-  return { userId, plan, recipient };
+  return { userId, plan, recipient, invoiceRef: parts[3] };
+}
+
+async function alreadyRenews(userId: string) {
+  const [current] = await db(
+    "premium_subscriptions?telegram_id=eq." + encodeURIComponent(userId) +
+    "&select=plan,expires_at,auto_renew&limit=1"
+  );
+  return Boolean(current && plans[current.plan]?.recurring &&
+    current.auto_renew !== false && new Date(current.expires_at).getTime() > Date.now());
 }
 
 async function createInvoice(userId: string, planName: string, recipient="") {
@@ -170,17 +179,8 @@ async function createInvoice(userId: string, planName: string, recipient="") {
     if (!["owner"].includes(String(profiles?.[0]?.role || ""))) throw new Error("Тестовый тариф доступен только владельцу EDU Academy.");
   }
 
-  if (plan.recurring) {
-    const current = await db(
-      "premium_subscriptions?telegram_id=eq." + encodeURIComponent(userId) +
-      "&select=plan,expires_at,auto_renew&limit=1"
-    );
-    const subscription = current?.[0];
-    if (subscription && plans[subscription.plan]?.recurring
-        && subscription.auto_renew !== false
-        && new Date(subscription.expires_at).getTime() > Date.now()) {
-      return { success: false, error: "У тебя уже действует месячная подписка с автопродлением. Сначала отмени её или дождись окончания." };
-    }
+  if (plan.recurring && await alreadyRenews(userId)) {
+    return { success: false, error: "Автопродление уже включено. Управлять подпиской можно на странице EDU Premium." };
   }
 
   let recipientLabel="";
@@ -194,11 +194,14 @@ async function createInvoice(userId: string, planName: string, recipient="") {
     if(!friends?.length||!profile?.[0]?.public_id)return {success:false,error:"Подарить Premium можно только другу."};
     recipientLabel="ID "+profile[0].public_id;
   }
-  const payload=`edu:${userId}:${planName}:${crypto.randomUUID()}`+(recipientLabel?":"+recipient:"");
+  const invoiceRef=crypto.randomUUID();
+  const payload=`edu:${userId}:${planName}:${invoiceRef}`+(recipientLabel?":"+recipient:"");
 
   const invoice: Record<string, unknown> = {
     title: plan.title,
-    description: recipientLabel?"Для "+recipientLabel+". Получатель активирует подарок в разделе «Друзья». Без автопродления.":"Доступ ко всем возможностям EDU Academy Premium",
+    description: recipientLabel ? "Для "+recipientLabel+". Получатель активирует подарок в разделе «Друзья». Без автопродления."
+      : plan.recurring ? `Подписка на EDU Premium. ${plan.amount} ⭐ каждые 30 дней. Отключить автопродление можно в профиле EDU Academy.`
+      : "Разовая оплата EDU Premium. Без автопродления.",
     payload,
     currency: "XTR",
     prices: [{ label: plan.title, amount: plan.amount }]
@@ -210,7 +213,7 @@ async function createInvoice(userId: string, planName: string, recipient="") {
 
   const link = await telegram("createInvoiceLink", invoice);
 
-  return { success: true, invoice_link: link };
+  return { success: true, invoice_link: link, invoice_ref: invoiceRef };
 }
 
 async function handlePreCheckout(query: any) {
@@ -225,11 +228,13 @@ async function handlePreCheckout(query: any) {
     query.total_amount === plan.amount
   );
 
+  // An invoice may have been opened before the user subscribed in another tab.
+  const duplicate = valid && plan?.recurring && await alreadyRenews(parsed!.userId);
   await telegram("answerPreCheckoutQuery", {
     pre_checkout_query_id: query.id,
-    ok: valid,
-    ...(valid ? {} : {
-      error_message: "Не удалось проверить заказ. Создайте счёт заново."
+    ok: valid && !duplicate,
+    ...(valid && !duplicate ? {} : {
+      error_message: duplicate ? "У тебя уже есть подписка с автопродлением." : "Не удалось проверить заказ. Создайте счёт заново."
     })
   });
 }
@@ -420,10 +425,12 @@ async function handleSuccessfulPayment(message: any) {
       );
 
   // Атомарно записываем платёж и активируем Premium.
-  const activated = await db("rpc/activate_premium_once", {
+  const activated = await db("rpc/activate_premium_invoice", {
     method: "POST",
     body: JSON.stringify({
       p_charge_id: payment.telegram_payment_charge_id,
+      p_invoice_ref: parsed.invoiceRef,
+      p_first_recurring: payment.is_first_recurring === true,
       p_telegram_id: userId,
       p_plan: parsed.plan,
       p_amount: payment.total_amount,
