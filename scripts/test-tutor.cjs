@@ -82,9 +82,121 @@ const root=path.resolve(__dirname,'..');
     await click('#aiConfirmNew');
     assert.equal(await page.inputValue('#aiInput'),'');
     assert.equal(await page.evaluate(()=>eduAiHistory.length),0);
+    await checkVoice(page,click);
     await click('#aiBack');
     assert.ok(await page.isVisible('.nav'));
     assert.deepEqual(errors,[]);
     console.log('Tutor layout, course context, retry, reply rendering, compact screen and navigation OK');
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
+async function checkVoice(page,click){
+  await page.setViewportSize({width:390,height:720});
+  await page.evaluate(()=>{
+    // Deterministic microphone frames, including a nonempty encoded blob even for silence.
+    const raf=requestAnimationFrame,now=Date.now;
+    let ms=0,level=0,next,offset=0;
+    Date.now=()=>now()+offset;
+    window.advance=()=>{offset+=30000;};
+    performance.now=()=>ms;
+    window.requestAnimationFrame=fn=>fn.name==='listen'?(next=fn,0):raf(fn);
+    window.framesOfAudio=(duration,speech=false)=>{
+      for(let t=0;t<duration&&next;t+=20){
+        ms+=20;
+        level=speech?(t%100<40?4:12):0;
+        const frame=next;next=null;frame();
+      }
+    };
+    window.tracks=[];
+    Object.defineProperty(navigator,'mediaDevices',{value:{async getUserMedia(){
+      const track={stop(){this.stopped=true;}};
+      tracks.push(track);
+      return {getTracks:()=>[track]};
+    }}});
+    window.AudioContext=class{
+      createMediaStreamSource(){return {connect(){}};}
+      createAnalyser(){return {getByteTimeDomainData(array){array.fill(128+level);}};}
+      async close(){}
+      createBuffer(){}
+      createBufferSource(){return {connect(){},start(){}};}
+    };
+    window.MediaRecorder=class{
+      static isTypeSupported(){return true;}
+      constructor(stream,{mimeType}){this.mimeType=mimeType;}
+      start(){this.state='recording';}
+      stop(){
+        this.state='inactive';
+        queueMicrotask(()=>{
+          this.ondataavailable({data:new Blob([new Uint8Array(15000)])});
+          this.onstop();
+        });
+      }
+    };
+    window.Audio=class{
+      async play(){this.onplay();window.endSpeech=()=>this.onended();}
+      pause(){}
+    };
+    window.calls=[];window.busy='speech';
+    supabaseClient.functions.invoke=async(name,{body})=>{
+      if(name!=='ai-tutor')return {data:{success:true}};
+      const stage=body instanceof FormData?'audio':body.action||'chat';
+      calls.push(stage);
+      if(busy===stage||(busy==='chat'&&stage==='audio')){
+        return {error:{context:Response.json({error:'Занято',stage:busy,retry_after:25,shared:true,
+          transcript:busy==='chat'?'Как дела?':''},{status:429})}};
+      }
+      if(stage==='speech')return {data:{success:true,audio:'AQI='}};
+      if(stage==='chat'&&body.message!=='Как дела?')throw Error('Missing transcript');
+      return {data:{success:true,transcript:'Привет!',reply:'Здравствуйте!'}};
+    };
+  });
+  const start=async()=>{
+    await click('#aiMic');
+    await page.waitForSelector('#aiVoiceOrb.listening');
+  };
+  const question=async()=>{
+    await start();
+    await page.evaluate(()=>{framesOfAudio(500);framesOfAudio(600,true);framesOfAudio(2000);});
+  };
+  const wait=async()=>{
+    await page.waitForSelector('#aiWait');
+    assert.ok(await page.isDisabled('#aiMic'));
+    assert.ok(!await page.isVisible('#aiVoiceScreen'));
+    assert.ok(await page.evaluate(()=>tracks.every(track=>track.stopped)));
+    await page.evaluate(()=>advance());
+    await page.waitForFunction(()=>!document.getElementById('aiMic').disabled);
+  };
+  await start();
+  await page.evaluate(()=>{framesOfAudio(600);framesOfAudio(80,true);framesOfAudio(20000);});
+  assert.ok(!await page.isVisible('#aiVoiceScreen'));
+  await start();
+  await page.evaluate(()=>{framesOfAudio(600,true);dispatchEvent(new Event('pagehide'));});
+  assert.deepEqual(await page.evaluate(()=>calls),[]);
+  await question();
+  await wait();
+  assert.deepEqual(await page.evaluate(()=>calls),['audio','speech']);
+  assert.equal(await page.textContent('#aiChat .assistant'),'Здравствуйте!');
+  await page.evaluate(()=>busy='audio');
+  await question();
+  await wait();
+  assert.equal(await page.locator('#aiChat .user').count(),1);
+  assert.equal(await page.evaluate(()=>eduAiHistory.length),2);
+  await page.evaluate(()=>busy='chat');
+  await question();
+  await wait();
+  assert.equal(await page.locator('#aiChat .user').last().textContent(),'Как дела?');
+  await page.evaluate(()=>busy='');
+  await click('#aiChat .error button');
+  await page.waitForFunction(()=>eduAiHistory.length===4);
+  assert.deepEqual(await page.evaluate(()=>calls),['audio','speech','audio','audio','chat']);
+  await question();
+  await page.waitForSelector('#aiVoiceOrb.speaking');
+  assert.ok(await page.evaluate(()=>!tracks.at(-1).enabled));
+  await page.evaluate(()=>endSpeech());
+  await page.waitForSelector('#aiVoiceOrb.listening');
+  await click('#aiVoiceStop');
+  await click('#aiChat .replay');
+  await page.evaluate(()=>endSpeech());
+  assert.deepEqual(await page.evaluate(()=>calls.slice(5)),['audio','speech']);
+  console.log('Voice OK: tap, silence, pagehide, all 429 stages, manual retry, normal turns and cached replay');
+}

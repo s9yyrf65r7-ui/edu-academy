@@ -28,6 +28,33 @@
     byId('aiVoiceStatus').textContent=text;
     if(text)statusTimer=setTimeout(()=>status(''),5500);
   }
+  // A key-wide limit covers transcription, replies and speech. A single busy model need
+  // not prevent the learner from composing and sending a text question.
+  const waits={chat:0,audio:0,speech:0};
+  let countdown;
+  const blocked=stage=>waits[stage]>Date.now();
+  function showWait(){
+    clearTimeout(countdown);
+    const until=blocked('chat')?waits.chat:Math.max(waits.audio,waits.speech);
+    const seconds=Math.ceil((until-Date.now())/1000);
+    const label=blocked('chat')?'Отправка':'Голосовой режим';
+    byId('aiWait').textContent=seconds>0?label+' через '+seconds+' с':'';
+    update();
+    if(seconds>0)countdown=setTimeout(showWait,1000);
+  }
+  async function failure(error){
+    let payload;
+    try{payload=await error.context?.json();}catch{ /* Network or non-JSON error. */ }
+    if(payload?.preview_ended)EDU.membership.offer('ai');
+    if(payload?.retry_after>0&&Object.hasOwn(waits,payload.stage)){
+      const end=Date.now()+Math.min(300,payload.retry_after)*1000;
+      for(const stage of Object.keys(waits)){
+        if(payload.shared||stage===payload.stage)waits[stage]=Math.max(end,waits[stage]);
+      }
+      showWait();
+    }
+    return payload;
+  }
   function scrollState(){
     if(!isOpen()||chat.hidden)return;
     chat.classList.toggle('scrolled',chat.scrollTop>3);
@@ -47,9 +74,11 @@
     byId('aiSend').hidden=!typed;
     byId('aiMic').hidden=typed;
     byId('aiSpeakEnabled').setAttribute('aria-pressed',String(eduAiVoiceEnabled));
-    byId('aiSend').disabled=eduAiBusy||!!recognizer;
-    for(const id of ['aiMic','aiNew','aiPlus','aiSettings'])byId(id).disabled=eduAiBusy||!!recognizer;
-    for(const button of byId('aiIdeas').children)button.disabled=!!recognizer;
+    byId('aiSend').disabled=eduAiBusy||!!recognizer||blocked('chat');
+    byId('aiMic').disabled=eduAiBusy||!!recognizer||Object.keys(waits).some(blocked);
+    for(const button of chat.querySelectorAll('.error button'))button.disabled=eduAiBusy||!!recognizer||blocked('chat');
+    for(const id of ['aiNew','aiPlus','aiSettings'])byId(id).disabled=eduAiBusy||!!recognizer;
+    for(const button of page.querySelectorAll('[data-ai-prompt],#aiResume'))button.disabled=eduAiBusy||!!recognizer||blocked('chat');
     dictate.disabled=eduAiBusy;
     if(!isOpen())return;
     input.style.height='auto';
@@ -153,6 +182,7 @@
   };
   function clearChat(){
     eduAiStopSpeaking();
+    eduAiLastSpeech=null;
     eduAiHistory.length=0;
     chat.replaceChildren();
     chat.hidden=true;
@@ -212,7 +242,7 @@
   };
 
   function send(text,fromField=false){
-    if(!text.trim()||eduAiBusy||recognizer||!EDU.membership.canSend())return;
+    if(!text.trim()||eduAiBusy||recognizer||blocked('chat')||!EDU.membership.canSend())return;
     if(eduAiVoiceEnabled)eduAiUnlockPlayback();
     if(fromField&&window.Telegram?.WebApp?.initData)input.value='';
     eduAiSend(text);
@@ -336,7 +366,7 @@
       players.set(play,text);
     }else if(retryText){
       action('retry','Повторить отправку',()=>{
-        if(eduAiBusy||recognizer)return;
+        if(eduAiBusy||recognizer||blocked('chat'))return;
         if(item===chat.lastElementChild){item.previousElementSibling?.remove();item.remove();}
         send(retryText);
       }).append('Повторить отправку');
@@ -365,7 +395,7 @@
         for(const line of lines){
           if(!line.startsWith('data:'))continue;
           const packet=JSON.parse(line.slice(5));
-          if(packet.transcript)user.textContent=packet.transcript;
+          if(packet.transcript){user.textContent=packet.transcript;user.parentElement.hidden=false;}
           if(typeof packet.success==='boolean')return packet;
           if(packet.delta){
             if(!answer){
@@ -386,5 +416,5 @@
     finally{reader.cancel().catch(()=>{});}
     throw new Error('Ответ прервался. Попробуй ещё раз.');
   }
-  window.EDU.tutor={open,rememberLesson,refreshCourse,lessonContext,readReply,leave,add,update,bottom,playing,endPlayback,status};
+  window.EDU.tutor={open,rememberLesson,refreshCourse,lessonContext,readReply,leave,add,update,bottom,playing,endPlayback,status,failure,blocked};
 })();
