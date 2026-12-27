@@ -17,6 +17,8 @@ const plans: Record<string, {
   gift_week: { amount: 99, days: 7, title: "Подарок · 7 дней EDU Premium" },
   week_v2: { amount: 99, days: 7, title: "Premium на 7 дней" },
   month_v2: { amount: 399, days: 30, title: "Premium на 30 дней", recurring: true },
+  week_v3: { amount: 100, days: 7, title: "Premium на 7 дней" },
+  month_v3: { amount: 350, days: 30, title: "Premium на 30 дней", recurring: true },
   year: { amount: 3000, days: 365, title: "Premium на 365 дней" },
   test_2m: { amount: 1, days: 0, minutes: 2, title: "Тест Premium — 2 минуты" }
 };
@@ -156,9 +158,11 @@ function parsePayload(payload: string) {
 }
 
 async function createInvoice(userId: string, planName: string, recipient="") {
+  if (typeof planName!=="string"||!Object.hasOwn(plans,planName)) throw new Error("Неизвестный тариф");
   const plan = plans[planName];
-
-  if (!plan) throw new Error("Неизвестный тариф");
+  if (["week","month","week_v2","month_v2"].includes(planName)) {
+    return {success:false,error:"Тарифы обновились. Открой приложение заново, чтобы увидеть актуальные цены."};
+  }
 
   if (planName === "test_2m") {
     if (userId !== "710446732") throw new Error("Тестовый тариф доступен только владельцу EDU Academy.");
@@ -172,7 +176,7 @@ async function createInvoice(userId: string, planName: string, recipient="") {
       "&select=plan,expires_at,auto_renew&limit=1"
     );
     const subscription = current?.[0];
-    if (subscription && ["month","month_v2"].includes(subscription.plan)
+    if (subscription && plans[subscription.plan]?.recurring
         && subscription.auto_renew !== false
         && new Date(subscription.expires_at).getTime() > Date.now()) {
       return { success: false, error: "У тебя уже действует месячная подписка с автопродлением. Сначала отмени её или дождись окончания." };

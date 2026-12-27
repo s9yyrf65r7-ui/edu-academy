@@ -24,13 +24,13 @@ function response(data: unknown, status = 200) {
   });
 }
 
-function toHex(buffer: ArrayBuffer) {
-  return [...new Uint8Array(buffer)]
+function toHex(buffer: Uint8Array) {
+  return [...buffer]
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
 }
 
-async function hmac(keyBytes: Uint8Array, data: string) {
+async function hmac(keyBytes: Uint8Array<ArrayBuffer>, data: string) {
   const key = await crypto.subtle.importKey(
     "raw",
     keyBytes,
@@ -170,7 +170,7 @@ Deno.serve(async (req) => {
     const subscriptions = await subResponse.json();
     const subscription = subscriptions[0];
 
-    if (!subscription || !["month", "month_v2"].includes(subscription.plan)) {
+    if (!subscription || !["month", "month_v2", "month_v3"].includes(subscription.plan)) {
       return response({
         success: false,
         error: "Активная месячная подписка не найдена.",

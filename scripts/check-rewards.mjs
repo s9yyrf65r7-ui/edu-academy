@@ -6,12 +6,13 @@ const read=n=>fs.readFileSync('supabase/functions/'+n+'/index.ts','utf8').replac
 const env={env:{get:()=> 'local'},serve:()=>{}};
 const mock=()=>{throw Error('Network calls forbidden');};
 const payments=[],orders=[];
+let activeMonth=null;
 const api=new Function('Deno','fetch','query','call',stripTypeScriptTypes(read('telegram-payment'))+
   '\ndb=query;telegram=call;return {createInvoice,handleSuccessfulPayment,handlePreCheckout,handlePaymentSupportMessage,parsePayload}')(env,mock,
   async (path,options)=>{
     if(path.startsWith('learning_friendships?'))return [{status:'accepted'}];
     if(path.startsWith('learning_profiles?'))return [{public_id:52}];
-    if(path.startsWith('premium_subscriptions?'))return [];
+    if(path.startsWith('premium_subscriptions?'))return activeMonth?[{plan:activeMonth,auto_renew:true,expires_at:'2100-01-01'}]:[];
     payments.push([path,JSON.parse(options.body)]);return true;
   },
   async (method,params)=>{orders.push([method,params]);return 'invoice';});
@@ -30,9 +31,33 @@ assert.equal(orders.at(-1)[1].ok,false);
 await assert.rejects(api.handleSuccessfulPayment({from,successful_payment:{...p,total_amount:1}}));
 await api.handleSuccessfulPayment({from,successful_payment:p});
 assert.deepEqual(payments.shift(),['rpc/edu_gift',{p_id:'114',p_recipient:'314',p_amount:99,p_currency:'XTR',p_charge:'fixture'}]);
-await api.createInvoice('114','week_v2');
-await api.handleSuccessfulPayment({from,successful_payment:{...p,invoice_payload:orders.at(-1)[1].payload}});
-assert.equal(payments.shift()[0],'rpc/activate_premium_once');
+for(const [plan,price,recurring] of [['week_v3',100,false],['month_v3',350,true],['year',3000,false],['week_v2',99,false],['month_v2',399,true]]){
+  const legacy=plan.endsWith('_v2');
+  const invoice=await api.createInvoice('114',plan);
+  assert.equal(invoice.success,!legacy);
+  const {payload,prices,subscription_period}=legacy?{payload:'edu:114:'+plan+':old'}:orders.at(-1)[1];
+  if(!legacy){
+    assert.equal(prices[0].amount,price);
+    assert.equal(subscription_period,recurring?2592000:undefined);
+  }
+  const payment={...p,invoice_payload:payload,total_amount:price,is_recurring:recurring,
+    subscription_expiration_date:recurring?Math.floor(Date.now()/1000)+2592000:undefined};
+  await api.handlePreCheckout({...payment,from});
+  assert.equal(orders.at(-1)[1].ok,true);
+  await api.handlePreCheckout({...payment,from,total_amount:price+1});
+  assert.equal(orders.at(-1)[1].ok,false);
+  await assert.rejects(api.handleSuccessfulPayment({from,successful_payment:{...payment,total_amount:price+1}}));
+  await api.handleSuccessfulPayment({from,successful_payment:payment});
+  const [path,charge]=payments.shift();
+  assert.equal(path,'rpc/activate_premium_once');
+  assert.equal(charge.p_plan,plan);
+  assert.equal(charge.p_amount,price);
+}
+for(const plan of ['month','month_v2','month_v3']){
+  activeMonth=plan;
+  assert.equal((await api.createInvoice('114','month_v3')).success,false);
+}
+activeMonth=null;
 await api.handlePaymentSupportMessage({from,text:'/start ref_123'});
 assert.deepEqual(payments.shift(),['rpc/edu_invite',{p_id:'114',p_ref:123}]);
 const reminder=new Function('Deno','fetch','query',stripTypeScriptTypes(read('edu-reminders'))+
