@@ -6,7 +6,7 @@ const secretKeys = JSON.parse(
   Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}"
 );
 
-const SERVICE_KEY = secretKeys.default;
+const SERVICE_KEY = secretKeys.default || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -195,9 +195,12 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Находим самый первый платёж месячной подписки
+    // A user can subscribe again on the same plan. Target the latest initial
+    // charge, never a renewal or the first subscription from years ago.
+    const filter = `telegram_id=eq.${encodeURIComponent(telegramId)}&plan=eq.${encodeURIComponent(subscription.plan)}`;
+    const receipts = `premium_payments?select=telegram_payment_charge_id&${filter}`;
     const paymentResponse = await supabaseRequest(
-      `premium_payments?select=telegram_payment_charge_id,paid_at&telegram_id=eq.${encodeURIComponent(telegramId)}&plan=eq.${encodeURIComponent(subscription.plan)}&order=paid_at.asc&limit=1`,
+      receipts + "&first_recurring=eq.true&order=paid_at.desc&limit=1",
     );
 
     if (!paymentResponse.ok) {
@@ -207,8 +210,12 @@ Deno.serve(async (req) => {
       }, 500);
     }
 
-    const payments = await paymentResponse.json();
-    const payment = payments[0];
+    let [payment] = await paymentResponse.json();
+    if (!payment) {
+      // Older versions did not record Telegram's is_first_recurring flag.
+      const legacy = await supabaseRequest(receipts + "&order=paid_at.asc&limit=1");
+      if (legacy.ok) [payment] = await legacy.json();
+    }
 
     if (!payment?.telegram_payment_charge_id) {
       return response({
@@ -236,7 +243,7 @@ Deno.serve(async (req) => {
 
     const telegramResult = await telegramResponse.json();
 
-    if (!telegramResponse.ok || !telegramResult.ok) {
+    if (!telegramResponse.ok || !telegramResult.ok || telegramResult.result !== true) {
       return response({
         success: false,
         error: "Telegram не подтвердил отмену автопродления.",
@@ -246,11 +253,11 @@ Deno.serve(async (req) => {
 
     // Записываем отмену автопродления
     const updateResponse = await supabaseRequest(
-      `premium_subscriptions?telegram_id=eq.${encodeURIComponent(telegramId)}`,
+      `premium_subscriptions?${filter}&expires_at=eq.${encodeURIComponent(subscription.expires_at)}`,
       {
         method: "PATCH",
         headers: {
-          Prefer: "return=minimal",
+          Prefer: "return=representation",
         },
         body: JSON.stringify({
           auto_renew: false,
@@ -258,7 +265,7 @@ Deno.serve(async (req) => {
       },
     );
 
-    if (!updateResponse.ok) {
+    if (!updateResponse.ok || (await updateResponse.json())?.[0]?.auto_renew !== false) {
       return response({
         success: false,
         error: "Автопродление отменено в Telegram, но статус не обновился. Обратись в поддержку.",

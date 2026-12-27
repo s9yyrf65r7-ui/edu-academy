@@ -13,7 +13,7 @@ function response(data: unknown, status = 200) {
   });
 }
 
-async function hmac(key: Uint8Array, message: string): Promise<Uint8Array> {
+async function hmac(key: Uint8Array<ArrayBuffer>, message: string): Promise<Uint8Array<ArrayBuffer>> {
   const cryptoKey = await crypto.subtle.importKey(
     "raw",
     key,
@@ -122,31 +122,17 @@ async function supabaseRequest(
   return text ? JSON.parse(text) : null;
 }
 
-async function getPremiumStatus(telegramId: string) {
+async function getPremiumStatus(telegramId: string, invoiceRef?: string) {
   const id = encodeURIComponent(telegramId);
-  const profiles = await supabaseRequest(
-    `learning_profiles?select=role&telegram_id=eq.${id}&limit=1`,
-  );
+  const [profiles, subscriptions, claims, receipt] = await Promise.all([
+    supabaseRequest(`learning_profiles?select=role&telegram_id=eq.${id}&limit=1`),
+    supabaseRequest(`premium_subscriptions?select=plan,expires_at,auto_renew&telegram_id=eq.${id}&limit=1`),
+    supabaseRequest(`premium_trial_claims?select=telegram_id&telegram_id=eq.${id}&limit=1`),
+    typeof invoiceRef === "string" && /^[a-f0-9-]{36}$/i.test(invoiceRef)
+      ? supabaseRequest(`premium_payments?select=plan&telegram_id=eq.${id}&invoice_ref=eq.${invoiceRef}&limit=1`)
+      : null,
+  ]);
   const isOwner = profiles?.[0]?.role === "owner";
-  if (isOwner) {
-    return {
-      success: true,
-      active: true,
-      owner: true,
-      plan: "owner",
-      expires_at: null,
-      trial_used: true,
-      trial_expired: false,
-    };
-  }
-
-  const subscriptions = await supabaseRequest(
-    `premium_subscriptions?select=plan,expires_at&telegram_id=eq.${id}&limit=1`,
-  );
-
-  const claims = await supabaseRequest(
-    `premium_trial_claims?select=telegram_id&telegram_id=eq.${id}&limit=1`,
-  );
 
   const subscription = subscriptions?.[0] || null;
   const trialUsed = Boolean(claims?.length);
@@ -157,16 +143,29 @@ async function getPremiumStatus(telegramId: string) {
   );
 
   const trialExpired = Boolean(
-    trialUsed && subscription?.plan === "trial" && expiresAt &&
+    !isOwner && trialUsed && subscription?.plan === "trial" && expiresAt &&
     new Date(expiresAt).getTime() <= Date.now()
   );
 
+  // Owner access never expires, but a separate Stars subscription can still renew.
+  const monthly = active && ["month", "month_v2", "month_v3"].includes(subscription.plan);
+  const renews = monthly && subscription.auto_renew !== false;
+  const [renewal] = renews ? await supabaseRequest(
+    `premium_payments?select=amount,subscription_until&telegram_id=eq.${id}&plan=eq.${subscription.plan}&order=subscription_until.desc.nullslast,paid_at.desc&limit=1`,
+  ) : [];
   return {
     success: true,
-    active,
-    plan: active ? subscription.plan : null,
-    expires_at: active ? expiresAt : null,
-    trial_used: trialUsed,
+    active: isOwner || active,
+    owner: isOwner,
+    plan: isOwner ? "owner" : active ? subscription.plan : null,
+    expires_at: !isOwner && active ? expiresAt : null,
+    monthly,
+    auto_renew: renews,
+    renewal_at: renews ? renewal?.subscription_until || expiresAt : null,
+    renewal_amount: renewal?.amount ?? null,
+    subscription_until: monthly ? expiresAt : null,
+    paid_plan: receipt?.[0]?.plan ?? null,
+    trial_used: isOwner || trialUsed,
     trial_expired: trialExpired,
   };
 }
@@ -201,7 +200,7 @@ Deno.serve(async (req) => {
     const action = body?.action || "trial";
 
     if (action === "status") {
-      return response(await getPremiumStatus(telegramId));
+      return response(await getPremiumStatus(telegramId, body.invoice_ref));
     }
 
     if (action !== "trial") {

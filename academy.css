@@ -173,21 +173,47 @@ b,strong { font-weight:620 }
 #homePlans .premium-price { color:var(--text); font-size:17px; gap:3px }
 .premium-price { display:inline-flex; gap:5px; color:var(--text); font-size:19px; font-weight:650; letter-spacing:-.3px; white-space:nowrap; font-variant-numeric:tabular-nums }
 .premium-price .academy-token { width:1.04em; height:1.04em }
-#premiumOffers { display:grid; gap:0; margin:18px 0 12px }
+#premium .back { margin:0 }
+#premiumIntro { margin:4px 0 15px; color:var(--muted); line-height:1.45 }
+#premiumOffers { display:grid; gap:10px; margin:14px 0 12px }
 .premium-offer {
-  display:flex; align-items:center; justify-content:space-between; gap:10px;
-  padding:16px 0; border-top:1px solid var(--line);
+  display:flex; align-items:center; gap:12px; cursor:pointer; padding:14px 15px;
+  background:var(--panel); border:1px solid var(--line); border-radius:17px;
+  -webkit-tap-highlight-color:transparent;
 }
-.offer-title { gap:9px 13px; flex-wrap:wrap; line-height:1.25 }
-.offer-title strong { font-size:17px }
-.offer-title .premium-price { font-size:17px; color:var(--gold) }
-.premium-offer small { display:block; margin-top:5px; color:var(--muted); font-size:13px; line-height:1.4 }
-.premium-offer .premium-buy { min-width:106px; padding:10px 12px; font-size:14px; flex:none }
-.annual .premium-price { color:var(--gold) }
-.premium-offer.annual { padding:16px; border:1px solid var(--warm-line); border-radius:16px; background:var(--warm) }
-.premium-offer.annual .premium-buy { background:#ffda9d; color:#392415 }
+.premium-offer.selected { border-color:var(--accent); background:var(--wash); box-shadow:inset 0 0 0 1px var(--accent) }
+.premium-offer input {
+  appearance:none; -webkit-appearance:none; width:22px; height:22px; flex:none; margin:0; padding:0; cursor:pointer;
+  border-radius:50%; border:1.5px solid var(--muted); background:none; display:grid; place-content:center;
+}
+.premium-offer input:checked { background:var(--accent); border-color:var(--accent) }
+.premium-offer input:checked::after {
+  content:""; width:9px; height:5px; border:solid var(--on-accent); border-width:0 0 2px 2px;
+  transform:translateY(-1px) rotate(-45deg);
+}
+.offer-body { flex:1; min-width:0 }
+.offer-title { justify-content:space-between; gap:4px 10px; flex-wrap:wrap; line-height:1.25 }
+.offer-title strong { font-size:18px }
+.offer-title .premium-price { color:var(--gold); gap:4px }
+.premium-offer small { display:block; margin-top:4px; color:var(--muted); font-size:14px; line-height:1.35 }
+#premium .save-year { font-size:13px; font-weight:550 }
+#premiumTerms { margin:12px 2px; font-size:14px }
+#premiumCheckout,#refreshPremium,#cancelPremiumButton { width:100% }
+#premiumCheckout {
+  display:flex; align-items:center; justify-content:center; gap:6px; min-height:52px; border:0;
+  background:#ffda9d; color:#38230c; font-size:17px; font-weight:680; border-radius:16px; padding:12px;
+}
+#premiumCheckout:disabled { background:var(--panel2); color:var(--muted); opacity:1 }
+#premiumCheckout .academy-token { width:22px; height:22px; margin-left:-3px }
+#subscriptionManagement {
+  padding:13px 15px; border:1px solid var(--line); background:var(--panel); border-radius:16px; margin:12px 0;
+}
+#subscriptionTitle { display:block; color:var(--accent); font-size:16px }
+#subscriptionManagement p { color:var(--muted); margin:4px 0 0; font-size:14px; line-height:1.42 }
+#cancelPremiumButton { color:var(--text); margin-top:12px; border:1px solid var(--line) }
 #premiumMessage { color:var(--muted); margin-block:12px; font-size:14px }
-#premiumMessage:empty { display:none }
+#premiumMessage:empty,#cancelPremiumMessage:empty,#premiumTerms:empty { display:none }
+#freeTerms { margin:16px 2px; font-size:13px }
 #premiumTrial h2 { font-size:18px; margin:0 }
 #trialButton { width:100%; min-height:46px }
 .premium-benefit p { margin:5px 0 0; font-size:14px }
@@ -198,11 +224,10 @@ b,strong { font-weight:620 }
   .plans-heading strong { font-size:16px }
   .plans-link { font-size:13px; padding:0 }
   .plans-benefit { font-size:13px; margin-bottom:5px }
-  .premium-offer { padding:12px 0; gap:7px }
-  .premium-offer.annual { padding:12px 10px }
-  .premium-offer .premium-buy { min-width:87px; font-size:13px; padding:9px }
+  .premium-offer { padding:11px; gap:9px }
+  .premium-offer small { font-size:13px }
   .offer-title { gap:4px 8px }
-  .offer-title strong,.offer-title .premium-price { font-size:15px }
+  .offer-title strong,.offer-title .premium-price { font-size:16px }
 }
 @media(max-height:650px) {
   .home-tools { margin:-3px 0 4px }

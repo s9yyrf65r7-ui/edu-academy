@@ -341,11 +341,11 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 #languageLessonContent.edu-mastery-lesson .edu-answer-input{font-size:17px;min-height:48px}
 </style>
 <link rel="stylesheet" href="study.css?v=20270104-sky2">
-<link rel="stylesheet" href="academy.css?v=20270105-voice1">
+<link rel="stylesheet" href="academy.css?v=20270106-premium1">
 <link rel="stylesheet" href="journey.css?v=20270104-sky2">
 <link rel="stylesheet" href="progress.css?v=20270104-sky2">
 <link rel="stylesheet" href="dashboard.css?v=20270104-sky2">
-<link rel="stylesheet" href="lumi.css?v=20270104-sky2">
+<link rel="stylesheet" href="lumi.css?v=20270106-premium1">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -527,6 +527,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
  </div>
  <div class="menu-list">
   <button onclick="EDU.journey.setup()"><svg class="line-icon mint" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20ZM16 8l-3 5-5 3 3-5Z"/></svg><strong>Мой учебный план</strong></button>
+  <button id="profilePremium" onclick="showPage('premium')"><svg class="line-icon gold" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.5 7 .9-5.1 5 1.2 7-6.1-3.3-6.1 3.3 1.2-7-5.1-5 7-.9Z"/></svg><strong>Тарифы и подписка</strong></button>
   <button id="dashEntry" hidden onclick="showPage('eduAdminPanel')"><svg class="line-icon violet" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M6 14l5-6 4 4 6-7"/></svg><strong>Аналитика академии</strong></button>
   <button id="progressCard" data-no-translate><svg class="line-icon violet" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v10h14V10M12 14V3m-5 5 5-5 5 5"/></svg><strong>Карточка прогресса</strong></button>
   <button id="eduProfileSkillsEntry" onclick="openSkills()"><svg class="line-icon blue" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-chart"/></svg><strong>Мои навыки</strong></button>
@@ -751,11 +752,20 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 <section id="premium" class="page">
  <button class="back" onclick="showPage('home')">← Главная</button>
  <h1>EDU Premium</h1>
- <p>Учись без ограничений по жизням и урокам. Общайся с EDU AI и соревнуйся с друзьями.</p>
- <p id="freeTerms" class="muted">Бесплатно доступны первые три темы каждого уровня, по одной в день. С Premium можно заниматься без лимита.</p>
+ <div id="subscriptionManagement" data-no-translate hidden>
+  <strong id="subscriptionTitle"></strong>
+  <p id="subscriptionDetails"></p>
+  <button type="button" class="secondary" id="cancelPremiumButton" hidden></button>
+  <p id="cancelPremiumMessage" role="status"></p>
+ </div>
+ <p id="premiumIntro">Жизни и уроки без лимита, занятия с EDU AI и батлы с друзьями.</p>
  <p id="premiumReturn" class="muted" hidden data-no-translate></p>
- <div id="premiumOffers"></div>
- <p class="muted" id="premiumMessage" role="status"></p>
+ <div id="premiumOffers" role="radiogroup" data-no-translate></div>
+ <p id="premiumTerms" class="muted" data-no-translate></p>
+ <button class="premium-buy" type="button" id="premiumCheckout" aria-describedby="premiumTerms" data-no-translate></button>
+ <p class="muted" id="premiumMessage" role="status" data-no-translate></p>
+ <button type="button" class="secondary" id="refreshPremium" hidden>Проверить оплату</button>
+ <p id="freeTerms" class="muted">Бесплатно доступны первые три темы каждого уровня, по одной в день. С Premium можно заниматься без лимита.</p>
  <div class="card premium-hero" id="premiumTrial">
   <h2>3 дня бесплатно</h2>
   <p class="muted" id="trialMessage" role="status">Пробный доступ даётся один раз и закончится без списаний.</p>
@@ -763,8 +773,8 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
  </div>
  <div class="notice premium-benefit"><strong>EDU AI</strong><p>До 60 сообщений в день и 12 в минуту.</p></div>
  <div class="notice premium-benefit"><strong>Защита серии</strong><p>Раз в месяц Premium сохраняет серию, если ты пропустишь день занятий.</p></div>
- <p class="muted">Оплата в Telegram Stars. На 7 и 365 дней доступ покупается разово. Подписка на 30 дней продлевается автоматически. Отключить продление можно на этой странице.</p>
-<div class="card" id="subscriptionManagement" style="display:none"><div class="eyebrow gold">УПРАВЛЕНИЕ ПОДПИСКОЙ</div><h2 style="margin:12px 0">Автопродление</h2><p>Отключение остановит следующее списание. Уже оплаченный Premium останется активным до конца периода.</p><button class="secondary" id="cancelPremiumButton" style="width:100%">Отменить автопродление</button><p class="muted" id="cancelPremiumMessage">Доступно для активной месячной подписки.</p></div></section>
+ <p class="muted">Вопросы об оплате? Отправь боту команду /paysupport.</p>
+</section>
 
 <section id="ai" class="page" aria-label="EDU AI">
  <div class="tutor" id="aiPanel">
@@ -950,7 +960,9 @@ Object.assign(EDU_I18N.en,{
  '7 дней':'7 days','30 дней':'30 days','365 дней':'365 days',
  'Купить':'Buy','Подписаться':'Subscribe','Защита серии':'Streak protection',
  'Раз в месяц Premium сохраняет серию, если ты пропустишь день занятий.':'Once a month, Premium protects your streak if you miss a day.',
- 'Оплата в Telegram Stars. На 7 и 365 дней доступ покупается разово. Подписка на 30 дней продлевается автоматически. Отключить продление можно на этой странице.':'Pay in Telegram Stars. The 7-day and 365-day plans are one-time purchases. The 30-day subscription renews automatically. You can turn off renewal here.',
+ 'Тарифы и подписка':'Plans and subscription','Проверить оплату':'Check payment','← Профиль':'← Profile',
+ 'Жизни и уроки без лимита, занятия с EDU AI и батлы с друзьями.':'Unlimited lives and lessons, practice with EDU AI and duels with friends.',
+ 'Вопросы об оплате? Отправь боту команду /paysupport.':'Payment questions? Send /paysupport to the bot.',
  'Пробный доступ даётся один раз и закончится без списаний.':'One trial per account. You won’t be charged when it ends.',
  'Открой приложение через Telegram для проверки Premium.':'Open the app in Telegram to check Premium.',
  'в день':'per day','Безлимитный доступ владельца — без оплаты и срока действия.':'Unlimited owner access with no charges or expiry.',
@@ -1108,6 +1120,7 @@ function setEduInterfaceLanguage(language){
  eduInterfaceLanguage=language;
  localStorage.setItem('edu_interface_language',language);
  document.documentElement.lang=language;
+ renderPremiumPlans();
  window.EDU?.lumi?.labels();
  if(document.querySelector("#home.active"))window.EDU?.study?.home();
  updateLanguageSelectors();
@@ -1544,7 +1557,7 @@ function showPage(page,accessChecked=false){
  document.getElementById(page)?.classList.add('active');
  let navPage=page;
  if(['journey','studyRoom','review','learn','battleGame','languages','languageDetail','languageLevel','placement','languageLesson','dailyTasks','cinema','premium'].includes(page))navPage='home';
- if(['progress','eduAdminPanel'].includes(page))navPage='profile';
+ if(['progress','eduAdminPanel'].includes(page)||(page==='premium'&&previous==='profile'))navPage='profile';
  document.querySelectorAll('.nav button').forEach(btn=>{
   const active=btn.dataset.page===navPage;
   btn.classList.toggle('active',active);
@@ -1557,10 +1570,11 @@ function showPage(page,accessChecked=false){
  if(page==='premium'){
   const back=document.querySelector('#premium .back');
   const lesson=previous==='languageLesson';
-  back.textContent=lesson?'← К уроку':'← Главная';
+  const profile=previous==='profile';
+  back.textContent=lesson?'← К уроку':profile?'← Профиль':'← Главная';
   back.onclick=()=>{
-   showPage(lesson?'languageLesson':'home');
-   if(lesson)window.scrollTo({top:fromY,behavior:'instant'});
+   showPage(lesson?'languageLesson':profile?'profile':'home');
+   if(lesson||profile)window.scrollTo({top:fromY,behavior:'instant'});
   };
   checkPremiumStatus().then(active=>{if(active)EDU.membership.resume();});
  }
@@ -4395,31 +4409,109 @@ const premiumPlans={
  year:{days:365,price:3000}
 };
 
-// Both views use the same price list. Only a purchase button on the plans page can request an invoice.
-function renderPremiumPlans(){
- const preview=[],offers=[];
- for(const [id,plan] of Object.entries(premiumPlans)){
-  const amount=plan.price.toLocaleString('ru-RU');
-  const price=`<span class="premium-price">${amount}<img class="academy-token" src="lumi-star.webp" width="24" height="24" alt=""><span class="sr-only">Telegram Stars</span></span>`;
-  const period=plan.days+' дней';
-  const annual=id==='year'?' annual':'';
-  const daily=annual?` · ≈ ${(plan.price/plan.days).toLocaleString('ru-RU',{maximumFractionDigits:1})} ★ <span>в день</span>`:'';
-  const terms=plan.recurring?'Автопродление каждые 30 дней':'Разовая покупка';
-  preview.push(`<span class="plan-preview${annual}"><span>${period}</span>${price}</span>`);
-  offers.push(`<div class="premium-offer${annual}">
-   <div id="plan-${id}">
-    <div class="offer-title"><strong>${period}</strong>${price}</div>
-    <small><span>${terms}</span>${daily}</small>
-    ${annual?' <small class="save-year" data-no-translate>'+(eduInterfaceLanguage==='en'?'Save ':'Экономия ')+(12*premiumPlans.month_v3.price-plan.price).toLocaleString('ru-RU')+' ★ '+(eduInterfaceLanguage==='en'?'vs 12 × 30 days':'против 12 оплат по 30 дней')+'</small>':''}
-   </div>
-   <button type="button" class="secondary premium-buy" data-premium-plan="${id}" aria-describedby="plan-${id}">${plan.recurring?'Подписаться':'Купить'}</button>
-  </div>`);
- }
- document.getElementById('homePlans').innerHTML=preview.join('');
- document.getElementById('premiumOffers').innerHTML=offers.join('');
-}
-renderPremiumPlans();
+// The cards only select a plan. Telegram opens from the single checkout button.
+const premiumText=(ru,en)=>eduInterfaceLanguage==='en'?en:ru;
+const premiumNode=id=>document.getElementById(id);
+const premiumStars='<img class="academy-token" src="lumi-star.webp" width="24" height="24" alt=""><span class="sr-only">Telegram Stars</span>';
+const premiumAmount=value=>value.toLocaleString('ru-RU');
+const premiumDate=value=>new Date(value).toLocaleDateString(eduInterfaceLanguage,{day:'numeric',month:'long',year:'numeric'}).replace(/\sг\.$/,'');
+let selectedPremiumPlan='week_v3',premiumAccount=null,premiumBusy=false,cancelBusy=false;
+let pendingInvoice=null,premiumStatusVersion=0;
 
+function renderPremiumPlans(){
+ const preview=[],offers=[],t=premiumText;
+ for(const [id,plan] of Object.entries(premiumPlans)){
+  const price=`<span class="premium-price">${premiumAmount(plan.price)}${premiumStars}</span>`;
+  const period=plan.days+t(' дней',' days');
+  const annual=id==='year';
+  const daily=annual?' · ≈ '+(plan.price/plan.days).toLocaleString(eduInterfaceLanguage,{maximumFractionDigits:1})+t(' ★ в день',' ★ per day'):'';
+  const terms=plan.recurring?t('Автопродление каждые 30 дней','Renews every 30 days'):t('Разовая покупка','One-time payment');
+  const saved=premiumAmount(12*premiumPlans.month_v3.price-plan.price);
+  preview.push(`<span class="plan-preview${annual?' annual':''}"><span>${period}</span>${price}</span>`);
+  offers.push(`<label class="premium-offer" id="plan-${id}">
+   <input type="radio" name="premiumPlan" value="${id}">
+   <span class="offer-body">
+    <span class="offer-title"><strong>${period}</strong>${price}</span>
+    <small>${terms}${daily}</small>
+    ${annual?'<small class="save-year">'+t('На '+saved+' ★ дешевле, чем 12 × 30 дней','Save '+saved+' ★ vs 12 × 30 days')+'</small>':''}
+   </span>
+  </label>`);
+ }
+ premiumNode('homePlans').innerHTML=preview.join('');
+ premiumNode('premiumOffers').setAttribute('aria-label',t('Срок доступа','Access period'));
+ premiumNode('premiumOffers').innerHTML=offers.join('');
+ renderPremiumAccount();
+}
+
+function updateCheckout(){
+ const t=premiumText,plan=premiumPlans[selectedPremiumPlan],checkout=premiumNode('premiumCheckout');
+ const renews=premiumAccount?.auto_renew,duplicate=plan.recurring&&renews;
+ for(const input of premiumNode('premiumOffers').querySelectorAll('input')){
+  input.checked=input.value===selectedPremiumPlan;
+  input.disabled=premiumBusy||!!pendingInvoice;
+  input.closest('label').classList.toggle('selected',input.checked);
+ }
+ const amount=premiumAmount(plan.price);
+ let terms=plan.recurring
+  ?t('После оплаты здесь появится кнопка «Отменить подписку».','After payment, the Cancel subscription button will appear here.')
+  :t('Одно списание в Telegram Stars. Без автопродления.','One payment in Telegram Stars. No automatic renewal.');
+ if(duplicate)terms='';
+ else if(renews)terms=t('Разовая покупка не отключит списания по подписке.','This purchase will not stop your existing subscription payments.');
+ else if(plan.recurring&&premiumAccount?.active&&!premiumAccount?.owner)
+  terms=t('Подписка начнётся сегодня. Оставшиеся дни не суммируются. Отменить можно здесь после оплаты.','Your subscription starts today. Remaining days do not stack. You can cancel here after payment.');
+ premiumNode('premiumTerms').textContent=terms;
+ checkout.disabled=premiumBusy||cancelBusy||duplicate||!!pendingInvoice;
+ checkout.setAttribute('aria-describedby','plan-'+selectedPremiumPlan+' premiumTerms');
+ checkout.innerHTML=premiumBusy?t('Подожди…','Please wait…'):pendingInvoice?t('Ожидаем подтверждения','Awaiting confirmation'):
+  duplicate?t('Подписка уже активна','Already subscribed'):t('Оплатить ','Pay ')+amount+premiumStars;
+ premiumNode('refreshPremium').hidden=!pendingInvoice||premiumBusy;
+ const cancel=premiumNode('cancelPremiumButton');
+ cancel.disabled=cancelBusy||premiumBusy;
+ cancel.textContent=cancelBusy?t('Отключаем…','Cancelling…'):t('Отменить подписку','Cancel subscription');
+}
+
+function renderPremiumAccount(){
+ const data=premiumAccount,t=premiumText;
+ const card=premiumNode('subscriptionManagement');
+ card.hidden=!data?.active;
+ premiumNode('premiumIntro').hidden=!!data?.active;
+ premiumNode('cancelPremiumButton').hidden=!data?.auto_renew;
+ if(!data?.auto_renew)premiumNode('cancelPremiumMessage').textContent='';
+ if(data?.active){
+  const until=data.subscription_until||data.expires_at;
+  let title=t('Premium активен','Premium active'),detail='';
+  if(data.auto_renew){
+   title=t('Подписка на 30 дней','30-day subscription');
+   const amount=data.renewal_amount?premiumAmount(data.renewal_amount)+' ★ · ':'';
+   const date=premiumDate(data.renewal_at||until);
+   detail=t('Следующее списание — ','Next payment — ')+amount+date+'. ';
+   detail+=data.owner?t('После отмены останется доступ владельца.','You keep owner access after cancellation.'):
+    date===premiumDate(until)?t('При отмене Premium сохранится до этой даты.','If you cancel, you keep Premium until then.'):
+     t('При отмене Premium сохранится до ','If you cancel, you keep Premium until ')+premiumDate(until)+'.';
+  }else if(data.monthly){
+   title=t('Автопродление отключено','Automatic renewal is off');
+   detail=data.owner?t('Доступ владельца бессрочный.','Owner access never expires.'):
+    t('Premium действует до ','Premium is active until ')+premiumDate(until)+t('. Новых списаний не будет.','. No further charges.');
+  }else if(data.owner){
+   title=t('Бессрочный доступ владельца','Unlimited owner access');
+   detail=t('Premium уже доступен бесплатно. Автопродления нет.','Premium is included for free. No automatic renewal.');
+  }else{
+   if(data.plan==='trial')title=t('Пробный Premium','Premium trial');
+   if(until)detail=t('Доступ до ','Access until ')+premiumDate(until)+'. ';
+   detail+=t('Автопродления нет.','No automatic renewal.');
+  }
+  premiumNode('subscriptionTitle').textContent=title;
+  premiumNode('subscriptionDetails').textContent=detail;
+ }
+ updateCheckout();
+}
+premiumNode('premiumOffers').addEventListener('change',event=>{
+ if(premiumBusy||pendingInvoice||!Object.hasOwn(premiumPlans,event.target.value))return;
+ selectedPremiumPlan=event.target.value;
+ premiumNode('premiumMessage').textContent='';
+ updateCheckout();
+});
+renderPremiumPlans();
 async function premiumErrorText(error,fallback){
  let detail='';
  try{if(error?.context?.json){const payload=await error.context.json();detail=payload?.error||'';}}catch(_){}
@@ -4494,11 +4586,21 @@ async function requireEduLearningAccess(courseKey){
 const eduPremiumRestrictedPages=new Set(['battleGame','review','ai','speaking']);
 
 async function checkPremiumStatus(){
- const status=document.getElementById('premiumStatus'),message=document.getElementById('premiumMessage'),button=document.getElementById('trialButton'),cancelCard=document.getElementById('subscriptionManagement');
- if(!tg||!tg.initData||!supabaseClient){if(message)message.textContent='Открой приложение через Telegram для проверки Premium.';return false;}
+ const status=premiumNode('premiumStatus'),message=premiumNode('premiumMessage'),button=premiumNode('trialButton');
+ if(!tg?.initData||!supabaseClient){message.dataset.statusError='true';message.textContent=premiumText('Открой приложение через Telegram для проверки Premium.','Open the app in Telegram to check Premium.');return false;}
+ const version=++premiumStatusVersion,invoice=pendingInvoice;
  try{
-  const {data,error}=await supabaseClient.functions.invoke('smart-handler',{body:{action:'status',initData:tg.initData}});
+  const {data,error}=await supabaseClient.functions.invoke('smart-handler',{body:{action:'status',initData:tg.initData,invoice_ref:invoice?.ref}});
+  if(version!==premiumStatusVersion)return eduPremiumAccessActive;
   if(error)throw error;if(!data?.success)throw new Error('Не удалось получить статус');
+  if(!premiumAccount&&data.auto_renew)selectedPremiumPlan='month_v3';
+  premiumAccount=data;
+  if(invoice&&pendingInvoice===invoice&&data.active&&data.paid_plan===invoice.plan){
+   pendingInvoice=null;
+   message.textContent=premiumText('Оплата подтверждена. Premium активен.','Payment confirmed. Premium is active.');
+  }else if(message.dataset.statusError){message.textContent='';}
+  delete message.dataset.statusError;
+  renderPremiumAccount();
   document.getElementById('premiumTrial').hidden=Boolean(data.active||data.trial_used);
   document.getElementById('premiumPitch').hidden=Boolean(data.active);
   status.hidden=!data.active;
@@ -4514,66 +4616,94 @@ async function checkPremiumStatus(){
     const delay=Math.max(15000,new Date(data.expires_at).getTime()-Date.now());
     eduTrialExpiryTimer=setTimeout(()=>checkPremiumStatus(),Math.min(delay+1000,2147483000));
    }
-   if(cancelCard)cancelCard.style.display=['month','month_v2','month_v3'].includes(data.plan)?'block':'none';
    status.textContent=data.plan==='trial'?'Пробный Premium активен':'Premium активен';
-   if(message)message.textContent=data.owner?'Безлимитный доступ владельца — без оплаты и срока действия.':(eduInterfaceLanguage==='en'?'Access until ':'Доступ действует до ')+new Date(data.expires_at).toLocaleString(eduInterfaceLanguage);
    return true;
   }else{
    eduTrialExpired=data.trial_expired===true;
-   if(cancelCard)cancelCard.style.display='none';
-   if(message)message.textContent='';
    if(!data.trial_used){button.disabled=false;button.textContent='Активировать бесплатно →';}
    hidePremiumExpiredModal();
    return false;
   }
- }catch(error){console.error('Premium status error:',error);if(cancelCard)cancelCard.style.display='none';if(message)message.textContent='Не удалось проверить статус Premium.';return false;}
+ }catch(error){
+  if(version===premiumStatusVersion&&!premiumBusy&&!pendingInvoice){
+   message.dataset.statusError='true';
+   message.textContent=premiumText('Не удалось проверить Premium. Открой страницу ещё раз.','Could not check Premium. Reopen this page.');
+  }
+  return false;
+ }
+}
+
+async function verifyPremiumPayment(attempts){
+ const t=premiumText,message=premiumNode('premiumMessage');
+ premiumBusy=true;updateCheckout();
+ message.textContent=t('Проверяем оплату в Telegram…','Checking payment…');
+ try{
+  for(let n=0;n<attempts&&pendingInvoice;n++){
+   if(n)await new Promise(resolve=>setTimeout(resolve,2000));
+   if(pendingInvoice)await checkPremiumStatus();
+  }
+  if(!pendingInvoice)EDU.membership.resume();
+  else message.textContent=t('Пока нет подтверждения. Не плати повторно. Проверь оплату чуть позже или напиши боту /paysupport.','Awaiting confirmation. Do not pay again. Check later or send /paysupport to the bot.');
+ }finally{premiumBusy=false;updateCheckout();}
+}
+
+function confirmPremium(prompt){
+ return new Promise(resolve=>{
+  if(typeof tg?.showConfirm==='function'&&tg.isVersionAtLeast?.('6.2')){
+   try{tg.showConfirm(prompt,resolve);return;}catch{}
+  }
+  resolve(window.confirm(prompt));
+ });
 }
 
 async function buyPremium(plan){
- const message=document.getElementById('premiumMessage'),buttons=document.querySelectorAll('.premium-buy');
- if(!premiumPlans[plan]){message.textContent='Неизвестный тариф.';return;}
- if(!tg||!tg.initData){message.textContent='Открой EDU Academy через Telegram.';return;}
- if(!supabaseClient){message.textContent='Нет подключения к серверу.';return;}
- if(typeof tg.openInvoice!=='function'){message.textContent='Текущая версия Telegram не поддерживает открытие счёта.';return;}
- buttons.forEach(button=>button.disabled=true);message.textContent='Создаём счёт Telegram Stars...';
+ const t=premiumText,message=premiumNode('premiumMessage');
+ if(premiumBusy||pendingInvoice||cancelBusy||!Object.hasOwn(premiumPlans,plan))return;
+ if(premiumAccount?.auto_renew&&premiumPlans[plan].recurring)return;
+ if(!tg?.initData||!supabaseClient){message.textContent=t('Открой EDU Academy через Telegram.','Open EDU Academy in Telegram.');return;}
+ if(typeof tg.openInvoice!=='function'){message.textContent=t('Обнови Telegram для оплаты.','Update Telegram to pay.');return;}
+ premiumBusy=true;updateCheckout();
  try{
-  const {data,error}=await supabaseClient.functions.invoke('telegram-payment',{body:{action:'create_invoice',plan:plan,initData:tg.initData}});
-  if(error)throw error;if(!data?.success||!data?.invoice_link)throw new Error(data?.error||'Сервер не вернул ссылку на оплату.');
-  message.textContent='Открываем оплату Telegram Stars...';
-  tg.openInvoice(data.invoice_link,async(status)=>{
-   if(status==='paid'){
-    message.textContent='Оплата прошла! Проверяем активацию Premium...';let activated=false;
-    for(let attempt=0;attempt<5;attempt++){await new Promise(resolve=>setTimeout(resolve,2000));activated=await checkPremiumStatus();if(activated)break;}
-    if(activated)EDU.membership.resume();
-    message.textContent=activated?'Premium успешно активирован!':'Оплата получена. Сервер обрабатывает активацию. Обнови статус чуть позже.';
-   }else if(status==='cancelled')message.textContent='Оплата отменена. Можешь попробовать снова.';
-   else if(status==='failed')message.textContent='Платёж не прошёл. Попробуй ещё раз.';
-   else{message.textContent='Платёж обрабатывается. Проверим Premium чуть позже.';setTimeout(checkPremiumStatus,3000);}
-   buttons.forEach(button=>button.disabled=false);
-  });
- }catch(error){console.error('Payment error:',error);message.textContent=await premiumErrorText(error,'Не удалось создать счёт. Проверь подключение и попробуй позже.');buttons.forEach(button=>button.disabled=false);}
+  if(premiumAccount?.owner&&!await confirmPremium(t('У тебя уже есть бессрочный Premium. Открыть настоящий счёт в Telegram Stars?','You have unlimited owner access. Open a real Telegram Stars invoice?')))return;
+  delete message.dataset.statusError;
+  message.textContent=t('Создаём счёт Telegram Stars…','Creating a Telegram Stars invoice…');
+  const {data,error}=await supabaseClient.functions.invoke('telegram-payment',{body:{action:'create_invoice',plan,initData:tg.initData}});
+  if(error)throw error;
+  if(!data?.success||!data.invoice_link||!data.invoice_ref)throw new Error(data?.error||'Missing invoice');
+  message.textContent=t('Подтверди оплату в Telegram.','Confirm payment in Telegram.');
+  const result=await new Promise(resolve=>tg.openInvoice(data.invoice_link,resolve));
+  if(result==='paid'||result==='pending'){
+   pendingInvoice={ref:data.invoice_ref,plan};
+   await verifyPremiumPayment(6);
+  }else message.textContent=result==='cancelled'?t('Оплата отменена.','Payment cancelled.'):t('Платёж не прошёл. Попробуй ещё раз.','Payment failed. Please try again.');
+ }catch(error){
+  message.textContent=await premiumErrorText(error,t('Не удалось открыть счёт. Попробуй позже.','Could not open the invoice. Please try again.'));
+ }finally{premiumBusy=false;updateCheckout();}
 }
-
-document.addEventListener('click',function(event){
- const button=event.target.closest('.premium-buy');if(!button)return;
- event.preventDefault();event.stopPropagation();buyPremium(button.dataset.premiumPlan);
-},true);
-
-document.getElementById('cancelPremiumButton').addEventListener('click',async function(){
- const button=this,message=document.getElementById('cancelPremiumMessage');
- if(!tg||!tg.initData){message.textContent='Открой приложение через Telegram.';return;}
- if(!supabaseClient){message.textContent='Нет подключения к серверу.';return;}
- const confirmed=window.confirm('Отключить автопродление месячной подписки? Уже оплаченный Premium останется активным до конца периода.');
- if(!confirmed)return;
- button.disabled=true;button.textContent='Отменяем...';message.textContent='Отправляем запрос в Telegram...';
+premiumNode('premiumCheckout').onclick=()=>buyPremium(selectedPremiumPlan);
+premiumNode('refreshPremium').onclick=()=>verifyPremiumPayment(1);
+premiumNode('cancelPremiumButton').onclick=async function(){
+ const t=premiumText,message=premiumNode('cancelPremiumMessage');
+ if(cancelBusy||premiumBusy||!premiumAccount?.auto_renew)return;
+ if(!tg?.initData||!supabaseClient){message.textContent=t('Открой приложение через Telegram.','Open the app in Telegram.');return;}
+ const prompt=t('Отключить автопродление? Оплаченный Premium сохранится до конца периода.','Turn off renewal? You keep Premium until the end of the paid period.');
+ cancelBusy=true;this.disabled=true;
  try{
+  if(!await confirmPremium(prompt))return;
+  updateCheckout();
+  message.textContent=t('Ждём подтверждения Telegram…','Waiting for Telegram…');
   const {data,error}=await supabaseClient.functions.invoke('telegram-cancel',{body:{initData:tg.initData}});
-  if(error)throw error;if(!data?.success)throw new Error(data?.error||'Не удалось отменить автопродление.');
-  button.textContent='Автопродление отключено';message.textContent='Premium действует до '+new Date(data.expires_at).toLocaleString('ru-RU')+'. Следующее списание отключено.';
- }catch(error){console.error('Cancellation error:',error);button.disabled=false;button.textContent='Отменить автопродление';message.textContent=await premiumErrorText(error,'Не удалось отключить автопродление. Попробуй позже.');}
-});
-
-
+  if(error)throw error;
+  if(!data?.success)throw new Error(data?.error||'Cancellation failed');
+  // Drop older in-flight status responses. The server has confirmed the change.
+  premiumStatusVersion++;
+  premiumAccount={...premiumAccount,monthly:true,auto_renew:false,subscription_until:data.expires_at};
+  message.textContent='';
+  renderPremiumAccount();
+ }catch(error){
+  message.textContent=await premiumErrorText(error,t('Не удалось отключить автопродление. Попробуй позже или напиши боту /paysupport.','Could not turn off renewal. Try again or send /paysupport to the bot.'));
+ }finally{cancelBusy=false;updateCheckout();}
+};
 /* EDU AI tutor chat + server-side voice transcription */
 const eduAiHistory=[];
 let eduAiCapture=null;

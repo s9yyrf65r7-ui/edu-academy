@@ -62,8 +62,6 @@ html:has(#lumiCard[open]) { overflow:hidden }
 [data-theme=light] #voiceLab #voiceRecord,[data-theme=light] .app .page .edu-lesson-card .edu-primary-button,
 [data-theme=light] #eduEngineCourseMap .edu-stage-button:not(.is-done,:disabled),
 [data-theme=light] .study .study-main { color:white }
-[data-theme=light] .premium-offer.annual .premium-buy { background:#ffd083 }
-[data-theme=light] .premium-offer.annual { background:#fff4e0; border-color:#e4c69f }
 [data-theme=light] #premium .save-year { color:var(--good) }
 [data-theme=light] :is(.profile-initial,.frame-preview,.profile-identity.store-theme-midnight,.edu-diploma) {
  color:white; --text:white; --muted:#d0ccdb; --accent:#ddd3ff; --gold:#ffda9d
