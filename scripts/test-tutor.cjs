@@ -246,6 +246,49 @@ async function checkVoice(page,click){
   await click('#aiVoiceStop');
   await page.waitForFunction(()=>window.cancelled);
   assert.ok(await page.evaluate(()=>!eduAiContinuousSession&&!eduAiLastSpeech&&tracks.every(t=>t.stopped)));
+  // The new client and server keep one connection through the first samples.
+  await page.evaluate(()=>{
+    window.turnRequests=0;window.streamCalls=0;
+    supabaseClient.functions.invoke=async(name,{body})=>{
+      if(name!=='ai-tutor')return {data:{success:true}};
+      if(!(body instanceof FormData)||body.get('live')!=='pcm-v1')throw Error('Missing live voice negotiation');
+      window.turnRequests++;
+      return {data:new Response(new ReadableStream({
+        start(controller){window.writeTurn=(...events)=>controller.enqueue(new TextEncoder().encode(
+          events.map(e=>'data: '+JSON.stringify(e)+'\n\n').join('')));},
+        cancel(){window.streamClosed=true;}
+      }))};
+    };
+  });
+  const inline=async()=>{
+    await start();
+    await page.evaluate(()=>{window.writeTurn=null;window.streamClosed=false;framesOfAudio(1500,true);framesOfAudio(950);});
+    await page.waitForFunction(()=>!!window.writeTurn);
+    await page.evaluate(()=>writeTurn({transcript:'Где вокзал?'},{delta:'Где'}));
+    await page.waitForFunction(()=>document.querySelector('#aiVoiceCaption').textContent==='Где');
+  };
+  await inline();
+  await page.evaluate(()=>writeTurn({success:true,inlineSpeech:true,reply:'Где вокзал?',transcript:'Где вокзал?'},
+    {pcm:btoa('a'.repeat(7681))}));
+  await page.waitForSelector('#aiVoiceOrb.speaking');
+  assert.equal(await page.evaluate(()=>streamCalls),0,'No additional fetch for live audio');
+  const timing=await page.evaluate(()=>EDU.tutor.lastVoiceTiming);
+  assert.ok(timing.pause>=900&&timing.pause<950&&timing.total>=timing.pause);
+  await page.evaluate(()=>writeTurn({pcm:'AQ=='},{speechEnd:true}));
+  await page.waitForSelector('#aiVoiceOrb.listening');
+  await click('#aiVoiceStop');
+  assert.equal(await page.evaluate(()=>eduAiLastSpeech.blob.size),7726);
+  await inline();
+  await page.evaluate(()=>writeTurn({success:true,inlineSpeech:true,reply:'Ответ доступен',transcript:'Вопрос'},
+    {speechError:{stage:'speech',retry_after:10,shared:true}}));
+  await wait();
+  assert.equal(await page.locator('#aiChat .assistant').last().textContent(),'Ответ доступен');
+  await inline();
+  await page.evaluate(()=>writeTurn({success:true,inlineSpeech:true,reply:'Ещё ответ',transcript:'Привет'}));
+  await page.waitForFunction(()=>!!eduAiAudioPlayback);
+  await click('#aiVoiceStop');
+  await page.waitForFunction(()=>window.streamClosed);
+  assert.deepEqual(await page.evaluate(()=>[turnRequests,streamCalls,eduAiContinuousSession]),[3,0,false]);
   await page.evaluate(()=>eduAiPlaybackAudioContext.close());
-  console.log('Voice OK: tap, silence, pagehide, all 429 stages, manual retry, normal turns and cached replay');
+  console.log('Voice OK: silence, 429, manual retry, replay, single connection, playback timing and cancellation');
 }

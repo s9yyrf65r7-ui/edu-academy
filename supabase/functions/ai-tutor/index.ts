@@ -285,6 +285,7 @@ function extractText(data:any) {
     .map((part:any)=>part.text).join("\n").trim();
 }
 Deno.serve(async(req:Request)=>{
+  const started=performance.now();
   let quotaTelegramId = "";
   let quotaReservedAt: string | null = null, previewToken="";
   const refund=async()=>{
@@ -306,6 +307,8 @@ Deno.serve(async(req:Request)=>{
       const form=await req.formData();
       body.initData=String(form.get("initData")||"");
       body.stream=form.get("stream")==="true";
+      body.live=form.get("live")==="pcm-v1";
+      body.reuseLast=form.get("reuseLast")==="true";
       try{body.context=JSON.parse(String(form.get("context")||"{}"));}catch{body.context={};}
       try{body.history=JSON.parse(String(form.get("history")||"[]"));}catch{body.history=[];}
       const candidate=form.get("audio");
@@ -343,22 +346,33 @@ Deno.serve(async(req:Request)=>{
       ? (Deno.env.get("FLINTBEAM_BASE_URL")||"https://api.flintbeam.com/v1")
       : "https://api.openai.com/v1";
     if(!apiKey)return reply({success:false,error:"AI provider key is not configured"},503);
-    if(isSpeechRequest){
-      const speechText=typeof body?.text==="string"?body.text.trim().slice(0,1600):"";
+    // Keep the configured speaker. Use the low-latency model for conversations only.
+    const standardModel=Deno.env.get("AI_TTS_MODEL")||(flintbeamKey?"openai/tts-1-hd":"tts-1-hd");
+    const speechModel=body.live===true
+      ? Deno.env.get("AI_LIVE_TTS_MODEL")||standardModel.replace(/^(openai\/)?tts-1-hd$/,"$1tts-1")
+      : standardModel;
+    const pcm=body.live===true&&/^(?:openai\/)?(?:tts-1(?:-hd)?|gpt-4o-mini-tts)$/.test(speechModel);
+    async function synthesize(speechText:string,cancel?:AbortSignal){
       if(!speechText)return reply({success:false,error:"Нет текста для озвучивания."},400);
-      const speechModel=Deno.env.get("AI_TTS_MODEL")||(flintbeamKey?"openai/tts-1-hd":"tts-1-hd");
       const speechVoice=Deno.env.get("AI_TTS_VOICE")||"nova";
-      // Only opt into raw 24 kHz samples for known OpenAI voices and a capable live player.
-      const pcm=body.live===true&&/^(?:openai\/)?(?:tts-1(?:-hd)?|gpt-4o-mini-tts)$/.test(speechModel);
       let speechResponse:Response;
       try{
-        speechResponse=await fetch(baseUrl+"/audio/speech",{
+        const signal=AbortSignal.any([AbortSignal.timeout(45_000),...(cancel?[cancel]:[])]);
+        const requestSpeech=(model:string)=>fetch(baseUrl+"/audio/speech",{
           method:"POST",
           headers:{Authorization:"Bearer "+apiKey,"Content-Type":"application/json"},
-          body:JSON.stringify({model:speechModel,voice:speechVoice,input:speechText,response_format:pcm?"pcm":"mp3"}),
-          signal:AbortSignal.timeout(45_000),
+          body:JSON.stringify({model,voice:speechVoice,input:speechText,response_format:pcm?"pcm":"mp3"}),
+          signal,
         });
+        speechResponse=await requestSpeech(speechModel);
+        // A provider key may only allow the original HD model. Never repeat an
+        // accepted request, timeout, or rate-limited synthesis.
+        if(pcm&&speechModel+"-hd"===standardModel&&[403,404].includes(speechResponse.status)){
+          await speechResponse.body?.cancel();
+          speechResponse=await requestSpeech(standardModel);
+        }
       }catch(error){
+        if(cancel?.aborted)throw error;
         console.error("AI speech provider request failed",error);
         return reply({success:false,error:"Сервис естественной озвучки временно недоступен."},502);
       }
@@ -367,7 +381,7 @@ Deno.serve(async(req:Request)=>{
         if(speechResponse.status===429)return providerFailure(429,detail,"speech",speechResponse.headers.get("retry-after"));
         console.error("AI speech provider error",speechResponse.status);
         if(speechResponse.status===401||speechResponse.status===403||speechResponse.status===404){
-          return reply({success:false,error:"В FlintBeam нужно разрешить модель озвучки openai/tts-1-hd для API-ключа."},502);
+          return reply({success:false,error:"Озвучка сейчас недоступна. Ответ есть в чате."},502);
         }
         return reply({success:false,error:"Не удалось создать голосовой ответ."},502);
       }
@@ -397,6 +411,7 @@ Deno.serve(async(req:Request)=>{
       }
       return reply({success:true,audio:btoa(binary),mimeType:"audio/mpeg",voice:speechVoice});
     }
+    if(isSpeechRequest)return await synthesize(typeof body.text==="string"?body.text.trim().slice(0,1600):"");
     const model=Deno.env.get("AI_MODEL")||(flintbeamKey?"openai/gpt-4o-mini":"gpt-4o-mini");
     const context=body?.context&&typeof body.context==="object"?body.context:{};
     const requestedLanguage=String(context.language||"en").slice(0,8);
@@ -447,6 +462,7 @@ Deno.serve(async(req:Request)=>{
     }
     // A pronunciation check only needs an independent transcript. Never prime it with the expected sentence.
     if(!personalContext)return reply({success:true,transcript:message});
+    const recognized=performance.now();
     const [learningMemory, progressInstructions] = await personalContext;
     const memoryInstructions = learningMemory.length
       ? "ПАМЯТЬ ОБ УЧЕБНЫХ ОШИБКАХ УЧЕНИКА (учитывай деликатно, не перечисляй всё без повода):\n"
@@ -481,29 +497,51 @@ Deno.serve(async(req:Request)=>{
       body:JSON.stringify({model,instructions,input:history,store:false,max_output_tokens:isAssignment ? 900 : 320,...(stream?{stream:true}:{})}),
       signal
     });
-    let response=await generate(streaming);
-    // Retry only an explicit refusal of the stream parameter, never an accepted generation.
-    if(streaming && [400,422].includes(response.status)){
-      const detail=await response.text();
-      if(/stream/i.test(detail)&&/unsupported|not supported|unknown parameter|not allowed/i.test(detail))response=await generate(false);
-      else{
-        await refund();
-        return providerFailure(response.status,detail,"chat");
+    async function answerSource(){
+      let response=await generate(streaming);
+      // Retry only an explicit refusal of the stream parameter, never an accepted generation.
+      if(streaming && [400,422].includes(response.status)){
+        const detail=await response.text();
+        if(/stream/i.test(detail)&&/unsupported|not supported|unknown parameter|not allowed/i.test(detail))response=await generate(false);
+        else{
+          await refund();
+          return providerFailure(response.status,detail,"chat");
+        }
       }
+      if(!response.ok){
+        const detail=await response.text();
+        await refund();
+        return providerFailure(response.status,detail,"chat",response.headers.get("retry-after"),audioFile?message:"");
+      }
+      if(streaming&&response.body&&response.headers.get("content-type")?.includes("text/event-stream"))return response.body;
+      const text=extractText(await response.json());
+      if(!text){await refund();return reply({success:false,error:"Не удалось получить текстовый ответ. Попробуй переформулировать вопрос."},502);}
+      quotaReservedAt=null;
+      return reply({success:true,reply:text,model,...(audioFile?{transcript:message}:{})});
     }
-    if(!response.ok){
-      const detail=await response.text();
-      await refund();
-      return providerFailure(response.status,detail,"chat",response.headers.get("retry-after"),audioFile?message:"");
+    if(streaming&&pcm&&audioFile&&isMultipart&&!preview){
+      const clean=(s:string)=>s.replace(/\s+/g," ").replaceAll("**","").replaceAll("#","").replace(/[•▪●]/g," ").trim().slice(0,1600);
+      const previous=history.at(-2);
+      const cached=body.reuseLast&&previous?.role==="assistant"?clean(previous.content):"";
+      const live=(answer:string,signal:AbortSignal)=>{
+        const text=clean(answer);
+        if(!text||text===cached)return null;
+        if(!ownerAccess&&!allowed("speech:"+telegramId)){
+          return Promise.resolve(reply({success:false,error:"Подожди минуту перед следующей озвучкой.",stage:"speech",retry_after:60},429));
+        }
+        const ready=performance.now();
+        return synthesize(text,signal).then(result=>{
+          // Durations only. No lesson data, transcript, identity or key.
+          console.info("Tutor live timing",JSON.stringify({to_transcript_ms:Math.round(recognized-started),
+            reply_ms:Math.round(ready-recognized),speech_headers_ms:Math.round(performance.now()-ready),status:result.status}));
+          return result;
+        });
+      };
+      // Send the transcript while the answer request is still in flight.
+      return streamAnswer(answerSource(),corsHeaders,message,refund,live);
     }
-    if(streaming&&response.body&&response.headers.get("content-type")?.includes("text/event-stream")){
-      return streamAnswer(response.body,corsHeaders,audioFile?message:"",refund);
-    }
-    const data=await response.json();
-    const text=extractText(data);
-    if(!text){await refund();return reply({success:false,error:"Не удалось получить текстовый ответ. Попробуй переформулировать вопрос."},502);}
-    quotaReservedAt=null;
-    return reply({success:true,reply:text,model,...(audioFile?{transcript:message}:{})});
+    const source=await answerSource();
+    return source instanceof Response?source:streamAnswer(source,corsHeaders,audioFile?message:"",refund);
   }catch(error){
     await refund();
     console.error("ai-tutor error",error);

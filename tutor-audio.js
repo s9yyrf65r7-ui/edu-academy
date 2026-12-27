@@ -34,8 +34,8 @@
       const first=next===0;
       if(next<=context.currentTime)next=context.currentTime+0.04;
       source.start(next);
+      if(first)output.onplay(Math.max(0,next-context.currentTime)*1000);
       next+=buffer.duration;
-      if(first)output.onplay();
     }
     const output={
       pause(){

@@ -45,6 +45,9 @@
   async function failure(error){
     let payload;
     try{payload=await error.context?.json();}catch{ /* Network or non-JSON error. */ }
+    return applyFailure(payload);
+  }
+  function applyFailure(payload){
     if(payload?.preview_ended)EDU.membership.offer('ai');
     if(payload?.retry_after>0&&Object.hasOwn(waits,payload.stage)){
       const end=Date.now()+Math.min(300,payload.retry_after)*1000;
@@ -385,40 +388,72 @@
   async function readReply(data,typing,user,onFirst,onCaption){
     if(!data?.body?.getReader)return data;
     const reader=data.body.getReader(),decoder=new TextDecoder();
-    let buffer='',answer='';
+    let buffer='',answer='',handedOff=false;
+    // Text and audio may arrive in the same network read. Hand the buffered
+    // bytes and the existing reader to the player when the answer is ready.
+    async function packet(){
+      for(;;){
+        const i=buffer.indexOf('\n');
+        if(i>=0){
+          const line=buffer.slice(0,i);
+          buffer=buffer.slice(i+1);
+          if(line.startsWith('data:'))return JSON.parse(line.slice(5));
+          continue;
+        }
+        const {value,done}=await reader.read();
+        if(done)throw Error('Missing end of stream');
+        buffer+=decoder.decode(value,{stream:true});
+      }
+    }
+    const close=()=>reader.cancel().catch(()=>{});
+    function audioStream(){
+      return new ReadableStream({
+        async pull(controller){
+          try{
+            const event=await packet();
+            if(event.speechEnd){controller.close();await close();return;}
+            if(event.speechError)applyFailure(event.speechError);
+            if(!event.pcm)throw Error('Speech interrupted');
+            const binary=atob(event.pcm),samples=new Uint8Array(binary.length);
+            for(let i=0;i<binary.length;i++)samples[i]=binary.charCodeAt(i);
+            controller.enqueue(samples);
+          }catch(error){controller.error(error);await close();}
+        },
+        cancel:close
+      },{highWaterMark:0});
+    }
     try{
       while(true){
-        const {value,done}=await reader.read();
-        if(done)break;
-        buffer+=decoder.decode(value,{stream:true});
-        const lines=buffer.split('\n');
-        buffer=lines.pop();
-        for(const line of lines){
-          if(!line.startsWith('data:'))continue;
-          const packet=JSON.parse(line.slice(5));
-          if(packet.transcript){
-            user.textContent=packet.transcript;user.parentElement.hidden=false;
-            if(!answer)onCaption?.(packet.transcript,false);
+        const event=await packet();
+        if(event.transcript){
+          user.textContent=event.transcript;user.parentElement.hidden=false;
+          if(!answer)onCaption?.(event.transcript,false);
+        }
+        if(typeof event.success==='boolean'){
+          if(!event.success)applyFailure(event);
+          if(event.success&&event.inlineSpeech){
+            event.audioStream=audioStream();
+            handedOff=true;
           }
-          if(typeof packet.success==='boolean')return packet;
-          if(packet.delta){
-            if(!answer){
-              onFirst?.();
-              typing.removeAttribute('id');
-              typing.className='turn assistant';
-              typing.setAttribute('data-no-translate','');
-              typing.setAttribute('aria-busy','true');
-            }
-            answer+=packet.delta;
-            onCaption?.(answer,true);
-            typing.textContent=answer;
-            if(follow)chat.scrollTop=Math.min(chat.scrollHeight,typing.offsetTop-14);
-            scrollState();
+          return event;
+        }
+        if(event.delta){
+          if(!answer){
+            onFirst?.();
+            typing.removeAttribute('id');
+            typing.className='turn assistant';
+            typing.setAttribute('data-no-translate','');
+            typing.setAttribute('aria-busy','true');
           }
+          answer+=event.delta;
+          onCaption?.(answer,true);
+          typing.textContent=answer;
+          if(follow)chat.scrollTop=Math.min(chat.scrollHeight,typing.offsetTop-14);
+          scrollState();
         }
       }
     }catch{ /* Treat partial text as an interruption, never a completed message. */ }
-    finally{reader.cancel().catch(()=>{});}
+    finally{if(!handedOff)close();}
     throw new Error('Ответ прервался. Попробуй ещё раз.');
   }
   window.EDU.tutor={open,rememberLesson,refreshCourse,lessonContext,readReply,leave,add,update,bottom,playing,endPlayback,status,failure,blocked};

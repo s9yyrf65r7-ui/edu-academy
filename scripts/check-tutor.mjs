@@ -6,7 +6,7 @@ const read=file=>fs.readFileSync('supabase/functions/ai-tutor/'+file+'.ts','utf8
 const code=['topics','stream','index'].map(read).join('\n').replace(/^import .*$/gm,'').replace(/^export /gm,'');
 const js=stripTypeScriptTypes(code);
 let free=false,previews=3;
-let handler,provider,refunds=0,mode='stream',output,attempts=[],requests=[];
+let handler,provider,refunds=0,mode='stream',output,attempts=[],requests=[],releaseResponse;
 const Deno={serve:fn=>{handler=fn;},env:{get:key=>({SUPABASE_URL:'https://test.invalid',SUPABASE_SERVICE_ROLE_KEY:'fake',TELEGRAM_BOT_TOKEN:'fake',OPENAI_API_KEY:'fake'})[key]}};
 const json=Response.json.bind(Response);
 const fetch=async(url,options)=>{
@@ -32,12 +32,21 @@ const fetch=async(url,options)=>{
   if(table==='speech'){
     const body=JSON.parse(options.body);
     assert.equal(body.voice,'nova');
-    assert.equal(body.model,'tts-1-hd');
+    if(mode.startsWith('turn-')){
+      assert.equal(body.input,'Пример');
+      assert.equal(body.response_format,'pcm');
+      if(mode==='turn-restricted'&&body.model==='tts-1')return json({error:{}},{status:403});
+      assert.equal(body.model,mode==='turn-restricted'?'tts-1-hd':'tts-1');
+      if(mode==='turn-limit')return json({error:{message:'wait 12 s'}},{status:429});
+      return new Response(new Uint8Array([1,2,3,4]));
+    }
+    assert.equal(body.model,mode==='live'?'tts-1':'tts-1-hd');
     assert.equal(body.response_format,mode==='live'?'pcm':'mp3');
     if(mode!=='live')return new Response(new Uint8Array([1,2]),{headers:{'Content-Type':'audio/mpeg'}});
     return new Response(new ReadableStream({start(controller){output=controller;}}),{headers:{'Content-Type':'application/octet-stream'}});
   }
   if(table==='transcriptions'){
+    if(mode.startsWith('turn-'))return json({text:'Вопрос'});
     if(mode==='busy-responses')return json({text:'Когда урок?'});
     assert.equal(options.body.get('language'),'fr');
     assert.ok(!options.body.get('prompt').includes('gare'));
@@ -45,6 +54,11 @@ const fetch=async(url,options)=>{
   }
   if(table==='responses'){
     provider=JSON.parse(options.body);
+    if(mode==='turn-delayed'){
+      await new Promise(resolve=>{releaseResponse=resolve;});
+      return json({output:[{content:[{type:'output_text',text:'Пример'}]}]});
+    }
+    if(mode==='turn-chat-limit')return json({error:{message:'wait 14 s'}},{status:429});
     if(mode==='reject'&&provider.stream)return json({error:'stream not supported'},{status:400});
     if(!provider.stream||mode==='json')return json({output:[{content:[{type:'output_text',text:'Пример'}]}]});
     return new Response(new ReadableStream({start(controller){output=controller;}}),{headers:{'Content-Type':'text/event-stream; charset=utf-8'}});
@@ -155,11 +169,57 @@ assert.equal((await chunks.read()).done,true);
 assert.equal(requests.filter(u=>u.pathname.endsWith('/speech')).length,1);
 mode='json';
 assert.equal((await (await speak(false)).json()).audio,'AQI=');
-console.log('Tutor OK: progress, text and audio streaming, interrupted stream refund, replay and JSON fallback.');
+form.set('stream','true');
+form.set('live','pcm-v1');
+form.set('initData','84');
+form.set('history',JSON.stringify([{role:'assistant',content:'Пример'}]));
+for(const scenario of ['normal','limit','cached','restricted','interrupted']){
+  form.set('reuseLast',String(scenario==='cached'));
+  mode='turn-'+scenario;requests=[];
+  const before=refunds;
+  const turn=await handler(new Request('https://test.invalid',{method:'POST',body:form}));
+  event({type:'response.output_text.delta',delta:'Пример'});
+  if(scenario==='interrupted')output.close();
+  else event({type:'response.completed'});
+  const events=(await turn.text()).trim().split('\n\n').map(s=>JSON.parse(s.slice(5)));
+  assert.equal(events[0].transcript,'Вопрос');
+  assert.equal(events[1].delta,'Пример');
+  const expectedCalls={normal:1,limit:1,cached:0,restricted:2,interrupted:0}[scenario];
+  assert.equal(requests.filter(u=>u.pathname.endsWith('/speech')).length,expectedCalls);
+  assert.equal(requests.filter(u=>u.pathname.endsWith('/consume_ai_tutor_quota')).length,1);
+  assert.equal(refunds-before,scenario==='interrupted'?1:0);
+  assert.equal(events[2].success,scenario!=='interrupted');
+  assert.equal(!!events[2].inlineSpeech,expectedCalls>0);
+  if(scenario==='limit')assert.equal(events[3].speechError.retry_after,12);
+  else if(expectedCalls){
+    assert.equal(events[3].pcm,'AQIDBA==');
+    assert.ok(events[4].speechEnd);
+  }
+}
+mode='turn-delayed';requests=[];
+const delayed=await handler(new Request('https://test.invalid',{method:'POST',body:form}));
+const delayedReader=delayed.body.getReader();
+assert.match(decode(await delayedReader.read()),/"transcript":"Вопрос"/);
+assert.ok(!requests.some(u=>u.pathname.endsWith('/speech')));
+releaseResponse();
+assert.match(decode(await delayedReader.read()),/"inlineSpeech":true/);
+assert.match(decode(await delayedReader.read()),/"pcm":"AQIDBA=="/);
+assert.match(decode(await delayedReader.read()),/"speechEnd":true/);
+mode='turn-chat-limit';requests=[];
+const beforeLimit=refunds;
+const limited=await handler(new Request('https://test.invalid',{method:'POST',body:form}));
+const errorPacket=JSON.parse((await limited.text()).trim().split('\n\n').at(-1).slice(5));
+assert.equal(errorPacket.transcript,'Вопрос');
+assert.equal(errorPacket.success,false);
+assert.equal(errorPacket.retry_after,14);
+assert.equal(refunds,beforeLimit+1);
+assert.ok(!requests.some(u=>u.pathname.endsWith('/speech')));
+console.log('Tutor OK: early transcript, single response with speech, limits, interrupted stream refund, replay and JSON fallback.');
 
 free=true;
 mode='stream';
 assert.equal((await speak(true)).status,403);
+assert.equal((await handler(new Request('https://test.invalid',{method:'POST',body:form}))).status,403);
 const demo=await send(context,true,"78");
 output.close();
 assert.match(await demo.text(),/success.*false/);
