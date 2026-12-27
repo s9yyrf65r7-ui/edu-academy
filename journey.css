@@ -31,7 +31,6 @@
 .journey-body .study-link { margin-right:14px }
 #studyHome .path-summary { margin:-5px 0 5px; background:none; color:var(--accent); padding:0; text-align:left; font-size:14px; min-height:42px }
 .path-summary span { padding:0 4px; font-size:18px }
-.study-icon.phrase { background:var(--wash); color:var(--good) }
 @media(prefers-reduced-motion:no-preference){
  .journey-body { animation:path-in .25s ease-out both }
  .journey-banner .lumi-art { animation:path-lumi .62s cubic-bezier(.15,.83,.3,1) both }

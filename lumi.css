@@ -43,25 +43,20 @@
 #lumiCard p { margin:12px 0; color:var(--muted); font-size:14px; line-height:1.4 }
 #lumiCard .lumi-btn { width:100%; margin-top:8px }
 html:has(#lumiCard[open]) { overflow:hidden }
-@media(prefers-reduced-motion:no-preference) {
-  .lesson-figure .lumi-wave { transform-box:fill-box; transform-origin:30% 80%; animation:lumi-wave 1s .25s ease-in-out }
- @keyframes lumi-wave { 35% { rotate:12deg } 68% { rotate:-8deg } }
-}
 @media(prefers-reduced-motion:reduce) {
  #eduAchievementToast { transition:none; animation:none }
 }
 
 /* Light appearance. Saturated symbols and the certificate keep their own palettes. */
 :root[data-theme=light] {
-  color-scheme:light; --bg:#fbfaf6; --panel:#fff; --panel2:#eeefea; --line:#dde2dc;
-  --text:#182827; --muted:#576766; --accent:#086c57; --on-accent:#fff; --lumi-wash:var(--wash);
-  --cyan:#126698; --good:#086a50; --bad:#b7364b; --gold:#8a5010; --rating:#ad5800;
-  --wash:#dff3ea; --warm:#fff2d6; --warm-line:#efdba9; --warm-sub:#745731;
+  color-scheme:light; --bg:#f5f8ff; --panel:#fff; --panel2:#eaf0fa; --line:#d8e1f3;
+  --text:#121e3a; --muted:#52617d; --accent:#174cbf; --on-accent:#fff; --lumi-wash:var(--wash);
+  --cyan:#126698; --good:#1857b9; --bad:#b7364b; --gold:#8a5010; --rating:#ad5800;
+  --wash:#e2ebff; --warm:#fff4e0; --warm-line:#f2d5a5; --warm-sub:#744829;
 }
 [data-theme=light] .nav { background:#fffffffa; border-color:var(--line) }
 [data-theme=light] .nav button:not(.active),[data-theme=light] .page :is(input,textarea)::placeholder { color:var(--muted) }
 [data-theme=light] .pink,[data-theme=light] button[data-lives],[data-theme=light] #livesDialog .hearts { color:var(--bad) }
-[data-theme=light] .home-streak .line-icon { color:#bf560d }
 [data-theme=light] .menu-list>*+*,[data-theme=light] .menu-list>:is(button,a,label):not(:first-child) { border-color:var(--line) }
 [data-theme=light] .primary,[data-theme=light] #dailyTasks .edu-quest-bottom button:enabled,
 [data-theme=light] #voiceLab #voiceRecord,[data-theme=light] .app .page .edu-lesson-card .edu-primary-button,
@@ -79,7 +74,7 @@ html:has(#lumiCard[open]) { overflow:hidden }
 [data-theme=light] .store-item.legendary { --tone:#995314 }
 [data-theme=light] .text-preview { background:var(--panel) }
 [data-theme=light] :is(.store-action,.friend-avatar,.edu-level-choice.is-active,.test-option.selected,.cinema-chip.active,.dash-avatar) { background:var(--lumi-wash); color:var(--accent) }
-[data-theme=light] .store-action:disabled,[data-theme=light] .friend-row:nth-child(even) .friend-avatar { background:#d9f4ed; color:var(--good) }
+[data-theme=light] .store-action:disabled,[data-theme=light] .friend-row:nth-child(even) .friend-avatar { background:#e4edff; color:var(--good) }
 [data-theme=light] .study :where(p,li),
 [data-theme=light] .study :is(.study-steps,.study-row) b,[data-theme=light] .study-situation li,
 [data-theme=light] #languageLessonContent .edu-lesson-fold-content :is(p,li),
@@ -92,14 +87,12 @@ html:has(#lumiCard[open]) { overflow:hidden }
 [data-theme=light] :is(.study-note,.study-days span,.study-days i,.study-week>span,.rail-title span,.week-recall p,.rail-map p,.cash-summary span),
 [data-theme=light] #friends .invite-panel :is(p,small),[data-theme=light] #inviteResult span,[data-theme=light] #giftStatus,
 [data-theme=light] #finance :is(p,form label),[data-theme=light] #dashMetrics button span { color:var(--muted) }
-[data-theme=light] :is(.study-icon,.journey-option svg,.path-agenda li:before),
+[data-theme=light] :is(.journey-option svg,.path-agenda li:before),
 [data-theme=light] #journey .chosen,
 [data-theme=light] #eduEngineCourseMap .edu-flow-stage-icon,[data-theme=light] .app .page .edu-lesson-card .edu-answer-button.selected,
 [data-theme=light] #friends .invite-panel button.secondary,[data-theme=light] .gift-btn,[data-theme=light] #finance button.secondary { background:var(--lumi-wash);color:var(--accent) }
-[data-theme=light] :is(.study-icon.drill,.study-icon.knowledge) { color:var(--cyan);background:#dff2ff }
-[data-theme=light] .study-icon.talk { color:var(--gold);background:#ffebcd }
-[data-theme=light] :is(.study-icon.situation,.study-icon.phrase,.study-icon.done,.journey-option:nth-of-type(even) svg,.rail-map .rail-line .passed),
-[data-theme=light] #eduEngineCourseMap :is(.is-complete .edu-unit-mascot,.edu-stage-button.is-done) { color:var(--good);background:#d9f4ed }
+[data-theme=light] :is(.journey-option:nth-of-type(even) svg,.rail-map .rail-line .passed),
+[data-theme=light] #eduEngineCourseMap :is(.is-complete .edu-unit-mascot,.edu-stage-button.is-done) { color:var(--good);background:#e4edff }
 [data-theme=light] :is(.study [data-note],.study [data-notice],.study .study-fix) { color:var(--gold) }
 [data-theme=light] :is(.study-ok,.study .study-analysis b,.journey-sample em,.word-feedback,.week-recall strong,.cash-summary span:last-child b,[data-receipt]),
 [data-theme=light] #finance [role=status] { color:var(--good) }

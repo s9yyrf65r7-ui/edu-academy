@@ -27,6 +27,10 @@ const root=path.resolve(__dirname,'..');
   const pick=key=>click('[data-path="'+key+'"]');
   const snap=async name=>{
     await page.waitForTimeout(330);
+    await page.evaluate(async()=>{
+      const images=document.querySelectorAll('.page.active :is(.academy-token,.lumi-art,.study-icon img)');
+      await Promise.all([...images].filter(img=>img.getClientRects().length).map(img=>img.decode()));
+    });
     if(process.env.EDU_SCREEN_DIR)await page.screenshot({path:path.join(process.env.EDU_SCREEN_DIR,'lumi-'+width+'-'+name+'.png')});
     const faint=await page.evaluate(()=>{
       if(document.documentElement.dataset.theme!=='light')return [];

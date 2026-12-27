@@ -10,17 +10,9 @@
   const button=(action,label,cls='study-main')=>`<button type="button" class="${cls}" data-go="${action}">${label}</button>`;
   const meter=(done,total)=>`<progress value="${done}" max="${total}" aria-label="Прогресс"></progress>`;
   const keyOf=(lang,level)=>lang.toUpperCase()+'_'+level.replace(/\s+/g,'');
-  const icons={
-    stage:'M4 5q4-2 8 1 4-3 8-1v14q-4-2-8 1-4-3-8-1zM12 6v14',
-    phrase:'M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20ZM16 8l-3 5-5 3 3-5Z',
-    exam:'M6 4h12v17H6zM9 3h6v3H9zM9 13l2 2 4-5',
-    drill:'M20 9a8 8 0 1 0 0 6M20 4v5h-5M12 8v5l3 2',
-    talk:'M4 4h16v13H9l-5 4zm4 5h8m-8 4h5',
-    knowledge:'M4 3h16v18H4zM8 9l2 2 5-5M8 16h8',
-    situation:'M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0zm-4 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
-    done:'M5 12l5 5 9-10'
-  };
-  const icon=id=>`<span class="study-icon ${id}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[id]}"/></svg></span>`;
+  const steps={stage:'stage',phrase:'phrase',exam:'exam',drill:'drill',talk:'talk',knowledge:'exam',situation:'situation',done:'done'};
+  const icon=id=>`<span class="study-icon ${id}"><img width="42" height="42" alt="" loading="lazy"
+    src="lumi-${steps[id]||'stage'}.webp"></span>`;
   const row=(action,id,title,text,done=false)=>button(action,
     `${icon(done?'done':id)}<span><b>${esc(title)}</b><small>${esc(text)}</small></span><i>›</i>`,'study-row'+(done?' complete':''));
   function setActive(lang,level){
@@ -72,21 +64,22 @@
   function cover(kicker,heading,detail,cta,c,hello){
     const longWord=heading.split(/[\s-]/).some(word=>word.length>=13);
     return `<section class="lesson-cover${longWord?' long-title':''}">
+      ${EDU.horizon(c?.language)}
       <div class="lesson-caption">
         <div class="study-kicker">${esc(kicker)}</div><h1>${esc(heading)}</h1><p>${esc(detail)}</p>
       </div>
-      <div class="lesson-figure">${hello?`<button type="button" class="listen-word" data-no-translate
+      ${hello?`<button type="button" class="lesson-figure listen-word" data-no-translate
         aria-label="${ui('Послушать','Listen to')} ${esc(hello.text)}">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2zm11-1q3 3 0 6m2-9q6 6 0 12"/></svg>
-        <span lang="${c.language}">${esc(hello.text)}</span></button>`:''}
-        ${EDU.art(c?(hello.finished?'cheer':'read'):'hello')}
-      </div>
+        <span class="speech-tag"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2zm11-1q3 3 0 6m2-9q6 6 0 12"/></svg>
+        <span lang="${c.language}">${esc(hello.text)}</span></span>
+        ${EDU.art(hello.finished?'cheer':'read',true)}</button>`:
+        `<div class="lesson-figure">${EDU.art('hello',true)}</div>`}
       ${button('primary',esc(cta)+'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>')}
       </section>`;
   }
   function listenOnCover(root,c,words){
     const button=root.querySelector('.listen-word');
-    const label=button.querySelector('span');
+    const label=button.querySelector('[lang]');
     button.onclick=()=>{
       const ok=engine.speak(words.text,c.locale);
       const note=document.createElement('span');
@@ -94,7 +87,7 @@
       note.textContent=words.translation+(ok?'':ui(' · Без звука',' · Audio unavailable'));
       root.querySelector('.word-meaning')?.remove();
       label.hidden=true;
-      button.append(note);
+      label.after(note);
       setTimeout(()=>{if(note.isConnected){note.remove();label.hidden=false;}},2400);
     };
   }
