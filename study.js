@@ -57,10 +57,47 @@
       else if(EDU.freeDailyLessonStatus?.used)showFreeDailyLessonLimitModal(c.code);
     });
   }
-  const cover=(kicker,heading,detail,cta)=>`<section class="study-hero">
-    <img alt="" src="${EDU.study?.activeLanguage()?'compass.svg':'lumi.svg'}" class="study-art" width="160" height="156">
-    <div class="study-kicker">${esc(kicker)}</div><h1>${esc(heading)}</h1><p>${esc(detail)}</p>
-    ${button('primary',cta+' <span>→</span>')}</section>`;
+  const ui=(ru,en)=>eduInterfaceLanguage==='en'?en:ru;
+  function greeting(lang,finished){
+    const hour=new Date().getHours();
+    const phrases=[
+      ['Hello!','Hallo!','¡Hola!','Salut!','你好！','Привет!'],
+      ['Morning!','Guten Morgen!','¡Buenos días!','Bonjour!','早上好！','Доброе утро!'],
+      ['Good evening!','Guten Abend!','¡Buenas noches!','Bonsoir!','晚上好！','Добрый вечер!'],
+      ['Well done!','Super!','¡Muy bien!','Bravo!','真棒！','Отлично!']
+    ];
+    const words=phrases[finished?3:hour>=18?2:hour>=5&&hour<12?1:0];
+    return {text:words[['en','de','es','fr','zh'].indexOf(lang)],translation:ui(words[5],words[0])};
+  }
+  function cover(kicker,heading,detail,cta,c,hello){
+    const longWord=heading.split(/[\s-]/).some(word=>word.length>=13);
+    return `<section class="lesson-cover${longWord?' long-title':''}">
+      <div class="lesson-caption">
+        <div class="study-kicker">${esc(kicker)}</div><h1>${esc(heading)}</h1><p>${esc(detail)}</p>
+      </div>
+      <div class="lesson-figure">${hello?`<button type="button" class="listen-word" data-no-translate
+        aria-label="${ui('Послушать','Listen to')} ${esc(hello.text)}">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2zm11-1q3 3 0 6m2-9q6 6 0 12"/></svg>
+        <span lang="${c.language}">${esc(hello.text)}</span></button>`:''}
+        ${EDU.art(c?(hello.finished?'cheer':'read'):'hello')}
+      </div>
+      ${button('primary',esc(cta)+'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>')}
+      </section>`;
+  }
+  function listenOnCover(root,c,words){
+    const button=root.querySelector('.listen-word');
+    const label=button.querySelector('span');
+    button.onclick=()=>{
+      const ok=engine.speak(words.text,c.locale);
+      const note=document.createElement('span');
+      note.className='word-meaning';note.setAttribute('role','status');
+      note.textContent=words.translation+(ok?'':ui(' · Без звука',' · Audio unavailable'));
+      root.querySelector('.word-meaning')?.remove();
+      label.hidden=true;
+      button.append(note);
+      setTimeout(()=>{if(note.isConnected){note.remove();label.hidden=false;}},2400);
+    };
+  }
   function activeLanguage(){
     const available=languagePrograms.filter(l=>EDU.authoredCurriculum.hasCourse(l.id,selectedLevels[l.id]));
     return available.find(l=>l.id===localStorage.getItem(eduAccountKey('edu_last_language')))||available[0];
@@ -72,11 +109,11 @@
     const c=lang&&m.course(keyOf(lang.id,selectedLevels[lang.id]));
     document.getElementById('home').classList.toggle('study-new',!c);
     if(!c){
-      root.innerHTML=cover('Твой первый урок','Начни говорить','Выбери цель, язык и время для занятий.','Составить план')+button('starter','Мини-урок · 2 минуты','study-soft starter-link')+button('courses','Выбрать курс без настройки','study-link')+
-        `<h2>Как проходит урок</h2><div class="study-steps">
-          ${icon('stage')}<span><b>Разбери пример</b><small>Послушай фразу и узнай, как она устроена.</small></span>
-          ${icon('drill')}<span><b>Вспомни без подсказки</b><small>Собери фразу и разберись в ошибках.</small></span>
-          ${icon('talk')}<span><b>Примени в разговоре</b><small>Ответь собеседнику своими словами.</small></span>
+      root.innerHTML=cover('Привет, я Луми!','Какой язык учим?','Расскажи, где он пригодится. Я составлю план.','Выбрать язык')+button('starter','Попробовать урок за 2 минуты','study-soft starter-link')+button('courses','Сразу к курсам','study-link browse-link')+
+        `<h2>Что будет на уроке</h2><div class="study-steps">
+          ${icon('stage')}<span><b>Послушай</b><small>Узнай, как звучит фраза и что она значит.</small></span>
+          ${icon('drill')}<span><b>Вспомни</b><small>Составь фразу по памяти. Ошибёшься — разберём вместе.</small></span>
+          ${icon('talk')}<span><b>Скажи по-своему</b><small>Попробуй ответить в коротком диалоге.</small></span>
         </div>`;
       bind(root,{primary:EDU.journey.setup,starter:EDU.journey.starter,courses:()=>showPage('languages')});
       return;
@@ -84,21 +121,28 @@
     sync.watch(c);
     const {rows,items,size}=m.plan(c), done=items.filter(t=>t.done).length;
     const next=c.next, b=next?.saved?null:c.pending;
-    const task=b?'Экзамен · блок '+(b.i+1):next?.title|| (c.completed===c.units.length?'Уровень пройден':'Твой маршрут');
-    const desc=b?'Темы '+(b.start+1)+'–'+b.end+' · 10 заданий и свой ответ':
-      next?`Тема ${next.unitIndex+1} · ${m.phases[next.stageId]}${next.saved?' · ответов '+next.saved:''}`:
-        `Пройдено тем · ${c.completed} из ${c.units.length}`;
+    const task=b?ui('Экзамен за блок ','Exam for block ')+(b.i+1):next?.title||
+      (c.completed===c.units.length?ui('Уровень пройден','Level complete'):ui('Твой маршрут','Your course'));
+    const desc=b?ui('Темы ','Topics ')+(b.start+1)+'–'+b.end+ui(' · 10 заданий и свой ответ',' · 10 tasks and a response'):
+      next?ui('Тема ','Topic ')+(next.unitIndex+1)+' / '+c.units.length+'   ·   '+
+        ui(m.phases[next.stageId],{learn:'Learn',practice:'Practice',challenge:'Check'}[next.stageId])+
+        (next.saved?ui(' · сохранено ',' · saved ')+next.saved:''):
+        ui('Пройдено тем','Topics complete')+'  '+c.completed+' / '+c.units.length;
     const action=b?'Перейти к экзамену':next?(next.saved||c.route.some(u=>u.stages.some(s=>s.completed))?'Продолжить урок':'Начать урок'):'Открыть курс';
     const topics=rows.flatMap(r=>r.topics);
     const count=rows.flatMap(r=>r.stages).length;
-    root.innerHTML=cover(lang.name+' · '+c.level,task,desc,action)+
-      `<div class="study-between">${button('map','Весь маршрут','study-link')}${button('courses','Сменить курс','study-link')}</div>
-      <div class="study-between"><h2>План на сегодня</h2>
-      <select aria-label="Размер плана" id="studyGoal">${[1,2,3].map(n=>`<option value="${n}" ${size===n?'selected':''}>${n} ${n===1?'шаг':'шага'}</option>`).join('')}</select></div>
-      <button class="path-summary" data-go="setup" data-no-translate>${esc(EDU.journey.summary(c))} <span>›</span></button>
-      <div class="study-caption">${items.length===done?'План выполнен · ':''}${done} из ${items.length}${meter(done,items.length)}</div>
+    const finished=done===items.length;
+    const hello={...greeting(c.language,finished),finished};
+    root.innerHTML=cover(eduTranslateValue(lang.name)+' · '+c.level,task,desc,action,c,hello)+
+      `<div class="course-links">${button('map','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16"/></svg>План курса','study-link')}${button('courses','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h17l-4-4m5 14H4l4 4"/></svg>Сменить курс','study-link')}</div>
+      <div class="study-between plan-heading"><h2>План на день</h2>
+      <select aria-label="Размер плана" id="studyGoal">${[1,2,3].map(n=>`<option value="${n}" ${size===n?'selected':''}>${n} ${ui(n===1?'шаг':'шага',n===1?'step':'steps')}</option>`).join('')}</select></div>
+      <div class="plan-line"><button class="path-summary" data-go="setup" data-no-translate>${esc(EDU.journey.summary(c))} <span>›</span></button>
+      <span class="plan-count">${items.length===done?ui('Готово ✓','Done ✓'):done+' / '+items.length}</span></div>
+      ${meter(done,items.length)}
       <div class="study-rows">${items.map(t=>row(t.kind,t.kind,t.title,t.detail,t.done)).join('')}</div>
       <aside class="lumi" data-no-translate></aside>
+      <h2>Ещё практика</h2>
       ${row('library','phrase','Фразы на каждый день','32 ситуации · 4 цели')}
       ${row('pronounce','talk','Оценить произношение','Голосовая практика · Premium')}
       ${situationRow(c)}
@@ -119,6 +163,7 @@
       exam:()=>intro(c,c.pending||c.sections[rows.at(-1).exam?.block])
     };
     bind(root,{...actions,primary:b?actions.exam:actions.stage});
+    listenOnCover(root,c,hello);
     EDU.lumi?.coach(root.querySelector(".lumi"),c,items,actions);
     root.querySelector('#studyGoal').onchange=e=>{EDU.journey.remember(c,Number(e.target.value));home();};
   }

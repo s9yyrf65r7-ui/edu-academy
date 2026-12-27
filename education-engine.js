@@ -1902,7 +1902,7 @@ EDU.getCurriculum = getCurriculum;
     }
     .edu-course-progress div {
       height: 100%;
-      background: linear-gradient(90deg, #79ca4d, #c0ef82);
+      background: var(--accent);
       border-radius: inherit;
       transition: width .3s ease;
     }
@@ -2086,9 +2086,9 @@ EDU.getCurriculum = getCurriculum;
       width: 19px;
       height: 19px;
       border-radius: 50%;
-      background: #8e79d4;
-      color: #fff;
-      font-weight: 900;
+      background: var(--wash);
+      color: var(--accent);
+      font-weight: 650;
     }
     .edu-hint-feedback {
       color: #eee8ff;
@@ -2334,7 +2334,7 @@ EDU.getCurriculum = getCurriculum;
       const isCurrent = !isComplete && unit.unlocked && !currentUnitFound;
       if (isCurrent) currentUnitFound = true;
       const stateLabel = isComplete ? 'ЗАВЕРШЁН' : isCurrent ? 'ТЕКУЩИЙ УРОК' : unit.unlocked ? 'ДОСТУПЕН' : 'ЗАКРЫТ';
-      const mascot = isComplete ? '✓' : isCurrent ? '▶' : unit.unlocked ? '✦' : '🔒';
+      const mascot = isComplete ? '✓' : String(unit.unitIndex + 1).padStart(2, '0');
       const authoredUnit = EDU.authoredCurriculum?.getLesson?.(curriculumLanguage, curriculumLevel, unit.unitIndex);
       const objective = authoredUnit?.canDo || authoredUnit?.learningStructure?.objective || '';
       const stageCards = stagePlan.map((plan, index) => {
@@ -5252,7 +5252,7 @@ EDU.getCurriculum = getCurriculum;
     if (!page || !container) return;
     const escapeLessonText = value => String(value || '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
     const vocabularyHTML = stage.stageId === 'learn' && Array.isArray(sample.vocab)
-      ? '<h3>Новые слова</h3><ul>' + sample.vocab.map(item => '<li>' + escapeLessonText(item) + '</li>').join('') + '</ul>'
+      ? '<ul>' + sample.vocab.map(item => '<li>' + escapeLessonText(item) + '</li>').join('') + '</ul>'
       : '';
     container.classList.add('edu-mastery-lesson');
     const speechLocale = ({en:'en-US',de:'de-DE',es:'es-ES',fr:'fr-FR',zh:'zh-CN'})[language] || 'en-US';
@@ -5277,24 +5277,24 @@ EDU.getCurriculum = getCurriculum;
       : '';
     const glossaryEntries = language === 'en' ? getLessonGrammarGlossary(sample) : [];
     const glossaryHTML = glossaryEntries.length
-      ? '<details class="card lesson-body edu-grammar-glossary edu-lesson-fold"><summary>🧠 Разберём правила простыми словами</summary><div class="edu-lesson-fold-content"><p>Если ты впервые видишь эти термины — всё нормально. Вот что они означают и как работают:</p>' +
+      ? '<details class="card lesson-body edu-grammar-glossary edu-lesson-fold"><summary>Разберём правила простыми словами</summary><div class="edu-lesson-fold-content"><p>Если ты впервые видишь эти термины — всё нормально. Вот что они означают и как работают:</p>' +
         glossaryEntries.map(entry => '<div class="edu-grammar-note"><strong>' + escapeLessonText(entry.title) + '</strong><p>' + escapeLessonText(entry.body) + '</p><p class="edu-grammar-example"><b>Пример:</b> ' + escapeLessonText(entry.example) + '</p></div>').join('') +
         '</div></details>'
       : '';
     const dialogueHTML = sample.dialogue
-      ? '<details class="card lesson-body edu-lesson-fold"><summary>💬 Живой диалог</summary><div class="edu-lesson-fold-content"><p style="white-space:pre-line">' + escapeLessonText(sample.dialogue) + '</p></div></details>'
+      ? '<details class="card lesson-body edu-lesson-fold"><summary>Живой диалог</summary><div class="edu-lesson-fold-content"><p style="white-space:pre-line">' + escapeLessonText(sample.dialogue) + '</p></div></details>'
       : '';
     const readingHTML = sample.reading && stage.stageId === 'challenge'
-      ? '<section class="edu-reading-task"><h3>📖 Чтение с проверкой понимания</h3><p class="edu-reading-passage">' + escapeLessonText(sample.reading) + '</p>' +
+      ? '<section class="edu-reading-task"><h3>Чтение с проверкой понимания</h3><p class="edu-reading-passage">' + escapeLessonText(sample.reading) + '</p>' +
         (sample.translation ? '<details><summary>Посмотреть перевод после попытки</summary><p>'+escapeLessonText(sample.translation)+'</p></details>' : '')+
         '<p><b>Задание:</b> перескажи прочитанное на изучаемом языке в 1–3 предложениях. Назови минимум два факта из текста и не копируй его целиком.</p><textarea data-reading-response placeholder="Напиши краткий пересказ своими словами…"></textarea><div class="edu-reading-tools"><button type="button" class="edu-reading-review" data-reading-review>Проверить понимание с ИИ</button></div><div data-reading-feedback aria-live="polite"></div></section>'
       : '';
     const phase = sample.learningStructure.sequence[stageIndex];
     const structureHTML = '<div class="edu-mastery-phase" aria-label="Этап урока">'+
-      ['Разбор','Тренировка','Проверка'].map((name,i)=>'<span class="'+(i===stageIndex?'active':'')+'">'+
+      ['Разбор','Тренировка','Проверка'].map((name,i)=>'<span'+(i===stageIndex?' class="active" aria-current="step"':'')+'>'+
         (i+1)+'. '+name+'</span>').join('')+'</div>'+
       '<div class="edu-goal"><b>Задача темы</b><p>'+escapeLessonText(sample.canDo)+'</p>'+
-      '<small>'+escapeLessonText(phase.description)+' Здесь '+exercises.length+' заданий. Для зачёта нужно '+Math.ceil(exercises.length*.7)+' верных ответов.</small></div>';
+      '<small>'+escapeLessonText(phase.description)+' Чтобы пройти этап, ответь верно на '+Math.ceil(exercises.length*.7)+' из '+exercises.length+' вопросов.</small></div>';
     const writingTask = stage.stageId === 'challenge' ? sample.writingTask : null;
     const writingKey = eduAccountKey('edu_writing_drafts_v1');
     let savedWritingDraft = '';
@@ -5306,7 +5306,7 @@ EDU.getCurriculum = getCurriculum;
     const countWriting = text => letters ? (text.match(/[A-Za-z]/g)||[]).length : EDU.answers.countText(text,language);
     const countLabel = letters ? 'букв' : language==='zh' ? 'иероглифов' : 'слов';
     const writingHTML = writingTask
-      ? '<section class="edu-writing-task"><h3>✍️ Письменная практика</h3><p>' + escapeLessonText(writingTask.instruction) + '</p><p><b>Фокус:</b> ' + escapeLessonText(writingTask.focus) + '</p><p>Ориентир: ' + writingTask.targetWords + ' '+countLabel+'. Сначала напиши самостоятельно, затем получи разбор.</p><textarea data-writing-draft placeholder="Начни писать здесь…">' + escapeLessonText(savedWritingDraft) + '</textarea><div class="edu-writing-tools"><span data-writing-count>0 слов</span><button type="button" class="edu-writing-save" data-writing-save>Сохранить черновик</button><button type="button" class="edu-writing-review" data-writing-review>Проверить с ИИ</button></div><ul class="edu-writing-checklist">' + writingTask.checklist.map(item=>'<li>' + escapeLessonText(item) + '</li>').join('') + '</ul><details class="edu-writing-example"><summary>Свериться с материалом урока</summary><p>' + escapeLessonText(writingTask.modelAnswer) + '</p></details><div data-writing-feedback aria-live="polite"></div><p data-writing-status aria-live="polite"></p></section>'
+      ? '<section class="edu-writing-task"><h3>Письменная практика</h3><p>' + escapeLessonText(writingTask.instruction) + '</p><p><b>Фокус:</b> ' + escapeLessonText(writingTask.focus) + '</p><p>Ориентир: ' + writingTask.targetWords + ' '+countLabel+'. Сначала напиши самостоятельно, затем получи разбор.</p><textarea data-writing-draft placeholder="Начни писать здесь…">' + escapeLessonText(savedWritingDraft) + '</textarea><div class="edu-writing-tools"><span data-writing-count>0 слов</span><button type="button" class="edu-writing-save" data-writing-save>Сохранить черновик</button><button type="button" class="edu-writing-review" data-writing-review>Проверить с ИИ</button></div><ul class="edu-writing-checklist">' + writingTask.checklist.map(item=>'<li>' + escapeLessonText(item) + '</li>').join('') + '</ul><details class="edu-writing-example"><summary>Свериться с материалом урока</summary><p>' + escapeLessonText(writingTask.modelAnswer) + '</p></details><div data-writing-feedback aria-live="polite"></div><p data-writing-status aria-live="polite"></p></section>'
       : '';
     const languageNames = {en:'АНГЛИЙСКИЙ',de:'НЕМЕЦКИЙ',es:'ИСПАНСКИЙ',fr:'ФРАНЦУЗСКИЙ',zh:'КИТАЙСКИЙ'};
     const independentHTML = writingTask
@@ -5318,7 +5318,7 @@ EDU.getCurriculum = getCurriculum;
       '<div class="eyebrow">' + languageNames[language] + ' · ' + escapeLessonText(courseLevel) + ' · ТЕМА ' + (stage.unitIndex + 1) + '</div>' +
       '<h1>' + escapeLessonText(lesson.title) + '</h1>' +
       structureHTML +
-      (lessonGuideHTML || '<details class="card lesson-body edu-lesson-fold"><summary>📘 Объяснение темы</summary><div class="edu-lesson-fold-content"><p>' + escapeLessonText(sample.theory) + '</p></div></details>') + glossaryHTML + (vocabularyHTML ? '<details class="card lesson-body edu-lesson-fold"><summary>🗂 Новые слова</summary><div class="edu-lesson-fold-content">' + vocabularyHTML + '</div></details>' : '') + dialogueHTML +
+      (lessonGuideHTML || '<details class="card lesson-body edu-lesson-fold"><summary>Объяснение темы</summary><div class="edu-lesson-fold-content"><p>' + escapeLessonText(sample.theory) + '</p></div></details>') + glossaryHTML + (vocabularyHTML ? '<details class="card lesson-body edu-lesson-fold"><summary>Новые слова</summary><div class="edu-lesson-fold-content">' + vocabularyHTML + '</div></details>' : '') + dialogueHTML +
       '<div data-warmup></div><div id="eduEngineStageExercise"></div>' + independentHTML;
     container.querySelector('[data-engine-back]')?.addEventListener('click', () => {
       EDU.lessonEngine.stopSpeaking();

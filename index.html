@@ -4,9 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#121217">
+<meta name="theme-color" content="#141b1d">
 <title>EDU Academy</title>
-<link rel="stylesheet" href="tutor.css?v=20261230-personal1">
+<link rel="preload" href="onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tutor.css?v=20270103-ink1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -234,12 +236,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .edu-battle-aura .battle-hero{box-shadow:0 0 26px #8c79ff2b}
 .edu-equipped-title{display:inline-block;color:#c5baff;font-size:10px;letter-spacing:.5px;margin-top:3px}
 #profileEquippedExtras{display:block;font-size:10px;margin-top:3px;color:#aab8d7}
-.edu-lesson-fold{padding:0!important;overflow:hidden;margin:9px 0!important}
-.edu-lesson-fold>summary{list-style:none;display:flex;align-items:center;gap:9px;min-height:48px;padding:12px 14px;cursor:pointer;font-size:13px;font-weight:750;color:#e9edff;-webkit-tap-highlight-color:transparent}
+.edu-lesson-fold{padding:0!important;overflow:hidden;margin:0!important}
+.edu-lesson-fold>summary{list-style:none;display:flex;align-items:center;gap:9px;min-height:48px;padding:12px 0;cursor:pointer;font-size:16px;font-weight:600;color:var(--text);-webkit-tap-highlight-color:transparent}
 .edu-lesson-fold>summary::-webkit-details-marker{display:none}
-.edu-lesson-fold>summary:after{content:'＋';margin-left:auto;color:#aab8dc;font-size:17px;font-weight:400}
+.edu-lesson-fold>summary:after{content:'＋';margin-left:auto;color:var(--accent);font-size:17px;font-weight:400}
 .edu-lesson-fold[open]>summary:after{content:'−'}
-.edu-lesson-fold-content{padding:0 14px 13px;border-top:1px solid rgba(255,255,255,.07)}
+.edu-lesson-fold-content{padding:0 0 15px}
 .edu-lesson-fold-content>p:first-child{margin-top:11px}
 .edu-lesson-fold .edu-textbook-section{padding:10px 0}
 .edu-lesson-fold .edu-grammar-note{padding:10px 0}
@@ -308,17 +310,17 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 <style>
 #languageLessonContent .edu-textbook-examples{list-style:none;padding-inline-start:0}
 #languageLessonContent .edu-textbook-examples li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
-#languageLessonContent .edu-textbook-examples li+li{border-top:1px solid #ffffff12}
+#languageLessonContent .edu-textbook-examples li+li{border-top:1px solid var(--line)}
 #languageLessonContent .edu-textbook-examples .edu-sample{color:#d9ceff;min-width:42px;width:42px;height:42px;flex-shrink:0;background:#342e53;border:1px solid #564c81;border-radius:50%;font-size:14px;cursor:pointer}
 #languageLessonContent .edu-sample:active{transform:scale(.94)}
 /* Shared mobile lesson layout. Keep the legacy navigation only on legacy lessons. */
 #languageLesson:has([data-engine-back]) > button.back,
 #languageLessonContent.edu-mastery-lesson::before{display:none!important}
 #languageLessonContent.edu-mastery-lesson{padding-bottom:8px;overflow-wrap:anywhere}
-.edu-mastery-lesson .edu-goal{border-left:3px solid #a491ff;padding:2px 0 2px 14px;margin:12px 0 20px}
-.edu-mastery-lesson .edu-goal b{color:#c6bbff;font-size:13px;font-weight:650}
-#languageLessonContent .edu-goal p{font-size:16px;line-height:1.55;margin:5px 0 8px;color:#eeeafc}
-.edu-mastery-lesson .edu-goal small{font-size:13px;line-height:1.5;color:#bab5d2}
+.edu-mastery-lesson .edu-goal{background:var(--wash);padding:14px 16px;margin:12px 0 15px;border-radius:14px}
+.edu-mastery-lesson .edu-goal b{color:var(--accent);font-size:13px;font-weight:650}
+#languageLessonContent .edu-goal p{font-size:16px;line-height:1.55;margin:5px 0 8px;color:var(--text)}
+.edu-mastery-lesson .edu-goal small{font-size:14px;line-height:1.5;color:var(--muted)}
 .edu-mastery-lesson .edu-extension{margin:16px 0;background:#1a192c;border:1px solid #403a5b;border-radius:16px;padding:14px}
 .edu-mastery-lesson .edu-extension summary{color:#dfd7ff;font-weight:650;cursor:pointer}
 .edu-mastery-lesson .edu-note{padding:12px 14px;border-radius:12px;background:#28213e;color:#efeaff;line-height:1.55}
@@ -331,19 +333,19 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 .edu-mastery-lesson .edu-matching-row select{min-width:0;width:100%}
 
 #languageLessonContent.edu-mastery-lesson .edu-mastery-phase{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:12px 0 18px;font-size:12px;color:var(--muted,#aaa7bd)}
-#languageLessonContent.edu-mastery-lesson .edu-mastery-phase span{padding:9px 5px;text-align:center;border:1px solid var(--line,#35334a);border-radius:9px;display:grid;place-items:center}
-#languageLessonContent.edu-mastery-lesson .edu-mastery-phase span.active{background:#302749;color:#d4caff;border-color:#8573c7;font-weight:650}
-#languageLessonContent.edu-mastery-lesson .edu-textbook-formula{padding:12px;border-left:3px solid #a795ff;background:#211e30;font-size:16px;line-height:1.55;border-radius:8px;margin:10px 0}
+#languageLessonContent.edu-mastery-lesson .edu-mastery-phase span{padding:9px 0;text-align:center;border-bottom:2px solid var(--line);display:grid;place-items:center}
+#languageLessonContent.edu-mastery-lesson .edu-mastery-phase span.active{color:var(--accent);border-color:currentColor;font-weight:650}
+#languageLessonContent.edu-mastery-lesson .edu-textbook-formula{padding:12px;border-left:3px solid var(--accent);background:var(--panel2);color:var(--text);font-size:16px;line-height:1.55;border-radius:8px;margin:10px 0}
 #languageLessonContent.edu-mastery-lesson .edu-textbook-examples{line-height:1.8;font-size:15px}
 #languageLessonContent.edu-mastery-lesson .edu-lesson-card{border:1px solid #35334a;border-radius:16px;padding:18px;background:#1b1b29}
 #languageLessonContent.edu-mastery-lesson .edu-answer-input{font-size:17px;min-height:48px}
 </style>
-<link rel="stylesheet" href="study.css?v=20261229-design1">
-<link rel="stylesheet" href="academy.css?v=20261230-lives2">
-<link rel="stylesheet" href="journey.css?v=20261231-focus1">
-<link rel="stylesheet" href="progress.css?v=20270101-path1">
-<link rel="stylesheet" href="dashboard.css?v=20261231-focus1">
-<link rel="stylesheet" href="lumi.css?v=20270102-lumi1">
+<link rel="stylesheet" href="study.css?v=20270103-ink1">
+<link rel="stylesheet" href="academy.css?v=20270103-ink1">
+<link rel="stylesheet" href="journey.css?v=20270103-ink1">
+<link rel="stylesheet" href="progress.css?v=20270103-ink1">
+<link rel="stylesheet" href="dashboard.css?v=20270103-ink1">
+<link rel="stylesheet" href="lumi.css?v=20270103-ink1">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -370,7 +372,11 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 <div class="app">
 <section id="home" class="page active">
  <div class="page-title academy-brand">
-  <strong><svg class="line-icon violet" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-cap"/></svg>EDU Academy</strong>
+  <strong class="edu-wordmark"><svg width="35" height="32" viewBox="0 0 38 34" fill="none" aria-hidden="true">
+   <path fill="currentColor" d="M1 7Q9 5 17 12V32Q11 26 1 27ZM21 12Q29 5 37 7L37 27Q27 26 21 32Z"/>
+   <path d="M19 0Q20 5 25 6Q20 7 19 12Q18 7 13 6Q18 5 19 0" fill="#edaa2d"/>
+   <path stroke="var(--bg)" stroke-width="2.2" d="M5 14Q10 14 14 17M5 20Q10 20 14 23M24 17Q28 14 33 14"/>
+  </svg>EDU Academy</strong>
   <button class="xp-link" onclick="showPage('profile')" aria-label="Профиль и опыт"><svg class="line-icon gold" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-star"/></svg><span id="xp">0</span> XP</button>
  </div>
  <div class="home-tools">
@@ -393,7 +399,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
    <strong>EDU Premium</strong>
    <span class="plans-link"><span>Тарифы</span> <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
   </span>
-  <span class="plans-benefit"><span id="premiumPitch">Жизни и уроки без лимита · EDU AI</span><span id="premiumStatus" hidden></span></span>
+  <span class="plans-benefit"><span id="premiumPitch">Уроки без лимита и EDU AI</span><span id="premiumStatus" hidden></span></span>
   <span class="plans-preview" id="homePlans"></span>
  </button>
  <div id="studyHome" class="study"><button class="study-main" onclick="showPage('languages')">Выбрать курс →</button></div>
@@ -666,10 +672,10 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 <section id="store" class="page">
  <div class="page-title"><h1>Магазин</h1><button class="title-action" onclick="loadEduStore()" aria-label="Обновить магазин"><svg class="line-icon subtle" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-refresh"/></svg></button></div>
  <div class="store-wallet">
-  <span>Доступно для покупок</span>
+  <span>Можно потратить</span>
   <strong><span id="storeBalance">—</span> XP</strong>
   <small>Покупки не снижают твой уровень</small>
-  <div class="xp-coin" aria-hidden="true"><svg class="line-icon violet" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-star"/></svg></div>
+  <div class="counter-art" data-lumi-art="wallet"></div>
  </div>
  <div class="segments" role="group">
   <button aria-pressed="true" aria-controls="storeCatalog" onclick="selectPanel(this)">Каталог</button>
@@ -704,8 +710,9 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
  </div>
  <div id="friendsPanel">
   <section class="invite-panel">
+   <div class="invitation-art" data-lumi-art="mail"></div>
    <strong>Пригласи друга</strong>
-   <p>Получай 2 дня Premium за нового ученика, когда он сдаст первую тему. До пяти начислений в месяц.</p>
+   <p>Друг пройдёт первую тему — ты получишь 2 дня Premium. До пяти раз в месяц.</p>
    <button id="inviteFriend" class="secondary">Скопировать ссылку</button>
    <div id="inviteResult" hidden data-no-translate></div>
    <small id="rewardInfo" role="status" data-no-translate></small>
@@ -748,7 +755,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 <section id="premium" class="page">
  <button class="back" onclick="showPage('home')">← Главная</button>
  <h1>EDU Premium</h1>
- <p>Безлимитные жизни и уроки, личный репетитор EDU AI и батлы с друзьями.</p>
+ <p>Учись без ограничений по жизням и урокам. Общайся с EDU AI и соревнуйся с друзьями.</p>
  <p id="freeTerms" class="muted">Бесплатно доступны первые три темы каждого уровня, по одной в день. С Premium можно заниматься без лимита.</p>
  <p id="premiumReturn" class="muted" hidden data-no-translate></p>
  <div id="premiumOffers"></div>
@@ -779,8 +786,8 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
   <div class="tutor-stage">
    <div id="aiWelcome">
     <div class="tutor-intro">
-     <div class="tutor-orb" aria-hidden="true"></div>
-     <h1>Чем могу помочь?</h1>
+     <div class="tutor-orb" aria-hidden="true" data-lumi-art="voice"></div>
+     <h1>Что потренируем?</h1>
      <button type="button" id="aiResume" data-no-translate hidden><span><small></small><strong></strong></span><span aria-hidden="true">→</span></button>
      <div id="aiIdeas" role="group" aria-label="Идеи для разговора">
       <button type="button" data-ai-prompt="Объясни простыми словами тему, которую я сейчас изучаю. Приведи короткий пример и задай вопрос для самопроверки."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-3-4-4-4-8a7 7 0 1 1 14 0c0 4-4 5-4 8ZM10 21h4m-2-4v-6m-2-1 2 1 2-1"/></svg>Объяснить тему</button>
@@ -824,7 +831,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
  </dialog>
  <div class="ai-voice-screen" id="aiVoiceScreen" role="dialog" aria-modal="true" aria-labelledby="aiVoiceTitle" aria-hidden="true">
   <div class="ai-voice-screen-top"><span>EDU AI · голосовой разговор</span><button type="button" id="aiVoiceClose" aria-label="Закрыть голосовой режим">×</button></div>
-  <div class="ai-voice-screen-center"><div class="tutor-orb" id="aiVoiceOrb" aria-hidden="true"></div><h2 id="aiVoiceTitle">Я слушаю</h2><p id="aiVoiceCaption">Говори свободно. Я отвечу голосом.</p></div>
+  <div class="ai-voice-screen-center"><div class="tutor-orb" data-lumi-art="voice" id="aiVoiceOrb" aria-hidden="true"></div><h2 id="aiVoiceTitle">Я слушаю</h2><p id="aiVoiceCaption">Говори свободно. Я отвечу голосом.</p></div>
   <div class="ai-voice-screen-bottom"><button type="button" id="aiVoiceStop" class="ai-voice-stop">Завершить разговор</button><span>Микрофон включается только во время разговора</span></div>
  </div>
  </section>
@@ -833,7 +840,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 <nav class="nav edu-bottom-nav" aria-label="Основная навигация"><div class="navinner">
 <button class="active" aria-current="page" data-page="home" onclick="showPage('home')"><b class="edu-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></b><span>Главная</span></button>
 <button data-page="profile" onclick="showPage('profile')"><b class="edu-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></b><span>Профиль</span></button>
-<button class="edu-nav-center" data-page="ai" onclick="showPage('ai')" aria-label="Открыть ИИ-репетитора"><b class="edu-nav-icon"><img width="28" height="28" alt="" src="tutor-light.svg"></b><span>EDU AI</span></button>
+<button class="edu-nav-center" data-page="ai" onclick="showPage('ai')" aria-label="Открыть ИИ-репетитора"><b class="edu-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 16.8c-5.3-7.5 2-17 10.1-14.3 7 2.2 9.1 11.6 2.7 16.3a10 10 0 0 1-10 1.1L3 21.3Z"/><path d="M8 11v1m4-4v7m4-5v3"/></svg></b><span>EDU AI</span></button>
 <button data-page="friends" onclick="openFriends()"><b class="edu-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8m7 4h2a4 4 0 0 1 4 4v2m-5-10a4 4 0 1 0 0-8"/></svg></b><span>Друзья</span></button>
 <button data-page="store" onclick="openEduStore()"><b class="edu-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></b><span>Магазин</span></button>
 </div></nav>
@@ -1019,6 +1026,26 @@ Object.assign(EDU_I18N.en,{'Мини-урок · 2 минуты':'Try a 2-minute
  'Призы недели · 100 / 60 / 30 XP':'Weekly prizes · 100 / 60 / 30 XP',
  'Тройка лидеров получает XP для магазина. Открой «Друзья» на следующей неделе, чтобы забрать награду. Итоги в понедельник по Москве.':'The top three earn shop XP. Open Friends next week to claim it. Results every Monday, Moscow time.',
  'Мой учебный план':'My study plan','Составить план':'Build a plan','Выбрать курс без настройки':'Browse all courses','Фразы на каждый день':'Everyday phrases','32 ситуации · 4 цели':'32 situations · 4 goals','Произношение':'Pronunciation','Оценить произношение':'Check pronunciation','Голосовая практика · Premium':'Voice practice · Premium','Выбери цель, язык и время для занятий.':'Pick a goal, language and daily study time.'});
+Object.assign(EDU_I18N.en,{
+ 'Что потренируем?':'What shall we practise?',
+ 'Можно потратить':'Available to spend',
+ 'Уроки без лимита и EDU AI':'Unlimited lessons and EDU AI',
+ 'Друг пройдёт первую тему — ты получишь 2 дня Premium. До пяти раз в месяц.':'Earn 2 days of Premium when a new friend completes their first topic. Up to five times a month.',
+ 'Учись без ограничений по жизням и урокам. Общайся с EDU AI и соревнуйся с друзьями.':'Enjoy unlimited lives and lessons. Talk to EDU AI and challenge your friends.',
+ 'Привет, я Луми!':'Hi, I’m Lumi!','Какой язык учим?':'Which language?',
+ 'Расскажи, где он пригодится. Я составлю план.':'Tell me where you’ll use it. I’ll make a plan.',
+ 'Выбрать язык':'Choose a language','Попробовать урок за 2 минуты':'Try a 2-minute lesson',
+ 'Сразу к курсам':'Browse courses','Что будет на уроке':'Inside a lesson',
+ 'Послушай':'Listen','Узнай, как звучит фраза и что она значит.':'Hear a phrase and find out what it means.',
+ 'Вспомни':'Recall','Составь фразу по памяти. Ошибёшься — разберём вместе.':'Build the phrase from memory. We’ll review any mistakes together.',
+ 'Скажи по-своему':'Make it yours','Попробуй ответить в коротком диалоге.':'Try replying in a short conversation.',
+ 'План на день':'Daily plan','Ещё практика':'More practice','Моя неделя':'My week','Сменить':'Switch',
+ 'Задача темы':'Lesson goal','Объяснение темы':'Explanation','Разбор и примеры':'Explanation and examples',
+ 'Разберём правила простыми словами':'Grammar in plain language','К заданиям ↓':'Go to exercises ↓',
+ 'Уроки':'Lessons','План курса':'Course outline','Новые слова':'New words','Живой диалог':'Dialogue',
+ 'Что получится в конце':'By the end of this topic','Над чем поработать':'What to practise',
+ 'Верно с первой попытки':'Correct on the first attempt','Открыть задания':'Go to exercises'
+});
 const eduI18nOriginalNodes=new WeakMap();
 function eduTranslateValue(value){
  const raw=String(value??"");
@@ -5237,17 +5264,18 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
  <script src="learning-plan.js?v=20261224-lessons"></script>
  <script src="case-studies.js?v=20261225-case1"></script>
  <script src="practice-core.js?v=20261227-check1"></script>
- <script src="education-engine.js?v=20270102-lumi1"></script>
+ <script src="education-engine.js?v=20270103-ink1"></script>
  <script src="edu-quality-system.js?v=20270101-path1"></script>
  <script src="edu-speaking-and-skills.js?v=20270101-path1"></script>
  <script src="study-model.js?v=20261231-focus1"></script>
  <script src="situations.js?v=20261226-life1"></script>
  <script src="practice-sync.js?v=20270101-path1"></script>
  <script src="goal-practice.js?v=20261231-focus1"></script>
- <script src="journey.js?v=20270101-path1"></script>
- <script src="milestones.js?v=20270101-path1"></script>
- <script src="lumi.js?v=20270102-lumi1"></script>
- <script src="study.js?v=20270102-lumi1"></script>
+ <script src="journey.js?v=20270103-ink1"></script>
+ <script src="milestones.js?v=20270103-ink1"></script>
+ <script src="academy-art.js?v=20270103-ink1"></script>
+ <script src="lumi.js?v=20270103-ink1"></script>
+ <script src="study.js?v=20270103-ink1"></script>
  <dialog id="voiceLab" aria-labelledby="voiceTitle" data-no-translate></dialog>
  <script src="pronunciation.js?v=20270101-path1"></script>
  <script src="tutor.js?v=20270101-path1"></script>

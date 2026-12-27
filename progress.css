@@ -1,50 +1,52 @@
 /* Shared language for the study path, awards and account cards. */
-#studyHome .starter-link {width:100%;margin:12px 0 2px;color:#cfc4ff}
 .rail-map,.week-recall,#friends .invite-panel,#finance,.edu-diploma {
-  padding:18px;margin:16px 0;border-radius:20px;background:#1e1e27;color:#f6f5fa;
-  font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  padding:18px;margin:16px 0;border-radius:20px;background:var(--panel);color:var(--text);
+  font:15px/1.45 var(--font);
   text-align:left;overflow-wrap:anywhere;box-sizing:border-box
 }
 #finance[hidden],#friends .invite-panel [hidden],[data-save-again][hidden] {display:none!important}
 .rail-title,.cash-top {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
-.rail-title span,#friends .invite-panel small,#inviteResult span,.week-recall p,.rail-map p,#finance p {display:block;font-size:13px;color:#b8b7c8;line-height:1.55;margin:9px 0}
+.rail-title span,#friends .invite-panel small,#inviteResult span,.week-recall p,.rail-map p,#finance p {display:block;font-size:13px;color:var(--muted);line-height:1.55;margin:9px 0}
 .rail-map .rail-line {display:flex;position:relative;align-items:center;gap:4px;justify-content:space-between;margin:9px 0}
-.rail-line:before {content:"";position:absolute;top:50%;left:8px;right:8px;height:2px;background:#404052}
-.rail-map .rail-line button {display:block;position:relative;width:min(42px,13%);aspect-ratio:1;border:1px solid #494958;
-  border-radius:50%;background:#272730;color:#bbb9c9;padding:0;min-height:0;margin:0;font:600 14px/1 sans-serif;cursor:pointer}
-.rail-map .rail-line .ready {color:#e1dbff;border-color:#8578b8}
-.rail-map .rail-line .now {background:#c3b4ff;color:#211937;box-shadow:0 0 0 3px #baa4ff2e}
-.rail-map .rail-line .passed {background:#22403c;color:#93ead6;border-color:#34766c}
+.rail-line:before {content:"";position:absolute;top:50%;left:8px;right:8px;height:2px;background:var(--line)}
+.rail-map .rail-line button {display:block;position:relative;width:min(42px,13%);aspect-ratio:1;border:1px solid var(--line);
+  border-radius:50%;background:var(--panel2);color:var(--muted);padding:0;min-height:0;margin:0;font:600 14px/1 var(--font);cursor:pointer}
+.rail-map .rail-line .ready {color:var(--accent);border-color:var(--accent)}
+.rail-map .rail-line .now {background:var(--accent);color:var(--on-accent);box-shadow:0 0 0 4px var(--wash)}
+.rail-map .rail-line .passed {background:var(--wash);color:var(--good);border-color:var(--good)}
 .rail-map .rail-line .exam {border-radius:11px;font-size:22px}
-.edu-unit-card:focus,.study-block>div:focus {outline:2px solid #bca9ff;outline-offset:3px}
-.week-recall strong {display:block;font-size:34px;color:#8ce5cf;line-height:1.2}
-.week-recall summary,.weekly-prize,#livesDialog p.life-next {color:#c6b8ff;font-weight:600;margin:10px 0}
+.edu-unit-card:focus,.study-block>div:focus {outline:2px solid var(--accent);outline-offset:3px}
+.week-recall strong {display:block;font-size:34px;color:var(--good);line-height:1.2}
+.week-recall summary,.weekly-prize,#livesDialog p.life-next {color:var(--accent);font-weight:600;margin:10px 0}
 .word-quiz label {display:block;font-size:19px}
 .word-quiz input,#inviteResult input,#finance input {
   display:block;min-width:0;max-width:100%;width:100%;box-sizing:border-box;margin:7px 0 0;
-  background:#15151c;color:#f3f2f8;border:1px solid #434350;border-radius:13px;padding:12px;font-size:16px;color-scheme:dark
+  background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:13px;padding:12px;font-size:16px;color-scheme:inherit
 }
-.word-feedback {color:#96ebd4;padding-top:10px;font-size:18px}
-.edu-diploma {background:radial-gradient(ellipse at top,#393056,#201d30 78%);text-align:center;padding:30px 18px;border:1px solid #6c608e;box-shadow:inset 0 0 0 6px #231f32}
+.word-feedback {color:var(--good);padding-top:10px;font-size:18px}
+.edu-diploma {background:#193735;text-align:center;padding:30px 18px;border:1px solid #509686;box-shadow:inset 0 0 0 6px #193735}
 .edu-diploma>div {color:#ffdc95;font-size:12px;letter-spacing:2px}
 #studyRoom .edu-diploma h2 {margin:24px 0 4px;font-size:clamp(23px,7vw,32px);text-align:center}
 .edu-diploma strong {display:block;color:#9be7d4;font-size:20px;margin-top:22px}
 .edu-diploma footer {margin:24px auto 10px;padding-top:14px;border-top:1px solid #ffffff25}
-.edu-diploma small {display:block;line-height:1.5;color:#c0b9d1}
-#friends .invite-panel {background:linear-gradient(115deg,#2c2743,#1f1f29)}
-#friends .invite-panel strong {font-size:19px}
+.edu-diploma small {display:block;line-height:1.5;color:#c4dad5}
+#friends .invite-panel {display:flow-root; padding:16px 0; background:none; margin:8px 0 20px; border-bottom:1px solid var(--line);border-radius:0}
+#friends .invite-panel strong {font-size:21px;letter-spacing:-.4px}
+#friends .invitation-art {float:right;width:34%;max-width:126px;margin:-6px 0 6px 12px}
+#friends #inviteFriend {clear:both}
+#friends #rewardInfo:empty {display:none}
 #friends .invite-panel button,#finance button,#friendProfileContent .gift-btn {display:block;margin:10px 0 0;width:100%;padding:12px;min-height:44px}
-#friends .invite-panel p,#giftStatus {font-size:14px;line-height:1.5;margin:6px 0;color:#d0ccdb}
-#friends .invite-panel button.secondary,.gift-btn,#finance button.secondary {background:#39334e;color:#e4dcff;border:0;border-radius:13px;font-weight:600}
-#ai #aiPreview {display:block;width:100%;text-align:center;color:#cfc4ff;font-size:13px;line-height:1.35;padding:9px 4px}
-#premium .save-year {display:block;color:#95e6d0;line-height:1.4;margin-top:4px}
+#friends .invite-panel p,#giftStatus {font-size:14px;line-height:1.5;margin:6px 0;color:var(--muted)}
+#friends .invite-panel button.secondary,.gift-btn,#finance button.secondary {background:var(--wash);color:var(--accent);border:0;border-radius:13px;font-weight:600}
+#ai #aiPreview {display:block;width:100%;text-align:center;color:var(--accent);font-size:13px;line-height:1.35;padding:9px 4px}
+#premium .save-year {display:block;color:var(--good);line-height:1.4;margin-top:4px}
 #finance .cash-top h2 {margin:0;font-size:20px}
 #finance [type=month] {width:auto;max-width:100%;font-size:14px;padding:8px}
 .cash-summary,#finance form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.cash-summary span,#finance form label {display:flex;flex-direction:column;justify-content:space-between;font-size:13px;color:#bfbccc}
-.cash-summary span {background:#282832;border-radius:14px;padding:11px}
-.cash-summary b {font-weight:600;font-size:17px;color:#f3f2f7;margin-top:4px}
-.cash-summary span:last-child b,#finance [role=status],[data-receipt] {color:#96e6d0}
+.cash-summary span,#finance form label {display:flex;flex-direction:column;justify-content:space-between;font-size:13px;color:var(--muted)}
+.cash-summary span {background:var(--panel2);border-radius:14px;padding:11px}
+.cash-summary b {font-weight:600;font-size:17px;color:var(--text);margin-top:4px}
+.cash-summary span:last-child b,#finance [role=status],[data-receipt] {color:var(--good)}
 #finance form button {grid-column:1/-1}
 #finance [role=status] {text-align:center;font-size:13px;margin-top:9px}
 @media print {

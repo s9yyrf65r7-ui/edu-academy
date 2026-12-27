@@ -73,8 +73,8 @@
         t('Выше среднего','Upper intermediate'),t('Продвинутый','Advanced'),t('Свободное владение','Proficient')];
       if(lang==='en')descriptions.unshift(t('С нуля','Starting out'));
       else descriptions[0]=t('С нуля','Starting out');
-      show(t('Твой ритм','Your pace'),`<div class="journey-banner"><img src="compass.svg" alt=""><b>${label(lang)}</b><small>${goalLabel(goal)}</small></div>
-        <h2>${t('Сколько времени в день?','Time per day')}</h2><div class="journey-times">${times.join('')}</div>
+      show(t('Как будем учиться?','How will you study?'),`<div class="journey-banner">${EDU.art('read')}<b>${label(lang)}</b><small>${goalLabel(goal)}</small></div>
+        <h2>${t('Сколько минут в день?','Time per day')}</h2><div class="journey-times">${times.join('')}</div>
         <label for="pathLevel">${t('Твой уровень','Your level')}</label>
         <select id="pathLevel">${levels.map((x,i)=>`<option value="${x}" ${x===level?'selected':''}>${x} · ${descriptions[i]}</option>`).join('')}</select>
         ${btn('test',t('Не знаю уровень · пройти тест','Unsure? Take the placement test'),'study-link')}
@@ -91,7 +91,7 @@
       if(!fresh)return showPage('home');
       const course=EDU.studyModel.course(lang.toUpperCase()+'_'+level.replace(/\s+/g,''));
       const plan=EDU.studyModel.plan(course);
-      show(t('План готов','Your plan is ready'),`<div class="journey-banner"><img src="compass.svg" alt=""><b>${label(lang)} · ${level}</b><small>${summary(course)}</small></div>
+      show(t('План готов','Your plan is ready'),`<div class="journey-banner">${EDU.art('cheer')}<b>${label(lang)} · ${level}</b><small>${summary(course)}</small></div>
         <h2>${t('Сегодня','Today')}</h2><ol class="path-agenda">${plan.items.map(x=>`<li><b>${esc(eduTranslateValue(x.title))}</b><small>${esc(x.detail)}</small></li>`).join('')}</ol>
         ${btn('start',t('Начать урок →','Start lesson →'))}${btn('home',t('На главную','Home'),'study-link')}`,
         {start:()=>{showPage('home');document.querySelector('#studyHome [data-go=primary]').click();},home:()=>showPage('home')},pace);
