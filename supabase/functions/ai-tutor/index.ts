@@ -240,16 +240,32 @@ async function loadLearnerProgress(telegramId:string,language:string,level:strin
   }
 }
 
-function providerFailure(status: number, detail: string, stage: "audio" | "chat") {
-  let code = "";
-  try { code = String(JSON.parse(detail)?.error?.code || ""); } catch { /* non-JSON provider error */ }
+function providerFailure(status: number, detail: string, stage: "audio" | "chat" | "speech",
+                         retryHeader: string | null = null, transcript = "") {
+  let code = "", message = "";
+  try {
+    const error = JSON.parse(detail)?.error;
+    code = String(error?.code || "");
+    message = String(error?.message || "");
+  } catch { /* non-JSON provider error */ }
   if (code === "credit_balance_exhausted" || code === "insufficient_quota") {
     return reply({success:false,error:"Баланс AI-провайдера исчерпан. Пополни баланс FlintBeam и попробуй снова."},402);
   }
   if (status === 429) {
-    return reply({success:false,error:"Слишком много запросов к AI-провайдеру. Подожди немного и попробуй снова."},429);
+    // FlintBeam can report the wait in the message, along with a private key management URL.
+    // Only relay the duration and affected scope. Never expose or log the raw response.
+    const header = retryHeader?.trim() || "";
+    const seconds = /^\d+$/.test(header) ? Number(header) : (Date.parse(header) - Date.now()) / 1000;
+    const wait = Number(message.match(/\bwait\s+(\d+(?:\.\d+)?)\s*s(?:ec(?:ond)?s?)?\b/i)?.[1]);
+    const retry_after = Math.min(300, Math.ceil(seconds > 0 ? seconds : wait > 0 ? wait : 15));
+    const shared = /for this API key|limit on this key/i.test(message);
+    const error = stage === "speech" ? "Озвучка временно недоступна. Ответ есть в чате."
+      : stage === "audio" ? "Распознавание речи временно занято."
+      : "EDU AI временно занят. Повтори отправку чуть позже.";
+    console.warn("Tutor provider busy", stage, retry_after, shared ? "key" : "stage");
+    return reply({success:false,error,stage,shared,retry_after,...(transcript?{transcript}:{})},429);
   }
-  console.error(stage === "audio" ? "AI transcription provider error" : "AI provider error",status,detail.slice(0,500));
+  console.error("Tutor provider error",stage,status);
   return reply({success:false,error:stage === "audio" ? "Не удалось распознать голос. Попробуй записать сообщение ещё раз." : "AI-провайдер временно недоступен. Попробуй позже."},502);
 }
 
@@ -346,11 +362,11 @@ Deno.serve(async(req:Request)=>{
       }
       if(!speechResponse.ok){
         const detail=await speechResponse.text();
-        console.error("AI speech provider error",speechResponse.status,detail.slice(0,500));
+        if(speechResponse.status===429)return providerFailure(429,detail,"speech",speechResponse.headers.get("retry-after"));
+        console.error("AI speech provider error",speechResponse.status);
         if(speechResponse.status===401||speechResponse.status===403||speechResponse.status===404){
           return reply({success:false,error:"В FlintBeam нужно разрешить модель озвучки openai/tts-1-hd для API-ключа."},502);
         }
-        if(speechResponse.status===429)return reply({success:false,error:"Лимит озвучки временно исчерпан. Попробуй чуть позже."},429);
         return reply({success:false,error:"Не удалось создать голосовой ответ."},502);
       }
       const audioBytes=new Uint8Array(await speechResponse.arrayBuffer());
@@ -402,7 +418,7 @@ Deno.serve(async(req:Request)=>{
       if(!audioResponse.ok){
         const detail=await audioResponse.text();
         await refund();
-        return providerFailure(audioResponse.status,detail,"audio");
+        return providerFailure(audioResponse.status,detail,"audio",audioResponse.headers.get("retry-after"));
       }
       const transcription=await audioResponse.json();
       message=String(transcription?.text||"").trim();
@@ -457,7 +473,7 @@ Deno.serve(async(req:Request)=>{
     if(!response.ok){
       const detail=await response.text();
       await refund();
-      return providerFailure(response.status,detail,"chat");
+      return providerFailure(response.status,detail,"chat",response.headers.get("retry-after"),audioFile?message:"");
     }
     if(streaming&&response.body&&response.headers.get("content-type")?.includes("text/event-stream")){
       return streamAnswer(response.body,corsHeaders,audioFile?message:"",refund);

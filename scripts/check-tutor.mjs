@@ -25,7 +25,9 @@ const fetch=async(url,options)=>{
   if(table==='ai_learning_memory')return json([]);
   if(table==='learning_course_progress')return json([{completed_lessons:attempts.filter(a=>a.completed).length}]);
   if(table==='learning_lesson_attempts')return json(attempts);
+  if(mode==='busy-'+table)return json({error:{message:'Too many requests for this API key. Wait 25 s.'}},{status:429});
   if(table==='transcriptions'){
+    if(mode==='busy-responses')return json({text:'Когда урок?'});
     assert.equal(options.body.get('language'),'fr');
     assert.ok(!options.body.get('prompt').includes('gare'));
     return json({text:'Où est la gare ?'});
@@ -111,6 +113,22 @@ const voice=await handler(new Request('https://test.invalid',{method:'POST',body
 assert.deepEqual(await voice.json(),{success:true,transcript:'Où est la gare ?'});
 assert.ok(!requests.some(r=>r.pathname.endsWith('responses')||r.pathname.includes('learning_lesson_attempts')));
 assert.ok(requests.some(r=>r.pathname.endsWith('consume_ai_tutor_quota')));
+form.set('context',JSON.stringify({language:'en',level:'A1'}));
+form.set('initData','63');
+for(const endpoint of ['transcriptions','responses','speech']){
+  mode='busy-'+endpoint;requests=[];
+  const before=refunds;
+  const body=endpoint==='speech'?JSON.stringify({action:'speech',text:'Hi',initData:'63'}):form;
+  const busy=await handler(new Request('https://test.invalid',{method:'POST',body}));
+  assert.equal(busy.status,429);
+  const result=await busy.json();
+  assert.equal(result.shared,true);
+  assert.equal(result.retry_after,25);
+  assert.equal(result.transcript,endpoint==='responses'?'Когда урок?':undefined);
+  assert.equal(requests.filter(u=>u.pathname.endsWith('/'+endpoint)).length,1);
+  assert.equal(requests.filter(u=>u.pathname.endsWith('/responses')).length,endpoint==='responses'?1:0);
+  assert.equal(refunds-before,endpoint==='speech'?0:1);
+}
 console.log('Tutor OK: course isolation, checkpoints, all 31 topic lists, incremental UTF-8, interrupted stream refund and JSON fallback.');
 
 free=true;
