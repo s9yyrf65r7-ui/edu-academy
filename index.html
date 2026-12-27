@@ -344,7 +344,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 <link rel="stylesheet" href="academy.css?v=20270106-premium1">
 <link rel="stylesheet" href="journey.css?v=20270104-sky2">
 <link rel="stylesheet" href="progress.css?v=20270104-sky2">
-<link rel="stylesheet" href="dashboard.css?v=20270104-sky2">
+<link rel="stylesheet" href="dashboard.css?v=20270107-support1">
 <link rel="stylesheet" href="lumi.css?v=20270106-premium1">
 </head>
 <body>
@@ -587,6 +587,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
   <button aria-pressed="true" aria-controls="dashOverview">Обзор</button>
   <button aria-pressed="false" aria-controls="dashStudents">Ученики</button>
   <button aria-pressed="false" aria-controls="dashGrowth">Рост</button>
+  <button aria-pressed="false" aria-controls="dashSupport">Поддержка</button>
   <button aria-pressed="false" aria-controls="dashMore">Ещё</button>
  </div>
  <div id="dashOverview">
@@ -643,6 +644,27 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
   <button id="dashShowMore" class="secondary" hidden>Показать ещё</button>
  </div>
  <div id="dashGrowth" data-no-translate hidden></div>
+ <div id="dashSupport" hidden data-no-translate>
+  <div id="supportList"></div>
+  <div id="supportThread" hidden>
+   <div id="supportDetails"></div>
+   <form id="supportReply" hidden>
+    <textarea id="supportText" rows="2" maxlength="3500" autocomplete="off"></textarea>
+    <div class="support-actions">
+     <button id="supportClose" type="button" class="ghost"></button>
+     <button id="supportSend" type="submit" class="primary" disabled></button>
+    </div>
+    <div id="supportConfirm" hidden>
+     <p></p><div class="support-actions">
+      <button id="supportKeep" type="button" class="secondary"></button>
+      <button id="supportResolve" type="button" class="primary"></button>
+     </div>
+    </div>
+   </form>
+  </div>
+  <p id="supportStatus" role="status" class="muted"></p>
+  <button id="supportRetry" type="button" class="secondary" hidden></button>
+ </div>
  <div id="dashMore" hidden>
   <details class="dash-fold" id="lessonReviews" data-no-translate>
    <summary>Оценки и отзывы об уроках</summary>
@@ -5510,6 +5532,7 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
  <dialog id="livesDialog" aria-labelledby="lifeTitle" data-no-translate></dialog>
  <script src="lives.js?v=20270101-path1"></script>
  <script src="membership.js?v=20270101-path1"></script>
- <script src="dashboard.js?v=20270102-voice4"></script>
+ <script src="support.js?v=20270107-support1"></script>
+ <script src="dashboard.js?v=20270107-support1"></script>
 </body>
 </html>

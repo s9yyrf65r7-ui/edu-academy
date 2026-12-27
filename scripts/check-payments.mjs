@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {stripTypeScriptTypes} from 'node:module';
+import './check-support.mjs';
 const source=fs.readFileSync('supabase/functions/telegram-payment/index.ts','utf8');
 const bs=String.fromCharCode(92);
 for(const [label,fragment] of [

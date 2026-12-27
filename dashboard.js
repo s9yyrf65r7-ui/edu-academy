@@ -21,6 +21,7 @@
     return m?m+t(' мин','m'):s+t(' сек','s');
   }
   Object.assign(EDU_I18N.en,{
+    'Поддержка':'Support',
     'Аналитика академии':'Academy analytics','Аналитика':'Analytics','в сети':'online','Обновить аналитику':'Refresh analytics',
     'Раздел аналитики':'Analytics section','Обзор':'Overview','Рост':'Growth','Ученики':'Students','Ещё':'More','Период':'Period','90 дней':'90 days',
     'Показатель графика':'Chart metric','Выбери день на графике':'Select a day','Предыдущий день':'Previous day','Следующий день':'Next day',
@@ -241,6 +242,8 @@
   function showTab(button){
     select('dashTabs',button);
     for(const tab of byId('dashTabs').children)byId(tab.getAttribute('aria-controls')).hidden=tab!==button;
+    if(!byId('dashSupport').hidden)EDU.support.open();
+    else EDU.support.hide();
     if(!byId('dashMore').hidden)EDU.membership.finance();
     if(!byId('dashMore').hidden&&!cache.admin_campaign_stats&&!loading)refresh();
     if(!byId('dashStudents').hidden)directory();
@@ -289,6 +292,7 @@
   }
   async function refresh(){
     if(!visible()||loading||document.hidden)return;
+    if(!byId('dashSupport').hidden)return EDU.support.refresh();
     const version=generation;
     loading=byId('dashRefresh').disabled=true;
     byId('dashUpdated').textContent=t('Обновляю…','Updating…');
@@ -303,6 +307,7 @@
   }
   function close(){
     clearInterval(timer);
+    EDU.support.clear();
     EDU.membership.clearFinance();
     EDU.lumi?.clearReviews();
     generation++;
