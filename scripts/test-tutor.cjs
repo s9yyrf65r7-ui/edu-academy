@@ -22,6 +22,7 @@ const root=path.resolve(__dirname,'..');
       return route.abort();
     });
     await page.goto('http://edu.test/index.html',{waitUntil:'load'});
+    await page.locator('[data-guide-skip]').click();
     await page.evaluate(()=>{
       window.Telegram={WebApp:{initData:'SYNTHETIC'}};
       eduPremiumAccessActive=true;

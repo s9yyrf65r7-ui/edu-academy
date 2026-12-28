@@ -347,6 +347,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 <link rel="stylesheet" href="dashboard.css?v=20270107-support1">
 <link rel="stylesheet" href="lumi.css?v=20270106-premium1">
 <link rel="stylesheet" href="learner-coach.css?v=20270108-lumi1">
+<link rel="stylesheet" href="lumi-guide.css?v=20270109-guide1">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -531,7 +532,8 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
   <button id="profilePremium" onclick="showPage('premium')"><svg class="line-icon gold" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.5 7 .9-5.1 5 1.2 7-6.1-3.3-6.1 3.3 1.2-7-5.1-5 7-.9Z"/></svg><strong>Тарифы и подписка</strong></button>
   <button id="dashEntry" hidden onclick="showPage('eduAdminPanel')"><svg class="line-icon violet" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M6 14l5-6 4 4 6-7"/></svg><strong>Аналитика академии</strong></button>
   <button id="progressCard" data-no-translate><svg class="line-icon violet" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v10h14V10M12 14V3m-5 5 5-5 5 5"/></svg><strong>Карточка прогресса</strong></button>
-  <button id="lumiLooks" data-no-translate onclick="EDU.motion.wardrobe()"><svg class="line-icon blue" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3-6 4 3 5 2-1v10h10V11l2 1 3-5-6-4a4 4 0 0 1-8 0Z"/></svg><strong>Образы Луми</strong><span>›</span></button>
+  <button id="repeatGuide" type="button" aria-haspopup="dialog"><svg class="line-icon blue" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4Z"/></svg><strong>Знакомство с Луми</strong></button>
+  <button id="lumiLooks" data-no-translate onclick="EDU.motion.wardrobe()"><svg class="line-icon blue" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3-6 4 3 5 2-1v10h10V11l2 1 3-5-6-4a4 4 0 0 1-8 0Z"/></svg><strong>Образы Луми</strong></button>
   <button id="eduProfileSkillsEntry" onclick="openSkills()"><svg class="line-icon blue" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-chart"/></svg><strong>Мои навыки</strong></button>
   <details class="edu-achievements-fold">
    <summary><svg class="line-icon gold" viewBox="0 0 24 24" aria-hidden="true"><use href="#symbol-medal"/></svg><strong>Достижения</strong><span id="eduAchievementCount">0 / 20</span></summary>
@@ -885,6 +887,7 @@ if(tg){tg.ready();tg.expand();}
 // Keep local course selection and progress separate when one device hosts multiple Telegram accounts.
 const eduPersonalKeys=new Set(['edu_color_mode','edu_spaced_review_v2','edu_review_cards_v1','edu_writing_drafts_v1','edu_learning_quality_v1','speaking_history_v1','edu_study_goal_v1','edu_signal_hearts','edu_signal_daily','edu_signal_text','edu_signal_voice',...['de','es','en','fr','zh'].flatMap(id=>['edu_focus_'+id,'edu_phrases_'+id]),'edu_tutor_resume_v1','edu_lives_v1','edu_learning_progress_v1','edu_language_levels','edu_last_language','edu_ai_language','edu_ai_levels']);
 eduPersonalKeys.add('edu_lumi_looks_v1');
+eduPersonalKeys.add('edu_lumi_guide_v1');
 function eduAccountKey(key){
  const id=window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
  if(!id||!eduPersonalKeys.has(key))return key;
@@ -1070,6 +1073,7 @@ Object.assign(EDU_I18N.en,{
  'Разберём правила простыми словами':'Grammar in plain language','К заданиям ↓':'Go to exercises ↓',
  'Уроки':'Lessons','План курса':'Course outline','Новые слова':'New words','Живой диалог':'Dialogue',
  'Что получится в конце':'By the end of this topic','Над чем поработать':'What to practise',
+ 'Знакомство с Луми':'Take the Lumi tour',
  'Верно с первой попытки':'Correct on the first attempt','Открыть задания':'Go to exercises'
 });
 const eduI18nOriginalNodes=new WeakMap();
@@ -1594,6 +1598,7 @@ function showPage(page,accessChecked=false){
  if(page==='dailyTasks')loadEduDailyTasks();
  if(page==='learn'){loadBattles();if(!eduStoreState)loadEduStore();}
  if(page==='ai')window.EDU.tutor.open(previous,fromY);
+ window.EDU?.guide?.pageChanged(page);
  if(page==='progress')window.initEduSkills?.();
  if(page==='review')openReviewTab();
  if(page==='store')loadEduStore();
@@ -5486,5 +5491,25 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
  <script src="membership.js?v=20270101-path1"></script>
  <script src="support.js?v=20270107-support1"></script>
  <script src="dashboard.js?v=20270108-lumi1"></script>
+ <dialog id="lumiGuide" data-no-translate aria-labelledby="guideHeading" aria-describedby="guideText">
+  <div class="guide-spot"></div>
+  <div class="guide-card">
+   <div class="guide-body">
+    <div class="guide-head">
+     <div class="guide-meter" aria-hidden="true"></div>
+     <button type="button" data-guide-skip></button>
+    </div>
+    <div class="guide-story" aria-live="polite" aria-atomic="true">
+     <div class="guide-picture" aria-hidden="true"></div>
+     <div class="guide-copy"><span class="sr-only"></span><h2 id="guideHeading"></h2><p id="guideText"></p></div>
+    </div>
+    <div class="guide-controls">
+     <button type="button" data-guide-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button>
+     <button type="button" data-guide-next autofocus><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+    </div>
+   </div>
+  </div>
+ </dialog>
+ <script src="lumi-guide.js?v=20270109-guide1"></script>
 </body>
 </html>

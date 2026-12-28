@@ -22,6 +22,7 @@ const root=path.resolve(__dirname,'..');
       return route.abort();
     });
     await page.goto('http://edu.test/index.html',{waitUntil:'load'});
+    await page.locator('[data-guide-skip]').click();
     const click=sel=>page.locator(sel).first().click();
     const gotoTab=name=>click('.nav [data-page="'+name+'"]');
     const check=async(id)=>{
