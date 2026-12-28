@@ -11,6 +11,7 @@
   function labels(){
     mode.previousElementSibling.textContent=t('Оформление','Appearance');
     [t('Тёмное','Dark'),t('Светлое','Light'),t('Как в системе','System')].forEach((v,i)=>mode.options[i].text=v);
+    by('lumiLooks').querySelector('strong').textContent=t('Образы Луми','Lumi outfits');
     by('progressCard').querySelector('strong').textContent=t('Карточка прогресса','Progress card');
     by('lessonReviews').querySelector('summary').textContent=t('Оценки и отзывы об уроках','Lesson feedback');
   }
@@ -140,7 +141,7 @@
     if(finished){
       const win=document.createElement('div'),c=m.course(level);
       win.className='lumi-finish';win.dataset.noTranslate='';
-      win.innerHTML=`${E.art('cheer')}
+      win.innerHTML=`${E.motion.avatar('win')}
         <h2>${t('Все темы пройдены!','Every topic complete!')}</h2>
         <p>${name(c)} · ${c.completed} / ${c.units.length}</p>
         <button type="button" class="lumi-btn">${t('Поделиться прогрессом','Share progress')}</button>`;

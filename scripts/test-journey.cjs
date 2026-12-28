@@ -33,12 +33,12 @@ const root=path.resolve(__dirname,'..');
   };
   await load();
   await snap('new');
-  await click('#studyHome .study-main');
+  await click('#studyHome [data-go="setup"]');
   await snap('start');
   await pick('de');await snap('goal');
   await pick(0);await snap('time');
   await pick(20);await pick('apply');await snap('ready');
-  await pick('start');await page.waitForSelector('#languageLesson.active');
+  await pick('course');await page.waitForSelector('#languageLesson.active');
   await click('.nav [data-page="home"]');
   assert.equal(await page.inputValue('#studyGoal'),'3');
   await snap('home');
@@ -94,7 +94,7 @@ const root=path.resolve(__dirname,'..');
   await load();
   assert.equal(await page.evaluate(()=>EDU.journey.context('de')),undefined);
   await page.selectOption('#eduHomeLanguage','en');
-  await click('#studyHome .study-main');await pick('zh');await pick(2);await pick(5);
+  await click('#studyHome [data-go="setup"]');await pick('zh');await pick(2);await pick(5);
   await page.selectOption('#pathLevel','HSK 2');
   await pick('apply');await pick('home');
   assert.equal(await page.inputValue('#studyGoal'),'1');
@@ -123,17 +123,24 @@ const root=path.resolve(__dirname,'..');
   });
   await click('#studyHome [data-go="talk"]');
   assert.match(await page.locator('#studyRoom .study-row').first().innerText(),/По твоей цели/);
-  await page.evaluate(()=>{
-    tg.initData='FAKE';supabaseClient={functions:{invoke:async()=>({data:{
-      success:true,used:true,course_key:'de:B2',unit_index:0,premium_active:false,free_units:3}})}};
-    showPage('home');
+  // Even a stale limit cached by an older WebView cannot block a different course.
+  await page.evaluate(async()=>{
+    eduPremiumAccessActive=false;
+    EDU.freeDailyLessonStatus={used:true,course_key:'de:B2',unit_index:0,free_units:3};
+    await openLanguageLevel('fr','A1');
   });
-  assert.equal(await page.evaluate(()=>requireEduLearningAccess('fr:A1')),false);
-  assert.match(await page.evaluate(()=>collectEduState().edu_signal_daily),/^\d{13}$/);
-  await click('#eduFreeLessonLimitClose');
-  assert.equal(await page.evaluate(()=>requireEduLearningAccess('de:B2')),true);
-  await page.evaluate(()=>EDU.onOpenStage({level:'DE_B2',unitIndex:3,stageId:'learn'}));
-  assert.ok(await page.isVisible('#premiumOffers'));
+  assert.ok(await page.isVisible('#languageLevel.active'));
+  assert.ok(!await page.isVisible('#premiumOffers'));
+  await page.evaluate(async()=>{
+    for(let i=0;i<3;i++)for(const stage of ['learn','practice','challenge']){
+      if(!EDU.learningProgress.completeStage('DE_B2',i,stage,100).success)throw Error('Stage unavailable');
+    }
+    await openLanguageLevel('de','B2');
+  });
+  await click('[data-unit="3"][data-stage="learn"]');
+  assert.ok(await page.isVisible('#languageLesson.active'));
+  assert.ok(!await page.isVisible('#premiumOffers'));
+  assert.equal(await page.locator('#eduFreeLessonLimitOverlay').count(),0);
   assert.deepEqual(errors,[]);
   console.log('Onboarding, plan, first lesson, recall, voice and account isolation OK',width);
  }finally{await browser.close();}

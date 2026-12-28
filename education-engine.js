@@ -1381,24 +1381,14 @@ EDU.getCurriculum = getCurriculum;
       Boolean(
         levelData.units[String(unitIndex - 1)]?.completed
       );
-    const status = EDU.freeDailyLessonStatus;
-    const dailyStatus = status?.day && status.day!==new Date().toLocaleDateString('sv-SE') ? null : status;
-    const levelMatch = String(level).toUpperCase().match(/^([A-Z]{2})_(A0|A1|A2|B1|B2|C1|C2|HSK[1-6])$/);
-    const courseKey = String(level).toUpperCase() === 'A1'
-      ? 'en:A1'
-      : levelMatch
-        ? levelMatch[1].toLowerCase() + ':' + (levelMatch[2].startsWith('HSK') ? 'HSK ' + levelMatch[2].slice(3) : levelMatch[2])
-        : null;
-    const dailyAllowed = !dailyStatus || dailyStatus.premium_active || !dailyStatus.used ||
-      (dailyStatus.course_key === (EDU.masteryCourseKey?.(courseKey)||courseKey) && Number(dailyStatus.unit_index) === unitIndex);
-
+    const unlocked = unitIndex < 3 || previousCompleted;
     return {
       level: String(level).toUpperCase(),
       unitIndex,
       title: unit.title,
       englishTitle: unit.englishTitle,
       grammar: unit.grammar,
-      unlocked: dailyAllowed && (unitIndex < 3 || previousCompleted),
+      unlocked,
       completed: unitData.completed,
       bestScore: unitData.bestScore,
       stages: LESSON_STAGES.map((stage, index) => {
@@ -1410,7 +1400,7 @@ EDU.getCurriculum = getCurriculum;
 
         return {
           ...stage,
-          unlocked: dailyAllowed && (unitIndex < 3 || (previousCompleted && previousStageCompleted)) && previousStageCompleted,
+          unlocked: unlocked && previousStageCompleted,
           completed: Boolean(saved?.completed),
           bestScore: saved?.bestScore || 0,
           lastScore: saved?.lastScore,
@@ -2535,7 +2525,7 @@ EDU.getCurriculum = getCurriculum;
             ` : ''}
 
             <div class="edu-exercise-skill">${escapeHTML(skillLabel)}</div>
-            ${exercise.learningPurpose ? '<div class="edu-exercise-purpose"><b>Зачем это задание</b><p>' + escapeHTML(exercise.learningPurpose) + '</p></div>' : ''}
+            ${exercise.learningPurpose ? '<details class="edu-exercise-purpose"><summary>Зачем это задание</summary><p>' + escapeHTML(exercise.learningPurpose) + '</p></details>' : ''}
             <div class="edu-lesson-question">
               ${escapeHTML(exercise.prompt)}
             </div>
@@ -2714,38 +2704,13 @@ EDU.getCurriculum = getCurriculum;
           return;
         }
 
-        feedback.innerHTML = `
-          <div class="edu-feedback ${result.correct ? 'correct' : 'incorrect'}">
-            <strong>${result.correct ? 'Правильно!' : 'Неверно.'}</strong>
-            ${result.correct ? '' : `
-              <p>Сверь ответ с образцом. ${escapeHTML(
-                Array.isArray(result.expected)
-                  ? result.expected.map(item => item && typeof item === 'object' && 'left' in item ? item.left + ' — ' + item.right : item).join(', ')
-                  : result.expected
-              )}</p>
-            `}
-            ${result.explanation ? `
-              <p>${escapeHTML(result.explanation)}</p>
-            ` : ''}
-            ${result.translation ? `
-              <p>${escapeHTML(result.translation)}</p>
-            ` : ''}
-          </div>
-        `;
-
-        if (!result.correct) {
-          const cue = document.createElement('p');
-          if (exercise.type==='matching') {
-            const wrong = exercise.pairs.filter(p=>EDU.answers.normalize(response[p.left])!==EDU.answers.normalize(p.right));
-            cue.textContent = 'Повтори эти пары. '+wrong.map(p=>p.left+' — '+p.right).join(' · ');
-          } else if (exercise.caseSensitive && EDU.answers.normalize(response)===EDU.answers.normalize(exercise.answer)) {
-            cue.textContent = 'Буквы выбраны верно. Проверь, что они строчные.';
-          } else {
-            const given = Array.isArray(response)?response.join(lang==='zh-CN'?'':' '):response;
-            cue.textContent = 'Твой вариант — '+given+'.';
+        feedback.innerHTML=EDU.coach.feedback(exercise,response,result,lang);
+        requestAnimationFrame(()=>{
+          if(!submitButton.isConnected)return;
+          if(submitButton.getBoundingClientRect().bottom>innerHeight-90){
+            feedback.scrollIntoView({block:'center'});
           }
-          feedback.querySelector('strong').after(cue);
-        }
+        });
         submitButton.textContent = 'Продолжить';
         submitButton.onclick = () => {
           const progress=session.progress();
@@ -4838,6 +4803,7 @@ EDU.getCurriculum = getCurriculum;
   function applyServerLearningStats(data) {
     if (!data) return;
     const profile = data.profile || data;
+    EDU.motion?.record(profile);
     const legacyXp = Number(localStorage.getItem('edu_xp') || 0);
     const legacyStreak = Math.max(0, Number(localStorage.getItem('edu_streak') || 0));
     const legacyDate = localStorage.getItem('edu_last_visit') || '';
@@ -4994,20 +4960,7 @@ EDU.getCurriculum = getCurriculum;
       return {success:false,error:detail||'Сервер не подтвердил результат. Проверь подключение и повтори сохранение.'};
     }
     if (!data?.success) return { success: false, error: data?.error || 'Сервер не подтвердил результат.' };
-    if (stage.stageId === 'challenge') {
-      try {
-        const { data: dailyStatus, error: dailyError } = await supabaseClient.functions.invoke('learning-sync', {
-          body: {
-            action: 'free_lesson_status',
-            initData: app.initData,
-            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
-          }
-        });
-        if (!dailyError && dailyStatus?.success) EDU.freeDailyLessonStatus = dailyStatus;
-      } catch (dailyStatusError) {
-        console.warn('Could not refresh free daily lesson status:', dailyStatusError);
-      }
-    }
+
     return data;
   }
 
@@ -5178,11 +5131,7 @@ EDU.getCurriculum = getCurriculum;
 
   function openEngineStage(stage) {
     if (!stage || stage.level == null) return;
-    if (EDU.freeDailyLessonStatus?.free_units && stage.unitIndex>=EDU.freeDailyLessonStatus.free_units &&
-        !EDU.freeDailyLessonStatus.premium_active && !eduPremiumAccessActive) {
-      EDU.membership.offer(()=>openEngineStage(stage));
-      return;
-    }
+
     const courseKey = String(stage.level).toUpperCase();
     const composite = courseKey.match(/^([A-Z]{2})_(A0|A1|A2|B1|B2|C1|C2|HSK[1-9])$/);
     const language = composite ? composite[1].toLowerCase() : 'en';
@@ -5531,6 +5480,7 @@ EDU.getCurriculum = getCurriculum;
       retry.hidden=!saveError;
       retry.onclick=()=>saveAttempt(session.summary());
       if(receipt&&current()&&!exerciseContainer.querySelector('[data-rate]')){
+        EDU.motion?.celebrate(exerciseContainer,receipt,stage,completedLevel);
         EDU.lumi?.result(exerciseContainer,lesson.courseKey+':unit-'+(stage.unitIndex+1)+':'+stage.stageId,
           stage.level,completedLevel);
       }

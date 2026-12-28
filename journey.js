@@ -84,7 +84,7 @@
       root.querySelectorAll('.journey-min').forEach(el=>el.setAttribute('aria-pressed',el.classList.contains('chosen')));
     }
     function finish(test){
-      save('edu_focus_'+lang,{minutes,goal});
+      save('edu_focus_'+lang,{minutes,goal,first:!test&&!selectedLevels[lang]});
       if(test){openLanguage(lang);startPlacement();return;}
       const fresh=!selectedLevels[lang];
       EDU.study.setActive(lang,level);
@@ -93,8 +93,9 @@
       const plan=EDU.studyModel.plan(course);
       show(t('План готов','Your plan is ready'),`<div class="journey-banner">${EDU.art('cheer')}<b>${label(lang)} · ${level}</b><small>${summary(course)}</small></div>
         <h2>${t('Сегодня','Today')}</h2><ol class="path-agenda">${plan.items.map(x=>`<li><b>${esc(eduTranslateValue(x.title))}</b><small>${esc(x.detail)}</small></li>`).join('')}</ol>
-        ${btn('start',t('Начать урок →','Start lesson →'))}${btn('home',t('На главную','Home'),'study-link')}`,
-        {start:()=>{showPage('home');document.querySelector('#studyHome [data-go=primary]').click();},home:()=>showPage('home')},pace);
+        ${btn('start',bridge(course)?t('Начать с фразы →','Start with a phrase →'):t('Начать урок →','Start lesson →'))}
+        ${bridge(course)?btn('course',t('Сразу к уроку','Skip to the lesson'),'study-link'):''}${btn('home',t('На главную','Home'),'study-link')}`,
+        {start:()=>launch(course),course:()=>beginCourse(course),home:()=>showPage('home')},pace);
 
     }
     if(typeof chosen==='string'&&names[chosen]){
@@ -105,6 +106,28 @@
   const log=lang=>read('edu_phrases_'+lang);
   const scene=(lang,i)=>EDU.phrases.scene(i,lang);
   const beginner=c=>['A0','A1','A2','HSK 1','HSK 2'].includes(c.level);
+  function intro(){
+    const lang=Object.keys(names).filter(l=>log(l)[8]?.at).sort((a,b)=>log(b)[8].at-log(a)[8].at)[0];
+    if(!lang)return null;
+    const sample=scene(lang,8);
+    return {lang,label:label(lang),text:sample.text,meaning:sample[en()&&lang!=='en'?'en':'ru']};
+  }
+  function bridge(c){
+    const p=prefs(c.language);
+    if(!p?.first||!beginner(c)||c.next?.saved||c.route.some(u=>u.stages.some(s=>s.completed))||log(c.language)[p.goal*8]?.at)return null;
+    return {kicker:goalLabel(p.goal)+' · '+t('2 минуты','2 minutes'),title:scene(c.language,p.goal*8)[en()?'en':'ru'],
+      detail:t('Послушай и повтори по памяти.','Listen and repeat from memory.')};
+  }
+  function beginCourse(c){
+    const p=prefs(c.language);
+    if(p?.first)save('edu_focus_'+c.language,{...p,first:false});
+    showPage('home');
+    document.querySelector('#studyHome [data-go=primary]')?.click();
+  }
+  function launch(c){
+    if(!bridge(c))return beginCourse(c);
+    train(c.language,prefs(c.language).goal*8,false,c);
+  }
   function nextPhrase(lang,goal){
     const data=log(lang);
     const ids=Array.from({length:8},(_,n)=>goal*8+n);
@@ -126,16 +149,17 @@
   function plan(c,items){
     const p=prefs(c.language);
     if(!p)return;
-    const entry=nextPhrase(c.language,p.goal);
+    const entry=nextPhrase(c.language,p.goal),firstScene=bridge(c);
     // Keep an unfinished lesson, a due check or a targeted repair ahead of enrichment.
     const extra=beginner(c)?{kind:'phrase',title:goalLabel(p.goal)+' · '+t('Фраза дня','Daily phrase'),
-      detail:t('Ситуация ','Situation ')+(entry.i%8+1)+' / 8 · '+(entry.review?t('По памяти','Recall'):t('Новая фраза','New phrase')),done:entry.done}:items.find(i=>i.kind==='talk');
+      detail:firstScene?.title||t('Ситуация ','Situation ')+(entry.i%8+1)+' / 8 · '+(entry.review?t('По памяти','Recall'):t('Новая фраза','New phrase')),done:entry.done}:items.find(i=>i.kind==='talk');
     if(!beginner(c)){
       const scene=recommended(c);
       if(scene&&!extra.done)extra.detail=goalLabel(p.goal)+' · '+scene.title;
       items.splice(items.indexOf(extra),1);
     }
-    const slot=items[0]?.kind==='stage'&&!items[0]?.done&&!c.next?.saved&&c.route[0]?.stages[0]?.completed&&p.minutes===5&&new Date().getDay()%2?0:1;
+    const prioritizePhrase=firstScene||items[0]?.kind==='stage'&&!items[0]?.done&&!c.next?.saved&&c.route[0]?.stages[0]?.completed&&p.minutes===5&&new Date().getDay()%2;
+    const slot=prioritizePhrase?0:1;
     items.splice(Math.min(slot,items.length),0,extra);
     return mins.indexOf(p.minutes)+1;
   }
@@ -145,7 +169,7 @@
   }
   function remember(c,size){
     const p=prefs(c.language);
-    if(p)save('edu_focus_'+c.language,{goal:p.goal,minutes:mins[size-1]});
+    if(p)save('edu_focus_'+c.language,{...p,minutes:mins[size-1]});
     else localStorage.setItem(eduAccountKey('edu_study_goal_v1'),size);
   }
   function library(lang,goal=prefs(lang)?.goal??1){
@@ -169,13 +193,14 @@
     });
     show(t('Знакомство за 2 минуты','Meet someone in 2 minutes'),`<p>${t('Научись спрашивать имя собеседника. Выбери язык и попробуй без настройки курса.','Learn to ask a person’s name. Choose a language and start right away.')}</p>`+options.join(''),handlers,()=>showPage('home'));
   }
-  function train(lang,i,first=false){
+  function train(lang,i,first=false,course=null){
     const s=scene(lang,i),title=goalLabel(Math.floor(i/8)),source=en()&&lang!=='en'?'en':'ru';
     const review=!first&&!!log(lang)[i];
-    const back=first?starter:()=>library(lang,Math.floor(i/8));
+    const back=course?()=>showPage('home'):first?starter:()=>library(lang,Math.floor(i/8));
     const listen=()=>{if(!EDU.lessonEngine.speak(s.text,({en:'en-US',de:'de-DE',es:'es-ES',fr:'fr-FR',zh:'zh-CN'})[lang]))
       root.querySelector('[role=status]').textContent=t('Озвучивание недоступно.','Audio unavailable.');};
-    const sound=btn('hear','▷ '+t('Послушать','Listen'),'study-link')+'<small role="status"></small>';
+    const hear=btn('hear','▷ '+t('Послушать','Listen'),'study-link');
+    const sound=hear+'<small role="status"></small>';
     const sample=`<div class="journey-sample"><b>${s.before}<em>${s.chunk}</em>${s.after}</b>${s.pinyin?'<small>'+s.pinyin+'</small>':''}<p>${s[source]}</p>${sound}</div>`;
     let helped=false;
     function learn(){
@@ -201,9 +226,13 @@
     function recall(){
       const check=()=>{
         const field=root.querySelector('input');
-        if(!EDU.answers.matches({answer:s.chunk},field.value)){
+        if(!field.value.trim()){field.focus();return;}
+        if(!EDU.answers.matches({answer:s.chunk},field.value)&&!EDU.answers.matches({answer:s.text},field.value)){
           helped=true;
-          root.querySelector('[role=status]').textContent=t('Вспомни фрагмент из образца. Можно послушать ещё раз.','Recall the exact chunk from the example. Listen again if needed.');
+          const note=root.querySelector('[role=status]');
+          note.className='phrase-fix';
+          note.innerHTML=EDU.motion.avatar('think')+'<span>'+esc(EDU.coach.gap(lang,s,field.value))+'</span>';
+          field.select();
           return;
         }
         const now=Date.now(),previous=log(lang)[i];
@@ -212,17 +241,31 @@
         const next=previous?.due>now?Math.min(previous.due,now+wait*86400000):now+wait*86400000;
         save('edu_phrases_'+lang,{...log(lang),[i]:{at:now,day:day(),due:next}});
         const due=new Date(next).toLocaleDateString(en()?'en-US':'ru-RU',{day:'numeric',month:'long'});
-        if(first)return show(t('Твоя первая фраза','Your first phrase'),sample+
-          `<p>${t('А теперь представь, что знакомишься с соседом. Спроси его имя вслух без подсказки.','Now imagine meeting a new neighbour. Ask their name aloud from memory.')}</p>`+
-          btn('plan',t('Составить план','Build a plan'))+btn('home',t('На главную','Home'),'study-link'),
-          {hear:listen,plan:()=>setup(lang),home:()=>showPage('home')},back);
+        if(first||course){
+          const p=prefs(lang);
+          if(course&&p)save('edu_focus_'+lang,{...p,first:false});
+          const context=[
+            t('Ты в незнакомом городе. Спроси прохожего, где вокзал.','Ask a passerby where the station is.'),
+            t('Ты знакомишься с соседом. Спроси, как его зовут.','Ask your new neighbour their name.'),
+            t('Знакомишься с коллегой. Скажи, что работаешь в офисе.','Tell a new colleague you work in an office.'),
+            t('Ты в новом кампусе. Спроси, где библиотека.','Ask where the library is on campus.')
+          ][Math.floor(i/8)];
+          show(t('Фраза выучена!','Phrase learned!'),
+            `<div class="phrase-win">${EDU.motion.avatar('win')}<div><b>${esc(s[source])}</b><small>${t('Повторим ','Review on ')+due}</small></div></div>
+             <p>${context} ${t('Попробуй вслух по памяти.','Try it aloud from memory.')}</p>
+             <details class="phrase-reveal"><summary>${t('Сверить с образцом','Check the example')}</summary>${sample}</details>`+
+            (first?btn('plan',t('Составить план','Build a plan')):btn('course',t('Перейти к уроку →','Continue to the lesson →')))+
+            btn('home',t('На главную','Home'),'study-link'),
+            {hear:listen,plan:()=>setup(lang),course:()=>beginCourse(course),home:()=>showPage('home')},back);
+          return;
+        }
         show(t('Фраза собрана','Phrase complete'),sample+`<p>${t('Следующее повторение','Next review')} · ${due}</p>`+
           btn('home',t('К плану','Back to my plan'))+btn('more',t('Все фразы','All phrases'),'study-link'),
           {home:()=>showPage('home'),more:back,hear:listen},back);
       };
-      show(t('Вспомни пропуск','Fill the gap'),`<p>${s[source]}</p><label for="pathAnswer" class="journey-gap">${s.before} ___ ${s.after}</label>
-        <input id="pathAnswer" autocomplete="off" spellcheck="false" maxlength="80" placeholder="${t('Фрагмент из образца','Missing chunk')}">
-        ${btn('check',t('Проверить','Check'))}${sound}${btn('hint',t('Подсказка','Hint'),'study-link')}`,
+      show(t('Что пропущено?','Fill the gap'),`<p>${s[source]}</p><label for="pathAnswer" class="journey-gap">${s.before} ___ ${s.after}</label>
+        <input id="pathAnswer" autocomplete="off" spellcheck="false" maxlength="80" placeholder="${t('Впиши ответ','Type your answer')}">
+        ${btn('check',t('Проверить','Check'))}<div class="phrase-tools">${hear}${btn('hint',t('Подсказка','Hint'),'study-link')}</div><small role="status"></small>`,
         {check,hear:()=>{helped=true;listen();},hint:()=>{helped=true;root.querySelector('[role=status]').textContent=s.text;}},back,'3 / 3');
       root.querySelector('input').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)check();};
     }
@@ -235,6 +278,6 @@
     const recent=Array.from({length:32},(_,i)=>i).filter(i=>data[i]?.at).sort((a,b)=>data[b].at-data[a].at);
     return {goal:p.goal,minutes:p.minutes,phrases:recent.length,last:recent[0]};
   }
-  EDU.journey={starter,prefs,plan,recommended,remember,summary,setup,library,timing,context,
+  EDU.journey={starter,prefs,plan,recommended,remember,summary,setup,library,timing,context,intro,bridge,launch,
     daily:lang=>train(lang,nextPhrase(lang,prefs(lang)?.goal??1).i)};
 })();

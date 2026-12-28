@@ -214,8 +214,6 @@ b,strong { font-weight:620 }
 #premiumMessage { color:var(--muted); margin-block:12px; font-size:14px }
 #premiumMessage:empty,#cancelPremiumMessage:empty,#premiumTerms:empty { display:none }
 #freeTerms { margin:16px 2px; font-size:13px }
-#premiumTrial h2 { font-size:18px; margin:0 }
-#trialButton { width:100%; min-height:46px }
 .premium-benefit p { margin:5px 0 0; font-size:14px }
 @media(max-width:360px) {
   .home-tools { font-size:14px }

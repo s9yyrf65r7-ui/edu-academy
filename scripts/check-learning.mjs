@@ -26,6 +26,20 @@ vm.runInNewContext(stripTypeScriptTypes(backend),runtime);
 const {getStageExercises,authoredCurriculum,answers} = runtime.api;
 const courses = ['en','de','es','fr','zh'].flatMap(lang=>
   (lang==='zh' ? [1,2,3,4,5,6].map(n=>'HSK '+n) : lang==='en' ? ['A0','A1','A2','B1','B2','C1','C2'] : ['A1','A2','B1','B2','C1','C2']).map(level=>[lang,level]));
+// Exercise the real edge handler with synthetic Telegram and DB fixtures.
+let complete,recorded;
+new Function('Deno','query','api',stripTypeScriptTypes(server.replace(/^import .*$/gm,''))+
+  '\nverifyTelegram=async () => ({id:114});ensureProfile=async()=>{};db=query;getStageExercises=api.getStageExercises;const answers=api.answers;')(
+  {env:{get:()=> 'fixture'},serve:fn=>{complete=fn;}},
+  async (path,options)=>{
+    assert.equal(path,'rpc/edu_record_once');
+    recorded=JSON.parse(options.body);
+    return {success:true,score:recorded.p.p_score};
+  },runtime.api
+);
+scope.escapeHTML=s=>String(s).replaceAll('<','&lt;').replaceAll('>','&gt;');
+vm.runInNewContext(read('learner-coach.js'),scope);
+EDU.motion={avatar:()=>''};
 const ids=new Set();
 let stages=0, topics=0, accepted=0;
 for (const [lang,level] of courses) {
@@ -48,6 +62,10 @@ for (const [lang,level] of courses) {
         accepted++;
       }
       assert.equal(answers.matches(e,''),false);
+      const wrong=e.type==='matching'?{}:'<svg onload=alert(1)>';
+      const hint=EDU.coach.feedback(e,wrong,EDU.lessonEngine.checkExercise(e,wrong),lang);
+      assert.match(hint,/coach-feedback incorrect/,e.id);
+      assert.doesNotMatch(hint,/<svg|undefined|\[object Object\]/,e.id);
       if (e.options) assert.equal(e.options.filter(o=>answers.matches(e,o)).length,1,e.id);
       if (e.type==='matching') assert.ok(!answers.matches(e,{...e.answer,extra:'wrong'}));
     }
@@ -78,6 +96,16 @@ for (const [lang,level] of courses) {
       assert.equal(result.percent,100);
       assert.deepEqual(Array.from(result.exerciseIds),Array.from(req));
       assert.ok(check.exercises.every((e,n)=>answers.matches(e,result.answers[n])));
+      if(i===units.length-1&&stage==='challenge'){
+        const res=await complete(new Request('https://edu.test/',{method:'POST',body:JSON.stringify({
+          initData:'local',action:'complete_stage',courseKey:key,unitIndex:i,stageId:stage,
+          exerciseIds:req,answers:result.answers,submissionId:'123e4567-e89b-12d3-a456-426614174000'
+        })}));
+        assert.equal(res.status,200,key);
+        assert.equal((await res.json()).score,100,key);
+        assert.equal(recorded.p.p_course_key,key);
+        assert.equal(recorded.p.p_unit_index,i);
+      }
       stages++;
     }
   }

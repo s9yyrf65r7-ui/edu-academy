@@ -38,20 +38,20 @@ const root=path.resolve(__dirname,'..');
   await page.evaluate(()=>{
     tg.initData='LOCAL';publicStudentId=17;window.paid=false;window.events=[];window.rejectStage=true;
     window.confirm=()=>true;
-    tg.openInvoice=(url,callback)=>{window.invoice=url;callback('paid');};
+    tg.openInvoice=(url,callback)=>{window.invoice=url;window.paid=true;callback('paid');};
     supabaseClient={functions:{invoke:async(name,{body})=>{
       events.push(body);
       const send=data=>({data:{success:true,...data}});
       if(name==='smart-handler'){
-        if(body.action==='trial')paid=true;
-        return send({active:paid,trial_used:paid,plan:'trial',expires_at:new Date(Date.now()+8640000).toISOString()});
+        if(body.action!=='status')throw Error('Unexpected Premium action');
+        return send({active:paid,paid_plan:body.invoice_ref==='test-invoice'&&paid?'week_v3':null,plan:'week_v3',expires_at:new Date(Date.now()+8640000).toISOString()});
       }
-      if(name==='telegram-payment')return send({invoice_link:'test-invoice'});
+      if(name==='telegram-payment')return send({invoice_link:'test-invoice',invoice_ref:'test-invoice'});
       if(name==='ai-tutor')return send({reply:'Guten Tag!'});
       if(body.action==='preview_status')return send({remaining:3});
-      if(body.action==='free_lesson_status')return send({premium_active:paid,free_units:3});
       if(body.action==='certificate')return send({score:100,issued:new Date().toISOString()});
       if(body.action==='complete_stage')return rejectStage?{error:{}}:send({score:100,passed:true,total_xp:10,current_streak:1,xp_awarded:10});
+      if(body.action==='feedback_get')return send({feedback:null});
       if(body.action==='rewards')return send({pending:7,gifts:1,invited:3,earned:2,place:2,prize:60});
       if(body.action==='redeem')return send({days:7});
       if(body.action==='invite_link')return send({url:'https://t.me/ExampleBot?start=ref_17'});
@@ -68,7 +68,7 @@ const root=path.resolve(__dirname,'..');
   }
   assert.match(await page.innerText('#aiPreview'),/закончились/);
   await click('#aiPreview');await snap('plans');
-  await click('#trialButton');await page.waitForSelector('#ai.active');
+  await click('#plan-week_v3');await click('#premiumCheckout');await page.waitForSelector('#ai.active');
   assert.equal(await page.isVisible('#aiPreview'),false);
   await go('home');await click('[data-go="map"]');await page.waitForSelector('.rail-map');await snap('map');
   await click('[data-stop="1"]');
@@ -92,6 +92,8 @@ const root=path.resolve(__dirname,'..');
   await page.waitForFunction(()=>document.querySelector('[data-receipt]')?.innerText.includes('сохранён'));
   const tokens=await receipts();
   assert.ok(tokens[0]);assert.deepEqual(tokens,[tokens[0],tokens[0]]);
+  assert.match(await page.innerText('.coach-win'),/\+10 XP/);
+  assert.equal(await page.locator('.coach-win').count(),1);
   await snap('saved');
   await click('[data-result-action]');
   assert.equal((await receipts()).length,2);
@@ -130,9 +132,9 @@ const root=path.resolve(__dirname,'..');
   await go('friends');await click('#inviteFriend');await snap('friends');
   assert.match(await page.inputValue('#inviteResult input'),/ref_17$/);
   await click('#redeemDays');await page.waitForSelector('#redeemDays',{state:'hidden'});
-  await page.evaluate(()=>openFriendProfile('123456'));
+  await page.evaluate(()=>{window.invoice=null;openFriendProfile('123456');});
   await click('.gift-btn');await page.waitForFunction(()=>window.invoice==='test-invoice');
-  assert.equal(await page.evaluate(()=>events.filter(b=>b.action==='create_invoice')[0].recipient),'123456');
+  assert.deepEqual(await page.evaluate(()=>events.filter(b=>b.action==='create_invoice').map(b=>b.recipient??null)),[null,'123456']);
   assert.deepEqual(errors,[]);
   console.log('Mini lesson, preview, premium return, auto-save with retry, map, exam, weekly recall, referrals and gifting OK',width);
  }finally{await browser.close();}

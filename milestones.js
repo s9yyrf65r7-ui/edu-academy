@@ -7,9 +7,13 @@
     const map=document.createElement('div');
     map.className='rail-map';
     const current=c.next?.unitIndex;
-    const target=current??Math.max(0,c.route.findIndex(r=>!r.completed));
+    const target=c.pending?.start??current??Math.max(0,c.route.findIndex(r=>!r.completed));
     const here=c.sections.find(b=>b.start<=target&&target<b.end);
-    map.innerHTML=`<div class="rail-title"><strong>${t('Путь по курсу','Course path')}</strong><span>${c.completed} / ${c.units.length}</span></div>`+
+    map.innerHTML=`<div class="rail-title"><strong>${t('Путь по курсу','Course path')}</strong><span>${c.completed} / ${c.units.length}</span></div>
+      <div class="route-scenery" data-no-translate>${E.horizon(c.language)}
+      <div><small>${c.pending?t('Экзамен · Блок ','Exam · Block ')+(c.pending.i+1):current!=null?t('Ты здесь · Тема ','You are here · Topic ')+(target+1):t('Финиш','Finish')}</small>
+      <b>${c.pending?t('Проверь себя','Test yourself'):current!=null?esc(c.units[target].title):t('Все темы пройдены','All topics complete')}</b></div>
+      ${E.motion.avatar(current!=null?'read':'cheer')}</div>`+
       c.sections.map(b=>`<div class="rail-line">
         ${c.route.slice(b.start,b.end).map((u,j)=>{
           const i=b.start+j,done=u.stages.filter(s=>s.completed).length;

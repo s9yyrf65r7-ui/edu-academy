@@ -112,7 +112,7 @@ const root=path.resolve(__dirname,'..');
       showPage('ai');
     });
     assert.equal(await hearts(),'∞');
-    assert.equal(await page.getAttribute('#premiumTrial','hidden'),'');
+    assert.equal(await page.locator('#premiumTrial,#trialButton').count(),0);
     assert.match(await page.textContent('#aiResume small'),/Тренировка.*1 \/ 6/);
     await click('#aiResume');
     assert.deepEqual(await page.evaluate(()=>sent.context.lesson),{stage:'practice',unit:1,answered:1,total:6});
