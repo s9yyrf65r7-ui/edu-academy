@@ -437,9 +437,8 @@ if (!battleWatcher.includes('battleInviteCheckBusy') || !battleWatcher.includes(
 }
 
 const friendsSource = fs.readFileSync('supabase/functions/friends/index.ts', 'utf8');
-if (!learningSyncSource.includes('user.photo_url') || !learningSyncSource.includes('&avatar_url=is.null')
-  || !friendsSource.includes('user.photo_url') || !friendsSource.includes('&avatar_url=is.null')) {
-  throw new Error('Telegram profile photos must sync to empty avatar slots without overwriting custom avatars');
+if ([learningSyncSource, friendsSource].some(code=>code.includes('user.photo_url')) || friendsSource.includes('avatar_url')) {
+  throw new Error('Social endpoints must not import or distribute Telegram or custom profile photos');
 }
 if (!friendsSource.includes('"battle_cancel"') || !friendsSource.includes('status: "cancelled"')
   || !friendsSource.includes('opponent_id.eq." + userId')

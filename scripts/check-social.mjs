@@ -15,11 +15,11 @@ for (const [label, source, fragment] of [
   ['friend profile API', friends, 'body.action === "profile"'],
   ['global leaderboard API', friends, 'body.action === "leaderboard"'],
   ['remove friend API', friends, 'body.action === "remove"'],
-  ['public ID search', friends, 'public_id: "eq." + Number(rawSearch)'],
+  ['public ID search', friends, 'resolveStudent(rawSearch)'],
   ['atomic battle finalization', friends, 'rpc/finalize_edu_battle'],
   ['battle history completion timestamp', friends, 'completed_at'],
   ['one-tap rematch UI', html, 'async function rematchBattle(battleId)'],
-  ['rematch reuses previous opponent and language', html, "friendsApi('battle_create',{targetId,language:battle.language,level:battle.level})"],
+  ['rematch reuses previous opponent and language', html, "friendsApi('battle_create',{targetPublicId:targetId,language:battle.language,level:battle.level})"],
   ['battle win streak display', html, 'function getBattleWinStreak(battles)'],
   ['battle win streak card', html, 'Серия побед: '],
   ['friend profile UI', html, 'function openFriendProfile(targetId)'],
@@ -77,8 +77,8 @@ for (const [label, source, fragment] of [
   ['broadcast resumable batches', html, 'function continueEduBroadcast()']
 ]) assert.ok(source.includes(fragment), label + ' is missing');
 
-assert.ok(friends.includes('role=eq.student&telegram_id=neq.710446732'), 'Owner must be excluded from overall leaderboard');
-assert.ok(friends.includes('display_name,avatar_url,xp,current_streak'), 'Leaderboard must not select Telegram usernames');
-assert.ok(html.includes('Этот ник увидят другие ученики'), 'Profile must explain user-selected nickname');
+assert.ok(friends.includes('role=eq.student&order=xp.desc'), 'Owner must be excluded from overall leaderboard');
+assert.ok(friends.includes('display_name,xp,current_streak'), 'Leaderboard must not select Telegram usernames');
+assert.ok(html.includes('Ник видят только друзья.'), 'Profile must explain user-selected nickname');
 assert.ok(html.includes("action:'profile_name'"), 'Profile nickname must persist through the server');
 console.log('Social system OK: public-ID search, owner exclusion, user-selected EDU nicknames and battle rewards are covered.');

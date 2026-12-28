@@ -1,12 +1,14 @@
+import { auditStatus } from "../_shared/guard.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") || "";
 
-const headers = { "Content-Type": "application/json" };
+const headers = { "Cache-Control":"no-store", "X-Content-Type-Options":"nosniff", "Content-Type": "application/json" };
 
 function reply(data: unknown, status = 200) {
+  auditStatus(status);
   return new Response(JSON.stringify(data), { status, headers });
 }
 
@@ -42,7 +44,7 @@ async function db(path: string, options: RequestInit = {}) {
     }
   });
   const body = await response.text();
-  if (!response.ok) throw new Error("Database request failed: " + response.status + " " + body.slice(0, 500));
+  if (!response.ok) throw new Error("Database request failed: " + response.status);
   return body ? JSON.parse(body) : null;
 }
 
@@ -98,8 +100,7 @@ Deno.serve(async (req: Request) => {
   try {
     if (!SUPABASE_URL || !SERVICE_KEY || !BOT_TOKEN) return reply({ success: false, error: "Reminder service is not configured" }, 503);
     const supplied = req.headers.get("x-edu-cron-secret") || "";
-    const expected = await getCronSecret();
-    if (!supplied || !constantTimeEqual(supplied, expected)) return reply({ success: false, error: "Unauthorized" }, 401);
+    if (!supplied || !constantTimeEqual(supplied, await getCronSecret())) return reply({ success: false, error: "Unauthorized" }, 401);
 
     const profiles = await db("learning_profiles?reminders_enabled=eq.true&select=telegram_id,timezone,reminder_hour,last_reminder_date,last_activity_date,current_streak&order=telegram_id.asc&limit=2000") || [];
     let sent = 0, skipped = 0, failed = 0, disabled = 0;
@@ -130,11 +131,11 @@ Deno.serve(async (req: Request) => {
             });
             disabled++;
           }
-          console.warn("EDU reminder delivery failed", { telegramId: String(profile.telegram_id), error: result.error });
+          console.warn("EDU reminder delivery failed");
         }
       } catch (error) {
         failed++;
-        console.error("EDU reminder profile failed", { telegramId: String(profile.telegram_id), error: String(error) });
+        console.error("EDU reminder profile failed");
       }
     };
     for (let offset = 0; offset < profiles.length; offset += 20) {
@@ -142,7 +143,7 @@ Deno.serve(async (req: Request) => {
     }
     return reply({ success: true, scanned: profiles.length, sent, skipped, failed, disabled, capped: profiles.length === 2000 });
   } catch (error) {
-    console.error("edu-reminders:", error);
+    console.error("EDU reminder dispatch failed");
     return reply({ success: false, error: "Reminder dispatch failed" }, 500);
   }
 });

@@ -53,6 +53,18 @@ export async function boundedBody(req: Request, limit: number) {
   return out;
 }
 
+// Enforce a byte budget on both fixed-length and streaming JSON requests.
+export async function readObject(req: Request, limit: number) {
+  if (Number(req.headers.get("content-length")) > limit) return {status:413} as const;
+  const bytes = await boundedBody(req,limit);
+  if (!bytes) return {status:413} as const;
+  try {
+    const body = JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+    if (body && typeof body === "object" && !Array.isArray(body)) return {status:200,body} as const;
+  } catch { /* Do not include parse errors or input in the response. */ }
+  return {status:400} as const;
+}
+
 // Only accept browser recording containers. Pick a server filename, ignoring any client filename.
 export async function voiceExtension(file: File) {
   const mime = file.type.split(";")[0].trim().toLowerCase();

@@ -90,23 +90,24 @@ async function db(path: string, options: RequestInit = {}) {
   return body ? JSON.parse(body) : null;
 }
 
-function selectStageExercises(source, stageId, limit = 5, unitIndex = 0) {
+type StageItem = { type?: string; skill?: string; id?: string; prompt?: string };
+function selectStageExercises(source: StageItem[], stageId: string, limit = 5, unitIndex = 0) {
   const items = (Array.isArray(source) ? source : []).filter(Boolean);
-  const typeOf = item => String(item.type || "").toLowerCase();
-  const skillOf = item => String(item.skill || "").toLowerCase();
-  const isChallenge = item => {
+  const typeOf = (item: StageItem) => String(item.type || "").toLowerCase();
+  const skillOf = (item: StageItem) => String(item.skill || "").toLowerCase();
+  const isChallenge = (item: StageItem) => {
     const type = typeOf(item), skill = skillOf(item);
     return ["listening","speaking","reading","writing","comprehension"].includes(type)
       || ["listening","speaking","reading","writing"].includes(skill);
   };
-  const isVocabulary = item => ["vocabulary","matching"].includes(typeOf(item))
+  const isVocabulary = (item: StageItem) => ["vocabulary","matching"].includes(typeOf(item))
     || skillOf(item) === "vocabulary";
-  const isGuided = item => ["translate","word_order","fill"].includes(typeOf(item))
+  const isGuided = (item: StageItem) => ["translate","word_order","fill"].includes(typeOf(item))
     || ["grammar","language-use","writing"].includes(skillOf(item));
-  const isFoundation = item => isVocabulary(item)
+  const isFoundation = (item: StageItem) => isVocabulary(item)
     || ["choice","fill"].includes(typeOf(item))
     || skillOf(item) === "grammar";
-  const rotate = list => {
+  const rotate = (list: StageItem[]) => {
     if (list.length < 2) return list.slice();
     const offset = (Math.max(0, Number(unitIndex) || 0) * 2) % list.length;
     return list.slice(offset).concat(list.slice(0, offset));
@@ -118,7 +119,7 @@ function selectStageExercises(source, stageId, limit = 5, unitIndex = 0) {
       : stageId === "challenge"
         ? [items.filter(item => isChallenge(item)), items.filter(item => isGuided(item) && !isChallenge(item)), items.filter(item => isFoundation(item)), items.filter(item => isVocabulary(item))]
         : [];
-  const selected = [];
+  const selected: StageItem[] = [];
   const seen = new Set();
   const typeCounts = new Map();
   priority.forEach(group => {
@@ -180,14 +181,6 @@ async function ensureProfile(user: any, timezone: string) {
     await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId), {
       method: "PATCH", headers: { Prefer: "return=minimal" },
       body: JSON.stringify({ timezone }),
-    });
-  }
-  const photoUrl = typeof user.photo_url === "string" ? user.photo_url.trim() : "";
-  if (photoUrl.startsWith("https://") && photoUrl.length <= 2048) {
-    await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId) + "&avatar_url=is.null", {
-      method: "PATCH",
-      headers: { Prefer: "return=minimal" },
-      body: JSON.stringify({ avatar_url: photoUrl }),
     });
   }
 }
@@ -531,6 +524,11 @@ Deno.serve(async (req) => {
         method: "POST",
         body: JSON.stringify({ p_telegram_id: telegramId }),
       });
+      for (const profile of result?.users || []) {
+        delete profile.avatar_url;
+        delete profile.username;
+        delete profile.telegram_id;
+      }
       return reply(result);
     }
 

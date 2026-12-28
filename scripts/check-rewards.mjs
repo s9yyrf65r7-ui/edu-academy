@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
 import assert from 'node:assert/strict';
 import {guard} from './edge-fixture.mjs';
-const read=n=>(n==='learning-sync'?guard:'')+fs.readFileSync('supabase/functions/'+n+'/index.ts','utf8').replace(/^import .*$/gm,'');
+const read=n=>guard+fs.readFileSync('supabase/functions/'+n+'/index.ts','utf8').replace(/^import .*$/gm,'');
 const env={env:{get:()=> 'local'},serve:()=>{}};
 const mock=()=>{throw Error('Network calls forbidden');};
 const payments=[],orders=[];
@@ -12,13 +12,15 @@ const api=new Function('Deno','fetch','query','call',stripTypeScriptTypes(read('
   '\ndb=query;telegram=call;return {createInvoice,handleSuccessfulPayment,handlePreCheckout,handlePaymentSupportMessage,parsePayload}')(env,mock,
   async (path,options)=>{
     if(path.startsWith('learning_friendships?'))return [{status:'accepted'}];
-    if(path.startsWith('learning_profiles?'))return [{public_id:52}];
+    if(path.startsWith('learning_profiles?'))return path.includes('public_id=eq.52&')?[{public_id:52,telegram_id:'314'}]:[];
     if(path.startsWith('premium_subscriptions?'))return activeMonth?[{plan:activeMonth,auto_renew:true,expires_at:'2100-01-01'}]:[];
     payments.push([path,JSON.parse(options.body)]);return true;
   },
   async (method,params)=>{orders.push([method,params]);return 'invoice';});
-await api.createInvoice('114','gift_week','314');
+await api.createInvoice('114','gift_week','000052');
 const gift=orders[0][1];
+assert.match(gift.description,/ID 000052/);
+assert.equal((await api.createInvoice('114','gift_week','314')).success,false);
 assert.equal(gift.prices[0].amount,99);
 assert.equal(gift.subscription_period,undefined);
 assert.equal(api.parsePayload(gift.payload).recipient,'314');

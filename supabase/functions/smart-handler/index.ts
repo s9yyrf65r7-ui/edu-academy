@@ -1,12 +1,15 @@
-
+import { auditStatus, allowBurst, readObject } from "../_shared/guard.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
 function response(data: unknown, status = 200) {
+  auditStatus(status);
   return new Response(JSON.stringify(data), {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -115,7 +118,7 @@ async function supabaseRequest(
   const text = await result.text();
 
   if (!result.ok) {
-    console.error("Supabase error:", text);
+    console.error("Premium lookup failed", result.status);
     throw new Error("Database request failed");
   }
 
@@ -186,10 +189,12 @@ Deno.serve(async (req) => {
       throw new Error("Telegram bot configuration missing");
     }
 
-    const body = await req.json();
+    const input = await readObject(req,12000);
+    if (input.status !== 200) return response({success:false,error:"Некорректный запрос."},input.status);
+    const body = input.body;
     const initData = body?.initData;
 
-    if (!initData) {
+    if (typeof initData !== "string" || !initData) {
       return response({
         success: false,
         error: "Telegram authorization required",
@@ -197,6 +202,7 @@ Deno.serve(async (req) => {
     }
 
     const telegramId = await verifyTelegram(initData, botToken);
+    if (!allowBurst("status:"+telegramId,90)) return response({success:false,error:"Подожди минуту."},429);
     const action = body?.action || "status";
 
     if (action === "status") {
@@ -208,7 +214,6 @@ Deno.serve(async (req) => {
     }
     return response({success:false, error:"Неизвестное действие."}, 400);
   } catch (error) {
-    console.error("smart-handler error:", error);
 
     const message = error instanceof Error ? error.message : "Server error";
 

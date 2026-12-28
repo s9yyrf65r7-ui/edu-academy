@@ -1,13 +1,17 @@
+import { auditStatus, allowBurst, readObject } from "../_shared/guard.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { authoredCurriculum } from "./battle-curriculum.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
 function reply(data: unknown, status = 200) {
+  auditStatus(status);
   return new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 }
 
@@ -46,7 +50,7 @@ async function db(path: string, options: RequestInit = {}) {
   });
   const body = await response.text();
   if (!response.ok) {
-    console.error("Friends database error:", response.status, body);
+    console.error("Friends database error:", response.status);
     throw new Error("Не удалось выполнить запрос к базе друзей.");
   }
   return body ? JSON.parse(body) : null;
@@ -78,17 +82,40 @@ async function isOwner(userId: string) {
 }
 
 async function consumeFriendsQuota(userId: string, action: string) {
+  // Weekly and overall rankings share a quota. Opening a profile also consumes a lookup.
+  const quota = action === "weekly_leaderboard" ? "leaderboard" : action === "profile" ? "search" : action;
   const result = await db("rpc/consume_friends_quota", {
     method: "POST",
-    body: JSON.stringify({ p_telegram_id: userId, p_action: action }),
+    body: JSON.stringify({ p_telegram_id: userId, p_action: quota }),
   });
   return result === true;
 }
 
-function safeUsername(value: unknown) {
-  const username = String(value || "").replace(/^@/, "").trim().toLowerCase();
-  return /^[a-z0-9_]{5,32}$/.test(username) ? username : "";
+// Only disclose EDU fields. Weekly ranking rows are produced by a separate RPC
+// and must go through this projection even if the RPC adds columns later.
+function studentCard(profile: any, viewer: string, friend = false) {
+  if (!profile?.public_id) return null;
+  const mine = String(profile.telegram_id) === viewer;
+  const alias = "Ученик " + String(profile.public_id).padStart(6, "0");
+  return {
+    public_id: profile.public_id,
+    display_name: (friend || mine) && profile.display_name ? profile.display_name : alias,
+    mine,
+    xp: profile.xp,
+    current_streak: profile.current_streak,
+    ...(friend || mine ? { longest_streak: profile.longest_streak, last_activity_date: profile.last_activity_date } : {}),
+  };
 }
+
+// Public IDs are exclusively lookup keys, never proof of a relationship.
+async function resolveStudent(publicId: unknown) {
+  if ((typeof publicId !== "number" && typeof publicId !== "string") ||
+      !/^\d{1,8}$/.test(String(publicId)) || !Number(publicId)) return null;
+  const rows = await db("learning_profiles?public_id=eq." + Number(publicId) +
+    "&select=telegram_id,public_id,display_name,xp,current_streak,longest_streak,last_activity_date&limit=1");
+  return rows?.[0] || null;
+}
+
 function pairFor(a: string, b: string) { return a < b ? [a, b] : [b, a]; }
 
 function shuffle<T>(values: T[]): T[] {
@@ -112,7 +139,7 @@ function buildBattleQuestions(language: string, level: string) {
       if (exercise.type === "listening" && !String(exercise.audioText || "").trim()) continue;
       const answer = String(exercise.answer ?? "").trim();
       const options = Array.isArray(exercise.options)
-        ? [...new Set(exercise.options.map((value: unknown) => String(value).trim()).filter(Boolean))]
+        ? [...new Set<string>(exercise.options.map((value: unknown) => String(value).trim()).filter(Boolean))]
         : [];
       if (!answer || options.length < 3 || !options.includes(answer)) continue;
       pool.push({
@@ -165,7 +192,7 @@ function battleView(battle: any, answers: any[], userId: string) {
     myAnsweredCount: own.length,
     opponentAnsweredCount: other.length,
     opponentScore: other.reduce((sum: number, row: any) => sum + Number(row.points || 0), 0),
-    winnerId: battle.winner_id || null,
+    won: battle.status === "completed" && battle.winner_id === userId,
     isDraw: battle.status === "completed" && !battle.winner_id,
     isChallenger: battle.challenger_id === userId,
   };
@@ -192,8 +219,11 @@ async function listBattles(userId: string) {
   const byId = new Map(profiles.map((profile: any) => [profile.telegram_id, profile]));
   return {
     battles: battles.map((row: any) => ({
-      ...row,
-      opponent: byId.get(row.challenger_id === userId ? row.opponent_id : row.challenger_id) || null,
+      id: row.id, language: row.language, level: row.level, status: row.status,
+      created_at: row.created_at, completed_at: row.completed_at, expires_at: row.expires_at,
+      isChallenger: row.challenger_id === userId,
+      won: row.status === "completed" && row.winner_id === userId,
+      opponent: studentCard(byId.get(row.challenger_id === userId ? row.opponent_id : row.challenger_id), userId),
     })),
     completedBattleCount,
   };
@@ -204,16 +234,8 @@ async function ensureProfile(user: any) {
   const existing = await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId) + "&select=telegram_id&limit=1");
   if (!existing?.length) {
     await db("learning_profiles", {
-      method: "POST", headers: { Prefer: "return=minimal" },
+      method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
       body: JSON.stringify({ telegram_id: telegramId, display_name: "Студент EDU" }),
-    });
-  }
-  const photoUrl = typeof user.photo_url === "string" ? user.photo_url.trim() : "";
-  if (photoUrl.startsWith("https://") && photoUrl.length <= 2048) {
-    await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId) + "&avatar_url=is.null", {
-      method: "PATCH",
-      headers: { Prefer: "return=minimal" },
-      body: JSON.stringify({ avatar_url: photoUrl }),
     });
   }
 }
@@ -221,7 +243,7 @@ async function ensureProfile(user: any) {
 async function getProfiles(ids: string[]) {
   const unique = [...new Set(ids)].filter(Boolean);
   if (!unique.length) return [];
-  const query = new URLSearchParams({ select: "telegram_id,public_id,display_name,xp,current_streak,longest_streak,avatar_url,last_activity_date", telegram_id: "in.(" + unique.join(",") + ")" });
+  const query = new URLSearchParams({ select: "telegram_id,public_id,display_name,xp,current_streak,longest_streak,last_activity_date", telegram_id: "in.(" + unique.join(",") + ")" });
   return await db("learning_profiles?" + query.toString()) || [];
 }
 
@@ -239,7 +261,7 @@ async function listSocial(userId: string) {
     id: row.id,
     status: row.status,
     created_at: row.created_at,
-    user: byId.get(row.user_a === userId ? row.user_b : row.user_a) || null,
+    user: studentCard(byId.get(row.user_a === userId ? row.user_b : row.user_a), userId, row.status === "accepted"),
   });
   return {
     friends: rows.filter((row: any) => row.status === "accepted").map(decorate),
@@ -252,19 +274,21 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return reply({ success: false, error: "POST required" }, 405);
   try {
-    const contentLength = Number(req.headers.get("content-length") || 0);
-    if (contentLength > 12000) return reply({ success: false, error: "Запрос слишком большой." }, 413);
-    const rawBody = await req.text();
-    if (rawBody.length > 12000) return reply({ success: false, error: "Запрос слишком большой." }, 413);
-    const body = JSON.parse(rawBody);
+    const input = await readObject(req,12000);
+    if (input.status !== 200) return reply({success:false,error:"Некорректный запрос."},input.status);
+    const body = input.body;
+    if (typeof body.initData !== "string") return reply({success:false,error:"Открой EDU через Telegram."},401);
     const botToken = Deno.env.get("TELEGRAM_BOT_TOKEN");
     if (!botToken) return reply({ success: false, error: "Telegram bot is not configured" }, 503);
     const user = await verifyTelegram(body?.initData || "", botToken);
     if (!user?.id) return reply({ success: false, error: "Открой EDU Academy через Telegram и повтори." }, 401);
     const userId = String(user.id);
     const action = String(body.action || "");
-    const ownerAccess = await isOwner(userId);
+    if (!allowBurst("social:"+userId, 90)) return reply({success:false,error:"Подожди минуту."},429);
     const battleActions = ["battle_create", "battle_accept", "battle_decline", "battle_cancel", "battle_state", "battle_answer", "battle_list"];
+    if (!["list", "search", "send", "respond", "remove", "profile", "leaderboard", "weekly_leaderboard", ...battleActions].includes(action)) return reply({ success: false, error: "Unknown action" }, 400);
+    const ownerAccess = await isOwner(userId);
+    if (!ownerAccess && !await consumeFriendsQuota(userId, action)) return reply({ success: false, error: "Слишком много действий. Попробуй немного позже." }, 429);
     if (battleActions.includes(action) && !ownerAccess) {
       const subscriptions = await db("premium_subscriptions?telegram_id=eq." + encodeURIComponent(userId) + "&select=expires_at&limit=1");
       const expiresAt = subscriptions?.[0]?.expires_at;
@@ -272,8 +296,6 @@ Deno.serve(async (req: Request) => {
         return reply({ success: false, error: "Для батлов нужна активная подписка EDU Premium. Выбери тариф и продолжай играть." }, 403);
       }
     }
-    if (!["list", "search", "send", "respond", "remove", "profile", "leaderboard", "weekly_leaderboard", ...battleActions].includes(action)) return reply({ success: false, error: "Unknown action" }, 400);
-    if (!ownerAccess && !await consumeFriendsQuota(userId, action)) return reply({ success: false, error: "Слишком много действий. Попробуй немного позже." }, 429);
     await ensureProfile(user);
 
     if (body.action === "list") {
@@ -282,27 +304,21 @@ Deno.serve(async (req: Request) => {
 
     if (body.action === "search") {
       const rawSearch = String(body.username || "").trim();
-      if (!/^\\d{5,8}$/.test(rawSearch)) return reply({ success: false, error: "Введи публичный ID ученика из его профиля." }, 400);
-      const query = new URLSearchParams({
-        select: "telegram_id,public_id,display_name,avatar_url,xp,current_streak,longest_streak",
-        public_id: "eq." + Number(rawSearch),
-        telegram_id: "neq." + userId,
-        limit: "10",
-      });
-      const profiles = await db("learning_profiles?" + query.toString()) || [];
-      const current = await listSocial(userId);
-      const relationById = new Map<string, string>();
-      current.friends.forEach((x: any) => { if (x.user?.telegram_id) relationById.set(x.user.telegram_id, "friend"); });
-      current.incoming.forEach((x: any) => { if (x.user?.telegram_id) relationById.set(x.user.telegram_id, "incoming"); });
-      current.outgoing.forEach((x: any) => { if (x.user?.telegram_id) relationById.set(x.user.telegram_id, "outgoing"); });
-      return reply({ success: true, users: profiles.map((profile: any) => ({ ...profile, relation: relationById.get(profile.telegram_id) || "none" })) });
+      if (!/^\d{5,8}$/.test(rawSearch)) return reply({ success: false, error: "Введи публичный ID ученика из его профиля." }, 400);
+      const profile = await resolveStudent(rawSearch);
+      if (!profile || profile.telegram_id === userId) return reply({success:true,users:[]});
+      const [a,b] = pairFor(userId,profile.telegram_id);
+      const [link] = await db("learning_friendships?user_a=eq."+a+"&user_b=eq."+b+"&select=requested_by,status&limit=1");
+      const relation = link?.status === "accepted" ? "friend" : link?.status !== "pending" ? "none"
+        : link.requested_by === userId ? "outgoing" : "incoming";
+      return reply({success:true,users:[{...studentCard(profile,userId,relation==="friend"),relation}]});
     }
 
     if (body.action === "leaderboard") {
-      const users = await db("learning_profiles?select=telegram_id,public_id,display_name,avatar_url,xp,current_streak&role=eq.student&telegram_id=neq.710446732&order=xp.desc,created_at.asc&limit=50");
+      const users = await db("learning_profiles?select=telegram_id,public_id,display_name,xp,current_streak&role=eq.student&order=xp.desc,created_at.asc&limit=50");
       return reply({
         success: true,
-        users: (users || []).map((user: any, index: number) => ({ ...user, rank: index + 1 })),
+        users: (users || []).map((user: any, index: number) => ({ ...studentCard(user,userId), rank: index + 1 })),
       });
     }
 
@@ -311,17 +327,25 @@ Deno.serve(async (req: Request) => {
         method: "POST",
         body: JSON.stringify({ p_telegram_id: userId }),
       });
-      return reply(result || { success: true, users: [] });
+      return reply({success:true,week_start:result?.week_start,week_end:result?.week_end,
+        users:(result?.users || []).map((p:any)=>({...studentCard(p,userId),rank:p.rank,weekly_xp:p.weekly_xp}))});
     }
 
+    let target: any;
+    if (["profile","send","remove","battle_create"].includes(action)) {
+      if (body.targetId !== undefined) return reply({success:false,error:"Обнови EDU Academy и повтори."},400);
+      target = await resolveStudent(body.targetPublicId);
+      if (!target || (target.telegram_id === userId && action !== "profile")) {
+        return reply({success:false,error:"Профиль не найден."},404);
+      }
+    }
+    const targetId = target?.telegram_id;
     if (body.action === "profile") {
-      const targetId = String(body.targetId || "");
-      if (!/^\d{3,22}$/.test(targetId)) return reply({ success: false, error: "Некорректный профиль." }, 400);
-      const profiles = await db("learning_profiles?telegram_id=eq." + targetId + "&select=public_id,display_name,avatar_url,xp,current_streak,longest_streak,last_activity_date,created_at&limit=1");
-      if (!profiles?.length) return reply({ success: false, error: "Профиль не найден." }, 404);
       const [userA, userB] = pairFor(userId, targetId);
       const friendship = await db("learning_friendships?user_a=eq." + userA + "&user_b=eq." + userB + "&select=status&limit=1");
       const isFriend = friendship?.[0]?.status === "accepted";
+      const profile = studentCard(target, userId, isFriend);
+      if (!isFriend && targetId !== userId) return reply({success:true,profile,isFriend:false});
       const battles = await db("learning_battles?or=(challenger_id.eq." + targetId + ",opponent_id.eq." + targetId + ")&status=eq.completed&select=id,winner_id&limit=100");
       const activitySince = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
       const activityRows = isFriend
@@ -335,7 +359,7 @@ Deno.serve(async (req: Request) => {
       } : null;
       return reply({
         success: true,
-        profile: profiles[0],
+        profile,
         isFriend,
         recentActivity,
         battlesPlayed: battles?.length || 0,
@@ -344,8 +368,6 @@ Deno.serve(async (req: Request) => {
     }
 
     if (body.action === "remove") {
-      const targetId = String(body.targetId || "");
-      if (!/^\d{3,22}$/.test(targetId) || targetId === userId) return reply({ success: false, error: "Некорректный пользователь." }, 400);
       const [userA, userB] = pairFor(userId, targetId);
       const removed = await db("learning_friendships?user_a=eq." + userA + "&user_b=eq." + userB + "&status=eq.accepted", {
         method: "DELETE", headers: { Prefer: "return=representation" },
@@ -355,10 +377,6 @@ Deno.serve(async (req: Request) => {
     }
 
     if (body.action === "send") {
-      const targetId = String(body.targetId || "");
-      if (!/^\d{3,22}$/.test(targetId) || targetId === userId) return reply({ success: false, error: "Некорректный пользователь." }, 400);
-      const target = await db("learning_profiles?telegram_id=eq." + targetId + "&select=telegram_id&limit=1");
-      if (!target?.length) return reply({ success: false, error: "Пользователь ещё не зарегистрирован в EDU Academy." }, 404);
       const [userA, userB] = pairFor(userId, targetId);
       const existing = await db("learning_friendships?user_a=eq." + userA + "&user_b=eq." + userB + "&select=id,requested_by,status&limit=1");
       if (existing?.length) {
@@ -399,10 +417,8 @@ Deno.serve(async (req: Request) => {
     }
 
     if (body.action === "battle_create") {
-      const targetId = String(body.targetId || "");
       const language = String(body.language || "").toLowerCase();
       const level = String(body.level || "").toUpperCase();
-      if (!/^\d{3,22}$/.test(targetId) || targetId === userId) return reply({ success: false, error: "Некорректный друг." }, 400);
       if (!["en", "de", "es", "fr", "zh"].includes(language)) return reply({ success: false, error: "Неизвестный язык." }, 400);
       const normalizedLevel = language === "zh" ? level.replace(/^HSK([1-6])$/, "HSK $1") : level;
       const questions = buildBattleQuestions(language, normalizedLevel);
@@ -461,7 +477,9 @@ Deno.serve(async (req: Request) => {
         });
         battle.status = "expired";
       }
-      return reply({ success: true, battle: battleView(battle, await getBattleAnswers(battleId), userId) });
+      const opponentId = battle.challenger_id === userId ? battle.opponent_id : battle.challenger_id;
+      const [answers, opponents] = await Promise.all([getBattleAnswers(battleId), getProfiles([opponentId])]);
+      return reply({success:true,battle:{...battleView(battle,answers,userId),opponentPublicId:opponents[0]?.public_id}});
     }
 
     if (body.action === "battle_answer") {
@@ -488,7 +506,7 @@ Deno.serve(async (req: Request) => {
         body: JSON.stringify({ p_battle_id: battleId }),
       });
       const notReady = finalized?.error === "Both players must answer all 10 questions";
-      if (!finalized?.success && !notReady) return reply({ success: false, error: finalized?.error || "Не удалось завершить батл." }, 409);
+      if (!finalized?.success && !notReady) return reply({ success: false, error: "Не удалось завершить батл." }, 409);
       battle = await getBattle(battleId) || battle;
       const answers = await getBattleAnswers(battleId);
       const completed = Boolean(finalized?.completed);
@@ -497,7 +515,7 @@ Deno.serve(async (req: Request) => {
 
     return reply({ success: false, error: "Unknown action" }, 400);
   } catch (error) {
-    console.error("friends:", error);
-    return reply({ success: false, error: error instanceof Error ? error.message : "Server error" }, 500);
+    console.error("friends request failed");
+    return reply({ success: false, error: "Не удалось выполнить запрос. Попробуй позже." }, 500);
   }
 });

@@ -1,4 +1,4 @@
-
+import { auditStatus, allowBurst, readObject } from "../_shared/guard.ts";
 const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN")!;
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 
@@ -10,11 +10,14 @@ const SERVICE_KEY = secretKeys.default || Deno.env.get("SUPABASE_SERVICE_ROLE_KE
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
 function response(data: unknown, status = 200) {
+  auditStatus(status);
   return new Response(JSON.stringify(data), {
     status,
     headers: {
@@ -134,14 +137,16 @@ Deno.serve(async (req) => {
       }, 500);
     }
 
-    const body = await req.json();
+    const input = await readObject(req,12000);
+    if (input.status !== 200) return response({success:false,error:"Некорректный запрос."},input.status);
+    const body = input.body;
     const initData = body.initData;
 
-    if (!initData) {
+    if (typeof initData !== "string" || !initData) {
       return response({
         success: false,
         error: "Открой приложение через Telegram.",
-      }, 400);
+      }, 401);
     }
 
     const user = await verifyInitData(initData);
@@ -155,6 +160,7 @@ Deno.serve(async (req) => {
 
     const telegramId = String(user.id);
 
+    if (!allowBurst("cancel:"+telegramId,10)) return response({success:false,error:"Подожди минуту."},429);
     // Получаем подписку пользователя
     const subResponse = await supabaseRequest(
       `premium_subscriptions?select=plan,expires_at,auto_renew&telegram_id=eq.${encodeURIComponent(telegramId)}&limit=1`,

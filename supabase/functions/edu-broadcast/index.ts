@@ -1,3 +1,4 @@
+import { auditStatus, allowBurst, readObject } from "../_shared/guard.ts";
 const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") || "";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -5,11 +6,14 @@ const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const headers = {
   "Content-Type": "application/json",
   "Access-Control-Allow-Origin": "*",
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type"
 };
 
 function reply(data: unknown, status = 200) {
+  auditStatus(status);
   return new Response(JSON.stringify(data), { status, headers });
 }
 
@@ -54,7 +58,7 @@ async function db(path: string, options: RequestInit = {}) {
     }
   });
   const body = await result.text();
-  if (!result.ok) throw new Error(`Database error ${result.status}: ${body}`);
+  if (!result.ok) throw new Error("Broadcast database error");
   return body ? JSON.parse(body) : null;
 }
 
@@ -75,12 +79,13 @@ async function telegramSend(chatId: string, message: string) {
 
 async function requireAdmin(initData: string) {
   const telegramId = await verifyInitData(initData);
-  if (!telegramId) throw new Error("Сессия Telegram недействительна. Перезапусти приложение.");
+  if (!telegramId) return {status:401} as const;
+  if (!allowBurst("staff:"+telegramId,90)) return {status:429} as const;
   const profiles = await db(`learning_profiles?telegram_id=eq.${encodeURIComponent(telegramId)}&select=role&limit=1`);
   if (!["owner", "admin"].includes(String(profiles?.[0]?.role || ""))) {
-    throw new Error("Недостаточно прав для массовой рассылки.");
+    return {status:403} as const;
   }
-  return telegramId;
+  return {status:200,telegramId} as const;
 }
 
 async function startBroadcast(adminId: string, rawMessage: unknown) {
@@ -160,7 +165,7 @@ async function processBroadcast(id: string) {
         method: "PATCH", headers: { Prefer: "return=minimal" },
         body: JSON.stringify({
           status: blocked ? "blocked" : "failed",
-          error: String(err.message || "Telegram error").slice(0, 500),
+          error: blocked ? "blocked" : "delivery_failed",
           updated_at: new Date().toISOString()
         })
       });
@@ -209,13 +214,18 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return reply({ success: false, error: "Method not allowed" }, 405);
   try {
     if (!BOT_TOKEN || !SUPABASE_URL || !SERVICE_KEY) throw new Error("Сервер рассылки не настроен.");
-    const body = await req.json();
-    const adminId = await requireAdmin(String(body.initData || ""));
+    const input = await readObject(req,32768);
+    if (input.status !== 200) return reply({success:false,error:"Некорректный запрос."},input.status);
+    const body = input.body;
+    const staff = await requireAdmin(String(body.initData || ""));
+    if (staff.status !== 200) return reply({success:false,error:staff.status===429?"Подожди минуту.":"Нет доступа."},staff.status);
+    const adminId = staff.telegramId;
+    if (body.action === "start" && !allowBurst("start:"+adminId,3)) return reply({success:false,error:"Подожди минуту."},429);
     if (body.action === "start") return reply(await startBroadcast(adminId, body.message));
     if (body.action === "process") return reply(await processBroadcast(String(body.broadcastId || "")));
     if (body.action === "status") return reply(await getBroadcastStatus(String(body.broadcastId || "")));
     return reply({ success: false, error: "Неизвестное действие." }, 400);
   } catch (error) {
-    return reply({ success: false, error: error instanceof Error ? error.message : "Ошибка рассылки." }, 400);
+    return reply({ success: false, error: "Ошибка рассылки. Проверь статус перед повтором." }, 500);
   }
 });

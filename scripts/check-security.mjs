@@ -32,17 +32,26 @@ assert.equal(validAvatar(jpeg.with(10,1)),false);
 assert.equal(validAvatar(new Uint8Array(1572865)),false);
 
 // Run the actual store handler with a synthetic identity. Storage and database never leave the process.
-let handler,uploads=0;
+let handler,uploads=0,stored=null;
 const source=fs.readFileSync('supabase/functions/edu-store/index.ts','utf8').replace(/^import .*$/gm,'');
 const fetch=async(url,params)=>{
   assert.ok(url.endsWith('/17/avatar.jpg'));
+  if(url.includes('/object/sign/')){
+    assert.equal(JSON.parse(params.body).expiresIn,3600);
+    return Response.json({signedURL:'/object/sign/edu-avatars/17/avatar.jpg?token=fixture'});
+  }
   assert.equal(params.headers['Content-Type'],'image/jpeg');
+  assert.equal(params.headers['Cache-Control'],'private, no-store');
   uploads++;
   return Response.json({});
 };
-new Function('Deno','fetch','console',js+'\n'+stripTypeScriptTypes(source)+
-  '\nverifyTelegram=async v=>v==="fixture"?{id:17}:null; db=async()=>[];')(
-  {env:{get:()=> 'local'},serve:fn=>handler=fn},fetch,log);
+new Function('Deno','fetch','console','query',js+'\n'+stripTypeScriptTypes(source)+
+  '\nverifyTelegram=async v=>v==="fixture"?{id:17}:null; db=query;')(
+  {env:{get:()=> 'local'},serve:fn=>handler=fn},fetch,log,async (path,options={})=>{
+    if(options.method==='PATCH')stored=JSON.parse(options.body).avatar_url;
+    if(path.includes('store_xp_balance,avatar_url'))return [{avatar_url:stored}];
+    return [];
+  });
 const post=(bytes,initData='fixture')=>handler(input(JSON.stringify({action:'avatar_upload',initData,
   image:'data:image/jpeg;base64,'+Buffer.from(bytes).toString('base64')})));
 assert.equal((await post(jpeg,'')).status,401);
@@ -50,7 +59,17 @@ assert.equal((await post(jpeg.slice(0,8))).status,400);
 assert.equal(uploads,0);
 const accepted=await post(jpeg);
 assert.ok(accepted.ok);
+assert.equal((await accepted.json()).avatarUrl,'local/storage/v1/object/sign/edu-avatars/17/avatar.jpg?token=fixture');
 assert.equal(uploads,1);
+assert.equal(stored,'private:avatar');
+const catalog=async()=> (await handler(input(JSON.stringify({action:'catalog',initData:'fixture'})))).json();
+assert.ok((await catalog()).avatarUrl.endsWith('?token=fixture'));
+stored='https://test.invalid/storage/v1/object/public/edu-avatars/17/avatar.jpg?v=1';
+assert.ok((await catalog()).avatarUrl.endsWith('?token=fixture'));
+stored='https://test.invalid/storage/v1/object/public/edu-avatars/18/avatar.jpg?v=1';
+assert.equal((await catalog()).avatarUrl,null);
+stored='https://example.invalid/telegram-photo';
+assert.equal((await catalog()).avatarUrl,null);
 assert.equal(accepted.headers.get('cache-control'),'no-store');
 for(let i=0;i<8;i++)assert.equal((await post(jpeg.slice(0,8))).status,400);
 assert.equal((await post(jpeg)).status,429);

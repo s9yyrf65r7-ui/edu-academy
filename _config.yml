@@ -1,0 +1,9 @@
+# GitHub Pages serves the mini app. Server code and operational notes stay in Git.
+exclude:
+  - supabase
+  - scripts
+  - docs
+  - README.md
+  - SECURITY.md
+  - node_modules
+  - vendor
