@@ -37,13 +37,13 @@ const root=path.resolve(__dirname,'..');
   await snap('languages');
   assert.equal(await page.locator('#journey .journey-option small').count(),5);
   for(const lang of ['de','es','fr','zh']){
-    if(lang!=='de')await page.evaluate(()=>{showPage('home');EDU.journey.setup();});
+    if(lang!=='de')await page.evaluate(()=>{showPage('home');EDU.journey.welcome();});
     await pick(lang);
     await pick(0);
     assert.equal(await page.inputValue('#pathLevel'),'A0');
     assert.equal(await page.locator('#pathLevel option').count(),7);
     await pick('apply');
-    await pick('course');
+    await pick('start');
     await page.waitForSelector('#languageLesson.active');
     await snap(lang);
     const lesson=page.locator('#languageLesson');

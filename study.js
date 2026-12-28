@@ -104,14 +104,14 @@
     if(!c){
       const first=!preview&&EDU.journey.intro();
       const welcome=first?cover(ui('Первая фраза ✓','First phrase ✓'),first.text,first.meaning,ui('Продолжить','Continue')+' · '+first.label,null,null,'plan'):
-        cover(ui('Привет, я Луми!','Hi, I’m Lumi!'),ui('Знакомство за 2 минуты','Meet someone in 2 minutes'),ui('Научись спрашивать имя на одном из пяти языков.','Learn to ask a name in one of five languages.'),ui('Начать мини-урок','Start a mini lesson'),null,null,'starter');
-      root.innerHTML=welcome+button(first?'starter':'setup',first?ui('Попробовать другой язык','Try another language'):ui('Составить свой план','Build my study plan'),'study-soft starter-link')+button('courses','Сразу к курсам','study-link browse-link')+
+        cover(ui('Привет, я Луми!','Hi, I’m Lumi!'),ui('Какой язык учим?','Which language?'),ui('Расскажи, где он пригодится. Я составлю план.','Tell me where you’ll use it. I’ll make a plan.'),ui('Выбрать язык','Choose a language'),null,null,'setup');
+      root.innerHTML=welcome+(first?button('setup',ui('Выбрать другой язык','Choose another language'),'study-soft starter-link'):'')+button('courses','Сразу к курсам','study-link browse-link')+
         `<h2>Что будет на уроке</h2><div class="study-steps">
           ${icon('stage')}<span><b>Послушай</b><small>Узнай, как звучит фраза и что она значит.</small></span>
           ${icon('drill')}<span><b>Вспомни</b><small>Составь фразу по памяти. Ошибёшься — разберём вместе.</small></span>
           ${icon('talk')}<span><b>Скажи по-своему</b><small>Попробуй ответить в коротком диалоге.</small></span>
         </div>`;
-      bind(root,{setup:EDU.journey.setup,starter:EDU.journey.starter,plan:()=>EDU.journey.setup(first.lang),courses:()=>showPage('languages')});
+      bind(root,{setup:EDU.journey.welcome,plan:()=>EDU.journey.setup(first.lang),courses:()=>showPage('languages')});
       return;
     }
     sync.watch(c);

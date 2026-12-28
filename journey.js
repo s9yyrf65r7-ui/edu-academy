@@ -36,7 +36,7 @@
     showPage('journey');
     root.querySelector('h1').focus({preventScroll:true});
   }
-  function setup(chosen){
+  function setup(chosen,{welcome=false}={}){
     const previous=document.querySelector('.page.active')?.id==='profile'?'profile':'home';
     const cancel=()=>showPage(previous);
     let lang=EDU.study.activeLanguage()?.id,goal,minutes,level;
@@ -76,14 +76,15 @@
         <h2>${t('Сколько минут в день?','Time per day')}</h2><div class="journey-times">${times.join('')}</div>
         <label for="pathLevel">${t('Твой уровень','Your level')}</label>
         <select id="pathLevel">${levels.map((x,i)=>`<option value="${x}" ${x===level?'selected':''}>${x} · ${descriptions[i]}</option>`).join('')}</select>
-        ${btn('test',t('Не знаю уровень · пройти тест','Unsure? Take the placement test'),'study-link')}
+        ${welcome?'':btn('test',t('Не знаю уровень · пройти тест','Unsure? Take the placement test'),'study-link')}
         ${btn('apply',t('Составить план →','Build my plan →'))}
         <small>${t('Время примерное. Смена плана сохранит результаты всех курсов.','Times are estimates. Your progress stays with each course.')}</small>`,handlers,chooseGoal,steps(3));
       root.querySelector('select').onchange=e=>{level=e.target.value;};
       root.querySelectorAll('.journey-min').forEach(el=>el.setAttribute('aria-pressed',el.classList.contains('chosen')));
     }
     function finish(test){
-      save('edu_focus_'+lang,{minutes,goal,first:!test&&!selectedLevels[lang]});
+      // Lumi's welcome leads straight to the course, including after a reload.
+      save('edu_focus_'+lang,{minutes,goal,first:!welcome&&!test&&!selectedLevels[lang]});
       if(test){openLanguage(lang);startPlacement();return;}
       const fresh=!selectedLevels[lang];
       EDU.study.setActive(lang,level);
@@ -190,7 +191,7 @@
       handlers[l.id]=()=>train(l.id,8,true);
       return btn(l.id,`<span>${l.flag}</span><b>${label(l.id)}</b>›`,'journey-option');
     });
-    show(t('Знакомство за 2 минуты','Meet someone in 2 minutes'),`<p>${t('Научись спрашивать имя собеседника. Выбери язык и попробуй без настройки курса.','Learn to ask a person’s name. Choose a language and start right away.')}</p>`+options.join(''),handlers,()=>showPage('home'));
+    show(t('Знакомство за 2 минуты','Meet someone in 2 minutes'),`<p>${t('Научись спрашивать имя собеседника. Выбери язык и попробуй без настройки курса.','Learn to ask a person’s name. Choose a language and start right away.')}</p>`+options.join(''),handlers,()=>showPage('languages'));
   }
   function train(lang,i,first=false,course=null){
     const s=scene(lang,i),title=goalLabel(Math.floor(i/8)),source=en()&&lang!=='en'?'en':'ru';
@@ -277,6 +278,6 @@
     const recent=Array.from({length:32},(_,i)=>i).filter(i=>data[i]?.at).sort((a,b)=>data[b].at-data[a].at);
     return {goal:p.goal,minutes:p.minutes,phrases:recent.length,last:recent[0]};
   }
-  EDU.journey={starter,prefs,plan,recommended,remember,summary,setup,library,timing,context,intro,bridge,launch,
+  EDU.journey={starter,prefs,plan,recommended,remember,summary,setup,welcome:()=>setup(undefined,{welcome:true}),library,timing,context,intro,bridge,launch,
     daily:lang=>train(lang,nextPhrase(lang,prefs(lang)?.goal??1).i)};
 })();

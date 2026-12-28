@@ -488,7 +488,9 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
  <div id="battleGameContent"><div class="notice">Загружаем батл…</div></div>
 </section>
 
-<section id="languages" class="page"><button class="back" onclick="showPage('home')">← Главная</button><h1>Выбери язык</h1><p>Открой курс, выбери уровень или пройди входной тест.</p><div id="languageCourses"></div></section>
+<section id="languages" class="page"><button class="back" onclick="showPage('home')">← Главная</button><h1>Выбери язык</h1><p>Открой курс, выбери уровень или пройди входной тест.</p><div id="languageCourses"></div>
+ <div class="study"><button class="study-soft" type="button" data-go="starter" onclick="EDU.journey.starter()">Попробовать урок за 2 минуты</button></div>
+</section>
 
 <section id="languageDetail" class="page"><button class="back" onclick="showPage('languages')">← Все языки</button><div id="languageDetailContent"></div></section>
 
@@ -5480,13 +5482,13 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
  <script src="situations.js?v=20270111-course1"></script>
  <script src="practice-sync.js?v=20270101-path1"></script>
  <script src="goal-practice.js?v=20261231-focus1"></script>
- <script src="journey.js?v=20270111-course1"></script>
+ <script src="journey.js?v=20270112-welcome1"></script>
  <script src="milestones.js?v=20270108-lumi1"></script>
  <script src="academy-art.js?v=20270104-sky2"></script>
  <script src="learner-coach.js?v=20270111-course1"></script>
  <script src="lumi-motion.js?v=20270108-lumi1"></script>
  <script src="lumi.js?v=20270108-lumi1"></script>
- <script src="study.js?v=20270111-course1"></script>
+ <script src="study.js?v=20270112-welcome1"></script>
  <dialog id="voiceLab" aria-labelledby="voiceTitle" data-no-translate></dialog>
  <script src="pronunciation.js?v=20270101-path1"></script>
  <script src="tutor-audio.js?v=20270101-voice4"></script>
@@ -5515,6 +5517,6 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
    </div>
   </div>
  </dialog>
- <script src="lumi-guide.js?v=20270110-preview1"></script>
+ <script src="lumi-guide.js?v=20270112-welcome1"></script>
 </body>
 </html>
