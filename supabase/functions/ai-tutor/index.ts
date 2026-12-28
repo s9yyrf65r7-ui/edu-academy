@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { auditStatus, boundedBody, voiceExtension } from "../_shared/guard.ts";
 
 import { topics } from "./topics.ts";
 import { streamAnswer } from "./stream.ts";
@@ -6,10 +7,13 @@ import { streamAnswer } from "./stream.ts";
 const corsHeaders = {
   "Access-Control-Max-Age": "3600",
   "Access-Control-Allow-Origin": "*",
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 function reply(data: unknown, status=200) {
+  auditStatus(status);
   return new Response(JSON.stringify(data), {status, headers:{...corsHeaders,"Content-Type":"application/json"}});
 }
 function constantTimeEqual(a: string, b: string) {
@@ -96,7 +100,7 @@ async function consumePersistentQuota(telegramId: string) {
     body: JSON.stringify({ p_telegram_id: telegramId }),
   });
   if (!response.ok) {
-    console.error("AI quota check failed", response.status, (await response.text()).slice(0, 300));
+    console.error("AI quota check failed", response.status);
     throw new Error("AI quota service is temporarily unavailable");
   }
   return (await response.json()) === true;
@@ -129,7 +133,7 @@ async function supabaseServiceRequest(path: string, method = "GET", body?: unkno
     method, headers, signal:AbortSignal.timeout(3000), body: body === undefined ? undefined : JSON.stringify(body),
   });
   const raw = await response.text();
-  if (!response.ok) throw new Error("AI memory database request failed: " + raw.slice(0,250));
+  if (!response.ok) throw new Error("AI memory database request failed: " + response.status);
   return raw ? JSON.parse(raw) : null;
 }
 
@@ -301,10 +305,14 @@ Deno.serve(async(req:Request)=>{
     const isMultipart=(req.headers.get("content-type")||"").toLowerCase().includes("multipart/form-data");
     const maxBody=isMultipart?8*1024*1024:24000;
     if(contentLength>maxBody)return reply({success:false,error:"Запрос слишком большой."},413);
-    let body:any={};
+    const input=await boundedBody(req,maxBody);
+    if(!input)return reply({success:false,error:"Запрос слишком большой."},413);
+    let body:any={}, voiceName="";
     let audioFile:File|null=null;
     if(isMultipart){
-      const form=await req.formData();
+      let form:FormData;
+      try{form=await new Response(input,{headers:{"Content-Type":req.headers.get("content-type")!}}).formData();}
+      catch{return reply({success:false,error:"Не удалось прочитать запись."},400);}
       body.initData=String(form.get("initData")||"");
       body.stream=form.get("stream")==="true";
       body.live=form.get("live")==="pcm-v1";
@@ -315,10 +323,12 @@ Deno.serve(async(req:Request)=>{
       if(candidate instanceof File)audioFile=candidate;
       if(!audioFile||!audioFile.size)return reply({success:false,error:"Аудиозапись не получена."},400);
       if(audioFile.size>7*1024*1024)return reply({success:false,error:"Аудиозапись слишком большая. Запиши сообщение короче."},413);
+      const extension=await voiceExtension(audioFile);
+      if(!extension)return reply({success:false,error:"Формат записи не поддерживается. Запиши сообщение ещё раз."},415);
+      voiceName="voice-message."+extension;
     }else{
-      const rawBody=await req.text();
-      if(rawBody.length>24000)return reply({success:false,error:"Запрос слишком большой."},413);
-      body=JSON.parse(rawBody);
+      try{body=JSON.parse(new TextDecoder().decode(input));}
+      catch{return reply({success:false,error:"Invalid JSON"},400);}
     }
     const botToken=Deno.env.get("TELEGRAM_BOT_TOKEN");
     if(!botToken)return reply({success:false,error:"Telegram bot is not configured"},503);
@@ -442,7 +452,7 @@ Deno.serve(async(req:Request)=>{
     }
     if(audioFile){
       const audioForm=new FormData();
-      audioForm.append("file",audioFile,audioFile.name||"voice-message.webm");
+      audioForm.append("file",audioFile,voiceName);
       audioForm.append("model",Deno.env.get("AI_TRANSCRIPTION_MODEL")||(flintbeamKey?"openai/gpt-4o-mini-transcribe":"gpt-4o-mini-transcribe"));
       if(pronunciation)audioForm.append("language",language);
       audioForm.append("prompt","Transcribe the speech faithfully in the language actually spoken. The speaker may use Russian, English, German, Spanish, French, or Chinese. Do not translate, summarize, correct grammar, or invent words. Preserve the speaker's intended wording and punctuation.");
@@ -544,7 +554,7 @@ Deno.serve(async(req:Request)=>{
     return source instanceof Response?source:streamAnswer(source,corsHeaders,audioFile?message:"",refund);
   }catch(error){
     await refund();
-    console.error("ai-tutor error",error);
+    console.error("ai-tutor error",error instanceof Error ? error.name : "failure");
     return reply({success:false,error:error instanceof DOMException&&["AbortError","TimeoutError"].includes(error.name)?"Репетитор отвечает слишком долго. Попробуй ещё раз.":"Внутренняя ошибка репетитора."},500);
   }
 });

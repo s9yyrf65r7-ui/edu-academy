@@ -10,14 +10,22 @@
   const primary='#studyHome .lesson-cover .study-main';
   const key=()=>eduAccountKey('edu_lumi_guide_v1');
   const seen=new Set();
+  let preview=false;
+  function readFlags(){
+    try{return JSON.parse(localStorage.getItem(key()))||{};}catch{return {};}
+  }
   function visited(id){
     if(seen.has(key()+id))return true;
-    try{return JSON.parse(localStorage.getItem(key()))?.[id]===true;}catch{return false;}
+    return readFlags()[id]===true;
   }
   function mark(id){
     seen.add(key()+id);
     try{
-      const data=JSON.parse(localStorage.getItem(key()))||{};
+      const data=readFlags();
+      if(preview&&id==='home'){
+        data.previewed=data.preview;
+        data.store=data.friends=false;
+      }
       localStorage.setItem(key(),JSON.stringify({...data,[id]:true}));
     }catch{ /* Remember for this session when storage is unavailable. */ }
   }
@@ -136,6 +144,10 @@
     document.documentElement.classList.remove('guide-open');
     guide.close();
     picture.replaceChildren();
+    if(preview){
+      preview=false;
+      if(document.querySelector('#home.active'))E.study.home();
+    }
   }
   function dismiss(){
     close();
@@ -144,15 +156,22 @@
   }
   function advance(){
     if(index<tour.length-1)return paint(index+1);
+    const starter=tour[index].starter;
     close();
+    if(starter)return E.journey.starter();
     const start=document.querySelector(primary);
-    if(start?.dataset.go==='starter')start.click();
-    else start?.focus({preventScroll:true});
+    start?.focus({preventScroll:true});
   }
   function start(manual){
     if(guide.open||!guide.showModal||document.querySelector('dialog[open]'))return;
-    if(!manual&&(visited('home')||leftHome||!document.querySelector('#home.active')||
-        document.querySelector(primary)?.dataset.go!=='starter'))return;
+    if(!manual){
+      if(leftHome||!document.querySelector('#home.active'))return;
+      const data=readFlags();
+      // One-time preview of the newcomer screen without writing over a learner's course.
+      preview=Number.isSafeInteger(data.preview)&&data.preview>(data.previewed||0);
+      if(preview)E.study.home();
+      else if(visited('home')||document.querySelector(primary)?.dataset.go!=='starter')return;
+    }
     fromProfile=manual;
     if(manual)showPage('home');
     paint(0);
@@ -163,7 +182,7 @@
   skip.onclick=dismiss;
   spot.onclick=e=>{
     if(e.target!==spot)return;
-    if(tour[index].target!==primary)return advance();
+    if(tour[index].target!==primary||tour[index].starter)return advance();
     close();
     document.querySelector(primary)?.click();
   };
@@ -189,7 +208,7 @@
     for(const note of document.querySelectorAll('.guide-tip'))if(note.parentElement.id!==page)note.remove();
     if(page==='friends'||page==='store')tip(page);
   }
-  E.guide={pageChanged};
+  E.guide={pageChanged,previewing:()=>preview};
   document.addEventListener('DOMContentLoaded',async()=>{
     // If the learner has already begun to interact, don't interrupt with a late popup.
     const userActed=()=>{leftHome=true;};

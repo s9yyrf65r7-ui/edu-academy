@@ -1,12 +1,16 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { auditStatus, boundedBody, allowBurst, validAvatar } from "../_shared/guard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
 function reply(data: unknown, status = 200) {
+  auditStatus(status);
   return new Response(JSON.stringify(data), {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -68,7 +72,7 @@ async function db(path: string, options: RequestInit = {}) {
   });
   const body = await response.text();
   if (!response.ok) {
-    console.error("EDU Store database error:", response.status, body);
+    console.error("EDU Store database error:", response.status);
     throw new Error("Не удалось связаться с магазином. Попробуй ещё раз.");
   }
   return body ? JSON.parse(body) : null;
@@ -96,15 +100,22 @@ Deno.serve(async (req: Request) => {
   try {
     const contentLength = Number(req.headers.get("content-length") || 0);
     if (contentLength > 2200000) return reply({ success: false, error: "Запрос слишком большой." }, 413);
-    const raw = await req.text();
-    if (raw.length > 2200000) return reply({ success: false, error: "Request too large" }, 413);
-    const body = JSON.parse(raw);
+    const input = await boundedBody(req, 2200000);
+    if (!input) return reply({ success:false, error:"Request too large" },413);
+    let body;
+    try { body = JSON.parse(new TextDecoder().decode(input)); }
+    catch { return reply({success:false,error:"Invalid JSON"},400); }
+    if (!body || typeof body !== "object" || typeof body.initData !== "string") return reply({success:false,error:"Telegram session required"},401);
     const botToken = Deno.env.get("TELEGRAM_BOT_TOKEN");
     if (!botToken) return reply({ success: false, error: "Сервис магазина временно недоступен." }, 503);
     const user = await verifyTelegram(String(body?.initData || ""), botToken);
     if (!user?.id) return reply({ success: false, error: "Сессия Telegram истекла. Перезапусти приложение." }, 401);
 
     const telegramId = String(user.id);
+    if (!allowBurst("store:"+telegramId,60) ||
+        (body.action === "avatar_upload" && !allowBurst("avatar:"+telegramId,10))) {
+      return reply({success:false,error:"Слишком частые запросы. Подожди минуту."},429);
+    }
     await db("learning_profiles?on_conflict=telegram_id", {
       method: "POST",
       headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
@@ -118,14 +129,14 @@ Deno.serve(async (req: Request) => {
       const image = String(body.image || "");
       const match = image.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
       if (!match || match[1].length > 2100000) return reply({ success: false, error: "Некорректное или слишком большое изображение." }, 400);
-      let bytes: Uint8Array;
+      let bytes: Uint8Array<ArrayBuffer>;
       try {
         const binary = atob(match[1]);
         bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
       } catch {
         return reply({ success: false, error: "Не удалось прочитать изображение." }, 400);
       }
-      if (bytes.length < 4 || bytes.length > 1572864 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) {
+      if (!validAvatar(bytes)) {
         return reply({ success: false, error: "Некорректное изображение или превышен лимит 1.5 МБ." }, 400);
       }
       const storageUrl = Deno.env.get("SUPABASE_URL");
@@ -144,7 +155,7 @@ Deno.serve(async (req: Request) => {
         body: bytes,
       });
       if (!upload.ok) {
-        console.error("EDU avatar upload failed:", upload.status, await upload.text());
+        console.error("EDU avatar upload failed:", upload.status);
         return reply({ success: false, error: "Не удалось сохранить изображение. Попробуй ещё раз." }, 502);
       }
       const avatarUrl = storageUrl + "/storage/v1/object/public/edu-avatars/" + objectPath + "?v=" + Date.now();
@@ -200,7 +211,7 @@ Deno.serve(async (req: Request) => {
 
     return reply({ success: false, error: "Неизвестное действие." }, 400);
   } catch (error) {
-    console.error("edu-store:", error);
+    console.error("edu-store:", error instanceof Error ? error.name : "failure");
     return reply({
       success: false,
       error: error instanceof Error ? error.message : "Ошибка магазина.",

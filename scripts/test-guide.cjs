@@ -121,6 +121,21 @@ const root=path.resolve(__dirname,'..');
   await next();
   assert.ok(await page.isVisible('#home.active'));
   assert.equal(await page.evaluate(()=>EDU.study.activeLanguage()?.id),'en');
+  await page.evaluate(()=>{
+    const key=eduAccountKey('edu_lumi_guide_v1');
+    const flags=mergeEduStoredValue('edu_lumi_guide_v1','{"preview":100}',localStorage.getItem(key));
+    localStorage.setItem(key,flags);
+  });
+  await load();
+  assert.ok(await open());
+  assert.ok(await page.isVisible('#studyHome .lesson-cover [data-go=starter]'));
+  for(let i=1;i<6;i++)await next();
+  await next();
+  assert.ok(await page.isVisible('#journey.active [data-path=en]'));
+  await load();
+  assert.equal(await open(),false);
+  assert.equal(await page.evaluate(()=>EDU.study.activeLanguage()?.id),'en');
+  assert.ok(await page.isVisible('#studyHome .lesson-cover [data-go=primary]'));
 
   // Simulate account sync that resolves after the page is already usable.
   await page.route('**/lumi-guide.js*',route=>route.fulfill({

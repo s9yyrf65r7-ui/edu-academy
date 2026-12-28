@@ -97,11 +97,12 @@
   function home(){
     const root=document.getElementById('studyHome');
     if(!root)return;
-    const lang=activeLanguage();
+    const preview=EDU.guide?.previewing();
+    const lang=preview?null:activeLanguage();
     const c=lang&&m.course(keyOf(lang.id,selectedLevels[lang.id]));
     document.getElementById('home').classList.toggle('study-new',!c);
     if(!c){
-      const first=EDU.journey.intro();
+      const first=!preview&&EDU.journey.intro();
       const welcome=first?cover(ui('Первая фраза ✓','First phrase ✓'),first.text,first.meaning,ui('Продолжить','Continue')+' · '+first.label,null,null,'plan'):
         cover(ui('Привет, я Луми!','Hi, I’m Lumi!'),ui('Знакомство за 2 минуты','Meet someone in 2 minutes'),ui('Научись спрашивать имя на одном из пяти языков.','Learn to ask a name in one of five languages.'),ui('Начать мини-урок','Start a mini lesson'),null,null,'starter');
       root.innerHTML=welcome+button(first?'starter':'setup',first?ui('Попробовать другой язык','Try another language'):ui('Составить свой план','Build my study plan'),'study-soft starter-link')+button('courses','Сразу к курсам','study-link browse-link')+

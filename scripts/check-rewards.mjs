@@ -2,7 +2,8 @@
 import fs from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
 import assert from 'node:assert/strict';
-const read=n=>fs.readFileSync('supabase/functions/'+n+'/index.ts','utf8').replace(/^import .*$/gm,'');
+import {guard} from './edge-fixture.mjs';
+const read=n=>(n==='learning-sync'?guard:'')+fs.readFileSync('supabase/functions/'+n+'/index.ts','utf8').replace(/^import .*$/gm,'');
 const env={env:{get:()=> 'local'},serve:()=>{}};
 const mock=()=>{throw Error('Network calls forbidden');};
 const payments=[],orders=[];
