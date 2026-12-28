@@ -119,7 +119,7 @@ const root=path.resolve(__dirname,'..');
     }
     return count;
   });
-  assert.equal(matrix,124);
+  assert.equal(matrix,140);
   await page.evaluate(()=>{
     setEduInterfaceLanguage('ru');EDU.study.setActive('de','B2');showPage('home');
   });

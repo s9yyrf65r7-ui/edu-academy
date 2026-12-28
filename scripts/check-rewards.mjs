@@ -77,7 +77,7 @@ const edu=new Function('Deno','fetch','query',stripTypeScriptTypes(curriculum+'\
   '\nverifyTelegram=async()=>({id:114});db=query;return authoredCurriculum;')({...env,serve:h=>{handler=h;}},mock,
   async (path,options)=>{
     if(path.startsWith('learning_profiles?'))return [{telegram_id:'114'}];
-    if(path.startsWith('learning_xp_events?'))return passed?Array.from({length:4},(_,j)=>({source_id:'de:A1:unit-'+(j+1)+':challenge'})):[];
+    if(path.startsWith('learning_xp_events?'))return passed?Array.from({length:5},(_,j)=>({source_id:'de:A1:unit-'+(j+1)+':challenge'})):[];
     if(path==='rpc/edu_certificate'){
       const args=JSON.parse(options.body);
       assert.equal(args.p_id,'114');awards++;
@@ -85,8 +85,8 @@ const edu=new Function('Deno','fetch','query',stripTypeScriptTypes(curriculum+'\
     }
     throw Error('Unexpected request '+path);
   });
-const units=edu.getCourse('de','A1').slice(0,4);
-const questions=units.flatMap((u,i)=>u.exercises.slice(0,i<2?3:2));
+const units=edu.getCourse('de','A1').slice(0,5);
+const questions=units.flatMap(u=>u.exercises.filter(e=>e.type!=='speaking').slice(0,2));
 const check=async k=> (await handler(new Request('https://test.invalid',{method:'POST',body:JSON.stringify({
   action:'certificate',initData:'fixture',courseKey:'de:A1',block:0,ids:questions.map(q=>q.id),
   answers:questions.map((q,i)=>i<k?q.answer:'___')

@@ -7,7 +7,7 @@ Telegram Mini App for structured language learning and practice with friends.
 ## Product scope
 
 - Languages: English, German, Spanish, French, and Chinese.
-- Levels: English A0 foundations, CEFR A1–C2 for European languages, and HSK 1–6 for Chinese.
+- Levels: A0 foundations in all five languages, CEFR A1–C2 for European languages, and HSK 1–6 for Chinese.
 - Lessons: authored explanations, vocabulary, dialogues, reading, choice, fill-in, translation, word-order, speaking, and listening tasks.
 - Learning loop: short lessons, three stages per topic, progress tracking, and spaced review.
 - Server validation: all authored language levels are checked against the server-side curriculum; passed stages award XP and update study streaks on the server, not on app opens.
@@ -23,7 +23,8 @@ OGE/EGE exam preparation is outside the product scope and its legacy course cata
 - `multilingual-curriculum.js`: authored language curriculum.
 - `english-a1-curriculum.js`: legacy English A1 source for compatibility.
 - `case-studies.js` adds 100 scenarios at B1–C2 and HSK 3–6 to the 238 original units.
-- `study-model.js` and `study.js` handle lesson resumption, daily plans, weekly recall, role play and 68 practice exams.
+- `multilingual-lessons.js`, `multilingual-readings.js` and `multilingual-mastery.js` expand each of the four non-English routes to 122 topics, with 610 topics across all five languages.
+- `study-model.js` and `study.js` handle lesson resumption, daily plans, weekly recall, role play and 120 practice exams.
 - `education-engine.js`: lesson stages, progress, speech, review, and gamification.
 - `supabase/functions/friends/`: Telegram initData verification, friend graph, and server-authoritative battles.
 - `supabase/functions/ai-tutor/`: AI tutor and audio transcription.

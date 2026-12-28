@@ -26,7 +26,7 @@ const backend = read('supabase/functions/learning-sync/curriculum.ts').replace(/
 vm.runInNewContext(stripTypeScriptTypes(backend),runtime);
 const {getStageExercises,authoredCurriculum,answers} = runtime.api;
 const courses = ['en','de','es','fr','zh'].flatMap(lang=>
-  (lang==='zh' ? [1,2,3,4,5,6].map(n=>'HSK '+n) : lang==='en' ? ['A0','A1','A2','B1','B2','C1','C2'] : ['A1','A2','B1','B2','C1','C2']).map(level=>[lang,level]));
+  (lang==='zh'?['A0',...[1,2,3,4,5,6].map(n=>'HSK '+n)]:['A0','A1','A2','B1','B2','C1','C2']).map(level=>[lang,level]));
 // Exercise the real edge handler with synthetic Telegram and DB fixtures.
 let complete,recorded;
 new Function('Deno','query','api',stripTypeScriptTypes(server.replace(/^import .*$/gm,''))+
@@ -54,6 +54,14 @@ for (const [lang,level] of courses) {
       assert.ok(u.reading.split(/\s+/).length>=(level==='C1'?90:135),u.id);
       assert.ok(u.exercises.some(e=>e.transfer && e.theory===u.reading));
     }
+    if(lang!=='en'){
+      assert.equal(u.masteryVersion,2);
+      if(i>=10 && ['C1','C2','HSK 5','HSK 6'].includes(level)){
+        const advanced=level==='C2'||level==='HSK 6';
+        assert.ok(answers.countText(u.reading,lang)>=(advanced?135:90),u.id);
+        assert.ok(u.exercises.some(e=>e.transfer && e.theory===u.reading && e.masteryStages.includes('challenge')),u.id);
+      }
+    }
     for (const e of u.exercises) {
       assert.ok(!ids.has(e.id),e.id); ids.add(e.id);
       const responses = e.type==='word_order' ? [e.words,e.answer] : [e.answer,...e.accept||[]];
@@ -71,12 +79,17 @@ for (const [lang,level] of courses) {
       if (e.type==='matching') assert.ok(!answers.matches(e,{...e.answer,extra:'wrong'}));
     }
     for (const stage of ['learn','practice','challenge']) {
-      const tasks=select(u.exercises,stage,lang==='en'?6:5,i,key+'_unit_'+i+'_stage_'+stage,true);
+      const tasks=select(u.exercises,stage,6,i,key+'_unit_'+i+'_stage_'+stage,true);
       if(lang!=='en'&&stage==='challenge'){
         assert.ok(tasks.some(q=>['translate','fill'].includes(q.type)),u.id+' needs unaided production');
         assert.ok(tasks.some(q=>q.type==='listening'),u.id+' needs listening');
       }
       const req=tasks.map(e=>e.id);
+      assert.equal(req.length,6);
+      if(lang!=='en'){
+        const old=getStageExercises(key,i,stage,req.slice(1),true);
+        assert.equal(!!old,!!u.previousStageSize);
+      }
       const check=getStageExercises(key,i,stage,req);
       assert.ok(check,key+' '+i+' '+stage);
       assert.equal(getStageExercises(key,i,stage,req.slice(1)),null);
@@ -99,7 +112,7 @@ for (const [lang,level] of courses) {
       assert.ok(check.exercises.every((e,n)=>answers.matches(e,result.answers[n])));
       if(i===units.length-1&&stage==='challenge'){
         const res=await complete(new Request('https://edu.test/',{method:'POST',body:JSON.stringify({
-          initData:'local',action:'complete_stage',courseKey:key,unitIndex:i,stageId:stage,
+          initData:'local',action:'complete_stage',courseKey:key,unitIndex:i,stageId:stage,stageSize:6,
           exerciseIds:req,answers:result.answers,submissionId:'123e4567-e89b-12d3-a456-426614174000'
         })}));
         assert.equal(res.status,200,key);
@@ -121,9 +134,22 @@ assert.ok(answers.matches({type:'word_order',answer:'我是学生。'},['我','�
 assert.equal(answers.countText('我在家。','zh'),3);
 assert.equal(answers.countText('She’s   at\nhome.','en'),3);
 assert.equal(answers.countText('  !!! ','fr'),0);
+const samples=EDU.authoredCurriculum;
+const written=(u,i)=>u.exercises.find(q=>q.id.endsWith('_produce'+i));
+assert.ok(answers.matches(written(samples.zh.A0[1],0),'wǒ jiào mǐ yà'));
+assert.ok(!answers.matches(written(samples.zh.A0[1],0),'wo jiao mi ya'));
+assert.ok(answers.matches(written(samples.de.A0[1],0),'Ich heisse Mia'));
+assert.ok(answers.matches(written(samples.es.A0[1],0),'Yo me llamo Mía'));
+assert.ok(answers.matches(written(samples.fr.A0[1],0),"Je m'appelle Mia"));
+for (const [lang,expected,wrong,cue] of [
+  ['de','Ich bin hier','Ich ist hier',/du bist/],['es','Soy de Lima','Estoy de Lima',/происхождение/],
+  ['fr','Je suis ici','Je es ici',/tu es/],['zh','你在家吗','你在家',/吗 \(ma\)/]
+]){
+  assert.match(EDU.coach.feedback({type:'translate'},wrong,{expected,correct:false},lang),cue);
+}
 assert.ok(getStageExercises('en:A1',0,'learn',vm.runInNewContext('legacyEnglish.A1[0].exercises.slice(0,5).map(e=>e.id)',runtime)));
-assert.equal(topics,338);
-assert.equal(stages,1014);
+assert.equal(topics,610);
+assert.equal(stages,1830);
 console.log('Client/server parity OK', {courses:courses.length, topics, exercises:ids.size, accepted, stages});
 
 for(const [lang,level,index,yes,no] of [

@@ -644,7 +644,7 @@
     const field=room.querySelector('[data-response]');
     if(previous)field.value=previous.answer;
     field.setAttribute('lang',c.locale);
-    field.setAttribute('autocapitalize',c.level==='A0' && task.index<4?'none':'sentences');
+    field.setAttribute('autocapitalize',c.language==='en' && c.level==='A0' && task.index<4?'none':'sentences');
     field.spellcheck=false;
     microphone(c,field,true);
     const note=room.querySelector('[data-note]');

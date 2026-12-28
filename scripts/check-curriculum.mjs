@@ -13,7 +13,7 @@ for (const filename of courseFiles) vm.runInNewContext(fs.readFileSync(filename,
 const catalog = window.EDU.authoredCurriculum;
 assert.ok(catalog && typeof catalog.getCourse === 'function', 'Authored curriculum registry did not initialize');
 const courses = ['en','de','es','fr','zh'].flatMap(lang =>
-  (lang==='zh' ? [1,2,3,4,5,6].map(n=>'HSK '+n) : lang==='en' ? ['A0','A1','A2','B1','B2','C1','C2'] : ['A1','A2','B1','B2','C1','C2']).map(level=>[lang,level]));
+  (lang==='zh'?['A0',...[1,2,3,4,5,6].map(n=>'HSK '+n)]:['A0','A1','A2','B1','B2','C1','C2']).map(level=>[lang,level]));
 const normalize = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}\s']/gu, '').replace(/\s+/g, ' ').trim();
 const sortTokens = (value, language) => language === 'zh' ? [...normalize(value).replace(/\s+/g, '')].sort().join('|') : normalize(value).split(' ').filter(Boolean).sort().join('|');
 let unitCount = 0, exerciseCount = 0, listeningCount = 0;
@@ -126,7 +126,7 @@ const syncSource = fs.readFileSync('supabase/functions/learning-sync/index.ts', 
 assert.match(engineSource, /selectStageExercises\(sample\.exercises, stage\.stageId, mastery\?6:5, stage\.unitIndex, selectionKey, true\)/, 'Client stages must consume a randomized stage selection');
 assert.match(engineSource, /exerciseIds: exercises\.map\(exercise => exercise\.id\)/, 'Session summaries must preserve randomized exercise order');
 assert.match(engineSource, /exerciseIds: result\.exerciseIds \|\| \[\]/, 'Client must send selected exercise IDs to the server');
-assert.match(syncSource, /getStageExercises\(courseKey, unitIndex, stageId, body\.exerciseIds\)/, 'Server must grade the exact randomized exercise set');
+assert.match(syncSource, /getStageExercises\(courseKey, unitIndex, stageId, body\.exerciseIds, body\.stageSize===undefined\)/, 'Server must grade the exact randomized exercise set');
 assert.match(syncSource, /exerciseIds\.length !== exerciseCount/, 'Server must require the complete stage exercise set');
 assert.match(syncSource, /new Set\(exerciseIds\)\.size !== exerciseIds\.length/, 'Server must reject duplicate exercise IDs');
 const clientSelectorStart = engineSource.indexOf('  function selectStageExercises(');

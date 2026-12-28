@@ -27,7 +27,7 @@ const situations=EDU.situations;
 const m=EDU.studyModel;
 let count=0, exams=0, topics=0, advanced=0;
 for(const lang of ['en','de','es','fr','zh']){
-  const levels=lang==='zh'?[1,2,3,4,5,6].map(n=>'HSK '+n):[...(lang==='en'?['A0']:[]),'A1','A2','B1','B2','C1','C2'];
+  const levels=lang==='zh'?['A0',...[1,2,3,4,5,6].map(n=>'HSK '+n)]:['A0','A1','A2','B1','B2','C1','C2'];
   assert.equal(EDU.cases[lang].length,20);
   for(const level of levels){
     const key=lang.toUpperCase()+'_'+level.replace(' ','');
@@ -96,7 +96,7 @@ for(const lang of ['en','de','es','fr','zh']){
     count++;
   }
 }
-assert.equal(count,31);assert.equal(topics,338);assert.equal(advanced,100);
+assert.equal(count,35);assert.equal(topics,610);assert.equal(advanced,100);
 assert.equal(storage.has('edu_xp'),false);
 storage.clear();
 {

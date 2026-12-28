@@ -312,6 +312,11 @@
   };
   // Bind to stable lesson IDs. Changing the route order must not reschedule a check.
   const pairs=new Map();
+  for(const lang of ['de','es','fr','zh']){
+    for(const list of Object.values(EDU.authoredCurriculum[lang])){
+      if(Array.isArray(list))for(const unit of list)if(unit.scenes)pairs.set(unit.id,unit.scenes);
+    }
+  }
   function assign(prefix,names,pad=false){
     names.split(' ').forEach((name,index)=>{
       const number=String(index+1).padStart(pad?2:1,'0');
@@ -405,7 +410,8 @@
     const pair=pairs.get(task.unit.id);
     const step=['due','done'].includes(task.state)?1:0;
     if(pair===bank.meet||pair===bank.intro)return introductions[c.language][step];
-    if(c.level==='A0' && task.index<4)return task.title.match(/[A-Z]{3}/)?.[0].toLowerCase();
+    if(task.unit.models)return task.unit.models[step];
+    if(c.language==='en'&&c.level==='A0' && task.index<4)return task.title.match(/[A-Z]{3}/)?.[0].toLowerCase();
     return '';
   }
   function assignment(c,task,answer,voice){

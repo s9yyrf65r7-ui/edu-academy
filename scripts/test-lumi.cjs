@@ -61,7 +61,7 @@ const root=path.resolve(__dirname,'..');
   await snap('introLight');
   await click('[data-go="starter"]');await pick('de');await snap('starter');
   await pick('next');await pick(8);await page.fill('#pathAnswer','heißt');await pick('check');await pick('plan');
-  await pick(1);await pick('apply');await pick('home');
+  await pick(1);await page.selectOption('#pathLevel','A1');await pick('apply');await pick('home');
   await page.evaluate(()=>{
     tg.initData='LOCAL';publicStudentId=17;window.paid=false;window.events=[];window.rejectStage=true;
     window.confirm=()=>true;
@@ -125,11 +125,11 @@ const root=path.resolve(__dirname,'..');
   await go('home');await click('[data-go="map"]');await snap('map');
   await page.evaluate(()=>{
     const unit=EDU.authoredCurriculum.getCourse('de','A1')[0];
-    const tasks=unit.exercises.slice(0,5);
+    const tasks=unit.exercises.filter(e=>e.masteryStages.includes('learn')).slice(0,6);
     const last=tasks.splice(2,1)[0];tasks.push(last);
     window.expected=last.answer;
     const key=EDU.practiceSync.scoped('edu_lesson_checkpoint_v2:de:A1:'+unit.id+':learn');
-    localStorage.setItem(key,JSON.stringify({exerciseIds:tasks.map(q=>q.id),answers:tasks.slice(0,4).map(q=>q.answer),total:5,savedAt:Date.now()}));
+    localStorage.setItem(key,JSON.stringify({exerciseIds:tasks.map(q=>q.id),answers:tasks.slice(0,5).map(q=>q.answer),total:6,savedAt:Date.now()}));
     EDU.onOpenStage({level:'DE_A1',unitIndex:0,stageId:'learn'});
   });
   await page.evaluate(()=>window.scrollTo(0,0));await snap('lessonTop');
@@ -172,9 +172,9 @@ const root=path.resolve(__dirname,'..');
         if(i!==end||id!=='challenge')EDU.learningProgress.completeStage('DE_A1',i,id,100);
       }
     }
-    const last=units[end],tasks=last.exercises.slice(0,5);
+    const last=units[end],tasks=last.exercises.filter(e=>e.masteryStages.includes('challenge')).slice(0,6);
     const key=EDU.practiceSync.scoped('edu_lesson_checkpoint_v2:de:A1:'+last.id+':challenge');
-    localStorage.setItem(key,JSON.stringify({exerciseIds:tasks.map(q=>q.id),answers:tasks.map(q=>q.answer),total:5,savedAt:Date.now()}));
+    localStorage.setItem(key,JSON.stringify({exerciseIds:tasks.map(q=>q.id),answers:tasks.map(q=>q.answer),total:6,savedAt:Date.now()}));
     EDU.onOpenStage({level:'DE_A1',unitIndex:end,stageId:'challenge'});
   });
   await page.waitForSelector('.lumi-finish');

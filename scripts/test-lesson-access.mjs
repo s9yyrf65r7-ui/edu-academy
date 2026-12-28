@@ -17,6 +17,9 @@ const steps=['learn','practice','challenge'];
 for(const id of steps)assert.equal((await stage(0,id)).xp_awarded,10);
 await assert.rejects(stage(1,'learn'),/FREE_DAILY_LESSON_LIMIT/);
 await db.exec(sql('20261228014236_lessons_with_lives'));
+const expansion=sql('20261228064819_multilingual_course_limits');
+await db.exec(expansion);
+await db.exec(expansion); // Reapplying must not rewrite the guard again.
 await db.exec('set role learner');
 await assert.rejects(stage(1,'learn'),/permission denied/);
 await db.exec('reset role; set role service_role');
@@ -30,5 +33,17 @@ assert.equal(repeat.xp_awarded,0);
 assert.equal(repeat.total_xp,150);
 assert.equal(repeat.current_streak,1);
 assert.equal((await stage(0,'learn','fr')).total_xp,160);
+const record=async(lang,level,count,index,step)=>(await db.query(
+  "select public.record_learning_stage_v2('2345',$1,$2,$3,$4,$5,$6,100,'[{}]'::jsonb,10,'Europe/Moscow') as r",
+  [lang+':'+level,lang,level,index,count,step])).rows[0].r;
+for(const lang of ['de','es','fr','zh']){
+  const level=lang==='zh'?'HSK 1':'A1';
+  assert.equal((await record(lang,'A0',12,0,'learn')).xp_awarded,10);
+  await assert.rejects(record(lang,level,41,0,'learn'),/Unsupported course or unit/);
+  await assert.rejects(record(lang,level,40,40,'learn'),/Unsupported course or unit/);
+  for(let n=0;n<40;n++)for(const id of steps)
+    assert.equal((await record(lang,level,40,n,id)).xp_awarded,10);
+  assert.equal((await record(lang,level,40,39,'challenge')).xp_awarded,0);
+}
 await db.close();
-console.log('Same day, five units, second course, correct XP, prerequisites and grants verified.');
+console.log('All starter and 40-unit courses, XP, prerequisites, progress and grants verified.');

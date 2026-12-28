@@ -145,7 +145,7 @@ function selectStageExercises(source, stageId, limit = 5, unitIndex = 0) {
   });
   return selected.slice(0, limit);
 }
-function getStageExercises(courseKey: string, unitIndex: number, stageId: string, requestedIds: unknown) {
+function getStageExercises(courseKey: string, unitIndex: number, stageId: string, requestedIds: unknown, legacyClient = false) {
   const match = String(courseKey || "").match(/^(en|de|es|fr|zh):(.+)$/);
   if (!match) return null;
   const language = match[1];
@@ -157,13 +157,14 @@ function getStageExercises(courseKey: string, unitIndex: number, stageId: string
   const unit = units[unitIndex];
   if (!STAGES.includes(stageId) || !Array.isArray(unit?.exercises) || !unit.exercises.length) return null;
   if (versioned && unit.masteryVersion !== 2) return null;
-  const exerciseCount = Math.min(versioned ? 6 : 5, Math.max(1, unit.exercises.length));
+  const previous = legacyClient && unit.previousStageSize===5 && Array.isArray(requestedIds) && requestedIds.length===5;
+  const exerciseCount = Math.min(unit.masteryVersion===2 && !previous ? 6 : 5, unit.exercises.length);
   const exerciseIds = Array.isArray(requestedIds) ? requestedIds.map(id => String(id || "")) : [];
   if (exerciseIds.length !== exerciseCount || exerciseIds.some(id => !id)
     || new Set(exerciseIds).size !== exerciseIds.length) return null;
   const exerciseById = new Map(unit.exercises.map((exercise: any) => [String(exercise.id || ""), exercise]));
   const exercises = exerciseIds.map(id => exerciseById.get(id)).filter(Boolean);
-  if (exercises.length !== exerciseCount || (versioned && exercises.some((e: any) => !e.masteryStages?.includes(stageId)))) return null;
+  if (exercises.length !== exerciseCount || (unit.masteryVersion===2 && exercises.some((e: any) => !e.masteryStages?.includes(stageId)))) return null;
   return { language, level, unitCount: units.length, exercises };
 }
 
@@ -428,7 +429,7 @@ Deno.serve(async (req) => {
     }
     if(body.action==="certificate"||body.action==="certificate_get"){
       const code=String(body.courseKey),i=body.block;
-      if(!/^(?:en:(?:A0|[ABC][12])@v2|(?:de|es|fr):[ABC][12]|zh:HSK [1-6])$/.test(code))
+      if(!/^(?:en:(?:A0|[ABC][12])@v2|(?:de|es|fr):(?:A0|[ABC][12])|zh:(?:A0|HSK [1-6]))$/.test(code))
         return reply({success:false,error:"Нет такого курса."});
       const [lang,level]=code.replace("@v2","").split(":");
       const units=authoredCurriculum.getCourse(lang,level);
@@ -624,7 +625,7 @@ Deno.serve(async (req) => {
     const unitIndex = Number(body.unitIndex);
     const stageId = String(body.stageId || "");
     const courseKey = String(body.courseKey || "");
-    const stage = getStageExercises(courseKey, unitIndex, stageId, body.exerciseIds);
+    const stage = getStageExercises(courseKey, unitIndex, stageId, body.exerciseIds, body.stageSize===undefined);
     if (!stage) return reply({ success: false, error: "Неизвестный этап курса." }, 400);
     const expected = stage.exercises;
     if (!Array.isArray(body.answers) || body.answers.length !== expected.length) {

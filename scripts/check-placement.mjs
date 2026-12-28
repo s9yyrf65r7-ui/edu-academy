@@ -47,6 +47,13 @@ assert.ok(html.includes('multipleChoiceCount!==5') && html.includes('source.leng
 const scoringSource = html.slice(html.indexOf('function getPlacementLevelIndex('), html.indexOf('function finishPlacement()', html.indexOf('function getPlacementLevelIndex(')));
 assert.ok(scoringSource.includes('const requiredRate=0.7') && scoringSource.includes('correct/answered'), 'Placement scoring must use cumulative 70% accuracy across difficulty bands');
 const getIndex = new Function(scoringSource + '; return getPlacementLevelIndex;')();
+const place = new Function(scoringSource + '; return placementLevel;')();
+for(const language of languages){
+  const levels=language==='zh'?['A0','HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6']:['A0','A1','A2','B1','B2','C1','C2'];
+  assert.equal(place({levels},[{correct:1,total:2}]),'A0');
+  for(let n=1;n<levels.length;n++)
+    assert.equal(place({levels},Array.from({length:n},()=>({correct:2,total:2}))),levels[n],language);
+}
 assert.equal(getIndex([{total:2,correct:2},{total:2,correct:1},{total:2,correct:2},{total:1,correct:1},{total:2,correct:2},{total:1,correct:1}]), 5, 'A learner who reaches 70% cumulative accuracy should reach the highest level');
 assert.equal(getIndex([{total:2,correct:2},{total:2,correct:0},{total:2,correct:2}]), 0, 'Cumulative accuracy below 70% must stop progression');
 assert.equal(getIndex([{total:2,correct:1}]), 0, 'A learner below 70% in the first band must remain at the entry level');
