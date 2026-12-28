@@ -59,7 +59,8 @@ const root=path.resolve(__dirname,'..');
   await load();
   assert.equal(await page.getAttribute('html','data-theme'),'light');
   await snap('introLight');
-  await click('[data-go="starter"]');await pick('de');await snap('starter');
+  await click('#studyHome [data-go=courses]');
+  await click('#languages [data-go=starter]');await pick('de');await snap('starter');
   await pick('next');await pick(8);await page.fill('#pathAnswer','heißt');await pick('check');await pick('plan');
   await pick(1);await page.selectOption('#pathLevel','A1');await pick('apply');await pick('home');
   await page.evaluate(()=>{

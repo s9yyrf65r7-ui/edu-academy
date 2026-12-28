@@ -33,7 +33,8 @@ const root=path.resolve(__dirname,'..');
   };
   await load();
   await page.locator('[data-guide-skip]').click();
-  await click('[data-go="starter"]');await pick('de');await snap('intro');
+  await click('#studyHome [data-go=courses]');
+  await click('#languages [data-go=starter]');await pick('de');await snap('intro');
   await pick('next');await pick(8);await page.fill('#pathAnswer','heißt');await pick('check');await pick('plan');
   await pick(1);await pick('apply');await pick('home');
   await page.evaluate(()=>{

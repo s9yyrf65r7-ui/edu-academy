@@ -31,7 +31,7 @@
   }
 
   function steps(){
-    const first=document.querySelector(primary)?.dataset.go==='starter';
+    const first=document.querySelector(primary)?.dataset.go==='setup';
     return [
       {pose:'hello',title:t('Привет, я Луми!','Hi, I’m Lumi!'),
         text:t('За 20 секунд покажу, где начать урок и как практиковать язык с EDU AI.','In 20 seconds I’ll show you where to start a lesson and practise with EDU AI.')},
@@ -44,10 +44,10 @@
         text:t('Спроси, почему ответ неверный, или потренируй разговор вслух.','Ask why an answer was wrong or practise speaking out loud.')},
       {pose:'cheer',target:'.nav [data-page="profile"]',title:t('Профиль','Profile'),
         text:t('Здесь твой прогресс и награды. За 3 дня занятий подряд откроется первый новый образ Луми.','See your progress and rewards. A 3-day streak unlocks your first new outfit for Lumi.')},
-      {pose:'win',target:primary,title:first?t('Попробуем?','Ready to try?'):t('Всё готово!','You’re ready!'),
-        text:first?t('Выбери язык и научись спрашивать имя собеседника за пару минут.','Choose a language and learn to ask someone’s name in a couple of minutes.'):
+      {pose:'win',target:primary,title:first?t('Начнём?','Ready to start?'):t('Всё готово!','You’re ready!'),
+        text:first?t('Выбери язык, цель и темп. Я составлю план и покажу первый урок.','Choose a language, a goal and a pace. I’ll build your plan and show you the first lesson.'):
           t('Эта кнопка ведёт к следующему шагу. Знакомство можно повторить в профиле.','This button takes you to your next step. You can replay this tour in your profile.'),
-        starter:first,action:first?t('Начать мини-урок','Start mini-lesson'):t('На главную','Go to home')}
+        setup:first,action:first?t('Выбрать язык','Choose a language'):t('На главную','Go to home')}
     ];
   }
   let index=0, tour=[], fromProfile=false, frame=0, leftHome=false;
@@ -68,8 +68,8 @@
     }
     const show=r?.width>0&&r.top>=top-12&&r.bottom<=bottom+12;
     spot.hidden=!show;
-    // Let the highlighted lesson button be the single, keyboard-accessible final action.
-    const launch=show&&step.starter;
+    // Keep the highlighted language picker keyboard-accessible.
+    const launch=show&&step.setup;
     if(launch&&next.parentNode!==spot){
       head.prepend(back);
       spot.append(next);
@@ -156,9 +156,9 @@
   }
   function advance(){
     if(index<tour.length-1)return paint(index+1);
-    const starter=tour[index].starter;
+    const setup=tour[index].setup;
     close();
-    if(starter)return E.journey.starter();
+    if(setup)return E.journey.welcome();
     const start=document.querySelector(primary);
     start?.focus({preventScroll:true});
   }
@@ -170,7 +170,7 @@
       // One-time preview of the newcomer screen without writing over a learner's course.
       preview=Number.isSafeInteger(data.preview)&&data.preview>(data.previewed||0);
       if(preview)E.study.home();
-      else if(visited('home')||document.querySelector(primary)?.dataset.go!=='starter')return;
+      else if(visited('home')||document.querySelector(primary)?.dataset.go!=='setup')return;
     }
     fromProfile=manual;
     if(manual)showPage('home');
@@ -182,7 +182,7 @@
   skip.onclick=dismiss;
   spot.onclick=e=>{
     if(e.target!==spot)return;
-    if(tour[index].target!==primary||tour[index].starter)return advance();
+    if(tour[index].target!==primary||tour[index].setup)return advance();
     close();
     document.querySelector(primary)?.click();
   };

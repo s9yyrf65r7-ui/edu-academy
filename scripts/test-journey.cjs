@@ -39,7 +39,7 @@ const root=path.resolve(__dirname,'..');
   await pick('de');await snap('goal');
   await pick(0);await snap('time');
   await pick(20);await pick('apply');await snap('ready');
-  await pick('course');await page.waitForSelector('#languageLesson.active');
+  await pick('start');await page.waitForSelector('#languageLesson.active');
   await click('.nav [data-page="home"]');
   assert.equal(await page.inputValue('#studyGoal'),'3');
   await snap('home');
