@@ -1,0 +1,111 @@
+/* The dialog owns focus and pointer input. Its transparent window shows the actual control. */
+html.guide-open,html.guide-open body {overflow:hidden;overscroll-behavior:none}
+#lumiGuide {
+  position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;height:100dvh;
+  max-width:none;max-height:none;overflow:hidden;padding:calc(10px + var(--safe-top)) 0 calc(10px + var(--safe-bottom));
+  border:0;background:transparent;color:var(--text);margin:0;font:16px/1.45 var(--font);--shade:rgba(3,10,26,.80)
+}
+#lumiGuide::backdrop {background:transparent}
+#lumiGuide.guide-shaded {background:var(--shade);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.guide-spot {
+  position:absolute;border-radius:17px;cursor:pointer;border:2px solid #a7ceff;
+  box-shadow:0 0 0 200vmax var(--shade),inset 0 0 12px #579af533;box-sizing:border-box
+}
+.guide-card {
+  position:absolute;width:min(364px,calc(100% - 28px));background:var(--panel);
+  border-radius:23px;box-shadow:0 14px 40px #01081759,0 0 0 1px var(--line);isolation:isolate
+}
+.guide-card[data-side]:before {
+  content:"";position:absolute;z-index:-1;left:var(--pin);width:18px;height:18px;
+  transform:translateX(-50%) rotate(45deg);background:var(--panel);border-radius:4px;
+  box-shadow:0 0 0 1px var(--line)
+}
+.guide-card[data-side="above"]:before {bottom:-7px}
+.guide-card[data-side="below"]:before {top:-7px}
+.guide-body {
+  position:relative;overflow:auto;overscroll-behavior:contain;border-radius:inherit;
+  background:inherit;padding:5px 17px 17px;box-sizing:border-box;scrollbar-width:thin
+}
+.guide-head,.guide-story,.guide-controls,.guide-meter,.guide-tip {display:flex;align-items:center}
+.guide-head {justify-content:space-between;gap:12px}
+.guide-meter {gap:4px;flex:1;max-width:138px}
+.guide-meter i {height:5px;flex:1;border-radius:10px;background:var(--line)}
+.guide-meter .lit {background:var(--accent)}
+#lumiGuide button,.guide-tip button {
+  font:600 16px/1.3 var(--font);border:0;min-height:44px;color:var(--text);padding:0;
+  display:flex;align-items:center;justify-content:center;gap:9px;appearance:none;background:transparent;
+  margin:0;touch-action:manipulation;cursor:pointer
+}
+#lumiGuide [data-guide-skip] {font-size:14px;color:var(--muted);padding:0 2px;font-weight:500}
+.guide-story {gap:12px;margin:6px 0 19px}
+.guide-picture {position:relative;width:28%;margin-left:-7px;isolation:isolate;flex:none}
+.guide-picture img {position:relative;width:100%;height:auto;filter:drop-shadow(0 6px 5px #02133138)}
+.guide-copy {min-width:0;overflow-wrap:anywhere}
+#guideHeading {font-size:22px;letter-spacing:-.04em;margin:0 0 5px;line-height:1.16;color:var(--text)}
+#guideText {font-size:15px;line-height:1.44;margin:0;color:var(--text);text-wrap:pretty}
+.guide-controls {gap:10px}
+#lumiGuide .guide-controls button {border-radius:15px;min-height:48px}
+#lumiGuide [data-guide-next] {background:var(--accent);color:var(--on-accent);padding:10px;flex:1}
+#lumiGuide [data-guide-back] {width:48px;background:var(--panel2);border:1px solid var(--line)}
+#lumiGuide button svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#lumiGuide .guide-spot [data-guide-next] {
+  position:absolute;inset:0;width:100%;height:100%;opacity:0
+}
+#lumiGuide .guide-head [data-guide-back] {width:44px;background:transparent;border:0;margin-left:-10px}
+.guide-spot:focus-within {outline:2px solid white;outline-offset:2px}
+#lumiGuide.guide-intro [data-guide-next] {
+  color:#381e02;background:linear-gradient(#ffca64,#ffad43);box-shadow:0 3px #d77918
+}
+.guide-intro .guide-card {width:min(360px,calc(100% - 36px));text-align:center}
+.guide-intro .guide-story {display:block;margin:0 0 19px}
+.guide-intro .guide-picture {
+  width:auto;margin:-49px -17px 18px;display:grid;place-items:center;padding:36px 0 0;
+  background:radial-gradient(ellipse at 50% 92%,#80d5ff 1%,#377af5 51%,transparent 84%),linear-gradient(130deg,#143792,#204dbb);
+  overflow:hidden
+}
+.guide-intro .guide-head {position:relative;z-index:1}
+#lumiGuide.guide-intro [data-guide-skip] {color:white}
+.guide-intro .guide-meter i {background:#ffffff48}
+.guide-intro .guide-meter .lit {background:white}
+.guide-intro .guide-picture img {width:clamp(110px,22vh,181px);margin:4px 0 2px}
+.guide-intro .guide-picture:before {
+  content:"";position:absolute;bottom:0;background:radial-gradient(ellipse closest-side,#05184b80,transparent);
+  height:14%;width:48%
+}
+.guide-intro .paper-plane {left:75%;top:30%}
+.guide-intro .horizon-city {left:1%;bottom:0;opacity:.5}
+.guide-intro .route-lines {top:18%}
+.guide-intro #guideHeading {font-size:26px;margin-bottom:8px}
+.guide-intro #guideText {max-width:295px;margin:auto;color:var(--muted);text-wrap:balance}
+.guide-tip {background:var(--wash);gap:10px;border-radius:17px;margin:8px 0 16px;padding:12px 0 12px 9px;color:var(--text)}
+.guide-tip p {margin:0;font:14px/1.46 var(--font);flex:1}
+.guide-tip img {flex:none;width:clamp(48px,14vw,74px)}
+.guide-tip button {align-self:flex-start;min-width:44px;color:var(--muted);font-size:24px;font-weight:400;margin:-9px 0 0 -7px}
+@media (max-width:350px),(max-height:510px) {
+  .guide-story {gap:9px;margin:2px 0 13px}
+  .guide-picture {width:23%}
+  #guideText {font-size:14px}
+  #guideHeading {font-size:20px}
+  #lumiGuide .guide-controls button {font-size:15px}
+}
+@media (max-height:460px) {
+  .guide-intro .guide-picture {padding-top:0;margin-bottom:8px}
+  .guide-intro .guide-picture img {width:85px;margin-top:12px}
+  .guide-intro .guide-meter {max-width:85px}
+  .guide-intro .guide-story {margin-bottom:10px}
+  .guide-intro #guideHeading {font-size:21px;margin-bottom:4px}
+  .guide-story .guide-picture {max-width:80px}
+  .guide-intro .guide-picture {max-width:none}
+  #lumiGuide:not(.guide-intro) .guide-card {width:min(482px,calc(100% - 28px))}
+  #lumiGuide:not(.guide-intro) .guide-picture {max-width:62px}
+  #lumiGuide:not(.guide-intro) .guide-body {padding:0 14px 10px}
+  #lumiGuide:not(.guide-intro) .guide-story {margin:0 0 7px}
+  #lumiGuide .guide-controls button {min-height:44px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .guide-spot {transition:top .26s,left .26s,width .26s,height .26s}
+  .guide-meter i {transition:background .22s}
+  .guide-tip,.guide-picture img {animation:guide-in .34s cubic-bezier(.15,.83,.3,1.15)}
+  @keyframes guide-in {from {transform:translateY(7px) scale(.93);opacity:0}}
+  #lumiGuide .guide-controls button:active {transform:scale(.97)}
+}
