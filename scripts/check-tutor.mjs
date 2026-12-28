@@ -75,7 +75,7 @@ const event=data=>{
   const bytes=new TextEncoder().encode('data: '+JSON.stringify(data)+'\r\n\r\n');
   for(const byte of bytes)output.enqueue(Uint8Array.of(byte));
 };
-assert.equal(Object.keys(topics).length,31);
+assert.equal(Object.keys(topics).length,35);
 for(const [key,names] of Object.entries(topics)){
   assert.ok(names.every(Boolean),key);
   assert.ok(describeProgress(key,0,[],{}).includes(names[0]));

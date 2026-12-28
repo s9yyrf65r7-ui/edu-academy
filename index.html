@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; script-src 'self' 'sha256-gFuwJmtl+Br7uf2WYIovkLBFR/QbO3beC9YKEu/peCw=' https://telegram.org/js/telegram-web-app.js https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://ngxdtcohegesuzccoffm.supabase.co https://commons.wikimedia.org https://en.wikipedia.org; img-src 'self' data: blob: https:; media-src 'self' blob: data:; font-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; script-src 'self' 'sha256-dJDxNqQTD4gqadNHvGr1sVhKbUx3kI5J0J+BeSyfe4s=' https://telegram.org/js/telegram-web-app.js https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://ngxdtcohegesuzccoffm.supabase.co https://commons.wikimedia.org https://en.wikipedia.org; img-src 'self' data: blob: https:; media-src 'self' blob: data:; font-src 'self' data:">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1529">
 <title>EDU Academy</title>
@@ -1192,14 +1192,14 @@ let langAnswer=null,langAnswerChecked=false;
 
 const languagePrograms=[
 {id:'en',name:'Английский',flag:'🇬🇧',symbol:'EN',description:'Международный язык для учёбы, работы и общения.',system:'CEFR',levels:['A0','A1','A2','B1','B2','C1','C2']},
-{id:'de',name:'Немецкий',flag:'🇩🇪',symbol:'DE',description:'Немецкий для путешествий, работы и жизни.',system:'CEFR',levels:['A1','A2','B1','B2','C1','C2']},
-{id:'es',name:'Испанский',flag:'🇪🇸',symbol:'ES',description:'Испанский для общения, путешествий и культуры.',system:'CEFR',levels:['A1','A2','B1','B2','C1','C2']},
-{id:'fr',name:'Французский',flag:'🇫🇷',symbol:'FR',description:'Французский язык, произношение и свободная речь.',system:'CEFR',levels:['A1','A2','B1','B2','C1','C2']},
-{id:'zh',name:'Китайский',flag:'🇨🇳',symbol:'中文',description:'Китайский язык, иероглифы, произношение и общение.',system:'HSK',levels:['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6']}
+{id:'de',name:'Немецкий',flag:'🇩🇪',symbol:'DE',description:'Немецкий для путешествий, работы и жизни.',system:'CEFR',levels:['A0','A1','A2','B1','B2','C1','C2']},
+{id:'es',name:'Испанский',flag:'🇪🇸',symbol:'ES',description:'Испанский для общения, путешествий и культуры.',system:'CEFR',levels:['A0','A1','A2','B1','B2','C1','C2']},
+{id:'fr',name:'Французский',flag:'🇫🇷',symbol:'FR',description:'Французский язык, произношение и свободная речь.',system:'CEFR',levels:['A0','A1','A2','B1','B2','C1','C2']},
+{id:'zh',name:'Китайский',flag:'🇨🇳',symbol:'中文',description:'Китайский язык, иероглифы, произношение и общение.',system:'HSK',levels:['A0','HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6']}
 ];
 
 const levelDescriptions={
-'A0':'С нуля: алфавит, числа, первые слова и фразы. Подготовительный уровень Pre-A1.',
+'A0':'С нуля. Звуки, письмо, числа и первые фразы.',
 'A1':'Начальный уровень: первые слова, простые фразы и знакомство.',
 'A2':'Базовый уровень: повседневные ситуации и короткие диалоги.',
 'B1':'Средний уровень: самостоятельное общение и понимание основных тем.',
@@ -1708,7 +1708,7 @@ function renderLanguageCourses(){
   const available=['en','de','es','fr','zh'].includes(l.id);
   const curriculum=window.EDU?.authoredCurriculum;
   const topics=(l.levels||[]).reduce((count,level)=>count+(curriculum?.getCourse?.(l.id,level)?.length||0),0);
-  const range=l.id==='en'?'A0–C2':l.system==='HSK'?'HSK 1–6':'A1–C2';
+  const range=l.system==='HSK'?'A0 · HSK 1–6':'A0–C2';
   const forms={one:'тема',few:'темы',many:'тем',other:'тем'};
   const topicWord=eduInterfaceLanguage==='en'?'topics':forms[new Intl.PluralRules('ru').select(topics)];
   const subtitle=topics?range+' · '+topics+' '+topicWord:'Программа загружается';
@@ -1728,7 +1728,7 @@ function openLanguage(id){
  currentLanguage=id;
  localStorage.setItem(eduAccountKey('edu_last_language'),id);
  const lang=getLanguage(id);
- const savedLevel=selectedLevels[id]||(lang.system==='HSK'?'HSK 1':'A1');
+ const savedLevel=selectedLevels[id]||lang.levels[0];
  currentLanguageLevel=savedLevel;
  document.getElementById('languageLevelContent').innerHTML=`
   <h1>${lang.flag} ${lang.name}</h1>
@@ -3621,8 +3621,8 @@ function getPlacementLevelIndex(stats){
 }
 
 function placementLevel(lang,stats){
- // The six test bands start at A1. English also has a preparatory A0 course.
- if(lang.id==='en' && stats[0]?.correct < stats[0]?.total*0.7)return 'A0';
+ // The six test bands start at A1. A0 is a preparatory course, including pre-HSK Mandarin.
+ if(lang.levels.includes('A0') && stats[0]?.correct < stats[0]?.total*0.7)return 'A0';
  return lang.levels.filter(level=>level!=='A0')[getPlacementLevelIndex(stats)];
 }
 function finishPlacement(){
@@ -3642,7 +3642,7 @@ function renderLanguageLevelPicker(id,activeLevel){
  return '<section class="edu-level-picker" aria-label="Выбор уровня">'+
   '<div class="edu-level-picker-options">'+levels.map(level=>{
    const isReady=ready(level),isActive=level===activeLevel;
-   const description={A0:'С нуля',A1:'Начальный',A2:'Базовый',B1:'Средний',B2:'Выше среднего',C1:'Продвинутый',C2:'Свободное владение'}[level]||'Курс доступен';
+   const description={A0:id==='zh'?'Тоны и пиньинь':'С нуля',A1:'Начальный',A2:'Базовый',B1:'Средний',B2:'Выше среднего',C1:'Продвинутый',C2:'Свободное владение'}[level]||'Курс доступен';
    return '<button type="button" class="edu-level-choice '+(isActive?'is-active ':'')+(isReady?'is-ready':'is-soon')+'" aria-pressed="'+isActive+'" onclick="openLanguageLevel(\''+id+'\',\''+level+'\')">'+
     '<strong>'+escapeHTML(level)+'</strong><small>'+(isReady?description:'Скоро')+'</small></button>';
   }).join('')+'</div></section>';
@@ -4980,7 +4980,7 @@ async function eduAiToggleMic(){
  await eduAiStartContinuousCapture();
 }
 let eduAiBusy=false;
-const EDU_AI_LEVELS={en:['A0','A1','A2','B1','B2','C1','C2'],de:['A1','A2','B1','B2','C1','C2'],es:['A1','A2','B1','B2','C1','C2'],fr:['A1','A2','B1','B2','C1','C2'],zh:['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6']};
+const EDU_AI_LEVELS=Object.fromEntries(languagePrograms.map(l=>[l.id,l.levels.slice()]));
 const eduAiLevelPreferences=(()=>{try{return JSON.parse(localStorage.getItem(eduAccountKey('edu_ai_levels'))||'{}')}catch(_){return {}}})();
 let eduAiSelectedLevel=String(eduAiLevelPreferences[eduAiSelectedLanguage]||selectedLevels[eduAiSelectedLanguage]||(eduAiSelectedLanguage==='zh'?'HSK 1':'A1'));
 function eduAiContext(){
@@ -5468,22 +5468,25 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
  <script src="learning-answers.js?v=20261224-lessons"></script>
  <script src="learning-plan.js?v=20261224-lessons"></script>
  <script src="case-studies.js?v=20261225-case1"></script>
+ <script src="multilingual-lessons.js?v=20270111-course1"></script>
+ <script src="multilingual-readings.js?v=20270111-course1"></script>
+ <script src="multilingual-mastery.js?v=20270111-course1"></script>
  <script src="practice-core.js?v=20261227-check1"></script>
- <script src="education-engine.js?v=20270108-lumi1"></script>
+ <script src="education-engine.js?v=20270111-course1"></script>
  <script src="lesson-audio.js?v=20270105-voice1"></script>
  <script src="edu-quality-system.js?v=20270101-path1"></script>
  <script src="edu-speaking-and-skills.js?v=20270101-path1"></script>
- <script src="study-model.js?v=20261231-focus1"></script>
- <script src="situations.js?v=20261226-life1"></script>
+ <script src="study-model.js?v=20270111-course1"></script>
+ <script src="situations.js?v=20270111-course1"></script>
  <script src="practice-sync.js?v=20270101-path1"></script>
  <script src="goal-practice.js?v=20261231-focus1"></script>
- <script src="journey.js?v=20270108-lumi1"></script>
+ <script src="journey.js?v=20270111-course1"></script>
  <script src="milestones.js?v=20270108-lumi1"></script>
  <script src="academy-art.js?v=20270104-sky2"></script>
- <script src="learner-coach.js?v=20270108-lumi1"></script>
+ <script src="learner-coach.js?v=20270111-course1"></script>
  <script src="lumi-motion.js?v=20270108-lumi1"></script>
  <script src="lumi.js?v=20270108-lumi1"></script>
- <script src="study.js?v=20270110-preview1"></script>
+ <script src="study.js?v=20270111-course1"></script>
  <dialog id="voiceLab" aria-labelledby="voiceTitle" data-no-translate></dialog>
  <script src="pronunciation.js?v=20270101-path1"></script>
  <script src="tutor-audio.js?v=20270101-voice4"></script>

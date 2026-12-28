@@ -65,7 +65,7 @@ const a=device(),b=device(),core=a.EDU.practiceCore;
 const correct=q=>q.type==='word_order'?q.words:q.answer;
 let count=0;
 for(const lang of ['en','de','es','fr','zh']){
-  const levels=lang==='zh'?[1,2,3,4,5,6].map(n=>'HSK '+n):[...(lang==='en'?['A0']:[]),'A1','A2','B1','B2','C1','C2'];
+  const levels=lang==='zh'?['A0',...[1,2,3,4,5,6].map(n=>'HSK '+n)]:['A0','A1','A2','B1','B2','C1','C2'];
   for(const level of levels){
     const code=a.EDU.masteryCourseKey(lang+':'+level);
     const course=core.course(code);
@@ -87,7 +87,7 @@ for(const lang of ['en','de','es','fr','zh']){
     }
   }
 }
-assert.equal(count,338);
+assert.equal(count,610);
 const c=a.course(),unit=c.units[0];
 assert.equal((await api({courseKey:'en:invalid'})).status,400);
 const post={action:'knowledge_submit',unitIndex:0,round:0,answers:core.questions(unit,0).map(correct)};

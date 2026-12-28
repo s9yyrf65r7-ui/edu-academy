@@ -4944,7 +4944,7 @@ EDU.getCurriculum = getCurriculum;
     }
     const { data, error } = await supabaseClient.functions.invoke('learning-sync', {
       body: {
-        action: 'complete_stage', submissionId,
+        action: 'complete_stage', submissionId, stageSize: 6,
         initData: app.initData,
         courseKey: EDU.masteryCourseKey?.(language + ':' + courseLevel) || language + ':' + courseLevel,
         unitIndex: stage.unitIndex,
@@ -4965,6 +4965,46 @@ EDU.getCurriculum = getCurriculum;
   }
 
   // Short textbook-style definitions for grammar terms used in authored lessons.
+  function getCourseGlossary(language,sample) {
+    if(language==='en')return getLessonGrammarGlossary(sample);
+    const text=[sample.title,sample.grammar,sample.theory,sample.dialogue].join(' ');
+    const notes={
+      de:[
+        [/звук|букв|произношен/i,'Долгота гласного','В немецком длина гласного может менять значение слова. Сравни короткий и долгий звук.','Stadt — город, Staat — государство.'],
+        [/артикл|падеж|существительн/i,'Артикль и падеж','Запоминай существительное с артиклем. Когда объект действия мужского рода, der часто меняется на den.','Der Hund schläft. Ich sehe den Hund.'],
+        [/\b(ich bin|du bist|wir sind|sie sind|er ist|sie ist)\b/i,'Формы sein','Глагол «быть» меняет форму в зависимости от того, кто говорит и о ком идёт речь.','Ich bin hier. Wir sind hier.'],
+        [/отделя|aufstehen|einsteigen|aussteigen/i,'Отделяемая приставка','В простом утверждении приставка уходит в конец, а изменяемая часть глагола остаётся на втором месте.','aufstehen → Ich stehe um sieben Uhr auf.'],
+        [/\b(weil|obwohl|dass|falls)\b|придаточн/i,'Глагол в придаточном','После weil, obwohl, dass и falls спрягаемая часть обычно стоит в конце придаточного.','Ich bleibe hier, weil es regnet.'],
+        [/косвенн|конъюнктив|\b(sei|habe man)\b/i,'Чужая речь','Форма sei от sein помогает передать слова другого человека, не подтверждая их от своего имени.','Die Zeitung schreibt, die Straße sei gesperrt.']
+      ],
+      es:[
+        [/звук|букв|произношен|ударен/i,'Ударение','Знак над гласной указывает ударный слог. В коротких словах он также помогает различить значения.','si — если, sí — да.'],
+        [/\b(soy|eres|estoy|estamos|ser|estar)\b|está(?!\p{L})/iu,'Ser и estar','Чтобы назвать профессию, используй ser. Чтобы сказать, где сейчас находится человек, используй estar.','Soy médico. Estoy en casa.'],
+        [/\bhay\b|наличи/i,'Hay','С помощью hay сообщают, что что-то есть. Форма одинакова для одного и нескольких предметов.','Hay una mesa. Hay dos mesas.'],
+        [/артикл|существительн|мужского рода|женского рода/i,'Род и число','Артикль обычно согласуется с существительным в роде и числе. Запоминай их вместе.','el libro → los libros, la casa → las casas.'],
+        [/\b(me llamo|te llamas|se llama)\b|возвратн/i,'Возвратный глагол','Когда меняется лицо, меняются и местоимение, и окончание глагола.','Me llamo Ana. ¿Cómo te llamas?'],
+        [/subjuntivo|сослагательн|siempre que|aunque|es posible que/i,'Subjuntivo','После выражения желания или возможности с que часто нужна особая форма глагола.','Viene hoy. Es posible que venga hoy.']
+      ],
+      fr:[
+        [/звук|букв|произношен|носов/i,'Носовой гласный','В сочетаниях on и an перед согласной или в конце слова воздух частично идёт через нос. Отдельное n обычно не звучит.','bon — хороший, sans — без.'],
+        [/[a-z][’']|апостроф/i,'Апостроф','Перед гласной или немым h конечная гласная некоторых коротких слов выпадает. Произноси слова слитно.','je + aime → j’aime, le + ami → l’ami.'],
+        [/\b(au|aux|du)\b|слитн.*артикл/i,'Слитный артикль','Сочетания à и de с определённым артиклем le сливаются в одно слово.','à + le → au musée, de + le → du musée.'],
+        [/\b(je suis|tu es|nous sommes|vous êtes)\b/i,'Формы être','Форма глагола «быть» зависит от подлежащего. В предложении обычно нужны и подлежащее, и глагол.','Je suis ici. Nous sommes ici.'],
+        [/\b(ne|pas|jamais)\b|отрицан/i,'Отрицание','В письменной речи ne и pas обычно стоят по обе стороны спрягаемого глагола.','Je comprends. Je ne comprends pas.'],
+        [/subjonctif|сослагательн|à condition que|bien que/i,'Subjonctif','После à condition que и bien que употребляют сослагательное наклонение.','Je viens à condition que tu sois là.']
+      ],
+      zh:[
+        [/пиньин|звук|тон[а-я]*\s|произношен/i,'Пиньинь и тон','Пиньинь записывает звучание иероглифа латинскими буквами. Знак над гласной показывает движение голоса.','买 mǎi — покупать, 卖 mài — продавать.'],
+        [/吗/,'Общий вопрос','Для вопроса с ответом «да» или «нет» можно добавить 吗 в конце утверждения. У частицы нейтральный тон.','你在家。→ 你在家吗？'],
+        [/[你您我他她它]的|принадлежност/i,'Принадлежность','Владелец обычно стоит перед 的, предмет после неё.','我的书 (wǒ de shū) — моя книга.'],
+        [/счётн|[一两三四五六七八九十几][个张本只杯]/i,'Счётное слово','Между числом и существительным часто стоит отдельное слово. Его выбор зависит от предмета.','一本书 — одна книга, 两张票 — два билета.'],
+        [/在[家学公银]|местонахождени|在哪/,'Место','Чтобы сказать, где кто-то находится, поставь 在 перед названием места.','我在学校 (wǒ zài xuéxiào) — я в школе.'],
+        [/如果|只要|只有|услови/i,'Достаточное и необходимое условие','只要…就 означает «достаточно, чтобы…». 只有…才 означает «только если…».','只要报名就能参加 — достаточно записаться. 只有报名才能参加 — участвовать можно только после записи.']
+      ]
+    };
+    return (notes[language]||[]).filter(([pattern])=>pattern.test(text)).slice(0,3)
+      .map(([,title,body,example])=>({title,body,example}));
+  }
   function getLessonGrammarGlossary(sample) {
     const source = [sample?.grammar, sample?.theory, sample?.title].filter(Boolean).join(' ');
     const entries = [
@@ -5199,7 +5239,7 @@ EDU.getCurriculum = getCurriculum;
     const renderExample = example => {
       const phrase = String(example).split(/\s*—\s*/)[0].replace(/^[AB]:\s*/,'').trim();
       const spoken = language==='zh' ? phrase.replace(/\s*\([^)]*\)/g,'') :
-        courseLevel==='A0' && stage.unitIndex<4 ? 'Letter '+phrase : phrase;
+        language==='en' && courseLevel==='A0' && stage.unitIndex<4 ? 'Letter '+phrase : phrase;
       const text = '<span>'+escapeLessonText(example)+'</span>';
       const audio = spoken && !/[А-Яа-яЁё]|___|→/.test(spoken) ?
         '<button class="edu-sample" type="button" aria-label="Прослушать пример '+escapeLessonText(spoken)+'" data-sample="'+escapeLessonText(spoken)+'">▶</button>' : '';
@@ -5215,7 +5255,7 @@ EDU.getCurriculum = getCurriculum;
         (Array.isArray(guide.mistakes) ? '<div class="edu-textbook-mistakes"><b>Частые ошибки и как их избежать</b><ul>' + guide.mistakes.map(item => '<li>' + escapeLessonText(item) + '</li>').join('') + '</ul></div>' : '') +
         '</div></details>'
       : '';
-    const glossaryEntries = language === 'en' ? getLessonGrammarGlossary(sample) : [];
+    const glossaryEntries = getCourseGlossary(language,sample);
     const glossaryHTML = glossaryEntries.length
       ? '<details class="card lesson-body edu-grammar-glossary edu-lesson-fold"><summary>Разберём правила простыми словами</summary><div class="edu-lesson-fold-content"><p>Если ты впервые видишь эти термины — всё нормально. Вот что они означают и как работают:</p>' +
         glossaryEntries.map(entry => '<div class="edu-grammar-note"><strong>' + escapeLessonText(entry.title) + '</strong><p>' + escapeLessonText(entry.body) + '</p><p class="edu-grammar-example"><b>Пример:</b> ' + escapeLessonText(entry.example) + '</p></div>').join('') +
@@ -5242,7 +5282,7 @@ EDU.getCurriculum = getCurriculum;
       const drafts = JSON.parse(localStorage.getItem(writingKey) || '{}');
       savedWritingDraft = String(drafts[sample.id + '_writing'] || '');
     } catch (_) {}
-    const letters = courseLevel==='A0' && stage.unitIndex<4;
+    const letters = language==='en' && courseLevel==='A0' && stage.unitIndex<4;
     const countWriting = text => letters ? (text.match(/[A-Za-z]/g)||[]).length : EDU.answers.countText(text,language);
     const countLabel = letters ? 'букв' : language==='zh' ? 'иероглифов' : 'слов';
     const writingHTML = writingTask
@@ -5425,6 +5465,12 @@ EDU.getCurriculum = getCurriculum;
     let resumeAnswers = [], submissionId=globalThis.crypto?.randomUUID?.();
     try {
       const checkpoint = JSON.parse(localStorage.getItem(checkpointKey) || 'null');
+      // Preserve existing answers and add the sixth item to a five-question checkpoint.
+      if (sample.previousStageSize && checkpoint?.total===sample.previousStageSize &&
+          Array.isArray(checkpoint.exerciseIds) && checkpoint.exerciseIds.length===checkpoint.total) {
+        const extra=exercises.find(e=>!checkpoint.exerciseIds.includes(e.id));
+        if(extra){checkpoint.exerciseIds.push(extra.id);checkpoint.total++;}
+      }
       if (checkpoint && Array.isArray(checkpoint.answers) && Array.isArray(checkpoint.exerciseIds) && checkpoint.total===exercises.length && checkpoint.exerciseIds.length===exercises.length && new Set(checkpoint.exerciseIds).size===exercises.length) {
         const byId=new Map(sample.exercises.map(e=>[String(e.id),e]));
         const restored=checkpoint.exerciseIds.map(id=>byId.get(String(id)));

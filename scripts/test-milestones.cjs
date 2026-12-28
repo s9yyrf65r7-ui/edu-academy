@@ -76,11 +76,11 @@ const root=path.resolve(__dirname,'..');
   assert.ok(await page.locator('.edu-unit-card').nth(1).isVisible());
   await page.evaluate(()=>{
     const unit=EDU.authoredCurriculum.getCourse('de','A1')[0];
-    const tasks=unit.exercises.slice(0,5);
+    const tasks=unit.exercises.filter(e=>e.masteryStages.includes('learn')).slice(0,6);
     const last=tasks.splice(2,1)[0];tasks.push(last);
     window.expected=last.answer;
     const key=EDU.practiceSync.scoped('edu_lesson_checkpoint_v2:de:A1:'+unit.id+':learn');
-    localStorage.setItem(key,JSON.stringify({exerciseIds:tasks.map(q=>q.id),answers:tasks.slice(0,4).map(q=>q.answer),total:5,savedAt:Date.now()}));
+    localStorage.setItem(key,JSON.stringify({exerciseIds:tasks.map(q=>q.id),answers:tasks.slice(0,5).map(q=>q.answer),total:6,savedAt:Date.now()}));
     EDU.onOpenStage({level:'DE_A1',unitIndex:0,stageId:'learn'});
   });
   const submit='#eduEngineStageExercise [data-submit]';

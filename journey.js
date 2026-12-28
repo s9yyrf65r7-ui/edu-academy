@@ -50,9 +50,9 @@
           goal=p?.goal;minutes=p?.minutes||10;level=selectedLevels[lang]||l.levels[0];
           chooseGoal();
         };
-        return btn(l.id,`<span>${l.flag}</span><b>${label(l.id)}</b><small>${l.levels[0]} – ${l.levels.at(-1)}</small>›`,'journey-option');
+        return btn(l.id,`<span>${l.flag}</span><b>${label(l.id)}</b><small>${l.id==='zh'?'A0 · HSK 1–6':'A0 – C2'}</small>›`,'journey-option');
       });
-      show(t('Какой язык учим?','Which language?'),`<p>${t('За три шага составим твой план. Его можно поменять в профиле.','Build your plan in three steps. You can edit it in your profile.')}</p>${choices.join('')}${btn('skip',t('Пропустить и открыть курсы','Skip to all courses'),'study-link')}`,handlers,cancel,steps(1));
+      show(t('Какой язык учим?','Which language?'),`<p>${t('В каждом курсе 122 темы. Начни с нуля или выбери свой уровень.','Each course has 122 topics. Start from scratch or choose your level.')}</p>${choices.join('')}${btn('skip',t('Пропустить и открыть курсы','Skip to all courses'),'study-link')}`,handlers,cancel,steps(1));
     }
     function chooseGoal(){
       const handlers={};
@@ -71,8 +71,7 @@
       const levels=getLanguage(lang).levels;
       const descriptions=[t('Начальный','Beginner'),t('Базовый','Elementary'),t('Средний','Intermediate'),
         t('Выше среднего','Upper intermediate'),t('Продвинутый','Advanced'),t('Свободное владение','Proficient')];
-      if(lang==='en')descriptions.unshift(t('С нуля','Starting out'));
-      else descriptions[0]=t('С нуля','Starting out');
+      descriptions.unshift(lang==='zh'?t('С нуля · тоны и пиньинь','Starting out · tones and pinyin'):t('С нуля · звуки и фразы','Starting out · sounds and phrases'));
       show(t('Как будем учиться?','How will you study?'),`<div class="journey-banner">${EDU.art('read')}<b>${label(lang)}</b><small>${goalLabel(goal)}</small></div>
         <h2>${t('Сколько минут в день?','Time per day')}</h2><div class="journey-times">${times.join('')}</div>
         <label for="pathLevel">${t('Твой уровень','Your level')}</label>

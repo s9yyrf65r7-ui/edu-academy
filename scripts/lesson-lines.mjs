@@ -43,7 +43,7 @@ for (const [i,lang] of languages.entries()) {
         for(const example of section.examples) {
           const phrase=example.split(/\s*—\s*/)[0].replace(/^[AB]:\s*/,'').trim();
           const spoken=lang==='zh'?phrase.replace(/\s*\([^)]*\)/g,''):
-            level==='A0'&&index<4?'Letter '+phrase:phrase;
+            lang==='en'&&level==='A0'&&index<4?'Letter '+phrase:phrase;
           if(!/[А-Яа-яЁё]|___|→/.test(spoken)) add(spoken);
         }
       }
