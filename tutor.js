@@ -150,6 +150,11 @@
     }
     courseTitle();
     const {language,level,lesson}=lessonContext(),resume=byId('aiResume');
+    const tip=EDU.coach.focus(language,level);
+    for(const button of page.querySelectorAll('[data-ai-focus]')){
+      button.lastChild.textContent=tip?.label||(english()?'My common mistakes':'Мои частые ошибки');
+      button.classList.toggle('has-focus',!!tip);
+    }
     resume.hidden=!lesson;
     if(!lesson)return;
     const en=english(),phases=en?{learn:'Learn',practice:'Practice',challenge:'Check'}:EDU.studyModel.phases;
@@ -269,7 +274,8 @@
     byId('aiActions').append(entry);
     entry.onclick=button.onclick=()=>{
       if(sheet.open)sheet.close();
-      send(button.dataset.aiPrompt);
+      const tip=button.hasAttribute('data-ai-focus')&&EDU.coach.focus(eduAiSelectedLanguage,eduAiSelectedLevel);
+      send(tip?.prompt||button.dataset.aiPrompt);
     };
   }
   byId('aiSpeakEnabled').onclick=()=>{

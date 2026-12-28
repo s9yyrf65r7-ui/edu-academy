@@ -40,13 +40,12 @@
   function start(c){
     const target=c.next;
     if(!target) return openLanguageLevel(c.language,c.level);
-    // Always use the same access preflight and current route as a manual lesson launch.
+    // Always use the same course route as a manual lesson launch.
     openLanguageLevel(c.language,c.level).then(()=>{
       if(!document.getElementById('languageLevel').classList.contains('active')||
         currentLanguage!==c.language||currentLanguageLevel!==c.level)return;
       const btn=document.querySelector(`#eduEngineCourseMap [data-unit="${target.unitIndex}"][data-stage="${target.stageId}"]`);
       if(btn&&!btn.disabled)btn.click();
-      else if(EDU.freeDailyLessonStatus?.used)showFreeDailyLessonLimitModal(c.code);
     });
   }
   const ui=(ru,en)=>eduInterfaceLanguage==='en'?en:ru;
@@ -61,7 +60,7 @@
     const words=phrases[finished?3:hour>=18?2:hour>=5&&hour<12?1:0];
     return {text:words[['en','de','es','fr','zh'].indexOf(lang)],translation:ui(words[5],words[0])};
   }
-  function cover(kicker,heading,detail,cta,c,hello){
+  function cover(kicker,heading,detail,cta,c,hello,action='primary'){
     const longWord=heading.split(/[\s-]/).some(word=>word.length>=13);
     return `<section class="lesson-cover${longWord?' long-title':''}">
       ${EDU.horizon(c?.language)}
@@ -72,9 +71,9 @@
         aria-label="${ui('Послушать','Listen to')} ${esc(hello.text)}">
         <span class="speech-tag"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8h3l5-4v12l-5-4H2zm11-1q3 3 0 6m2-9q6 6 0 12"/></svg>
         <span lang="${c.language}">${esc(hello.text)}</span></span>
-        ${EDU.art(hello.finished?'cheer':'read',true)}</button>`:
-        `<div class="lesson-figure">${EDU.art('hello',true)}</div>`}
-      ${button('primary',esc(cta)+'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>')}
+        ${EDU.motion.avatar(hello.finished?'win':'greeting')}</button>`:
+        `<div class="lesson-figure">${EDU.motion.avatar('hello')}</div>`}
+      ${button(action,esc(cta)+'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>')}
       </section>`;
   }
   function listenOnCover(root,c,words){
@@ -102,13 +101,16 @@
     const c=lang&&m.course(keyOf(lang.id,selectedLevels[lang.id]));
     document.getElementById('home').classList.toggle('study-new',!c);
     if(!c){
-      root.innerHTML=cover('Привет, я Луми!','Какой язык учим?','Расскажи, где он пригодится. Я составлю план.','Выбрать язык')+button('starter','Попробовать урок за 2 минуты','study-soft starter-link')+button('courses','Сразу к курсам','study-link browse-link')+
+      const first=EDU.journey.intro();
+      const welcome=first?cover(ui('Первая фраза ✓','First phrase ✓'),first.text,first.meaning,ui('Продолжить','Continue')+' · '+first.label,null,null,'plan'):
+        cover(ui('Привет, я Луми!','Hi, I’m Lumi!'),ui('Знакомство за 2 минуты','Meet someone in 2 minutes'),ui('Научись спрашивать имя на одном из пяти языков.','Learn to ask a name in one of five languages.'),ui('Начать мини-урок','Start a mini lesson'),null,null,'starter');
+      root.innerHTML=welcome+button(first?'starter':'setup',first?ui('Попробовать другой язык','Try another language'):ui('Составить свой план','Build my study plan'),'study-soft starter-link')+button('courses','Сразу к курсам','study-link browse-link')+
         `<h2>Что будет на уроке</h2><div class="study-steps">
           ${icon('stage')}<span><b>Послушай</b><small>Узнай, как звучит фраза и что она значит.</small></span>
           ${icon('drill')}<span><b>Вспомни</b><small>Составь фразу по памяти. Ошибёшься — разберём вместе.</small></span>
           ${icon('talk')}<span><b>Скажи по-своему</b><small>Попробуй ответить в коротком диалоге.</small></span>
         </div>`;
-      bind(root,{primary:EDU.journey.setup,starter:EDU.journey.starter,courses:()=>showPage('languages')});
+      bind(root,{setup:EDU.journey.setup,starter:EDU.journey.starter,plan:()=>EDU.journey.setup(first.lang),courses:()=>showPage('languages')});
       return;
     }
     sync.watch(c);
@@ -126,7 +128,10 @@
     const count=rows.flatMap(r=>r.stages).length;
     const finished=done===items.length;
     const hello={...greeting(c.language,finished),finished};
-    root.innerHTML=cover(eduTranslateValue(lang.name)+' · '+c.level,task,desc,action,c,hello)+
+    const bridge=EDU.journey.bridge(c);
+    const hero=bridge?cover(bridge.kicker,bridge.title,bridge.detail,ui('Начать с фразы','Start with a phrase'),c,hello):
+      cover(eduTranslateValue(lang.name)+' · '+c.level,task,desc,action,c,hello);
+    root.innerHTML=hero+
       `<div class="course-links">${button('map','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16"/></svg>План курса','study-link')}${button('courses','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h17l-4-4m5 14H4l4 4"/></svg>Сменить курс','study-link')}</div>
       <div class="study-between plan-heading"><h2>План на день</h2>
       <select aria-label="Размер плана" id="studyGoal">${[1,2,3].map(n=>`<option value="${n}" ${size===n?'selected':''}>${n} ${ui(n===1?'шаг':'шага',n===1?'step':'steps')}</option>`).join('')}</select></div>
@@ -135,6 +140,7 @@
       ${meter(done,items.length)}
       <div class="study-rows">${items.map(t=>row(t.kind,t.kind,t.title,t.detail,t.done)).join('')}</div>
       <aside class="lumi" data-no-translate></aside>
+      <div class="lumi-rewards" data-no-translate></div>
       <h2>Ещё практика</h2>
       ${row('library','phrase','Фразы на каждый день','32 ситуации · 4 цели')}
       ${row('pronounce','talk','Оценить произношение','Голосовая практика · Premium')}
@@ -155,7 +161,8 @@
       drill:()=>practice(c),talk:()=>scenes(c),week:()=>report(c),situation:()=>nextSituation(c),
       exam:()=>intro(c,c.pending||c.sections[rows.at(-1).exam?.block])
     };
-    bind(root,{...actions,primary:b?actions.exam:actions.stage});
+    bind(root,{...actions,primary:bridge?()=>EDU.journey.launch(c):b?actions.exam:actions.stage});
+    EDU.motion.rewards(root.querySelector('.lumi-rewards'));
     listenOnCover(root,c,hello);
     EDU.lumi?.coach(root.querySelector(".lumi"),c,items,actions);
     root.querySelector('#studyGoal').onchange=e=>{EDU.journey.remember(c,Number(e.target.value));home();};
@@ -264,18 +271,14 @@
     const controls=document.createElement('section');
     controls.className='study';
     const n=c.next;
-    const status=EDU.freeDailyLessonStatus;
-    const daily=status?.used&&!status.premium_active&&!eduPremiumAccessActive;
-    if(daily&&!n&&c.completed<c.units.length)EDU.journey.timing('daily');
     controls.innerHTML=`<div class="study-caption">Темы · ${c.completed} из ${c.units.length}${meter(c.completed,c.units.length)}</div>
       ${c.pending?button('exam','Экзамен · блок '+(c.pending.i+1)):n?button('next',(n.saved?'Продолжить':'К заданию')+' · '+m.phases[n.stageId]+' →'):''}
-      ${daily&&!n&&c.completed<c.units.length?'<p class="study-note">Бесплатный урок на сегодня завершён</p>'+button('premium','EDU Premium','study-soft'):''}
       ${situationRow(c,true)}
       ${c.checks.length?row('checks','knowledge','Проверка знаний','Без подсказок · 3 задания по теме'):''}
       ${row('talk','talk','Разговор по ролям','Слушай и отвечай голосом или текстом')}`;
     container.prepend(controls);
     EDU.milestones.route(c,container,controls);
-    bind(controls,{premium:()=>EDU.membership.offer(()=>openLanguageLevel(c.language,c.level)),checks:()=>knowledgeMap(c),exam:()=>intro(c,c.pending),next:()=>container.querySelector(`[data-unit="${n.unitIndex}"][data-stage="${n.stageId}"]`)?.click(),talk:()=>scenes(c),situation:()=>situationList(c)});
+    bind(controls,{checks:()=>knowledgeMap(c),exam:()=>intro(c,c.pending),next:()=>container.querySelector(`[data-unit="${n.unitIndex}"][data-stage="${n.stageId}"]`)?.click(),talk:()=>scenes(c),situation:()=>situationList(c)});
     for(const b of c.sections){
       const section=document.createElement('details');
       section.className='study-block';

@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import {stripTypeScriptTypes} from 'node:module';
 const read=p=>fs.readFileSync(p,'utf8');
 const env={window:{EDU:{}},document:{getElementById:()=>({}),addEventListener(){}},escapeHTML:x=>x};
-for(const name of ['learning-answers','goal-practice','pronunciation'])
+for(const name of ['learning-answers','goal-practice','pronunciation','learner-coach'])
   vm.runInNewContext(read(name+'.js'),env);
 const {phrases,answers,pronunciation}=env.window.EDU;
 assert.equal(phrases.count,32);
@@ -27,6 +27,13 @@ for(const lang of ['en','de','es','fr','zh']){
 assert.equal(answers.normalize(phrases.scene(0,'de').text),'wo ist der bahnhof');
 assert.equal(phrases.scene(31,'zh').text,'考试是什么时候？');
 assert.equal(phrases.scene(12,'fr').chunk,'veux');
+const coach=env.window.EDU.coach;
+assert.match(coach.gap('en',phrases.scene(8,'en'),'name'),/your перед name/);
+assert.match(coach.gap('en',phrases.scene(16,'en'),'I work in office'),/артикль an/);
+assert.match(coach.gap('de',phrases.scene(8,'de'),'heisst'),/ß/);
+assert.match(coach.gap('es',phrases.scene(0,'es'),'la estacion'),/знаки/);
+assert.match(coach.gap('fr',phrases.scene(0,'fr'),'gare'),/«la»/);
+assert.match(coach.gap('zh',phrases.scene(0,'zh'),'车站'),/火/);
 const {compare,analyse}=pronunciation;
 assert.equal(compare('你住在哪儿？','你在哪儿？','zh').missed[0],'住');
 assert.equal(compare('Tu es libre ?','Tu es es libre','fr').extra,1);
@@ -40,14 +47,13 @@ assert.equal(speech.seconds,1);
 
 const src=read('supabase/functions/learning-sync/index.ts');
 const fn=stripTypeScriptTypes(src.slice(src.indexOf('async function freeLessonStatus'),src.indexOf('async function getAppState')));
-const status=(rows,premium=false,owner=false)=>new Function('db','isOwner',fn+'; return freeLessonStatus;')(
-  async u=>u.startsWith('premium_')?premium?[{expires_at:'2100-01-01'}]:[]:rows,async()=>owner
-)('test','Europe/Moscow');
-const last={course_key:'en:A1@v2',lesson_key:'en:A1@v2:unit-2:challenge',completed_at:new Date().toISOString()};
-const lock=await status([last]);
-assert.equal(lock.used,true);assert.equal(lock.course_key,last.course_key);assert.equal(lock.unit_index,1);
-assert.equal((await status([])).used,false);
-assert.equal((await status([{...last,completed_at:'2001-01-01'}])).used,false);
-assert.equal((await status([last],true)).used,false);
-assert.equal((await status([last],false,true)).used,false);
+const status=(premium=false,owner=false)=>new Function('db','isOwner',fn+'; return freeLessonStatus;')(
+  async u=>{assert.match(u,/^premium_subscriptions/);return premium?[{expires_at:'2100-01-01'}]:[];},async()=>owner
+)('test');
+for(const [paid,staff] of [[false,false],[true,false],[false,true]]){
+  const access=await status(paid,staff);
+  assert.equal(access.used,false);
+  assert.equal(access.free_units,null);
+  assert.equal(access.premium_active,paid||staff);
+}
 console.log('32 situations in 5 languages, transcript alignment, pauses, pitch and access status OK');

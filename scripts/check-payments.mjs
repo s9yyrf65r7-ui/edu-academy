@@ -71,7 +71,15 @@ const localFetch=async(url,options={})=>{
 };
 const load=(slug,extra='')=>new Function('Deno','fetch',
   stripTypeScriptTypes(fs.readFileSync('supabase/functions/'+slug+'/index.ts','utf8'))+'\n'+extra)(env,localFetch);
-const status=load('smart-handler','return getPremiumStatus;');
+const status=load('smart-handler',"verifyTelegram=async ()=>'114'; return getPremiumStatus;");
+const access=action=>handler(new Request('https://edu.test/',{method:'POST',body:JSON.stringify({initData:'fixture',action})}));
+assert.equal((await access('trial')).status,410);
+assert.equal((await (await access()).json()).active,false);
+sub={plan:'trial',expires_at:until};
+assert.equal((await (await access('status')).json()).active,true);
+assert.equal((await access('trial')).status,410);
+assert.equal(writes,0);
+sub=null;
 load('telegram-cancel',"verifyInitData=async init=>init==='fixture'?{id:114}:null;");
 const cancel=async(initData='fixture')=>handler(new Request('https://edu.test/',{method:'POST',body:JSON.stringify({initData})}));
 assert.equal((await cancel('invalid')).status,401);

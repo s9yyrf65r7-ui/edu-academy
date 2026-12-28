@@ -1,0 +1,107 @@
+/* Keep the first lesson and the price preview within reach on short screens. */
+#home.study-new .ea-plans-cta {padding-block:9px}
+#home.study-new .plans-benefit:has(#premiumStatus[hidden]) {display:none}
+#home.study-new #homePlans {margin-top:5px}
+#studyHome .lesson-caption {overflow-wrap:anywhere}
+#studyHome .lesson-cover h1 {hyphens:auto}
+#journey .journey-top {margin-bottom:13px}
+#journey .journey-body h1 {text-wrap:balance}
+#journey .journey-body>p {line-height:1.55}
+#journey .phrase-win,#journey .phrase-fix,.coach-win {display:flex;align-items:center;gap:12px}
+#journey .phrase-win {
+  padding:12px 16px 12px 4px;margin:18px 0;border-radius:22px;overflow:hidden;
+  color:#fff;background:radial-gradient(ellipse at 18% 55%,#5daaff,transparent 58%),linear-gradient(130deg,#1d53c6,#203e9f)
+}
+#journey .phrase-win b {font-size:clamp(18px,5vw,25px);line-height:1.22;letter-spacing:-.4px}
+#journey .phrase-win small {color:#ebf4ff;display:block;font-size:14px;margin:6px 0 0}
+#journey .phrase-win img {width:min(36%,130px);flex:none}
+.phrase-reveal {margin:16px 0 22px}
+.phrase-reveal summary,.edu-exercise-purpose summary {cursor:pointer;font-size:14px;line-height:1.5;font-weight:550;color:var(--accent)}
+.phrase-reveal summary {padding:12px 0;border-block:1px solid var(--line);font-size:16px}
+#journey .phrase-fix {color:var(--text);background:var(--wash);padding:11px 13px 11px 3px;border-radius:16px;font-size:15px}
+.phrase-fix img {width:60px;flex:none}
+#journey .phrase-tools {display:flex;align-items:center;justify-content:space-between}
+#journey .phrase-tools button {margin:0}
+#journey .phrase-tools + [role=status]:empty {display:none}
+#journey .journey-body > button.study-link {display:block;margin:0 auto}
+#journey .phrase-tools + [role=status] {margin:3px 0 0}
+.app .page .edu-lesson-card .edu-exercise-purpose {background:transparent;padding:4px 0;border:0}
+.app .page .edu-lesson-card .coach-feedback {
+  border-radius:18px;display:flow-root;padding:14px;color:var(--text);overflow-wrap:anywhere;
+  border:1px solid var(--line);background:var(--panel2);text-align:left;
+}
+.app .page .edu-lesson-card .coach-feedback strong {display:block;color:var(--accent);font-size:16px}
+.app .page .edu-lesson-card .coach-feedback.correct strong {color:var(--good)}
+.app .page .edu-lesson-card .coach-feedback p {color:var(--text);font-size:15px;margin:6px 0;line-height:1.45}
+.coach-feedback .lumi-art {width:clamp(50px,14vw,76px);float:right;margin:-6px -4px 0 8px}
+.coach-feedback button {clear:both}
+.app .edu-lesson-card .coach-win {margin:0 0 12px;text-align:left;font-size:21px;line-height:1.2}
+.edu-lesson-card .outfit-prize {display:block;width:100%;margin:12px 0;padding:12px 8px;min-height:44px;background:var(--wash);color:var(--accent);border:1px solid var(--line);border-radius:14px;font-size:15px;cursor:pointer}
+.coach-win .lumi-art {width:min(36%,118px);flex:none}
+.coach-win small {display:block;color:var(--accent);font-size:19px;margin-top:6px}
+#ai .has-focus[data-ai-focus] {color:var(--accent);white-space:normal;text-align:left;overflow-wrap:anywhere;line-height:1.3}
+.lumi-rewards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 16px}
+.lumi-rewards button {
+  display:flex;gap:8px;align-items:center;padding:11px 6px;min-height:64px;background:var(--panel);
+  border:1px solid var(--line);border-radius:16px;font-size:14px;line-height:1.3;
+  color:var(--text);font-weight:620;text-align:left;letter-spacing:-.2px
+}
+.lumi-rewards button small {display:block;margin:4px 0 0;color:var(--muted);font-size:12px;font-weight:450}
+.lumi-rewards .lumi-art,.lumi-rewards svg {width:clamp(29px,9vw,44px);flex:none}
+.lumi-rewards svg {padding:3px}
+.wardrobe {
+  width:min(440px,95vw);max-height:88dvh;box-sizing:border-box;padding:17px;margin:auto;
+  border:1px solid var(--line);border-radius:25px;background:var(--bg);color:var(--text);
+  font:15px/1.45 var(--font);overscroll-behavior:contain
+}
+.wardrobe::backdrop {background:#06112ac2;backdrop-filter:blur(6px)}
+.wardrobe>div {display:flex;align-items:center;justify-content:space-between}
+.wardrobe h2 {margin:0;font-size:23px}
+.wardrobe p {color:var(--muted);margin:10px 0}
+.wardrobe>strong {color:var(--accent)}
+.wardrobe section {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:15px}
+.wardrobe button {cursor:pointer;color:inherit;line-height:1.25;font:inherit;font-weight:600;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:8px 2px}
+.wardrobe button:disabled {opacity:1;cursor:default}
+.wardrobe [data-dismiss] {height:44px;width:44px;border-radius:50%;font-size:25px;line-height:1;padding:0}
+.wardrobe button[aria-pressed=true] {border-color:var(--accent);background:var(--wash)}
+.wardrobe img {width:96%;height:auto;display:block;margin:0 auto 6px}
+.wardrobe small {display:block;color:var(--muted);font-size:12px;font-weight:480;margin-top:4px}
+.wardrobe button[aria-pressed=true] small {color:var(--accent)}
+.rail-map .route-scenery {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;
+  border-radius:16px;isolation:isolate;padding:10px 7px 10px 14px;margin:4px -6px 19px;
+  background:linear-gradient(115deg,#183790,#1e5bcb 62%,#79bbff);color:white
+}
+.route-scenery small {display:block;line-height:1.4;margin-bottom:5px;color:#ebf4ff;font-size:13px}
+.route-scenery b {font-size:17px;line-height:1.3}
+.route-scenery .lumi-art {width:min(29%,90px);flex:none}
+.route-scenery .paper-plane {left:63%;width:26px}
+.route-scenery .horizon-city {bottom:0;left:45%}
+.rail-map .rail-line {margin:14px 0;isolation:isolate}
+.rail-map .rail-line:nth-child(even) {flex-direction:row-reverse}
+.rail-map .rail-line:has(+.rail-line)::after {
+  content:"";position:absolute;z-index:-1;width:22px;right:-11px;height:calc(100% + 12px);
+  top:50%;border:2px solid var(--line);border-left:none;border-radius:0 16px 16px 0;box-sizing:content-box
+}
+.rail-map .rail-line:nth-child(even)::after {right:auto;left:-11px;transform:scaleX(-1)}
+.rail-map .rail-line:before {left:12px;right:12px}
+.rail-map .rail-line button {width:min(42px,14%);touch-action:manipulation}
+@media (max-height:650px) {
+  #journey .journey-body:has(.path-agenda)>button.study-link {display:inline-flex;align-items:center;margin-right:22px}
+}
+@media (max-width:360px) {
+  .lumi-rewards button {flex-direction:column;text-align:center;padding:10px 4px}
+  .wardrobe section {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wardrobe img {max-width:85px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes edu-arrive {from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes edu-takeoff {from{opacity:0;transform:translate(-45px,9px) rotate(16deg)}to{opacity:1;transform:rotate(-12deg)}}
+  @keyframes edu-locate {0%,100%{transform:scale(1)}45%{transform:scale(1.13)}}
+  .lesson-sky .paper-plane {animation:edu-takeoff .74s cubic-bezier(.17,.8,.2,1) both}
+  .wardrobe[open],.coach-win,.coach-feedback,.phrase-fix {animation:edu-arrive .25s ease-out both}
+  .rail-map .now {animation:edu-locate .62s ease-out 2}
+  .coach-win small {animation:edu-arrive .32s .15s ease-out both}
+  .wardrobe button,.rail-map button {transition:transform .14s}
+  .wardrobe button:enabled:active,.rail-map button:active {transform:scale(.94)}
+}

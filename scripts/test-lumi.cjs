@@ -80,7 +80,6 @@ const root=path.resolve(__dirname,'..');
       if(name==='smart-handler')return send({active:false});
       if(name==='ai-tutor')return send({reply:'Составь короткую фразу о себе. Начни с Ich bin…'});
       if(body.action==='preview_status')return send({remaining:2});
-      if(body.action==='free_lesson_status')return send({premium_active:false,free_units:3});
       if(body.action==='complete_stage')return rejectStage?{error:{}}:send({score:100,passed:true,total_xp:10,current_streak:1,xp_awarded:10});
       if(body.action==='feedback_save')feedback={comment:body.comment,stars:body.stars};
       if(body.action==='feedback_delete')feedback=null;
@@ -165,7 +164,6 @@ const root=path.resolve(__dirname,'..');
   assert.equal(await page.evaluate(()=>feedback.stars),5);
   await click('[data-remove]');assert.equal(await page.evaluate(()=>feedback),null);
   await page.evaluate(()=>{
-    EDU.freeDailyLessonStatus={premium_active:true,free_units:3};
     const units=EDU.authoredCurriculum.getCourse('de','A1');
     const end=units.length-1;
     for(let i=0;i<=end;i++){

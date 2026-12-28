@@ -156,7 +156,7 @@
       `<h2>${t('После ограничения','After a limit')}</h2><p>${t('Первое зафиксированное ограничение за последние 90 дней. Считаем новые визиты и оплаты за полные 24 часа после него.','First observed limit within the last 90 days. New visits and purchases in the following 24 hours, once complete.')}</p>`+
       ['hearts','daily'].map(k=>{
         const row=data.limits[k];
-        return card(k==='hearts'?t('Закончились жизни','Out of lives'):t('Дневной лимит','Daily lesson limit'),
+        return card(k==='hearts'?t('Закончились жизни','Out of lives'):t('Прежний дневной лимит','Former daily lesson limit'),
           row?t('Столкнулись · ','Reached · ')+fmt(row.seen):blank,
           row?bar(t('Вернулись','Returned'),row.returned,row.eligible)+bar(t('Оплатили','Paid'),row.paid,row.eligible):'');
       }).join('')+

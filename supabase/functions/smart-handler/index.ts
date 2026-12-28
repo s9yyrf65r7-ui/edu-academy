@@ -197,59 +197,16 @@ Deno.serve(async (req) => {
     }
 
     const telegramId = await verifyTelegram(initData, botToken);
-    const action = body?.action || "trial";
+    const action = body?.action || "status";
 
     if (action === "status") {
       return response(await getPremiumStatus(telegramId, body.invoice_ref));
     }
 
-    if (action !== "trial") {
-      return response({
-        success: false,
-        error: "Неизвестное действие.",
-      }, 400);
+    if (action === "trial") {
+      return response({success:false, error:"Новые пробные периоды завершены. Можно начать с бесплатных уроков."}, 410);
     }
-
-    const currentStatus = await getPremiumStatus(telegramId);
-
-    if (currentStatus.active) {
-      return response({
-        success: false,
-        error: "Premium уже активен.",
-      });
-    }
-
-    if (currentStatus.trial_used) {
-      return response({
-        success: false,
-        error: "Ты уже использовал бесплатный период.",
-      });
-    }
-
-    const now = new Date();
-    const expires = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
-
-    const activated = await supabaseRequest(
-      "rpc/activate_premium_trial_once",
-      "POST",
-      {
-        p_telegram_id: telegramId,
-        p_expires_at: expires.toISOString(),
-      },
-    );
-
-    if (activated !== true) {
-      return response({
-        success: false,
-        error: "Пробный период уже использован или Premium активен.",
-      }, 409);
-    }
-
-    return response({
-      success: true,
-      plan: "trial",
-      expires_at: expires.toISOString(),
-    });
+    return response({success:false, error:"Неизвестное действие."}, 400);
   } catch (error) {
     console.error("smart-handler error:", error);
 

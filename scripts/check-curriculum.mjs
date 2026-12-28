@@ -163,8 +163,9 @@ for (const [language, levels] of Object.entries(catalog)) {
   }
 }
 assert.match(engineSource, /unitIndex < 3 \|\| previousCompleted/, 'First three units must be unlocked in the course map');
-assert.match(engineSource, /unitIndex < 3 \|\| \(previousCompleted && previousStageCompleted\)/, 'All stages in the first three units must be navigable');
-assert.match(syncSource, /unitIndex >= 3 && \(!premiumExpiry/, 'Premium gate must start after the first three free units');
+assert.match(engineSource, /unlocked: unlocked && previousStageCompleted/, 'Stages require the previous stage');
+assert.doesNotMatch(engineSource, /freeDailyLessonStatus|dailyAllowed/, 'Lesson access must not depend on daily usage');
+assert.doesNotMatch(syncSource.slice(syncSource.indexOf('if (body.action !== "complete_stage")')), /premium_subscriptions|premiumExpiry|free_units|unitIndex >= 3/, 'All ordinary stages use the same grading path');
 assert.match(engineSource, /function getLessonGrammarGlossary/, 'Lessons must explain grammar terms in beginner-friendly language');
 assert.match(engineSource, /const lessonGuideHTML = guide/, 'Lesson engine must render structured textbook explanations');
 assert.match(engineSource, /data-writing-review/, 'Writing tasks must offer AI assessment, not only a local checklist');
