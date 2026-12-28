@@ -3,7 +3,9 @@ import fs from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
 import assert from 'node:assert/strict';
 const source=fs.readFileSync('supabase/functions/learning-sync/index.ts','utf8').replace(/^import .*$/gm,'');
-const local=stripTypeScriptTypes(source);
+import {guard} from './edge-fixture.mjs';
+const local=stripTypeScriptTypes(guard+source);
+let role='student';
 let handler, call, prepared, reject=false;
 const telegram=async(url,options)=>{
   if(url.endsWith('/getMe'))return Response.json({ok:true,result:{username:'ExampleBot'}});
@@ -19,6 +21,7 @@ new Function('Deno','fetch','practiceCore','rpc','attempts',local+`
   db=rpc;
   completedAttempts=attempts;
 `)({env:{get:()=> 'local'},serve:fn=>handler=fn},telegram,{course},async(path,options)=>{
+  if(path.startsWith('learning_profiles?'))return [{role}];
   call={path,body:JSON.parse(options.body)};
   return {success:true};
 },async()=>['learn','challenge','practice','practice'].map(x=>attempt('de:A1:unit-1:'+x)));
@@ -32,7 +35,13 @@ assert.ok(!call);
 await post('feedback_save',{lesson,stars:4,comment:' Good '});
 assert.deepEqual(call,{path:'rpc/edu_lesson_feedback',body:{
   p_id:'17',p_action:'feedback_save',p_lesson:lesson,p_stars:4,p_comment:'Good'}});
+for(const action of ['admin_users','admin_feedback','admin_campaign_stats','admin_daily_stats']){
+  assert.equal((await post(action,{role:'owner'})).status,403);
+}
+assert.equal(call.body.p_action,'feedback_save');
+role='admin';
 await post('admin_feedback',{p_id:'34'});
+assert.equal(call.body.p_action,'admin_feedback');
 assert.equal(call.body.p_id,'17');
 assert.equal((await post('progress_share',{courseKey:'fake',native:true})).status,400);
 assert.ok(!prepared);

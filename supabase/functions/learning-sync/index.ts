@@ -1,14 +1,18 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { auditStatus, boundedBody, allowBurst } from "../_shared/guard.ts";
 import { authoredCurriculum, legacyEnglish, answers, practiceCore } from "./curriculum.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const STAGES = ["learn", "practice", "challenge"];
 
 function reply(data: unknown, status = 200) {
+  auditStatus(status);
   return new Response(JSON.stringify(data), {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -80,7 +84,7 @@ async function db(path: string, options: RequestInit = {}) {
   });
   const body = await response.text();
   if (!response.ok) {
-    console.error("Learning database error:", response.status, body);
+    console.error("Learning database error:", response.status);
     throw new Error("Learning database request failed");
   }
   return body ? JSON.parse(body) : null;
@@ -328,9 +332,12 @@ Deno.serve(async (req) => {
   try {
     const contentLength = Number(req.headers.get("content-length") || 0);
     if (contentLength > 80000) return reply({ success: false, error: "Запрос слишком большой." }, 413);
-    const rawBody = await req.text();
-    if (rawBody.length > 80000) return reply({ success: false, error: "Request too large" }, 413);
-    const body = JSON.parse(rawBody);
+    const input = await boundedBody(req, 80000);
+    if (!input) return reply({ success:false, error:"Request too large" },413);
+    let body;
+    try { body = JSON.parse(new TextDecoder().decode(input)); }
+    catch { return reply({success:false,error:"Invalid JSON"},400); }
+    if (!body || typeof body !== "object" || typeof body.initData !== "string") return reply({success:false,error:"Telegram session required"},401);
     const botToken = Deno.env.get("TELEGRAM_BOT_TOKEN");
     if (!botToken) return reply({ success: false, error: "Сервис временно недоступен. Попробуй позже." }, 503);
 
@@ -338,6 +345,11 @@ Deno.serve(async (req) => {
     if (!user?.id) return reply({ success: false, error: "Сессия Telegram истекла. Перезапусти приложение через Telegram." }, 401);
 
     const telegramId = String(user.id);
+    if (!allowBurst("sync:"+telegramId, 180)) return reply({success:false,error:"Слишком частые запросы. Подожди минуту."},429);
+    if (typeof body.action==="string" && body.action.startsWith("admin_")) {
+      const row = await db("learning_profiles?telegram_id=eq."+encodeURIComponent(telegramId)+"&select=role&limit=1");
+      if (!["owner","admin"].includes(row?.[0]?.role)) return reply({success:false,error:"Нет доступа."},403);
+    }
     const timezone = validateTimezone(body?.timezone);
     await ensureProfile(user, timezone);
 
@@ -648,7 +660,7 @@ Deno.serve(async (req) => {
       await call("record_learning_stage_v2",stageParams);
     return reply(rpc);
   } catch (error) {
-    console.error("learning-sync:", error);
+    console.error("learning-sync:", error instanceof Error ? error.name : "failure");
     return reply({ success: false, error: "Не удалось сохранить прогресс. Попробуй ещё раз." }, 500);
   }
 });

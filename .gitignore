@@ -1,1 +1,10 @@
 supabase/.temp/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+node_modules/

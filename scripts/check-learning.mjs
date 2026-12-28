@@ -18,7 +18,8 @@ vm.runInNewContext(engine.slice(starts[1],starts[2]),scope);
 const select = vm.runInNewContext('('+engine.slice(engine.indexOf('  function selectStageExercises('),
   engine.indexOf('  // Export for the course renderer')).trim()+')',scope);
 const runtime = {};
-const server = read('supabase/functions/learning-sync/index.ts');
+import {guard} from './edge-fixture.mjs';
+const server = guard+read('supabase/functions/learning-sync/index.ts');
 const backend = read('supabase/functions/learning-sync/curriculum.ts').replace(/^export /gm,'')+
   '\n'+server.slice(server.indexOf('const corsHeaders'),server.indexOf('Deno.serve('))+
   '\n;globalThis.api={getStageExercises,authoredCurriculum,answers};';
