@@ -25,6 +25,7 @@ jobs:
         run: |
           node scripts/content-policy.mjs
           node scripts/check-security.mjs
+          node scripts/check-privacy.mjs
       - name: Check JavaScript syntax
         run: node scripts/check-syntax.mjs
       - name: Check feedback and sharing

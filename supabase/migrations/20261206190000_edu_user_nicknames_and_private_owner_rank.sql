@@ -36,7 +36,6 @@ begin
     from totals t
     join public.learning_profiles p on p.telegram_id = t.telegram_id
     where p.role = 'student'
-      and p.telegram_id <> '710446732'
       and t.weekly_xp > 0
   )
   select coalesce(jsonb_agg(to_jsonb(r) order by r.rank), '[]'::jsonb)
@@ -52,9 +51,9 @@ update public.learning_profiles
 set display_name = 'Студент ' || lpad(public_id::text, 6, '0'),
     username = null,
     updated_at = now()
-where telegram_id <> '710446732';
+where role is distinct from 'owner';
 update public.learning_profiles
 set display_name = 'Создатель EDU',
     username = null,
     updated_at = now()
-where telegram_id = '710446732';
+where role = 'owner';

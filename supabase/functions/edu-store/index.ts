@@ -78,15 +78,37 @@ async function db(path: string, options: RequestInit = {}) {
   return body ? JSON.parse(body) : null;
 }
 
-async function storeState(telegramId: string) {
+// Use only the verified caller's path. Never sign a URL supplied by the app or a profile row.
+async function privateAvatar(telegramId: string) {
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) return null;
+  const path = "/edu-avatars/" + encodeURIComponent(telegramId) + "/avatar.jpg";
+  try {
+    const res = await fetch(url + "/storage/v1/object/sign" + path, {
+      method: "POST",
+      headers: { apikey:key, Authorization:"Bearer "+key, "Content-Type":"application/json" },
+      body: JSON.stringify({expiresIn:3600}),
+    });
+    if (!res.ok) return null;
+    const link = (await res.json()).signedURL;
+    return typeof link === "string" && link.startsWith("/object/sign"+path+"?token=")
+      ? url + "/storage/v1" + link : null;
+  } catch { return null; }
+}
+
+async function storeState(telegramId: string, withAvatar = false) {
   const id = encodeURIComponent(telegramId);
   const [profiles, catalog, inventory] = await Promise.all([
-    db("learning_profiles?telegram_id=eq." + id + "&select=store_xp_balance&limit=1"),
+    db("learning_profiles?telegram_id=eq." + id + "&select=store_xp_balance,avatar_url&limit=1"),
     db("edu_store_catalog?active=eq.true&select=item_id,name,description,category,slot,rarity,price_xp,preview,sort_order,season_name,available_until&order=sort_order.asc"),
     db("edu_store_inventory?telegram_id=eq." + id + "&select=item_id,purchased_at,equipped&order=purchased_at.desc"),
   ]);
+  const ref = profiles?.[0]?.avatar_url;
+  const custom = ref === "private:avatar" || String(ref || "").includes("/edu-avatars/" + id + "/avatar.jpg");
   return {
     success: true,
+    ...(withAvatar ? {avatarUrl: custom ? await privateAvatar(telegramId) : null} : {}),
     balance: Number(profiles?.[0]?.store_xp_balance || 0),
     catalog: catalog || [],
     inventory: inventory || [],
@@ -123,7 +145,7 @@ Deno.serve(async (req: Request) => {
     });
 
     const action = String(body.action || "catalog");
-    if (action === "catalog") return reply(await storeState(telegramId));
+    if (action === "catalog") return reply(await storeState(telegramId,true));
 
     if (action === "avatar_upload") {
       const image = String(body.image || "");
@@ -149,7 +171,7 @@ Deno.serve(async (req: Request) => {
           apikey: serviceKey,
           Authorization: "Bearer " + serviceKey,
           "Content-Type": "image/jpeg",
-          "Cache-Control": "public, max-age=3600",
+          "Cache-Control": "private, no-store",
           "x-upsert": "true",
         },
         body: bytes,
@@ -158,11 +180,12 @@ Deno.serve(async (req: Request) => {
         console.error("EDU avatar upload failed:", upload.status);
         return reply({ success: false, error: "Не удалось сохранить изображение. Попробуй ещё раз." }, 502);
       }
-      const avatarUrl = storageUrl + "/storage/v1/object/public/edu-avatars/" + objectPath + "?v=" + Date.now();
+      const avatarUrl = await privateAvatar(telegramId);
+      if (!avatarUrl) return reply({success:false,error:"Не удалось открыть фото. Повтори загрузку."},502);
       await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId), {
         method: "PATCH",
         headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ avatar_url: avatarUrl }),
+        body: JSON.stringify({ avatar_url: "private:avatar" }),
       });
       return reply({ success: true, avatarUrl });
     }
@@ -170,14 +193,13 @@ Deno.serve(async (req: Request) => {
     if (action === "avatar_remove") {
       const storageUrl = Deno.env.get("SUPABASE_URL");
       const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-      if (storageUrl && serviceKey) {
-        const objectPath = encodeURIComponent(telegramId) + "/avatar.jpg";
-        const removal = await fetch(storageUrl + "/storage/v1/object/edu-avatars/" + objectPath, {
-          method: "DELETE",
-          headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey },
-        });
-        if (!removal.ok && removal.status !== 404) console.warn("EDU avatar object removal returned", removal.status);
-      }
+      if (!storageUrl || !serviceKey) return reply({success:false,error:"Хранилище временно недоступно."},503);
+      const objectPath = encodeURIComponent(telegramId) + "/avatar.jpg";
+      const removal = await fetch(storageUrl + "/storage/v1/object/edu-avatars/" + objectPath, {
+        method: "DELETE",
+        headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey },
+      });
+      if (!removal.ok && removal.status !== 404) return reply({success:false,error:"Не удалось удалить фото."},502);
       await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId), {
         method: "PATCH",
         headers: { Prefer: "return=minimal" },
@@ -214,7 +236,7 @@ Deno.serve(async (req: Request) => {
     console.error("edu-store:", error instanceof Error ? error.name : "failure");
     return reply({
       success: false,
-      error: error instanceof Error ? error.message : "Ошибка магазина.",
+      error: "Ошибка магазина. Попробуй позже.",
     }, 500);
   }
 });

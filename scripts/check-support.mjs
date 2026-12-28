@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
 import {createHmac} from 'node:crypto';
 import assert from 'node:assert/strict';
+import {guard} from './edge-fixture.mjs';
 const src=fs.readFileSync('supabase/functions/telegram-payment/index.ts','utf8');
 const id='73e602db-b479-43b7-9721-58a3650ec345';
 const ticket={id,telegram_id:'201',status:'open',started_at:null,sending_until:null,updated_at:'2026-01-01T00:00:00+00:00'};
@@ -56,7 +57,7 @@ const send=async(method,body)=>{
   if(fail)throw Error('rejected');
   sent.push(body);return {};
 };
-new Function('Deno','fetch','query','call',stripTypeScriptTypes(src)+'\ndb=query;telegram=call;')(
+new Function('Deno','fetch','query','call',stripTypeScriptTypes(guard+src.replace(/^import .*$/gm,''))+'\ndb=query;telegram=call;')(
   service,()=>{throw Error('network prohibited');},db,send);
 async function run(op,extra={},user=101){
   const body={action:'support_inbox',op,initData:auth(user),ticket:id,version:ticket.updated_at,...extra};

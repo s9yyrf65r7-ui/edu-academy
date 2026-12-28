@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {stripTypeScriptTypes} from 'node:module';
 import './check-support.mjs';
+import {guard} from './edge-fixture.mjs';
 const source=fs.readFileSync('supabase/functions/telegram-payment/index.ts','utf8');
 const bs=String.fromCharCode(92);
 for(const [label,fragment] of [
@@ -70,7 +71,7 @@ const localFetch=async(url,options={})=>{
   return json([{telegram_payment_charge_id:'original'}]);
 };
 const load=(slug,extra='')=>new Function('Deno','fetch',
-  stripTypeScriptTypes(fs.readFileSync('supabase/functions/'+slug+'/index.ts','utf8'))+'\n'+extra)(env,localFetch);
+  stripTypeScriptTypes(guard+fs.readFileSync('supabase/functions/'+slug+'/index.ts','utf8').replace(/^import .*$/gm,''))+'\n'+extra)(env,localFetch);
 const status=load('smart-handler',"verifyTelegram=async ()=>'114'; return getPremiumStatus;");
 const access=action=>handler(new Request('https://edu.test/',{method:'POST',body:JSON.stringify({initData:'fixture',action})}));
 assert.equal((await access('trial')).status,410);

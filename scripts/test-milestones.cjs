@@ -134,9 +134,9 @@ const root=path.resolve(__dirname,'..');
   await go('friends');await click('#inviteFriend');await snap('friends');
   assert.match(await page.inputValue('#inviteResult input'),/ref_17$/);
   await click('#redeemDays');await page.waitForSelector('#redeemDays',{state:'hidden'});
-  await page.evaluate(()=>{window.invoice=null;openFriendProfile('123456');});
+  await page.evaluate(()=>{window.invoice=null;openFriendProfile('45');});
   await click('.gift-btn');await page.waitForFunction(()=>window.invoice==='test-invoice');
-  assert.deepEqual(await page.evaluate(()=>events.filter(b=>b.action==='create_invoice').map(b=>b.recipient??null)),[null,'123456']);
+  assert.deepEqual(await page.evaluate(()=>events.filter(b=>b.action==='create_invoice').map(b=>b.recipientPublicId??null)),[null,'45']);
   assert.deepEqual(errors,[]);
   console.log('Mini lesson, preview, premium return, auto-save with retry, map, exam, weekly recall, referrals and gifting OK',width);
  }finally{await browser.close();}

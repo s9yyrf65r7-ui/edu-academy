@@ -103,7 +103,7 @@ const root=path.resolve(__dirname,'..');
         if(action==='equip')wallet.inventory.find(item=>item.item_id===id).equipped=true;
         return structuredClone(wallet);
       };
-      const user={display_name:studentName,public_id:321,telegram_id:'12345',rank:1,weekly_xp:300};
+      const user={display_name:studentName,public_id:321,mine:false,rank:1,weekly_xp:300};
       friendsApi=async()=>({incoming:[{user,id:'1'}],outgoing:[],friends:[{user}],users:[user]});
     });
     await click('#storeGrid .store-error button');

@@ -118,7 +118,7 @@ async function releasePersistentQuota(telegramId: string, reservedAt: string | n
       body: JSON.stringify({ p_telegram_id: telegramId, p_reserved_at: reservedAt }),
     });
   } catch (error) {
-    console.error("AI quota reservation release failed", error);
+    console.error("AI quota reservation release failed");
   }
 }
 
@@ -147,7 +147,7 @@ async function loadLearningMemory(telegramId: string, language: string) {
       category:string; summary:string; correction:string; example:string; occurrences:number;
     }>;
   } catch (error) {
-    console.error("AI learning memory read failed", error);
+    console.error("AI learning memory read failed");
     return [];
   }
 }
@@ -383,7 +383,7 @@ Deno.serve(async(req:Request)=>{
         }
       }catch(error){
         if(cancel?.aborted)throw error;
-        console.error("AI speech provider request failed",error);
+        console.error("AI speech provider request failed");
         return reply({success:false,error:"Сервис естественной озвучки временно недоступен."},502);
       }
       if(!speechResponse.ok){

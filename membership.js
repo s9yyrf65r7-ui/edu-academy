@@ -101,7 +101,7 @@
     button.disabled=true;
     try{
       const {data,error}=await supabaseClient.functions.invoke('telegram-payment',{body:{
-        action:'create_invoice',initData:tg.initData,plan:'gift_week',recipient
+        action:'create_invoice',initData:tg.initData,plan:'gift_week',recipientPublicId:recipient
       }});
       if(error||!data?.invoice_link)throw Error(data?.error||t('Не удалось создать счёт.','Could not create an invoice.'));
       tg.openInvoice(data.invoice_link,status=>{

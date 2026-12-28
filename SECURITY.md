@@ -9,7 +9,7 @@
 - Edge Functions that set `verify_jwt = false` perform their own authentication: Telegram Mini App HMAC validation, Telegram webhook secret validation, or a dedicated cron secret. Do not remove these checks.
 - Premium activation is performed server-side and deduplicated by Telegram payment charge ID.
 - AI tutor limits are persisted in Postgres: 12 requests per minute and 60 per UTC day per Telegram account. Voice synthesis has a separate short-window limiter.
-- Friends API limits are persisted in Postgres: 60 actions per minute, 20 searches per minute, and 20 outgoing requests per UTC day per Telegram account.
+- Postgres limits non-owner accounts to 60 social actions per minute, 20 searches and profile views combined per minute, 20 outgoing friend requests and 10 battle invitations per UTC day. Both leaderboard views share the ranking quota.
 - Service-role/secret keys, FlintBeam/OpenAI API keys, and Telegram tokens must remain in Supabase Edge Function Secrets. Never put them in `index.html`, GitHub, client bundles, screenshots, or chat messages.
 - Edge Function source files and database migrations are versioned in this repository.
 
@@ -21,7 +21,15 @@
 - The store accepts rescaled JPEG avatars up to 512 × 512 pixels and 1.5 MiB. The tutor accepts up to 7 MiB per recording, verifies supported MIME and container signatures, and assigns the filename. These checks do not decode entire media files.
 - The sync, store, and tutor handlers cap the bytes read before parsing. Sync allows 180 calls per verified account per minute, the store allows 60, and avatar uploads allow 10. These additional burst counters apply per warm worker. Persistent tutor and social quotas remain separate.
 - In Supabase Edge Function logs, filter for `edu_access_denied`. Events include status, minute and a sampled per-worker count. The first, fifth and every fiftieth denial are logged. A 401 can also mean an expired Telegram session. These events contain no raw Telegram data, IP addresses, message bodies or tokens.
-- Deploy these three functions with `supabase/functions/_shared/guard.ts`. Check controls locally with `node scripts/check-security.mjs`, `node scripts/check-client-secrets.mjs` and `node scripts/content-policy.mjs`. For a history review, fetch all branches and run Gitleaks with `git --log-opts=--all --redact=100`. Classify public keys and non-secret storage labels before treating a match as a leaked credential.
+- The remaining JSON handlers also cap streamed bytes before parsing. Per verified account and warm worker, invoice creation and renewal cancellations each allow 10/minute, Premium status, social calls, staff support and broadcasts each allow 90/minute, and starting a broadcast allows 3/minute. Payment webhooks authenticate separately and do not consume the invoice throttle. All nine handlers return private data with no-store and sample denials without account identifiers.
+- Deploy all nine functions with `supabase/functions/_shared/guard.ts`. Check controls locally with `node scripts/check-privacy.mjs`, `node scripts/check-security.mjs`, `node scripts/check-client-secrets.mjs` and `node scripts/content-policy.mjs`. For a history review, fetch all branches and run Gitleaks with `git --log-opts=--all --redact=100`. Classify public keys and non-secret storage labels before treating a match as a leaked credential.
+
+## Learner privacy
+
+- Telegram identity is resolved on the server. Social APIs accept only public EDU IDs as student references. Old clients must reopen the app. A public ID alone cannot authorize an action. Friendship and battle participation are checked using the verified account.
+- Search, pending requests and rankings show aliases based on the EDU ID. Accepted friends can see the chosen nickname and study summary. XP and streaks are public within the app. Battle results use viewer-relative flags. The bot alerts staff to a ticket by ticket number only. Staff read details in the authenticated inbox.
+- Never sync Telegram photos into the social profile. Keep the edu-avatars bucket private. The store signs only the caller's own JPEG for one hour, including legacy uploads. The client keeps the link in memory. Treat signed URLs as temporary bearer credentials and never share them. Public links from older versions may remain in external caches.
+- Pages excludes backend code, migrations and scripts from the web build. The source repository and its history are public. Removing identity literals from the working tree does not erase old commits or external copies.
 
 ## Required owner-side launch checklist
 

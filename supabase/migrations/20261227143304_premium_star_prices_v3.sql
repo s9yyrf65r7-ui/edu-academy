@@ -29,7 +29,7 @@ begin
      or p_currency is distinct from 'XTR'
      or (v_recurring and p_expires_at is not null and p_expires_at <= now())
      or (p_plan = 'test_2m' and (
-       p_telegram_id <> '710446732'
+       not exists (select 1 from public.learning_profiles p where p.telegram_id = p_telegram_id and p.role = 'owner')
        or p_expires_at is null
        or p_expires_at <= now()
        or p_expires_at > now() + interval '3 minutes'

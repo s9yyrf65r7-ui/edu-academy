@@ -1,4 +1,4 @@
-
+import { auditStatus, allowBurst, readObject } from "../_shared/guard.ts";
 const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN")!;
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -26,12 +26,15 @@ const plans: Record<string, {
 const headers = {
   "Content-Type": "application/json",
   "Access-Control-Allow-Origin": "*",
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type, x-setup-secret"
 };
 
 function response(data: unknown, status = 200) {
+  auditStatus(status);
   return new Response(JSON.stringify(data), { status, headers });
 }
 
@@ -137,7 +140,7 @@ async function db(path: string, options: RequestInit = {}) {
   const text = await result.text();
 
   if (!result.ok) {
-    throw new Error(`Supabase error ${result.status}: ${text}`);
+    throw new Error("Payment database request failed");
   }
 
   return text ? JSON.parse(text) : null;
@@ -166,7 +169,7 @@ async function alreadyRenews(userId: string) {
     current.auto_renew !== false && new Date(current.expires_at).getTime() > Date.now());
 }
 
-async function createInvoice(userId: string, planName: string, recipient="") {
+async function createInvoice(userId: string, planName: string, publicId="") {
   if (typeof planName!=="string"||!Object.hasOwn(plans,planName)) throw new Error("Неизвестный тариф");
   const plan = plans[planName];
   if (["week","month","week_v2","month_v2"].includes(planName)) {
@@ -174,7 +177,6 @@ async function createInvoice(userId: string, planName: string, recipient="") {
   }
 
   if (planName === "test_2m") {
-    if (userId !== "710446732") throw new Error("Тестовый тариф доступен только владельцу EDU Academy.");
     const profiles = await db("learning_profiles?telegram_id=eq." + encodeURIComponent(userId) + "&select=role&limit=1");
     if (!["owner"].includes(String(profiles?.[0]?.role || ""))) throw new Error("Тестовый тариф доступен только владельцу EDU Academy.");
   }
@@ -183,16 +185,17 @@ async function createInvoice(userId: string, planName: string, recipient="") {
     return { success: false, error: "Автопродление уже включено. Управлять подпиской можно на странице EDU Premium." };
   }
 
-  let recipientLabel="";
+  let recipientLabel="", recipient="";
   if(planName==="gift_week"){
-    if(!/^\d{3,22}$/.test(recipient)||recipient===userId)return {success:false,error:"Выбери друга."};
+    const invalid={success:false,error:"Подарить Premium можно только другу."};
+    if(!/^\d{1,8}$/.test(publicId)||!Number(publicId))return invalid;
+    const [profile]=await db("learning_profiles?select=telegram_id,public_id&public_id=eq."+Number(publicId)+"&limit=1");
+    recipient=String(profile?.telegram_id||"");
+    if(!/^\d{3,22}$/.test(recipient)||recipient===userId)return invalid;
     const [a,b]=[userId,recipient].sort();
-    const [friends,profile]=await Promise.all([
-      db("learning_friendships?select=status&user_a=eq."+a+"&user_b=eq."+b+"&status=eq.accepted"),
-      db("learning_profiles?select=public_id&telegram_id=eq."+recipient)
-    ]);
-    if(!friends?.length||!profile?.[0]?.public_id)return {success:false,error:"Подарить Premium можно только другу."};
-    recipientLabel="ID "+profile[0].public_id;
+    const friends=await db("learning_friendships?select=status&user_a=eq."+a+"&user_b=eq."+b+"&status=eq.accepted");
+    if(!friends?.length)return invalid;
+    recipientLabel="ID "+String(profile.public_id).padStart(6,"0");
   }
   const invoiceRef=crypto.randomUUID();
   const payload=`edu:${userId}:${planName}:${invoiceRef}`+(recipientLabel?":"+recipient:"");
@@ -336,6 +339,7 @@ async function changeSupportTicket(staffId: string, ticket: Ticket, op: "reply" 
 async function supportDashboard(body: Record<string,unknown>) {
   const staffId=await verifyInitData(typeof body.initData==="string" ? body.initData : "");
   if (!staffId) return response({success:false,code:"session"},401);
+  if (!allowBurst("support:"+staffId,90)) return response({success:false,code:"busy"},429);
   if (!await staffMember(staffId)) return response({success:false,code:"forbidden"},403);
   const invalid=()=>response({success:false,code:"invalid"},400);
   const op=body.op;
@@ -363,20 +367,18 @@ async function supportDashboard(body: Record<string,unknown>) {
   return response(await changeSupportTicket(staffId,ticket,op,message));
 }
 
-async function notifyPaymentSupportAdmins(ticketId: string, userId: string, message: string) {
+async function notifyPaymentSupportAdmins(ticketId: string) {
   const admins = await db("learning_profiles?role=in.(owner,admin)&select=telegram_id,display_name&limit=10") || [];
   for (const admin of admins) {
     try {
       await telegram("sendMessage", {
         chat_id: admin.telegram_id,
         text: "Запрос по оплате EDU Academy\nЗаявка: " + ticketId +
-          "\nПользователь: " + userId +
-          "\nСообщение: " + message.slice(0, 3000) +
           "\n\nОтветить в приложении → Профиль → Аналитика академии → Поддержка" +
           "\n\nЧерез бота\n/support_reply " + ticketId + " текст\n/support_close " + ticketId
       });
     } catch (error) {
-      console.error("Could not notify payment support admin", error);
+      console.error("Could not notify payment support admin");
     }
   }
   return admins.length;
@@ -448,7 +450,7 @@ async function handlePaymentSupportMessage(message: any) {
         method: "PATCH", headers: { Prefer: "return=minimal" },
         body: JSON.stringify({ updated_at: new Date().toISOString() })
       });
-      await notifyPaymentSupportAdmins(ticket.id, userId, details);
+      await notifyPaymentSupportAdmins(ticket.id);
     }
     await telegram("sendMessage", {
       chat_id: userId,
@@ -470,7 +472,7 @@ async function handlePaymentSupportMessage(message: any) {
     method: "PATCH", headers: { Prefer: "return=minimal" },
     body: JSON.stringify({ updated_at: new Date().toISOString() })
   });
-  const notified = await notifyPaymentSupportAdmins(ticket.id, userId, text);
+  const notified = await notifyPaymentSupportAdmins(ticket.id);
   await telegram("sendMessage", {
     chat_id: userId,
     text: notified
@@ -548,13 +550,16 @@ Deno.serve(async (req) => {
     return new Response("ok", { headers });
   }
 
+  if (req.method !== "POST") return response({success:false,error:"POST required"},405);
   try {
     if (!BOT_TOKEN || !SUPABASE_URL ||
         !SERVICE_KEY || !WEBHOOK_SECRET) {
       throw new Error("Не настроены секреты функции");
     }
 
-    const body = await req.json();
+    const input = await readObject(req,262144);
+    if (input.status !== 200) return response({success:false,error:"Некорректный запрос."},input.status);
+    const body = input.body;
 
     if (body.action === "support_inbox") {
       try {
@@ -582,7 +587,7 @@ Deno.serve(async (req) => {
 
     // Создание счёта
     if (body.action === "create_invoice") {
-      const userId = await verifyInitData(body.initData || "");
+      const userId = await verifyInitData(typeof body.initData==="string" ? body.initData : "");
 
       if (!userId) {
         return response({
@@ -591,7 +596,8 @@ Deno.serve(async (req) => {
         }, 401);
       }
 
-      return response(await createInvoice(userId, body.plan, String(body.recipient||"")));
+      if (!allowBurst("invoice:"+userId,10)) return response({success:false,error:"Подожди минуту."},429);
+      return response(await createInvoice(userId, body.plan, String(body.recipientPublicId||"")));
     }
 
     // Проверка подлинности webhook
@@ -615,10 +621,10 @@ Deno.serve(async (req) => {
     return response({ ok: true });
 
   } catch (error) {
-    console.error(error);
+    console.error("Payment request failed");
     return response({
       success: false,
-      error: String(error)
+      error: "Не удалось обработать запрос. Проверь статус оплаты."
     }, 500);
   }
 });
