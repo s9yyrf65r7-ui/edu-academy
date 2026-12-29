@@ -394,18 +394,23 @@ async function handlePaymentSupportMessage(message: any) {
     const ref=/^\/start(?:@\w+)?\s+ref_([0-9]{1,14})$/.exec(text);
     if(ref)await db("rpc/edu_invite",{method:"POST",body:JSON.stringify({p_id:userId,p_ref:Number(ref[1])})})
       .catch(()=>console.error("Invite attribution unavailable"));
-    await telegram("sendMessage", {
+    const welcome = telegram("sendMessage", {
       chat_id: userId,
-      text: "Добро пожаловать в EDU Academy! 🎓\n\nИзучай языки, занимайся с ИИ-репетитором, выполняй ежедневные задания и соревнуйся с друзьями.\n\nНажми кнопку ниже, чтобы открыть приложение.",
+      text: "Привет! Я Луми 👋\n\nВыбери один из пяти языков и попробуй первый урок. Начать можно бесплатно. Отдельная регистрация не нужна.",
       reply_markup: {
         inline_keyboard: [[
           {
-            text: "🚀 ОТКРЫТЬ EDU ACADEMY",
+            text: "Открыть EDU Academy",
             web_app: { url: "https://s9yyrf65r7-ui.github.io/edu-academy/" }
           }
         ]]
       }
     });
+    const code=/^\/start(?:@\w+)?\s+([a-z0-9_-]{1,48})$/i.exec(text)?.[1]?.toLowerCase();
+    const source=code && !/^ref_\d+$/.test(code) ? code : null;
+    const record=db("rpc/edu_record_start",{method:"POST",body:JSON.stringify({p_id:userId,p_source:source})})
+      .catch(()=>console.warn("Start attribution unavailable"));
+    await Promise.all([welcome,record]);
     return;
   }
 

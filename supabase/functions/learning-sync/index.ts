@@ -170,19 +170,9 @@ function getStageExercises(courseKey: string, unitIndex: number, stageId: string
 }
 
 async function ensureProfile(user: any, timezone: string) {
-  const telegramId = String(user.id);
-  const existing = await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId) + "&select=telegram_id&limit=1");
-  if (!existing?.length) {
-    await db("learning_profiles", {
-      method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
-      body: JSON.stringify({ telegram_id: telegramId, display_name: "Студент EDU", timezone }),
-    });
-  } else {
-    await db("learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId), {
-      method: "PATCH", headers: { Prefer: "return=minimal" },
-      body: JSON.stringify({ timezone }),
-    });
-  }
+  return await db("rpc/edu_sync_access",{
+    method:"POST",body:JSON.stringify({p_id:String(user.id),p_zone:timezone}),
+  });
 }
 
 async function isOwner(telegramId: string) {
@@ -339,13 +329,14 @@ Deno.serve(async (req) => {
     if (!user?.id) return reply({ success: false, error: "Сессия Telegram истекла. Перезапусти приложение через Telegram." }, 401);
 
     const telegramId = String(user.id);
-    if (!allowBurst("sync:"+telegramId, 180)) return reply({success:false,error:"Слишком частые запросы. Подожди минуту."},429);
+    if (!allowBurst("sync:"+telegramId, 210)) return reply({success:false,error:"Слишком частые запросы. Подожди минуту."},429);
     if (typeof body.action==="string" && body.action.startsWith("admin_")) {
       const row = await db("learning_profiles?telegram_id=eq."+encodeURIComponent(telegramId)+"&select=role&limit=1");
       if (!["owner","admin"].includes(row?.[0]?.role)) return reply({success:false,error:"Нет доступа."},403);
     }
     const timezone = validateTimezone(body?.timezone);
-    await ensureProfile(user, timezone);
+    const profileRole = await ensureProfile(user, timezone);
+    if (profileRole === "limited") return reply({success:false,error:"Слишком частые запросы. Подожди минуту."},429);
 
     const call=(name:string,params:object)=>db("rpc/"+name,{method:"POST",body:JSON.stringify(params)});
     if(["feedback_get","feedback_save","feedback_delete","admin_feedback"].includes(body.action)){
@@ -476,15 +467,17 @@ Deno.serve(async (req) => {
 
     if (body.action === "track_session") {
       // Admin/owner sessions are intentionally excluded from product analytics.
-      const profile = await db("learning_profiles?select=role&telegram_id=eq." + encodeURIComponent(telegramId));
-      const role = Array.isArray(profile) ? String(profile[0]?.role || "") : "";
-      if (role === "owner" || role === "admin") {
+      if (profileRole === "owner" || profileRole === "admin") {
         return reply({ success: true, ignored: true });
       }
       const sessionId = String(body.sessionId || "");
       const event = String(body.event || "");
       if (!/^[0-9a-f-]{36}$/i.test(sessionId) || !["start","heartbeat","pause","resume","end"].includes(event)) {
         return reply({ success: false, error: "Некорректное событие активности." }, 400);
+      }
+      if (event === "start") {
+        const signed = new URLSearchParams(body.initData).get("start_param")?.trim().toLowerCase();
+        return reply(await call("edu_open_app",{p_id:telegramId,p_session:sessionId,p_source:signed||null}));
       }
       const result = await db("rpc/track_edu_user_session", {
         method: "POST",
@@ -493,23 +486,8 @@ Deno.serve(async (req) => {
       return reply(result);
     }
 
-    if (body.action === "track_campaign") {
-      // Owner/admin visits must never contaminate advertising acquisition metrics.
-      const campaignProfile = await db("learning_profiles?select=role&telegram_id=eq." + encodeURIComponent(telegramId));
-      const campaignRole = Array.isArray(campaignProfile) ? String(campaignProfile[0]?.role || "") : "";
-      if (campaignRole === "owner" || campaignRole === "admin") {
-        return reply({ success: true, ignored: true });
-      }
-      const campaignCode = String(body.campaignCode || "").trim().toLowerCase();
-      if (!/^[a-z0-9_-]{1,48}$/.test(campaignCode)) {
-        return reply({ success: false, error: "Некорректная рекламная метка." }, 400);
-      }
-      const result = await db("rpc/track_edu_campaign_attribution", {
-        method: "POST",
-        body: JSON.stringify({ p_telegram_id: telegramId, p_campaign_code: campaignCode }),
-      });
-      return reply(result);
-    }
+    // Older clients also send an unverified label. The signed launch above is authoritative.
+    if (body.action === "track_campaign") return reply({success:true,ignored:true});
 
     if (body.action === "admin_campaign_stats") {
       const result = await db("rpc/get_edu_campaign_stats", {
@@ -534,11 +512,21 @@ Deno.serve(async (req) => {
 
     if (body.action === "admin_daily_stats") {
       const days = Math.max(1, Math.min(90, Number(body.days) || 30));
-      const result = await db("rpc/get_edu_admin_daily_stats", {
-        method: "POST",
-        body: JSON.stringify({ p_telegram_id: telegramId, p_timezone: timezone, p_days: days }),
-      });
-      return reply(result);
+      const [report, launch] = await Promise.all([
+        call("get_edu_admin_daily_stats",{p_telegram_id:telegramId,p_timezone:timezone,p_days:days}),
+        call("edu_launch_metrics",{p_id:telegramId}).catch(()=>null),
+      ]);
+      if (Array.isArray(launch?.paused)) {
+        launch.paused = launch.paused.map((row:any)=>{
+          const match = /^(en|de|es|fr|zh):([^:]+):unit-(\d+):(learn|practice|challenge)$/.exec(row.lesson_key);
+          if (!match) return null;
+          const [,language,raw,index,stage] = match;
+          const level = raw.replace(/@v2$/,"");
+          const units = language==="en" && !raw.endsWith("@v2") ? legacyEnglish[level] : authoredCurriculum.getCourse(language,level);
+          return {language,level,unit:Number(index),stage,students:row.students,title:units?.[Number(index)-1]?.title||""};
+        }).filter(Boolean);
+      }
+      return reply({...report,launch});
     }
 
     if (body.action === "reminder_settings") {

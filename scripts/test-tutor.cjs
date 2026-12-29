@@ -274,7 +274,7 @@ async function checkVoice(page,click){
   await page.waitForSelector('#aiVoiceOrb.speaking');
   assert.equal(await page.evaluate(()=>streamCalls),0,'No additional fetch for live audio');
   const timing=await page.evaluate(()=>EDU.tutor.lastVoiceTiming);
-  assert.ok(timing.pause>=900&&timing.pause<950&&timing.total>=timing.pause);
+  assert.ok(timing.pause>=650&&timing.pause<700&&timing.total>=timing.pause);
   await page.evaluate(()=>writeTurn({pcm:'AQ=='},{speechEnd:true}));
   await page.waitForSelector('#aiVoiceOrb.listening');
   await click('#aiVoiceStop');

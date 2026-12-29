@@ -49,7 +49,7 @@ for(const fps of [10,16,33,50]){
   const [outcome,end,onset]=listen(t=>t>=4200&&t<7600&&(t<4900||t>=6200)?voice(t):0.001,fps);
   assert.equal(outcome,'send');
   assert.ok(onset>=4300&&onset<4900);
-  assert.ok(end>=8450&&end<=8550,'Wait through a hesitant opening and respond within 950 ms after the final word');
+  assert.ok(end>=8200&&end<=8300,'Wait through a hesitant opening and respond within 700 ms after the final word');
 }
 assert.equal(listen(t=>t>2000&&t<2340?voice(t):0)[0],'send');
 const shortWord=[.018,.112,.195,.207,.214,.210,.193,.163,.113,.062,.029,.008];

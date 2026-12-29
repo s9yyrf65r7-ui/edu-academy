@@ -56,13 +56,18 @@ const root=path.resolve(__dirname,'..');
       users[11].display_name='<b>Student</b>';
       supabaseClient={functions:{invoke:async(name,{body})=>{
         if(['finance','save_costs'].includes(body.action))return {data:{success:true,stars:4788,month:body.period,costs:body.inputs||null}};
+        if(body.action==='invite_link')return {data:{success:true,url:'https://t.me/ExampleBot?start=ref_45'}};
         if(name==='edu-broadcast')throw Error('Unexpected broadcast');
         if(!body.action?.startsWith('admin_'))return {error:{}};
         calls.push(body.action);
         if(issue==='error'||issue===body.action)return {error:{}};
         if(issue==='late')await new Promise(r=>pending.push(r));
         const data={admin_users:{users,totals:{users:120,total_seconds:412124,total_visits:3502,online:3}},
-          admin_daily_stats:{days:issue==='empty'?[]:days,timezone:'Europe/Moscow',totals:{active_subscriptions:17},insights:{
+          admin_daily_stats:{days:issue==='empty'?[]:days,timezone:'Europe/Moscow',totals:{active_subscriptions:17},launch:{
+            today:{date:'2026-12-29',new:49,stage:33,topic:15,tagged:40,buyers:5,stars:1000,bot:70,opened:42},
+            paused:[{language:'zh',level:'HSK 1',unit:1,stage:'learn',title:'Приветствие и знакомство',students:7}],
+            health:{used:302,cap:2000,copy:'2026-12-28T23:15:00Z',copy_ok:true,bursts:issue==='warning'?1:0,refused:0}
+          },insights:{
             first_week:[100,80,54,23,10],conversion:{joined:120,paid:8},
             retention:[{n:1,eligible:100,retained:30},{n:7,eligible:76,retained:11},{n:30,eligible:0,retained:0}],
             limits:{hearts:{seen:12,eligible:10,returned:5,paid:1}},latency:{text:{samples:6,first_ms:1300,full_ms:4200}}
@@ -77,6 +82,17 @@ const root=path.resolve(__dirname,'..');
     const ready=()=>page.waitForFunction(()=>!document.getElementById('dashRefresh').disabled);
     await ready();
     await snap('overview');
+    assert.match(await page.innerText('#dashLaunch'),/10,2%/);
+    await click('#dashLaunch summary');
+    await snap('today');
+    await page.evaluate(()=>window.issue='warning');
+    await click('#dashRefresh');await ready();
+    assert.match(await page.innerText('#dashWarnings'),/Частые запросы/);
+    await page.evaluate(()=>window.issue='');
+    await click('#dashRefresh');await ready();
+    assert.equal(await page.innerText('#dashWarnings'),'');
+    assert.ok(await page.isVisible('#dashLaunch details[open]'));
+    await click('#dashLaunch summary');
     assert.equal(await page.textContent('[data-metric=visits] strong'),'798');
     assert.equal(await page.locator('#dashDailyRows tbody tr').count(),7);
     assert.equal(await page.textContent('#dashOnline b'),'3');
@@ -112,10 +128,15 @@ const root=path.resolve(__dirname,'..');
     assert.match(growth,/Начало воспроизведения/);
     assert.match(growth,/2,01 с/);
     assert.match(growth,/50%/);
+    assert.match(growth,/Приветствие и знакомство/);
     assert.doesNotMatch(growth,/NaN|undefined|Infinity/);
     await click('[aria-controls=dashMore]');
     await ready();
     assert.match(await page.innerText('#eduCampaignRows'),/winter_english/);
+    await page.fill('#dashCode','winter_english');
+    await click('#dashLink button');
+    await page.waitForSelector('#dashLink [readonly]:visible');
+    assert.equal(await page.inputValue('#dashLink [readonly]'),'https://t.me/ExampleBot?start=winter_english');
     assert.ok(!await page.isVisible('#eduBroadcastMessage'));
     assert.match(await page.innerText('#eduCampaignRows'),/11.9%/);
     for(const [key,value] of Object.entries({per_star:'1',ai:'900',ads:'1500',other:'188'}))await page.fill('#finance [name='+key+']',value);
@@ -151,6 +172,7 @@ const root=path.resolve(__dirname,'..');
     assert.equal(pending,2);
     assert.equal(await page.textContent('#dashOnline b'),'');
     assert.equal(await page.textContent('#dashAcademy'),'');
+    for(const id of ['dashLaunch','dashLink','dashWarnings'])assert.equal(await page.textContent('#'+id),'');
     assert.ok(!await page.isVisible('#dashEntry'));
     assert.ok(!await page.isVisible('#eduAdminPanel'));
     assert.equal(await page.locator('[data-user]').count(),0);

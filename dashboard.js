@@ -93,9 +93,89 @@
     const idx=days.findIndex(day=>day.date===selected);
     showDay(idx<0?last:idx);
   }
+  function launchStats(data){
+    const box=byId('dashLaunch');
+    const alerts=byId('dashWarnings');
+    const opened=box.querySelector('details')?.open;
+    alerts.replaceChildren();
+    if(!data?.today||!data?.health){
+      box.replaceChildren();
+      if(data===null)alerts.textContent=t('Сводка за сегодня временно недоступна.','Today’s summary is unavailable.');
+      return;
+    }
+    const a=data.today,h=data.health;
+    const warn=message=>{
+      const line=document.createElement('p');
+      line.textContent=message;
+      alerts.append(line);
+    };
+    if(!h.copy_ok)warn(t('Проверь резервную копию. Нет свежего снимка.','Check backups. No recent snapshot.'));
+    if(h.bursts>0)warn(t('Частые запросы за 15 минут. Аккаунтов с превышением лимита','Accounts over a request limit in the past 15 minutes')+' · '+fmt(h.bursts));
+    if(h.used>=h.cap*.8)warn(h.used>=h.cap?t('Дневной лимит EDU AI исчерпан.','EDU AI has reached today’s limit.'):t('Использовано более 80% дневного лимита EDU AI.','EDU AI has used at least 80% of today’s budget.'));
+    if(h.refused)warn(t('Отклонено запросов из-за общего лимита ИИ','Requests blocked by the shared AI limit')+' · '+fmt(h.refused));
+    const metric=(label,v)=>'<div><strong>'+fmt(v)+'</strong><span>'+label+'</span></div>';
+    const rate=a.new?fmt(100*a.buyers/a.new)+'%':'—';
+    const line=(key,val)=>'<div class="dash-line"><span>'+key+'</span><strong>'+val+'</strong></div>';
+    box.innerHTML='<header class="dash-line"><strong>'+t('Сегодня','Today')+'</strong><small>'+date(a.date)+t(' · МСК',' · MSK')+'</small></header>'+
+      '<div class="launch-kpis">'+metric(t('Новые','New'),a.new)+metric(t('Сдали этап','One stage'),a.stage)+metric(t('Купили','Buyers'),a.buyers)+'</div>'+
+      '<details><summary>'+t('Покупки новичков','New student sales')+'<span>'+rate+' · '+fmt(a.stars)+' ★</span></summary>'+
+      line(t('Новички по метке','New via tagged links'),fmt(a.tagged))+
+      line(t('Завершили тему','Finished a topic'),fmt(a.topic))+
+      '<small>'+t('Считаем учеников, впервые открывших приложение сегодня. Покупки включают подарки.','First app opens today. Purchases include gifts.')+'</small>'+
+      line(t('Запустили бота','Bot starts'),fmt(a.bot))+
+      line(t('Из них открыли приложение','Of these, opened the app'),fmt(a.opened))+
+      '<small>'+t('Считаем первый записанный /start каждого ученика. Прямая ссылка может открыть приложение сразу.','Counts the first recorded /start per learner. A direct link can skip the bot.')+'</small>'+
+      line(t('Резервная копия','Snapshot'),h.copy?esc(time(h.copy)):'—')+
+      line(t('Лимит EDU AI','EDU AI budget'),fmt(h.used)+' / '+fmt(h.cap))+
+      '<small>'+t('Расход за сутки по UTC. Текст — 1 единица, голосовой диалог — до 3.','Reserved since midnight UTC. Text uses 1 unit and a voice turn up to 3.')+'</small></details>';
+    box.querySelector('details').open=!!opened;
+  }
+  function pausedStages(rows){
+    if(!Array.isArray(rows))return '';
+    const labels={learn:t('Разбор','Learn'),practice:t('Практика','Practice'),challenge:t('Проверка','Check')};
+    const langs={en:t('Английский','English'),de:t('Немецкий','German'),es:t('Испанский','Spanish'),fr:t('Французский','French'),zh:t('Китайский','Chinese')};
+    return '<section class="dash-learning"><h3>'+t('Где остановились','Last lesson activity')+'</h3><p>'+
+      t('Последний этап за 30 дней у тех, кто не заходил больше суток. Ученики ещё могут вернуться.','Last attempted stage in 30 days for learners inactive for over 24 hours. They may return.')+'</p>'+
+      (rows.length?rows.map(r=>'<div class="dash-line launch-stage"><div>'+esc(langs[r.language]||'')+' '+esc(r.level)+' · '+fmt(r.unit)+
+        '<small>'+esc(r.title)+' · '+esc(labels[r.stage]||'')+'</small></div><b>'+fmt(r.students)+'</b></div>').join(''):t('Пока нет таких учеников.','No such learners yet.'))+'</section>';
+  }
+  function linkBuilder(){
+    const node=byId('dashLink');
+    if(node.childElementCount)return;
+    const version=generation;
+    node.innerHTML='<label for="dashCode">'+t('Метка канала','Channel tag')+'</label><div class="dash-line"><input id="dashCode" maxlength="48" autocomplete="off" placeholder="english_today">'+
+      '<button class="secondary" type="button">'+t('Создать ссылку','Create link')+'</button></div><small role="status"></small><input readonly hidden aria-label="'+t('Рекламная ссылка','Campaign link')+'">';
+    const code=node.querySelector('input'), output=node.querySelector('[readonly]'),button=node.querySelector('button'),note=node.querySelector('small');
+    code.oninput=()=>{note.textContent='';output.hidden=true;output.value='';};
+    output.onclick=()=>output.select();
+    button.onclick=async()=>{
+      if(!visible()||version!==generation)return;
+      const tag=code.value.trim().toLowerCase();
+      if(!/^[a-z0-9_-]{1,48}$/.test(tag)||/^ref_\d+$/.test(tag)){
+        note.textContent=t('Используй латиницу, цифры, дефис или подчёркивание. Метки ref_ с номером заняты.','Use letters a–z, digits, hyphens or underscores. Numbered ref_ tags are reserved.');return;
+      }
+      button.disabled=code.disabled=true;
+      try{
+        const data=await eduLearningSync('invite_link');
+        if(!visible()||version!==generation)return;
+        if(!/^https:\/\/t\.me\/\w+\?start=ref_\d+$/.test(data.url))throw Error();
+        output.value=data.url.split('?')[0]+'?start='+tag;
+        output.hidden=false;
+        try{
+          await navigator.clipboard.writeText(output.value);
+          note.textContent=t('Ссылка скопирована','Copied');
+        }catch{
+          note.textContent=t('Нажми на ссылку и скопируй её.','Select the link and copy it.');
+          output.select();
+        }
+      }catch{note.textContent=t('Не удалось получить ссылку. Повтори попытку.','Link unavailable. Try again.');}
+      finally{button.disabled=code.disabled=false;}
+    };
+  }
   function overview(){
     const data=cache.admin_daily_stats;
     if(!data)return;
+    launchStats(data.launch);
     days=data.days.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-period);
     byId('dashSeries').hidden=!days.length;
     if(!days.length){
@@ -147,6 +227,7 @@
     const blank=t('Замеры начнутся с обновления.','Measurement starts with this update.');
     box.innerHTML=`<h2>${t('Путь ученика','Learner journey')}</h2>
       <p>${t('Регистрации за 90 дней. Без владельца и администраторов.','Sign-ups in the past 90 days. Staff excluded.')}</p>`+
+      pausedStages(cache.admin_daily_stats.launch?.paused)+
       card(t('Первая неделя','First week'),t('Сколько учеников прошли каждый этап за первые 7 суток. Учитываем только полные недели.','Learners who passed each step in their first 7 days. Only full weeks count.'),
         stages.map((s,i)=>bar(s,f[i],f[0],i&&f[i-1]>f[i]?' · '+t('не дошли ','lost ')+fmt(f[i-1]-f[i]):'')).join(''))+
       card(t('Возвращаемость','Retention'),t('Открыли приложение именно на указанный день после регистрации. Сегодняшний день не учитываем.','Opened the app on that exact day after sign-up. Today is excluded.'),
@@ -244,7 +325,7 @@
     for(const tab of byId('dashTabs').children)byId(tab.getAttribute('aria-controls')).hidden=tab!==button;
     if(!byId('dashSupport').hidden)EDU.support.open();
     else EDU.support.hide();
-    if(!byId('dashMore').hidden)EDU.membership.finance();
+    if(!byId('dashMore').hidden){linkBuilder();EDU.membership.finance();}
     if(!byId('dashMore').hidden&&!cache.admin_campaign_stats&&!loading)refresh();
     if(!byId('dashStudents').hidden)directory();
     if(!byId('dashGrowth').hidden)insights();
@@ -278,7 +359,7 @@
     }catch{
       if(version!==generation||!visible())return;
       cache[action]=null;
-      if(action==='admin_daily_stats')byId('dashSeries').hidden=true;
+      if(action==='admin_daily_stats'){byId('dashSeries').hidden=true;launchStats();}
       if(action==='admin_users'){
         users=[];
         byId('dashCount').textContent='';
@@ -317,7 +398,7 @@
     users=[];days=[];selected=null;limit=20;
     byId('dashOnline').querySelector('b').textContent='';
     byId('dashCursor').removeAttribute('aria-valuetext');
-    for(const id of ['dashGrowth','dashUpdated','dashAxis','dashRange','dashDates','dashZone','dashMetrics','dashGraph','dashCount','dashAcademy','dashDailyRows','dashDayDetails','dashDay','dashDailyStatus','eduAdminUsersList','eduCampaignRows'])byId(id).replaceChildren();
+    for(const id of ['dashLaunch','dashWarnings','dashLink','dashGrowth','dashUpdated','dashAxis','dashRange','dashDates','dashZone','dashMetrics','dashGraph','dashCount','dashAcademy','dashDailyRows','dashDayDetails','dashDay','dashDailyStatus','eduAdminUsersList','eduCampaignRows'])byId(id).replaceChildren();
     byId('dashOnline').hidden=byId('dashShowMore').hidden=byId('dashSeries').hidden=true;
     byId('dashRefresh').disabled=false;
     byId('eduAdminSearch').value='';

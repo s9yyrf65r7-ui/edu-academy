@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; script-src 'self' 'sha256-8NGtCbXB0a8YKE51oiAtjuUfVhvWZojwFHQuhD8Sgng=' https://telegram.org/js/telegram-web-app.js https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://ngxdtcohegesuzccoffm.supabase.co https://commons.wikimedia.org https://en.wikipedia.org; img-src 'self' data: blob: https:; media-src 'self' blob: data:; font-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; script-src 'self' 'sha256-iyGmqqHeORkmRMqrPEUK1MeDDo11LQGoPYZKDP2qmQQ=' https://telegram.org/js/telegram-web-app.js https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://ngxdtcohegesuzccoffm.supabase.co https://commons.wikimedia.org https://en.wikipedia.org; img-src 'self' data: blob: https:; media-src 'self' blob: data:; font-src 'self' data:">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1529">
 <title>EDU Academy</title>
@@ -346,7 +346,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 <link rel="stylesheet" href="academy.css?v=20270108-lumi1">
 <link rel="stylesheet" href="journey.css?v=20270104-sky2">
 <link rel="stylesheet" href="progress.css?v=20270104-sky2">
-<link rel="stylesheet" href="dashboard.css?v=20270107-support1">
+<link rel="stylesheet" href="dashboard.css?v=20270115-launch">
 <link rel="stylesheet" href="lumi.css?v=20270106-premium1">
 <link rel="stylesheet" href="learner-coach.css?v=20270108-lumi1">
 <link rel="stylesheet" href="lumi-guide.css?v=20270109-guide1">
@@ -598,7 +598,9 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
   <button aria-pressed="false" aria-controls="dashSupport">Поддержка</button>
   <button aria-pressed="false" aria-controls="dashMore">Ещё</button>
  </div>
+ <div id="dashWarnings" role="status" data-no-translate></div>
  <div id="dashOverview">
+  <div id="dashLaunch" data-no-translate></div>
   <div id="dashPeriod" class="dash-line" role="group" aria-label="Период">
    <button data-days="7" aria-pressed="true">7 дней</button>
    <button data-days="30" aria-pressed="false">30 дней</button>
@@ -681,6 +683,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
   <section id="finance" hidden data-no-translate></section>
   <h2>Результаты рекламы</h2>
   <p class="muted">Первая рекламная ссылка ученика. Зачёты и покупки, включая подарки, учитываются с даты перехода.</p>
+  <div id="dashLink" data-no-translate></div>
   <div id="eduCampaignRows" data-no-translate></div>
   <details class="dash-fold" id="eduBroadcastCard">
    <summary>Рассылка всем пользователям</summary>
@@ -4885,7 +4888,7 @@ function eduAiVoiceGate(start,onSound){
   }
   if(loud){lastSound=now;onSound?.(now);}
   // Give a hesitant opening a little more time than a complete phrase.
-  const pause=lastSound-onset<850?1450:900;
+  const pause=lastSound-onset<850?1450:650;
   if(now-lastSound>=pause||now-onset>=18000)return 'send';
   return 'listen';
  };
@@ -5179,11 +5182,12 @@ function checkAchievementUnlocks(){
  showNextAchievementToast();
 }
 async function initApp(){
+ startEduPresenceTracking();
  updateStreak();updateProfile();renderStats();renderLanguageCourses();await checkPremiumStatus();
  try{if(window.eduStateReady)await window.eduStateReady;}catch(_){}
  // Re-evaluate milestones only after account state has been restored.
  if(typeof refreshAchievements==='function')refreshAchievements();
- updateProfile();startEduPresenceTracking();trackEduCampaignAttribution();
+ updateProfile();
  await Promise.all([loadEduReminderSettings(),loadEduStreakFreezeState()]);
  startBattleInviteWatcher();
 }
@@ -5293,21 +5297,6 @@ async function continueEduBroadcast(){
  await runEduBroadcastBatches();
 }
 document.addEventListener('input',event=>{if(event.target?.id==='eduBroadcastMessage')updateEduBroadcastChars();});
-async function trackEduCampaignAttribution(){
- if(!tg?.initData||!supabaseClient)return;
- let campaignCode=String(tg?.initDataUnsafe?.start_param||'').trim().toLowerCase();
- if(!campaignCode){
-  try{campaignCode=String(new URLSearchParams(location.search).get('tgWebAppStartParam')||'').trim().toLowerCase();}catch(_){}
- }
- if(!/^[a-z0-9_-]{1,48}$/.test(campaignCode))return;
- try{
-  const {data,error}=await supabaseClient.functions.invoke('learning-sync',{body:{
-   action:'track_campaign',campaignCode,initData:tg.initData,
-   timezone:Intl.DateTimeFormat().resolvedOptions().timeZone
-  }});
-  if(error||!data?.success)console.warn('EDU campaign attribution:',error||data?.error);
- }catch(error){console.warn('EDU campaign attribution unavailable:',error?.message||error);}
-}
 /* Durable account state: keep EDU progress and settings on the server between app releases/devices. */
 function mergeEduStoredValue(key, remoteRaw, localRaw) {
  if (localRaw == null) return remoteRaw;
@@ -5494,7 +5483,7 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
  <script src="lives.js?v=20270101-path1"></script>
  <script src="membership.js?v=20270114-private1"></script>
  <script src="support.js?v=20270107-support1"></script>
- <script src="dashboard.js?v=20270108-lumi1"></script>
+ <script src="dashboard.js?v=20270115-launch"></script>
  <dialog id="lumiGuide" data-no-translate aria-labelledby="guideHeading" aria-describedby="guideText">
   <div class="guide-spot"></div>
   <div class="guide-card">
