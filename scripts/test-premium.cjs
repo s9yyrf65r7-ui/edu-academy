@@ -66,7 +66,15 @@ const root=path.resolve(__dirname,'..');
   await load({active:false,trial_used:true});
   assert.ok(await page.isHidden('#subscriptionManagement'));
   await snap('free');
-  for(const [id,price] of [['year',3000],['week_v3',100],['month_v3',350]]){
+  assert.match(await text('#plan-year_v2'),/9,6 ★ в день/);
+  assert.match(await text('.save-year'),/На 700 ★ дешевле/);
+  await click('#plan-year_v2');
+  assert.match(await text('#premiumTerms'),/Без автопродления/);
+  await click('#premiumCheckout');
+  assert.deepEqual(await page.evaluate(()=>invoices),['year_v2']);
+  await page.evaluate(()=>{confirmPayment('cancelled');invoices.length=0;});
+  await page.waitForSelector('#premiumCheckout:enabled');
+  for(const [id,price] of [['year_v2',3500],['week_v3',100],['month_v3',350]]){
    await click('#plan-'+id);
    assert.ok(await page.isChecked('#plan-'+id+' input'));
    assert.equal(await page.locator('.premium-offer.selected').count(),1);

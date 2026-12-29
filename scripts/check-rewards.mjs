@@ -34,8 +34,8 @@ assert.equal(orders.at(-1)[1].ok,false);
 await assert.rejects(api.handleSuccessfulPayment({from,successful_payment:{...p,total_amount:1}}));
 await api.handleSuccessfulPayment({from,successful_payment:p});
 assert.deepEqual(payments.shift(),['rpc/edu_gift',{p_id:'114',p_recipient:'314',p_amount:99,p_currency:'XTR',p_charge:'fixture'}]);
-for(const [plan,price,recurring] of [['week_v3',100,false],['month_v3',350,true],['year',3000,false],['week_v2',99,false],['month_v2',399,true]]){
-  const legacy=plan.endsWith('_v2');
+for(const [plan,price,recurring] of [['week_v3',100,false],['month_v3',350,true],['year_v2',3500,false],['year',3000,false],['week_v2',99,false],['month_v2',399,true]]){
+  const legacy=['week_v2','month_v2','year'].includes(plan);
   const invoice=await api.createInvoice('114',plan);
   assert.equal(invoice.success,!legacy);
   const {payload,prices,subscription_period}=legacy?{payload:'edu:114:'+plan+':old'}:orders.at(-1)[1];

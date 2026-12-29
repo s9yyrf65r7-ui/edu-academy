@@ -113,7 +113,7 @@ for(const plan of ['month_v3','month_v2','month']){
   assert.equal(edits,before+2);
   owner=false;
 }
-for(const plan of ['trial','week_v3','year','reward','month_v3']){
+for(const plan of ['trial','week_v3','year','year_v2','reward','month_v3']){
   sub={plan,expires_at:plan==='month_v3'?'2001-01-01':until,auto_renew:true};
   assert.equal((await status('114')).auto_renew,false);
   assert.equal((await cancel()).ok,false);

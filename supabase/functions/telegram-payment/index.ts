@@ -20,6 +20,7 @@ const plans: Record<string, {
   week_v3: { amount: 100, days: 7, title: "Premium на 7 дней" },
   month_v3: { amount: 350, days: 30, title: "Premium на 30 дней", recurring: true },
   year: { amount: 3000, days: 365, title: "Premium на 365 дней" },
+  year_v2: { amount: 3500, days: 365, title: "Premium на 365 дней" },
   test_2m: { amount: 1, days: 0, minutes: 2, title: "Тест Premium — 2 минуты" }
 };
 
@@ -172,7 +173,7 @@ async function alreadyRenews(userId: string) {
 async function createInvoice(userId: string, planName: string, publicId="") {
   if (typeof planName!=="string"||!Object.hasOwn(plans,planName)) throw new Error("Неизвестный тариф");
   const plan = plans[planName];
-  if (["week","month","week_v2","month_v2"].includes(planName)) {
+  if (["week","month","week_v2","month_v2","year"].includes(planName)) {
     return {success:false,error:"Тарифы обновились. Открой приложение заново, чтобы увидеть актуальные цены."};
   }
 

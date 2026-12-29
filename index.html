@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; script-src 'self' 'sha256-iyGmqqHeORkmRMqrPEUK1MeDDo11LQGoPYZKDP2qmQQ=' https://telegram.org/js/telegram-web-app.js https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://ngxdtcohegesuzccoffm.supabase.co https://commons.wikimedia.org https://en.wikipedia.org; img-src 'self' data: blob: https:; media-src 'self' blob: data:; font-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; script-src 'self' 'sha256-3+KAy5H7t0SUYjHmj3ZDxi9tsanu43lJyUeAeLgnEs8=' https://telegram.org/js/telegram-web-app.js https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://ngxdtcohegesuzccoffm.supabase.co https://commons.wikimedia.org https://en.wikipedia.org; img-src 'self' data: blob: https:; media-src 'self' blob: data:; font-src 'self' data:">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1529">
 <title>EDU Academy</title>
@@ -4427,7 +4427,7 @@ async function respondFriendRequest(requestId,decision){
 const premiumPlans={
  week_v3:{days:7,price:100},
  month_v3:{days:30,price:350,recurring:true},
- year:{days:365,price:3000}
+ year_v2:{days:365,price:3500}
 };
 
 // The cards only select a plan. Telegram opens from the single checkout button.
@@ -4444,7 +4444,7 @@ function renderPremiumPlans(){
  for(const [id,plan] of Object.entries(premiumPlans)){
   const price=`<span class="premium-price">${premiumAmount(plan.price)}${premiumStars}</span>`;
   const period=plan.days+t(' дней',' days');
-  const annual=id==='year';
+  const annual=plan.days===365;
   const daily=annual?' · ≈ '+(plan.price/plan.days).toLocaleString(eduInterfaceLanguage,{maximumFractionDigits:1})+t(' ★ в день',' ★ per day'):'';
   const terms=plan.recurring?t('Автопродление каждые 30 дней','Renews every 30 days'):t('Разовая покупка','One-time payment');
   const saved=premiumAmount(12*premiumPlans.month_v3.price-plan.price);
@@ -5482,7 +5482,7 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
  <dialog id="livesDialog" aria-labelledby="lifeTitle" data-no-translate></dialog>
  <script src="lives.js?v=20270101-path1"></script>
  <script src="membership.js?v=20270114-private1"></script>
- <script src="support.js?v=20270107-support1"></script>
+ <script src="support.js?v=20270115-annual2"></script>
  <script src="dashboard.js?v=20270115-launch"></script>
  <dialog id="lumiGuide" data-no-translate aria-labelledby="guideHeading" aria-describedby="guideText">
   <div class="guide-spot"></div>
