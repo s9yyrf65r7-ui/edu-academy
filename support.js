@@ -61,7 +61,8 @@
   function plan(key){
     if(['month','month_v2','month_v3'].includes(key))return t('30 дней','30 days');
     if(['week','week_v2','week_v3'].includes(key))return t('7 дней','7 days');
-    return ({year:t('365 дней','365 days'),trial:t('Пробный доступ','Trial'),gift_week:t('Подарок · 7 дней','Gift · 7 days'),
+    if(['year','year_v2'].includes(key))return t('365 дней','365 days');
+    return ({trial:t('Пробный доступ','Trial'),gift_week:t('Подарок · 7 дней','Gift · 7 days'),
       reward:t('Награда','Reward'),test_2m:t('Тест','Test')})[key]||'Premium';
   }
   function billing(row){
