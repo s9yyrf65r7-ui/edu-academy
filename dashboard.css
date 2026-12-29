@@ -165,3 +165,24 @@
   .support-person button { font-size:13px; padding-inline:10px }
   .support-actions>* { font-size:13px }
 }
+/* Today remains independent of the historical chart's period selector. */
+#dashLaunch:not(:empty),#dashLink:not(:empty) { margin:12px 0 18px; padding:15px; border-radius:18px; background:var(--panel) }
+#dashLaunch small,#dashLink small,.launch-stage small { color:var(--muted); font-size:12px; line-height:1.45; display:block }
+#dashLaunch .launch-kpis { display:grid; grid-template-columns:repeat(3,1fr); margin:14px 0 10px; text-align:center }
+.launch-kpis>div+div { border-left:1px solid var(--line) }
+.launch-kpis strong { font-size:24px; line-height:1.1; display:block }
+.launch-kpis>div:last-child strong { color:var(--good) }
+.launch-kpis span { color:var(--muted); font-size:12px }
+#dashLaunch summary { border-top:1px solid var(--line); padding:12px 0 0; color:var(--accent); font-size:14px; font-weight:550 }
+#dashLaunch summary span { white-space:nowrap; margin-left:auto }
+#dashLaunch summary::after { margin-left:0 }
+#dashLaunch details .dash-line { font-size:13px; margin:12px 0 4px }
+#dashLaunch details strong { text-align:right }
+#dashLink .dash-line { margin:8px 0 }
+#dashLink input { min-width:0; width:100%; min-height:44px; margin:0 }
+#dashLink input[readonly]:not([hidden]) { margin-top:8px }
+#dashLink button { flex-shrink:0; padding:0 10px; font-size:13px; min-height:44px }
+#dashLink label { font-size:14px; font-weight:600 }
+#dashWarnings p { margin:8px 0; font-size:14px; line-height:1.45; padding:10px 12px; background:var(--panel); color:var(--text); border-left:3px solid #e29b38; border-radius:4px 12px 12px 4px }
+.launch-stage { border-top:1px solid var(--line); padding:10px 0 0; font-size:14px }
+.launch-stage b { font-size:18px }

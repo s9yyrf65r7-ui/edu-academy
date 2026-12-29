@@ -55,57 +55,6 @@ async function verifyTelegram(initData: string, botToken: string) {
     return null;
   }
 }
-const rateLimits = new Map<string, number[]>();
-function allowed(id: string) {
-  const now=Date.now();
-  const recent=(rateLimits.get(id)||[]).filter(t=>now-t<60_000);
-  if(recent.length>=12){rateLimits.set(id,recent);return false;}
-  recent.push(now);rateLimits.set(id,recent);return true;
-}
-async function hasActivePremium(telegramId: string) {
-  const url = Deno.env.get("SUPABASE_URL");
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!url || !key) throw new Error("Premium access check is not configured");
-  const response = await fetch(url + "/rest/v1/premium_subscriptions?telegram_id=eq." + encodeURIComponent(telegramId) + "&select=expires_at&limit=1", {
-    headers: { apikey: key, Authorization: "Bearer " + key },
-  });
-  if (!response.ok) throw new Error("Premium access check failed");
-  const rows = await response.json();
-  return Boolean(rows?.[0]?.expires_at && new Date(rows[0].expires_at).getTime() > Date.now());
-}
-
-async function isOwner(telegramId: string) {
-  const url = Deno.env.get("SUPABASE_URL");
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!url || !key) throw new Error("Owner access check is not configured");
-  const response = await fetch(url + "/rest/v1/learning_profiles?telegram_id=eq." + encodeURIComponent(telegramId) + "&select=role&limit=1", {
-    headers: { apikey: key, Authorization: "Bearer " + key },
-  });
-  if (!response.ok) throw new Error("Owner access check failed");
-  const rows = await response.json();
-  return rows?.[0]?.role === "owner";
-}
-
-async function consumePersistentQuota(telegramId: string) {
-  const url = Deno.env.get("SUPABASE_URL");
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!url || !key) throw new Error("AI quota service is not configured");
-  const response = await fetch(url + "/rest/v1/rpc/consume_ai_tutor_quota", {
-    method: "POST",
-    headers: {
-      apikey: key,
-      Authorization: "Bearer " + key,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ p_telegram_id: telegramId }),
-  });
-  if (!response.ok) {
-    console.error("AI quota check failed", response.status);
-    throw new Error("AI quota service is temporarily unavailable");
-  }
-  return (await response.json()) === true;
-}
-
 async function releasePersistentQuota(telegramId: string, reservedAt: string | null) {
   if (!telegramId || !reservedAt) return;
   const url = Deno.env.get("SUPABASE_URL");
@@ -336,18 +285,9 @@ Deno.serve(async(req:Request)=>{
     if(!user?.id)return reply({success:false,error:"Telegram session is invalid or expired"},401);
     const telegramId=String(user.id);
     quotaTelegramId = telegramId;
-    const [ownerAccess, premiumAccess] = await Promise.all([
-      isOwner(telegramId),
-      hasActivePremium(telegramId),
-    ]);
-    const preview=!ownerAccess&&!premiumAccess;
-    if (preview&&(audioFile||body.action==="speech"||["assignment","writing_review","reading_comprehension","pronunciation"].includes(body.context?.mode)||String(body.message||"").length>1600)) {
-      return reply({success:false,error:"Для EDU AI нужна активная подписка EDU Premium. Выбери тариф, чтобы продолжить занятия с ИИ."},403);
-    }
     const isSpeechRequest=body?.action==="speech";
-    // Keep speech synthesis in a separate bucket so it cannot block the learner's next question.
-    const rateLimitKey=(isSpeechRequest?"speech:":"chat:")+telegramId;
-    if(!ownerAccess && !allowed(rateLimitKey))return reply({success:false,error:isSpeechRequest?"Слишком много голосовых ответов подряд. Подожди минуту.":"Слишком много сообщений. Подожди минуту и попробуй снова."},429);
+    if(isSpeechRequest && (typeof body.text!=="string"||!body.text.trim()))
+      return reply({success:false,error:"Нет текста для озвучивания."},400);
     let message=typeof body?.message==="string"?body.message.trim():"";
     if(!audioFile&&!isSpeechRequest&&(!message||message.length>8000))return reply({success:false,error:"Запрос должен содержать от 1 до 8000 символов."},400);
     const flintbeamKey=Deno.env.get("FLINTBEAM_API_KEY");
@@ -421,7 +361,6 @@ Deno.serve(async(req:Request)=>{
       }
       return reply({success:true,audio:btoa(binary),mimeType:"audio/mpeg",voice:speechVoice});
     }
-    if(isSpeechRequest)return await synthesize(typeof body.text==="string"?body.text.trim().slice(0,1600):"");
     const model=Deno.env.get("AI_MODEL")||(flintbeamKey?"openai/gpt-4o-mini":"gpt-4o-mini");
     const context=body?.context&&typeof body.context==="object"?body.context:{};
     const requestedLanguage=String(context.language||"en").slice(0,8);
@@ -431,25 +370,28 @@ Deno.serve(async(req:Request)=>{
     const level=allowedLevels[language].includes(requestedLevel)?requestedLevel:(language==="zh"?"HSK 1":"A1");
     const langNames:Record<string,string>={en:"английский",de:"немецкий",es:"испанский",fr:"французский",zh:"китайский"};
     const pronunciation=!!audioFile&&context.mode==="pronunciation";
+    // One atomic round trip for membership, preview credits, personal limits and shared capacity.
+    const kind = isSpeechRequest ? "speech" : pronunciation ? "pronunciation" : !audioFile ? "text"
+      : pcm && body.stream===true ? "live" : "audio";
+    const demo = kind==="text" && message.length<=1600 &&
+      !["assignment","writing_review","reading_comprehension","pronunciation"].includes(context.mode)
+      ? crypto.randomUUID() : null;
+    const quotaRequestAt = new Date().toISOString();
+    const slot = await supabaseServiceRequest("rpc/edu_tutor_slot","POST",{p_id:telegramId,p_kind:kind,p_demo:demo});
+    if(slot==="premium")return reply({success:false,error:"Для этого режима нужен EDU Premium."},403);
+    if(slot==="preview_end")return reply({success:false,error:"Пробные сообщения закончились. Продолжи с Premium.",preview_ended:true},403);
+    if(slot==="limited")return reply({success:false,error:isSpeechRequest?"Подожди минуту перед следующей озвучкой.":"Лимит EDU AI — 60 сообщений в день и 12 в минуту."},429);
+    if(slot==="daily")return reply({success:false,error:"Дневной лимит сервиса исчерпан. Уроки и повторение доступны."},503);
+    if(slot==="busy")return reply({success:false,error:"Сейчас много запросов. Попробуй через минуту.",shared:true,retry_after:60},429);
+    if(!["preview","premium_ok","owner"].includes(slot))throw Error("Access check unavailable");
+    if(isSpeechRequest)return await synthesize(body.text.trim().slice(0,1600));
+    const preview=slot==="preview";
+    if(slot!=="owner")quotaReservedAt=quotaRequestAt;
+    if(preview&&demo)previewToken=demo;
     const personalContext = pronunciation?null:Promise.all([
       loadLearningMemory(telegramId, language),
       loadLearnerProgress(telegramId, language, level, context.lesson||{}),
     ]);
-    const quotaRequestAt = new Date().toISOString();
-    if (!ownerAccess) {
-      const quotaAllowed=await consumePersistentQuota(telegramId);
-      if(!quotaAllowed)return reply({success:false,error:"Достигнут лимит AI: не более 60 сообщений в день и 12 в минуту. Попробуй позже."},429);
-      quotaReservedAt = quotaRequestAt;
-    }
-    if(preview){
-      const token=crypto.randomUUID();
-      const left=await supabaseServiceRequest("rpc/edu_preview","POST",{p_id:telegramId,p_token:token});
-      if(!Number.isInteger(left)||left<0){
-        await refund();
-        return reply({success:false,error:"Пробные сообщения закончились. Продолжи с Premium.",preview_ended:true},403);
-      }
-      previewToken=token;
-    }
     if(audioFile){
       const audioForm=new FormData();
       audioForm.append("file",audioFile,voiceName);
@@ -537,9 +479,6 @@ Deno.serve(async(req:Request)=>{
       const live=(answer:string,signal:AbortSignal)=>{
         const text=clean(answer);
         if(!text||text===cached)return null;
-        if(!ownerAccess&&!allowed("speech:"+telegramId)){
-          return Promise.resolve(reply({success:false,error:"Подожди минуту перед следующей озвучкой.",stage:"speech",retry_after:60},429));
-        }
         const ready=performance.now();
         return synthesize(text,signal).then(result=>{
           // Durations only. No lesson data, transcript, identity or key.

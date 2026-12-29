@@ -69,6 +69,10 @@ for(const plan of ['month','month_v2','month_v3']){
 activeMonth=null;
 await api.handlePaymentSupportMessage({from,text:'/start ref_123'});
 assert.deepEqual(payments.shift(),['rpc/edu_invite',{p_id:'114',p_ref:123}]);
+assert.deepEqual(payments.shift(),['rpc/edu_record_start',{p_id:'114',p_source:null}]);
+await api.handlePaymentSupportMessage({from,text:'/start Ad_01'});
+assert.deepEqual(payments.shift(),['rpc/edu_record_start',{p_id:'114',p_source:'ad_01'}]);
+assert.equal(orders.at(-1)[1].reply_markup.inline_keyboard[0][0].web_app.url,'https://s9yyrf65r7-ui.github.io/edu-academy/');
 const reminder=new Function('Deno','fetch','query',stripTypeScriptTypes(read('edu-reminders'))+
   '\ndb=query;return nextStep;')(env,mock,async()=>[{lesson_key:'zh:HSK 2:unit-3:practice'}]);
 assert.match(await reminder('114'),/Китайский.*HSK 2.*3.*подсказок/);
@@ -78,7 +82,7 @@ let handler,awards=0,passed=true;
 const edu=new Function('Deno','fetch','query',stripTypeScriptTypes(curriculum+'\n'+read('learning-sync'))+
   '\nverifyTelegram=async()=>({id:114});db=query;return authoredCurriculum;')({...env,serve:h=>{handler=h;}},mock,
   async (path,options)=>{
-    if(path.startsWith('learning_profiles?'))return [{telegram_id:'114'}];
+    if(path==='rpc/edu_sync_access')return 'student';
     if(path.startsWith('learning_xp_events?'))return passed?Array.from({length:5},(_,j)=>({source_id:'de:A1:unit-'+(j+1)+':challenge'})):[];
     if(path==='rpc/edu_certificate'){
       const args=JSON.parse(options.body);

@@ -6,7 +6,7 @@ const read=file=>fs.readFileSync('supabase/functions/ai-tutor/'+file+'.ts','utf8
 const code=['topics','stream','index'].map(read).join('\n').replace(/^import .*$/gm,'').replace(/^export /gm,'');
 import {guard} from './edge-fixture.mjs';
 const js=stripTypeScriptTypes(guard+code);
-let free=false,previews=3;
+let free=false,previews=3,capacity=null;
 let handler,provider,refunds=0,mode='stream',output,attempts=[],requests=[],releaseResponse;
 const Deno={serve:fn=>{handler=fn;},env:{get:key=>({SUPABASE_URL:'https://test.invalid',SUPABASE_SERVICE_ROLE_KEY:'fake',TELEGRAM_BOT_TOKEN:'fake',OPENAI_API_KEY:'fake'})[key]}};
 const json=Response.json.bind(Response);
@@ -19,9 +19,17 @@ const fetch=async(url,options)=>{
     if(previews<=0)return json(-1);
     return json(--previews);
   }
-  if(table==='premium_subscriptions')return json(free?[]:[{expires_at:'2100-01-01'}]);
-  if(table==='learning_profiles')return json([{role:'student'}]);
-  if(table==='consume_ai_tutor_quota')return json(true);
+  if(table==='edu_tutor_slot'){
+    const call=JSON.parse(options.body);
+    if(capacity)return json(capacity);
+    if(free){
+      if(!call.p_demo||call.p_kind!=='text')return json('premium');
+      if(!previews)return json('preview_end');
+      previews--;
+      return json('preview');
+    }
+    return json('premium_ok');
+  }
   if(table==='release_ai_tutor_quota'){refunds++;return json(true);}
   if(table==='ai_learning_memory')return json([]);
   if(table==='learning_course_progress')return json([{completed_lessons:attempts.filter(a=>a.completed).length}]);
@@ -114,7 +122,7 @@ const fallback=await send({language:'zh',level:'HSK 1',lesson:{unit:8,stage:'cha
 assert.equal((await fallback.json()).reply,'Пример');
 assert.match(provider.instructions,/Следующий шаг: тема 1 /);
 assert.doesNotMatch(provider.instructions,/с задания 6/);
-assert.equal(requests.filter(u=>u.pathname.includes('consume_ai')).length,1);
+assert.equal(requests.filter(u=>u.pathname.includes('edu_tutor_slot')).length,1);
 assert.ok(requests.some(u=>u.searchParams.get('telegram_id')==='eq.42'&&u.searchParams.get('course_key')==='eq.zh:HSK 1'));
 mode='json';
 for(const stream of [false,true])assert.equal((await (await send(context,stream)).json()).reply,'Пример');
@@ -138,7 +146,7 @@ form.append('audio',new Blob([Uint8Array.of(0x1a,0x45,0xdf,0xa3),'fixture-webm-a
 const voice=await handler(new Request('https://test.invalid',{method:'POST',body:form}));
 assert.deepEqual(await voice.json(),{success:true,transcript:'Où est la gare ?'});
 assert.ok(!requests.some(r=>r.pathname.endsWith('responses')||r.pathname.includes('learning_lesson_attempts')));
-assert.ok(requests.some(r=>r.pathname.endsWith('consume_ai_tutor_quota')));
+assert.ok(requests.some(r=>r.pathname.endsWith('edu_tutor_slot')));
 form.set('context',JSON.stringify({language:'en',level:'A1'}));
 form.set('initData','63');
 for(const endpoint of ['transcriptions','responses','speech']){
@@ -187,7 +195,7 @@ for(const scenario of ['normal','limit','cached','restricted','interrupted']){
   assert.equal(events[1].delta,'Пример');
   const expectedCalls={normal:1,limit:1,cached:0,restricted:2,interrupted:0}[scenario];
   assert.equal(requests.filter(u=>u.pathname.endsWith('/speech')).length,expectedCalls);
-  assert.equal(requests.filter(u=>u.pathname.endsWith('/consume_ai_tutor_quota')).length,1);
+  assert.equal(requests.filter(u=>u.pathname.endsWith('/edu_tutor_slot')).length,1);
   assert.equal(refunds-before,scenario==='interrupted'?1:0);
   assert.equal(events[2].success,scenario!=='interrupted');
   assert.equal(!!events[2].inlineSpeech,expectedCalls>0);
@@ -217,6 +225,13 @@ assert.equal(refunds,beforeLimit+1);
 assert.ok(!requests.some(u=>u.pathname.endsWith('/speech')));
 console.log('Tutor OK: early transcript, single response with speech, limits, interrupted stream refund, replay and JSON fallback.');
 
+for(const [state,status] of [['busy',429],['daily',503],['limited',429]]){
+  requests=[];capacity=state;
+  assert.equal((await send(context,true,"78")).status,status);
+  assert.equal((await speak(true)).status,status);
+  assert.ok(requests.every(u=>u.pathname.endsWith('/edu_tutor_slot')));
+}
+capacity=null;
 free=true;
 mode='stream';
 assert.equal((await speak(true)).status,403);
