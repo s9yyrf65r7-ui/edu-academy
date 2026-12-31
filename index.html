@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; script-src 'self' 'sha256-3+KAy5H7t0SUYjHmj3ZDxi9tsanu43lJyUeAeLgnEs8=' https://telegram.org/js/telegram-web-app.js https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://ngxdtcohegesuzccoffm.supabase.co https://commons.wikimedia.org https://en.wikipedia.org; img-src 'self' data: blob: https:; media-src 'self' blob: data:; font-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; script-src 'self' 'sha256-9D6Qn8sZIPihvq52NCWATvQIAB9NgVnIXkVUuMWn3zg=' https://telegram.org/js/telegram-web-app.js https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://ngxdtcohegesuzccoffm.supabase.co https://commons.wikimedia.org https://en.wikipedia.org; img-src 'self' data: blob: https:; media-src 'self' blob: data: https://ngxdtcohegesuzccoffm.supabase.co/storage/v1/object/sign/edu-videos/; font-src 'self' data:">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1529">
 <title>EDU Academy</title>
@@ -350,6 +350,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
 <link rel="stylesheet" href="lumi.css?v=20270106-premium1">
 <link rel="stylesheet" href="learner-coach.css?v=20270108-lumi1">
 <link rel="stylesheet" href="lumi-guide.css?v=20270109-guide1">
+<link rel="stylesheet" href="video-lessons.css?v=1">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -393,6 +394,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
    </select>
   </label>
  </div>
+ <div id="videoStart" data-no-translate></div>
  <button class="ea-plans-cta" onclick="showPage('premium')" type="button">
   <span class="plans-heading">
    <img class="academy-token" src="lumi-crown.webp" width="24" height="24" alt="">
@@ -418,6 +420,15 @@ button:focus-visible,summary:focus-visible{outline:2px solid #9aafff;outline-off
  <div hidden><span id="homeStreakDisplay">0</span><div id="homeActivityCalendar"></div><p id="homeActivityNote"></p></div>
 </section>
 
+<section id="videoLessons" class="page" data-no-translate>
+ <div id="videoHead"></div>
+ <div class="vl-frame">
+  <video id="lessonFilm" playsinline controls preload="none" poster="english-01.webp" width="1280" height="720"></video>
+  <button type="button" class="vl-play" id="videoPlay"></button>
+ </div>
+ <div id="videoState" role="status" hidden></div>
+ <div id="videoPanel"></div>
+</section>
 <section id="journey" class="page study" data-no-translate></section>
 <section id="studyRoom" class="page study"></section>
 <section id="cinema" class="page">
@@ -895,6 +906,7 @@ if(tg){tg.ready();tg.expand();}
 const eduPersonalKeys=new Set(['edu_color_mode','edu_spaced_review_v2','edu_review_cards_v1','edu_writing_drafts_v1','edu_learning_quality_v1','speaking_history_v1','edu_study_goal_v1','edu_signal_hearts','edu_signal_daily','edu_signal_text','edu_signal_voice',...['de','es','en','fr','zh'].flatMap(id=>['edu_focus_'+id,'edu_phrases_'+id]),'edu_tutor_resume_v1','edu_lives_v1','edu_learning_progress_v1','edu_language_levels','edu_last_language','edu_ai_language','edu_ai_levels']);
 eduPersonalKeys.add('edu_lumi_looks_v1');
 eduPersonalKeys.add('edu_lumi_guide_v1');
+eduPersonalKeys.add('edu_video_v1');
 function eduAccountKey(key){
  const id=window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
  if(!id||!eduPersonalKeys.has(key))return key;
@@ -1146,6 +1158,7 @@ function setEduInterfaceLanguage(language){
  document.documentElement.lang=language;
  renderPremiumPlans();
  window.EDU?.lumi?.labels();
+ window.EDU?.videos?.labels();
  if(document.querySelector("#home.active"))window.EDU?.study?.home();
  updateLanguageSelectors();
  eduTranslateRoot(document);
@@ -1574,13 +1587,14 @@ function showPage(page,accessChecked=false){
  if(previous!==page&&['home','journey','studyRoom','languageLevel','languageLesson','battleGame'].includes(previous))window.EDU?.lessonEngine?.stopSpeaking?.();
  const fromY=window.scrollY;
  window.EDU?.membership?.opened(page,previous);
+ window.EDU?.videos?.pageChanged(page,previous);
  if(previous==='eduAdminPanel'&&page!==previous)window.EDU.dashboard.close();
  if(previous!==page&&document.querySelector('#eduAchievementToast.visible'))dismissAchievementToast();
  if(previous==='ai'&&page!=='ai')window.EDU?.tutor?.leave();
  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
  document.getElementById(page)?.classList.add('active');
  let navPage=page;
- if(['journey','studyRoom','review','learn','battleGame','languages','languageDetail','languageLevel','placement','languageLesson','dailyTasks','cinema','premium'].includes(page))navPage='home';
+ if(['journey','studyRoom','review','learn','battleGame','languages','languageDetail','languageLevel','placement','languageLesson','dailyTasks','cinema','premium','videoLessons'].includes(page))navPage='home';
  if(['progress','eduAdminPanel'].includes(page)||(page==='premium'&&previous==='profile'))navPage='profile';
  document.querySelectorAll('.nav button').forEach(btn=>{
   const active=btn.dataset.page===navPage;
@@ -1593,11 +1607,12 @@ function showPage(page,accessChecked=false){
  if(page==='cinema')renderEduCinema();
  if(page==='premium'){
   const back=document.querySelector('#premium .back');
+  const video=previous==='videoLessons';
   const lesson=previous==='languageLesson';
   const profile=previous==='profile';
-  back.textContent=lesson?'← К уроку':profile?'← Профиль':'← Главная';
+  back.textContent=video?(eduInterfaceLanguage==='en'?'← Video lessons':'← Видеоуроки'):lesson?'← К уроку':profile?'← Профиль':'← Главная';
   back.onclick=()=>{
-   showPage(lesson?'languageLesson':profile?'profile':'home');
+   showPage(video?'videoLessons':lesson?'languageLesson':profile?'profile':'home');
    if(lesson||profile)window.scrollTo({top:fromY,behavior:'instant'});
   };
   checkPremiumStatus().then(active=>{if(active)EDU.membership.resume();});
@@ -4582,6 +4597,7 @@ async function checkPremiumStatus(){
   document.getElementById('premiumPitch').hidden=Boolean(data.active);
   status.hidden=!data.active;
   eduPremiumAccessActive=Boolean(data.active);
+  window.EDU?.videos?.accessChanged();
   window.EDU?.membership?.badge();
   document.getElementById('freeTerms').hidden=eduPremiumAccessActive;
   window.EDU?.lives?.render();
@@ -5355,6 +5371,7 @@ function mergeEduStoredValue(key, remoteRaw, localRaw) {
  }
  let remote, local;
  try { remote=JSON.parse(remoteRaw); local=JSON.parse(localRaw); } catch (_) { return localRaw || remoteRaw; }
+ if(key==='edu_video_v1')return Number(remote?.updated)>Number(local?.updated)?remoteRaw:localRaw;
  const merge=(a,b)=>{
   if(Array.isArray(a)&&Array.isArray(b)){
    const out=[...a], seen=new Set(out.map(x=>JSON.stringify(x)));
@@ -5496,6 +5513,7 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
      <div class="guide-picture" aria-hidden="true"></div>
      <div class="guide-copy"><span class="sr-only"></span><h2 id="guideHeading"></h2><p id="guideText"></p></div>
     </div>
+    <button id="guideVideo" type="button" hidden></button>
     <div class="guide-controls">
      <button type="button" data-guide-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button>
      <button type="button" data-guide-next autofocus><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
@@ -5503,6 +5521,7 @@ window.addEventListener('load',()=>{renderStats();renderLanguageCourses();if(typ
    </div>
   </div>
  </dialog>
- <script src="lumi-guide.js?v=20270112-welcome1"></script>
+ <script src="video-lessons.js?v=1"></script>
+ <script src="lumi-guide.js?v=20270116-film1"></script>
 </body>
 </html>

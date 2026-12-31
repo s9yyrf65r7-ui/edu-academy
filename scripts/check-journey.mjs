@@ -57,3 +57,4 @@ for(const [paid,staff] of [[false,false],[true,false],[false,true]]){
   assert.equal(access.premium_active,paid||staff);
 }
 console.log('32 situations in 5 languages, transcript alignment, pauses, pitch and access status OK');
+await import('./check-video.mjs');

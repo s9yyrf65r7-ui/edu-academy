@@ -6,6 +6,7 @@
   const card=find('.guide-card'), spot=find('.guide-spot'), picture=find('.guide-picture');
   const head=find('.guide-head'), controls=find('.guide-controls');
   const next=find('[data-guide-next]'), back=find('[data-guide-back]'), skip=find('[data-guide-skip]');
+  const film=find('#guideVideo');
   const replay=document.getElementById('repeatGuide');
   const primary='#studyHome .lesson-cover .study-main';
   const key=()=>eduAccountKey('edu_lumi_guide_v1');
@@ -34,7 +35,7 @@
     const first=document.querySelector(primary)?.dataset.go==='setup';
     return [
       {pose:'hello',title:t('Привет, я Луми!','Hi, I’m Lumi!'),
-        text:t('За 20 секунд покажу, где начать урок и как практиковать язык с EDU AI.','In 20 seconds I’ll show you where to start a lesson and practise with EDU AI.')},
+        text:t('Начни с бесплатного видео. За 25 минут научишься рассказывать о своём дне на английском.','Try the free 25-minute lesson in Russian. Learn to describe your day in English.')},
       {pose:'read',target:'.nav [data-page="home"]',title:t('Главная','Home'),
         text:t('Здесь твой план на день. К уроку можно вернуться с того места, где остановился.','Your daily plan lives here. You can pick up a lesson right where you left off.')},
       {pose:'think',target:'#home [data-lives]',title:t('Жизни','Lives'),
@@ -107,9 +108,11 @@
     guide.dataset.step=String(i+1);
     guide.classList.toggle('guide-intro',!i);
     skip.textContent=t('Пропустить','Skip');
+    film.hidden=i!==0;
+    film.textContent=E.videos.playLabel();
     back.hidden=i===0;
     back.setAttribute('aria-label',t('Назад','Back'));
-    next.querySelector('span').textContent=step.action||(!i?t('Покажи','Show me'):t('Дальше','Next'));
+    next.querySelector('span').textContent=step.action||(!i?t('Обзор приложения','App tour'):t('Дальше','Next'));
     find('.guide-meter').innerHTML=tour.map((_,n)=>n<=i?'<i class="lit"></i>':'<i></i>').join('');
     find('.sr-only').textContent=t('Шаг ','Step ')+(i+1)+t(' из ',' of ')+tour.length+'. ';
     find('h2').textContent=step.title;
@@ -132,7 +135,7 @@
       card.animate([{transform:`translate(${dx}px,${dy}px) scale(.96)`,opacity:previous ? .8 : 0},
         {transform:'none',opacity:1}],{duration:285,easing:'cubic-bezier(.2,.8,.25,1)'});
     }
-    next.focus({preventScroll:true});
+    (i?next:film).focus({preventScroll:true});
   }
   function close(){
     if(!guide.open)return;
@@ -177,6 +180,7 @@
     paint(0);
     mark('home');
   }
+  film.onclick=()=>{close();E.videos.playFirst();};
   next.onclick=advance;
   back.onclick=()=>paint(index-1);
   skip.onclick=dismiss;

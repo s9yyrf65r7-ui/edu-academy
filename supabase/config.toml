@@ -15,3 +15,6 @@ verify_jwt = false
 
 [functions.edu-broadcast]
 verify_jwt = false
+
+[functions.lesson-video]
+verify_jwt = false

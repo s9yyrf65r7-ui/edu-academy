@@ -16,7 +16,7 @@ const policy=[
   // Existing lesson and navigation controls use inline onclick attributes, not dynamic scripts.
   "script-src-attr 'unsafe-inline'", "style-src 'self' 'unsafe-inline'",
   "connect-src 'self' "+project+" https://commons.wikimedia.org https://en.wikipedia.org",
-  "img-src 'self' data: blob: https:", "media-src 'self' blob: data:", "font-src 'self' data:"
+  "img-src 'self' data: blob: https:", "media-src 'self' blob: data: "+project+"/storage/v1/object/sign/edu-videos/", "font-src 'self' data:"
 ].join('; ');
 const tag='<meta http-equiv="Content-Security-Policy" content="'+policy+'">';
 if(process.argv.includes('--write')){
