@@ -76,3 +76,25 @@
  .vl-copy{padding:18px}
  .vl-copy span {font-size:16px}
 }
+
+/* In-player practice */
+#videoReview {margin:0 0 16px;scroll-margin-block:80px 110px;outline:none}
+#videoPanel .vr-open {background:var(--wash);color:var(--accent);border-radius:14px;padding:13px;width:100%;gap:8px;align-items:center;text-align:left;min-height:54px}
+.vr-open strong {font-size:15px;flex:1}
+.vr-open span {font-size:14px;text-align:right}
+.vr-open svg {width:20px;flex:none}
+.vr-run {padding:8px 14px 14px;border:1px solid var(--line);background:var(--panel);border-radius:17px}
+.vr-top {display:flex;align-items:center;justify-content:space-between;color:var(--accent);font-size:14px;font-weight:650}
+#videoPanel .vr-close {justify-content:center;min-width:44px;font-size:26px;margin-right:-10px;color:var(--muted)}
+.vr-meter {background:var(--panel2);height:5px;border-radius:4px;overflow:hidden}
+.vr-meter i {display:block;background:var(--accent);height:100%}
+.vr-run h3 {font-size:20px;line-height:1.28;margin:17px 0}
+#videoPanel .vr-opt, #videoPanel .vr-main {background:var(--panel2);width:100%;border-radius:12px;padding:12px 14px;min-height:46px;margin:7px 0 0;font-size:16px;text-align:left}
+#videoPanel .vr-opt:disabled{opacity:1;cursor:default}
+#videoPanel .vr-opt.is-right {color:var(--good,#84d9b2);background:rgba(78,182,135,.13);box-shadow:inset 0 0 0 1px currentColor}
+#videoPanel .vr-opt.is-wrong {color:var(--bad,#ff9aa6);background:rgba(220,84,108,.13);box-shadow:inset 0 0 0 1px currentColor}
+#videoPanel .vr-main {justify-content:center;color:var(--on-accent);background:var(--accent)}
+.vr-hint {margin:12px 0 3px;font-size:15px;line-height:1.45;color:var(--muted)}
+.vr-hint strong {display:block;color:var(--text);margin-bottom:3px}
+#videoPanel .vr-replay {color:var(--accent);gap:6px;min-height:44px;text-align:left;width:100%}
+.vr-replay svg {width:16px;flex:none}

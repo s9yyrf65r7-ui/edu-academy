@@ -17,7 +17,7 @@ function response(data: unknown, status = 200) {
 }
 
 // No paid media in the public site. Only sign a file from this server-side catalogue.
-const catalogue = new Map<number,string>([[2, "en/lesson-02"], [3, "en/lesson-03"], [4, "en/lesson-04"]]);
+const catalogue = new Map<number,string>([[2, "en/lesson-02"], [3, "en/lesson-03"], [4, "en/lesson-04"], [5, "en/lesson-05"]]);
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, {headers:corsHeaders});

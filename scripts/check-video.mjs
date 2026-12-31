@@ -24,12 +24,22 @@ assert.equal(chapters.length,16);
 assert.equal(chapters[0].at,0);
 chapters.forEach((c,i)=>assert.ok(c.en&&c.name&&c.at<duration&&(!i||c.at>chapters[i-1].at)));
 const paid=Array.from(player.matchAll(/id:(\d),duration:1500,ru:.*?chapters:(\[.*?\])}/g));
-assert.deepEqual(paid.map(x=>+x[1]),[2,3,4]);
+assert.deepEqual(paid.map(x=>+x[1]),[2,3,4,5]);
 for(const [,id,data] of paid){
   const sections=JSON.parse(data);
   assert.equal(sections.length,id==='3'?17:16);
   assert.equal(sections[0].at,0);
   sections.forEach((s,i)=>assert.ok(s.en&&s.name&&s.at<duration&&(!i||s.at>sections[i-1].at)));
+}
+const reviews=JSON.parse(player.match(/const reviews=(.*);/)[1]);
+assert.equal(reviews.length,5);
+for(const [idx,items] of reviews.entries()){
+  assert.equal(items.length,8);
+  const sections=idx===0?chapters:JSON.parse(paid[idx-1][2]);
+  for(const [chapter,prompt,answer,a,b,ru,en] of items){
+    assert.ok(sections[chapter-1]&&prompt&&ru&&en);
+    assert.equal(new Set([answer,a,b]).size,3);
+  }
 }
 assert.match(playlist,/#EXT-X-MAP:URI="init.mp4"/);
 assert.ok(fs.statSync('video/en01/init.mp4').size>100);
@@ -63,7 +73,7 @@ async function post(extra={},expected=200){
   return res.json();
 }
 await post({initData:''},401);
-for(const lesson of [0,1,1.5,999,'2','../other'])await post({lesson},404);
+for(const lesson of [0,1,1.5,6,999,'2','../other'])await post({lesson},404);
 assert.equal(requests,0);
 await post({initData:'expired-session'},401);
 plan={success:true,active:false};
@@ -77,7 +87,7 @@ assert.ok(ttl>0&&ttl<=300);
 plan={success:true,active:true,owner:true};
 assert.ok((await post()).url);
 assert.equal(ttl,3600);
-for(const lesson of [2,3,4]){
+for(const lesson of [2,3,4,5]){
   path='/object/sign/edu-videos/en/lesson-0'+lesson+'.mp4';
   link=path+'?token=fixture';
   const data=await post({lesson});
@@ -86,5 +96,5 @@ for(const lesson of [2,3,4]){
 }
 
 link='/object/sign/another-bucket/file?token=fixture';
-assert.deepEqual(await post({lesson:4},503),{});
-console.log('Four films, chapter markers, private captions, video access and expiry OK');
+assert.deepEqual(await post({lesson:5},503),{});
+console.log('Five films, forty practice questions, chapter markers, private captions, video access and expiry OK');
