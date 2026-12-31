@@ -37,17 +37,23 @@
 .vl-title span{color:var(--accent);font-weight:550}
 .vl-frame {position:relative;overflow:hidden;background:#050909;border-radius:15px;width:100%;aspect-ratio:16/9}
 #lessonFilm{display:block;width:100%;height:100%;object-fit:contain;background:#050909}
-#lessonFilm::cue {font:500 85%/1.1 sans-serif;background:#061727cc;color:white}
+#lessonFilm::cue {font:500 125%/1.15 sans-serif;background:#061727cc;color:white}
 #videoPlay{position:absolute;inset:0;width:100%;height:100%;background:#0005;color:white;
  justify-content:center;gap:8px;font-size:17px;font-weight:680;isolation:isolate;border-radius:0}
 #videoPlay::before{content:"";position:absolute;background:#0b1c28ee;width:min(254px,92%);height:54px;border-radius:30px;z-index:-1}
 #videoPlay svg{color:#ffcb6b}
+.vl-caption:not([hidden]) {display:grid;place-items:center;min-height:4.7em;font-size:16px;line-height:1.32;padding:7px 10px;margin-top:8px;box-sizing:border-box;text-align:center;border-radius:12px;background:var(--panel);color:var(--text)}
 #videoState {padding-top:10px}
 .vl-tools {gap:6px;margin:0 0 18px}
 #videoPanel .vl-tools button {flex:1;background:var(--panel2);font-size:15px;justify-content:center;border-radius:12px}
 #videoPanel .vl-tools button[aria-pressed=true] {color:var(--on-accent);background:var(--accent)}
 .vl-next {background:var(--panel);padding:14px 15px;border-radius:16px}
 .vl-next .vl-row {width:100%;gap:12px;text-align:left}
+#videoPanel .vl-next button.vl-row+button.vl-row {border-top:1px solid var(--panel2);padding-top:12px;margin-top:12px}
+#videoPanel .vl-row strong {display:block;overflow-wrap:anywhere}
+#videoPanel .vl-row:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+#videoStart .vl-copy b {width:fit-content;max-width:100%}
+.vl-copy b svg {flex:none}
 .vl-kind{width:40px;height:44px;background:var(--panel2);border-radius:12px;display:grid;place-items:center;flex:none;color:var(--gold)}
 .vl-row small {display:block;color:var(--gold);font-size:14px;font-weight:550;margin-bottom:3px}
 .vl-row strong {display:block;font-size:16px;line-height:1.25}

@@ -23,6 +23,14 @@ const chapters=JSON.parse(player.match(/const chapters=(\[.*?\]);/)[1]);
 assert.equal(chapters.length,16);
 assert.equal(chapters[0].at,0);
 chapters.forEach((c,i)=>assert.ok(c.en&&c.name&&c.at<duration&&(!i||c.at>chapters[i-1].at)));
+const paid=Array.from(player.matchAll(/id:(\d),duration:1500,ru:.*?chapters:(\[.*?\])}/g));
+assert.deepEqual(paid.map(x=>+x[1]),[2,3,4]);
+for(const [,id,data] of paid){
+  const sections=JSON.parse(data);
+  assert.equal(sections.length,id==='3'?17:16);
+  assert.equal(sections[0].at,0);
+  sections.forEach((s,i)=>assert.ok(s.en&&s.name&&s.at<duration&&(!i||s.at>sections[i-1].at)));
+}
 assert.match(playlist,/#EXT-X-MAP:URI="init.mp4"/);
 assert.ok(fs.statSync('video/en01/init.mp4').size>100);
 assert.match(read('english-01.vtt'),/^WEBVTT/);
@@ -30,7 +38,7 @@ assert.match(read('index.html'),/id="lessonFilm" playsinline controls preload="n
 
 // Exercise access decisions with synthetic plans and a local stand-in for private storage.
 const source=read('supabase/functions/lesson-video/index.ts').replace(/^import .*$/gm,'');
-const path='/object/sign/edu-videos/en/lesson-02.mp4';
+let path='/object/sign/edu-videos/en/lesson-02.mp4';
 let handler,plan,requests=0,signed=0,ttl,link=path+'?token=fixture';
 const localFetch=async(url,args)=>{
   const body=JSON.parse(args.body);
@@ -40,9 +48,10 @@ const localFetch=async(url,args)=>{
     if(body.initData!=='fixture')return Response.json({},{status:401});
     return Response.json(plan);
   }
-  assert.equal(url,'local/storage/v1'+path);
+  const captions=url.endsWith('.vtt');
+  assert.equal(url,'local/storage/v1'+(captions?path.replace('.mp4','.vtt'):path));
   signed++;ttl=body.expiresIn;
-  return Response.json({signedURL:link});
+  return Response.json({signedURL:captions?link.replace('.mp4','.vtt'):link});
 };
 new Function('Deno','fetch','console',stripTypeScriptTypes(guard+source))(
  {env:{get:()=> 'local'},serve:fn=>handler=fn},localFetch,{warn:()=>{}});
@@ -68,6 +77,14 @@ assert.ok(ttl>0&&ttl<=300);
 plan={success:true,active:true,owner:true};
 assert.ok((await post()).url);
 assert.equal(ttl,3600);
+for(const lesson of [2,3,4]){
+  path='/object/sign/edu-videos/en/lesson-0'+lesson+'.mp4';
+  link=path+'?token=fixture';
+  const data=await post({lesson});
+  assert.equal(data.url,'local/storage/v1'+link);
+  assert.equal(data.captions,data.url.replace('.mp4','.vtt'));
+}
+
 link='/object/sign/another-bucket/file?token=fixture';
-assert.deepEqual(await post({},503),{});
-console.log('Free 25-minute film, chapter markers, private video access and expiry OK');
+assert.deepEqual(await post({lesson:4},503),{});
+console.log('Four films, chapter markers, private captions, video access and expiry OK');
